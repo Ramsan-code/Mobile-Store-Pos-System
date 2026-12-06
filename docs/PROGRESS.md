@@ -3,6 +3,8 @@
 Last updated: 2026-12-07
 
 ## Current status
+Added Tamil, English and bilingual display, separate LocalStorage UI preferences, larger controls, keyboard dialog behavior, and localized receipts. Reviewed PRD, Styles, Brand Guidelines, Assets, Architecture, Security, Database, Business Rules and Roadmap. Added accessibility and localization documentation. Business data and calculation rules remain intact. Client acceptance is pending.
+
 The Gunam Mobile design adds local photography, the original photographed counter mark, a session-only demo entry screen, a themed navigation shell and a richer operating dashboard. Module surfaces share the same theme. The report chart and compact receipt reuse existing operational data. Seed, repository and calculations are unchanged.
 
 Implemented the product owner's missing operational requirements as local demo modules: POS sales/billing and invoice printing/history; stock adjustments; customers and repayment; income/expenses and estimated profit; daily/monthly CSV reports; repairs; Dialog/Mobitel/Hutch/Airtel reload recording; employees and salary; demo user profiles; and JSON backup/restore. Schema v3 preserves and migrates existing LocalStorage data. Reload, payment, role switching and same-browser backup are explicitly simulated/local.
@@ -10,6 +12,8 @@ Implemented the product owner's missing operational requirements as local demo m
 Prepared Vercel hosting with `vercel.json` (Vite `dist` output and SPA route fallback). Production build passes. Deployment is not yet published: Vercel CLI is waiting for device sign-in, then the project must be linked and audience checked.
 
 ## Verification
+The usability production build and 405-case Chrome layout matrix passed. Verified preference persistence, Tamil credit and English cash checkout, localized print, and core operating flows. Vitest found no test files. See [Testing](TESTING.md) for the validation scope.
+
 The 2026-12-07 production build and Chrome smoke check passed. The smoke check covered five viewport widths, key checkout and reporting flows, and 80 mm PDF output. Vitest found no test files. See [Testing](TESTING.md) for scope and remaining checks.
 
 ### Earlier verification

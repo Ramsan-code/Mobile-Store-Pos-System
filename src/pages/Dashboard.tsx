@@ -1,3 +1,4 @@
+import { usePreferences } from '../locales/Preferences';
 import { Link } from 'react-router-dom';
 import { ArrowDownRight, ArrowRight, ArrowUpRight, Banknote, Boxes, CalendarDays, CircleDollarSign, FileText, Plus, RotateCw, ShoppingCart, Wallet, Wrench } from 'lucide-react';
 import interior from '../assets/shop/interior.webp';
@@ -7,10 +8,13 @@ import type { Database } from '../types/database';
 import { calculateProfit } from '../utils/finance';
 import { dayInColombo, money } from '../utils/presentation';
 
-const weekday = new Intl.DateTimeFormat('en-LK', { weekday: 'short', timeZone: 'Asia/Colombo' });
-const dateLabel = new Intl.DateTimeFormat('en-LK', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Asia/Colombo' });
 
 export default function Dashboard({ db }: { db: Database }) {
+  const { t, label, preferences } = usePreferences();
+  const locale = preferences.language === 'en' ? 'en-LK' : 'ta-LK';
+
+  const weekday = new Intl.DateTimeFormat(locale, { weekday: 'short', timeZone: 'Asia/Colombo' });
+  const dateLabel = new Intl.DateTimeFormat(locale, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Asia/Colombo' });
   const now = new Date();
   const today = dayInColombo(now);
   const salesByDay = new Map<string, number>();
@@ -43,60 +47,61 @@ export default function Dashboard({ db }: { db: Database }) {
       <img src={interior} alt="" />
       <div className="welcome-copy">
         <p><CalendarDays size={15} /> {dateLabel.format(now)}</p>
-        <h1>{storeName} overview</h1>
-        <Link className="primary-button" to="/pos"><Plus size={18} /> New sale</Link>
+        <h1>{storeName} {label("overview")}</h1>
+        <Link className="primary-button" to="/pos"><Plus size={18} /> {t("New sale")}</Link>
       </div>
     </section>
 
     <div className="dashboard-metrics">
       {metrics.map(({ label, value, icon: Icon, note, tone }) => <section className="stat-card dashboard-metric" key={label}>
-        <div className="stat-top"><h2>{label}</h2><span className={`dashboard-icon ${tone}`}><Icon size={18} aria-hidden="true" /></span></div>
-        <strong className="stat-value">{money(value)}</strong><p>{note}</p>
+        <div className="stat-top"><h2>{t(label)}</h2><span className={`dashboard-icon ${tone}`}><Icon size={18} aria-hidden="true" /></span></div>
+        <strong className="stat-value">{money(value)}</strong><p>{t(note)}</p>
       </section>)}
     </div>
 
     <div className="dashboard-actions">
-      <Link to="/products"><span className="dashboard-icon warning"><Boxes size={18} /></span><span><strong>Low stock alerts</strong><small>{lowStock.length} products at or below threshold</small></span><ArrowRight size={16} /></Link>
-      <Link to="/repairs"><span className="dashboard-icon primary"><Wrench size={18} /></span><span><strong>Pending repairs</strong><small>{waitingRepairs.length} uncollected · {waitingRepairs.filter((job) => job.status === 'Ready for pickup').length} ready</small></span><ArrowRight size={16} /></Link>
-      <Link to="/reloads"><span className="dashboard-icon neutral"><RotateCw size={18} /></span><span><strong>Simulated mobile reloads</strong><small>{reloads.length} completed · {money(finance.reloadProfit)} margin</small></span><ArrowRight size={16} /></Link>
+      <Link to="/products"><span className="dashboard-icon warning"><Boxes size={18} /></span><span><strong>{t("Low stock alerts")}</strong><small>{lowStock.length} {t("products at or below threshold")}</small></span><ArrowRight size={16} /></Link>
+      <Link to="/repairs"><span className="dashboard-icon primary"><Wrench size={18} /></span><span><strong>{t("Pending repairs")}</strong><small>{waitingRepairs.length} {t("uncollected ·")} {waitingRepairs.filter((job) => job.status === 'Ready for pickup').length} {t("ready")}</small></span><ArrowRight size={16} /></Link>
+      <Link to="/reloads"><span className="dashboard-icon neutral"><RotateCw size={18} /></span><span><strong>{t("Simulated mobile reloads")}</strong><small>{reloads.length} {t("completed ·")} {money(finance.reloadProfit)} {t("margin")}</small></span><ArrowRight size={16} /></Link>
     </div>
 
     <div className="dashboard-columns">
       <section className="panel dashboard-panel">
-        <div className="panel-heading"><div><h2>Sales overview</h2><p>Last 7 days · {money(week.reduce((sum, point) => sum + point.amount, 0))}</p></div><Link className="text-link" to="/reports">Reports <ArrowUpRight size={15} /></Link></div>
+        <div className="panel-heading"><div><h2>{t("Sales overview")}</h2><p>{t("Last 7 days ·")} {money(week.reduce((sum, point) => sum + point.amount, 0))}</p></div><Link className="text-link" to="/reports">{t("Reports")} <ArrowUpRight size={15} /></Link></div>
         <SalesChart points={week} />
       </section>
       <section className="panel dashboard-panel">
-        <div className="panel-heading"><div><h2>Quick actions</h2></div></div>
+        <div className="panel-heading"><div><h2>{t("Quick actions")}</h2></div></div>
         <div className="dashboard-quick">
-          <Link to="/pos"><ShoppingCart size={17} /> Open checkout <ArrowRight size={15} /></Link>
-          <Link to="/inventory"><Boxes size={17} /> Adjust inventory <ArrowRight size={15} /></Link>
-          <Link to="/finance"><Banknote size={17} /> Record income or expense <ArrowRight size={15} /></Link>
-          <Link to="/invoices"><FileText size={17} /> Find an invoice <ArrowRight size={15} /></Link>
+          <Link to="/pos"><ShoppingCart size={17} /> {t("Open checkout")} <ArrowRight size={15} /></Link>
+          <Link to="/inventory"><Boxes size={17} /> {t("Adjust inventory")} <ArrowRight size={15} /></Link>
+          <Link to="/reports"><CircleDollarSign size={17} /> {t("See today's profit")} <ArrowRight size={15} /></Link>
+          <Link to="/finance"><Banknote size={17} /> {t("Record income or expense")} <ArrowRight size={15} /></Link>
+          <Link to="/invoices"><FileText size={17} /> {t("Find an invoice")} <ArrowRight size={15} /></Link>
         </div>
       </section>
     </div>
 
     <div className="dashboard-columns">
     <section className="panel dashboard-panel recent-sales">
-      <div className="panel-heading"><div><h2>Recent sales transactions</h2><p>{db.sales.length} sales · {money(finance.salesRevenue)} recorded all time</p></div><Link className="text-link" to="/invoices">All invoices <ArrowUpRight size={15} /></Link></div>
-      {recent.length ? <div className="table-wrap"><table><thead><tr><th scope="col">Invoice</th><th scope="col">Customer</th><th scope="col">Payment</th><th scope="col">Total</th></tr></thead><tbody>
-        {recent.map((sale) => <tr key={sale.id}><td className="mono">{sale.invoiceNumber}</td><td>{sale.customerName}</td><td>{sale.paymentMethod}</td><td className="price-cell">{money(sale.total)}</td></tr>)}
-      </tbody></table></div> : <p className="table-empty">No sales transactions recorded.</p>}
+      <div className="panel-heading"><div><h2>{t("Recent sales transactions")}</h2><p>{db.sales.length} {t("sales ·")} {money(finance.salesRevenue)} {t("recorded all time")}</p></div><Link className="text-link" to="/invoices">{t("All invoices")} <ArrowUpRight size={15} /></Link></div>
+      {recent.length ? <div className="table-wrap" tabIndex={0} role="region" aria-label={t("Scrollable table")}><table><thead><tr><th scope="col">{t("Invoice")}</th><th scope="col">{t("Customer")}</th><th scope="col">{t("Payment")}</th><th scope="col">{t("Total")}</th></tr></thead><tbody>
+        {recent.map((sale) => <tr key={sale.id}><td className="mono">{sale.invoiceNumber}</td><td>{!sale.customerId && sale.customerName === 'Walk-in customer' ? t('Walk-in customer') : sale.customerName}</td><td>{t(sale.paymentMethod)}</td><td className="price-cell">{money(sale.total)}</td></tr>)}
+      </tbody></table></div> : <p className="table-empty">{t("No sales transactions recorded.")}</p>}
     </section>
     <section className="panel dashboard-panel">
-      <div className="panel-heading"><div><h2>Recent repairs</h2><p>{money(finance.repairRevenue)} received all time</p></div><Link className="text-link" to="/repairs">All repairs <ArrowUpRight size={15} /></Link></div>
+      <div className="panel-heading"><div><h2>{t("Recent repairs")}</h2><p>{money(finance.repairRevenue)} {t("received all time")}</p></div><Link className="text-link" to="/repairs">{t("All repairs")} <ArrowUpRight size={15} /></Link></div>
       <div className="dashboard-quick">
-        {recentRepairs.map((job) => <Link to="/repairs" key={job.id}><Wrench size={16} /><span>{job.device}</span><span className={`repair-status status-${job.status.toLowerCase().replaceAll(' ', '-')}`}>{job.status}</span></Link>)}
-        {recentRepairs.length === 0 && <p className="table-empty">No repair activity recorded.</p>}
+        {recentRepairs.map((job) => <Link to="/repairs" key={job.id}><Wrench size={16} /><span>{job.device}</span><span className={`repair-status status-${job.status.toLowerCase().replaceAll(' ', '-')}`}>{t(job.status)}</span></Link>)}
+        {recentRepairs.length === 0 && <p className="table-empty">{t("No repair activity recorded.")}</p>}
       </div>
     </section>
     </div>
 
     {lowStock.length > 0 && <section className="panel dashboard-panel">
-      <div className="panel-heading"><div><h2>Products that need restocking</h2></div><Link className="text-link" to="/products">View products <ArrowUpRight size={15} /></Link></div>
+      <div className="panel-heading"><div><h2>{t("Products that need restocking")}</h2></div><Link className="text-link" to="/products">{t("View products")} <ArrowUpRight size={15} /></Link></div>
       <div className="dashboard-quick">
-        {lowStock.slice(0, 4).map((product) => <Link to="/products" key={product.id}><Boxes size={16} /><span>{product.name}</span><span className="stock-pill">{product.stock > 0 ? `${product.stock} left` : 'Out of stock'}</span></Link>)}
+        {lowStock.slice(0, 4).map((product) => <Link to="/products" key={product.id}><Boxes size={16} /><span>{product.name}</span><span className="stock-pill">{product.stock > 0 ? t('{count} left', { count: product.stock }) : t('Out of stock')}</span></Link>)}
       </div>
     </section>}
   </div>;

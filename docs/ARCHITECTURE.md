@@ -1,6 +1,8 @@
 # Architecture
 
 ## Current structure
+- src/locales/ contains bundled dictionaries, a preferences provider, and a versioned LocalStorage key separate from the business repository.
+- src/pages/Settings.tsx, src/accessibility.css, and src/components/ModalBackdrop.tsx provide display controls, scalable tokens, and shared dialog behavior.
 - `src/App.tsx`: shell, navigation, demo session profile and route wiring.
 - `src/pages/DemoEntry.tsx` and `src/pages/Dashboard.tsx`: branded entry and data-backed workspace overview.
 - `src/brand.css`, `src/components/` and `src/assets/`: shared theme, mark, chart and bundled photography.

@@ -1,6 +1,7 @@
 # Tasks
 
 ## Completed
+- [x] Apply display preferences, Tamil and English localization, larger billing controls, and keyboard modal handling.
 - [x] Implement Gunam Mobile identity, optimized shop imagery, demo entry, responsive navigation and data-backed branded dashboard.
 - [x] Update shared module styling, reports and invoice printing, and document brand and asset guidelines.
 - [x] Create responsive React/Vite/TypeScript application and shared LocalStorage repository.

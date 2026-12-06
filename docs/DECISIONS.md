@@ -1,5 +1,9 @@
 # Decisions
 
+## 2026-12-07 — Language and display
+- The client reported small text and icons and difficult English wording. Larger rem-based controls and Tamil localization respond to that feedback. Tamil and 115% are proposed defaults pending confirmation.
+- UI preferences are independent of the business repository. Printed bills use the primary language. CSV headers remain stable.
+
 ## 2026-12-07 — Gunam Mobile presentation
 - Use the photographed shop mark with the Gunam Mobile wordmark in the UI. Use photos only for entry and dashboard welcome so the working surfaces remain easy to scan.
 - Use a session-only profile selection. The entry screen does not authenticate and direct module links still work. Seed and restored shop settings remain demo data.

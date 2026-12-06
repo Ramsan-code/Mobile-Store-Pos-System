@@ -24,7 +24,7 @@ The storefront sign in image 10 identifies Gunam Mobile and advertises mobile ph
 
 ## Typography and accessibility
 
-Use the system sans-serif stack defined in `src/brand.css` with Inter where installed. Use heavier weights and tighter spacing for headings, and tabular numerals for data comparisons. Keep labels and status text visible at small sizes. Pair status colors and carrier accents with text. Preserve focus rings, semantic controls, responsive table scrolling and reduced-motion preferences. The chart includes text equivalents for the plotted values.
+Use the bundled Inter and Noto Sans Tamil stack defined in `src/brand.css` with language-aware display settings. Use heavier weights and tighter spacing for headings, and tabular numerals for data comparisons. Keep labels and status text visible at small sizes. Pair status colors and carrier accents with text. Preserve focus rings, semantic controls, responsive table scrolling and reduced-motion preferences. The chart includes text equivalents for the plotted values.
 
 ## Photography and logo
 

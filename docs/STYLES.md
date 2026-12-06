@@ -2,7 +2,9 @@
 
 ## Theme
 
-Use the Gunam Mobile palette and photography guidance in [BRAND_GUIDELINES.md](BRAND_GUIDELINES.md). CSS variables live in `src/brand.css`. Existing module styles consume the same green actions, pale canvas, white panels and semantic colors. Use the shared system font stack, tabular financial numerals, Lucide icons and 10–14px corner radii.
+Use the rem and interaction tokens in src/accessibility.css. See [Accessibility](ACCESSIBILITY.md) for size, keyboard, and contrast requirements, and [Localization](LOCALIZATION.md) for copy.
+
+Use the Gunam Mobile palette and photography guidance in [BRAND_GUIDELINES.md](BRAND_GUIDELINES.md). CSS variables live in `src/brand.css`. Existing module styles consume the same green actions, pale canvas, white panels and semantic colors. Use bundled Inter and Noto Sans Tamil, tabular financial numerals, Lucide icons and 10–14px corner radii.
 
 ## Workspace
 

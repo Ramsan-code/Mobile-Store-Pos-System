@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-07 — Client usability feedback
+- Added Tamil, English and bilingual labels, bundled fonts, and a versioned display preference store.
+- Increased type and touch sizes across modules, improved checkout controls and added shared keyboard dialog behavior.
+- Kept the Gunam Mobile palette and photographs and localized browser receipts.
+
 ## 2026-12-07 — Gunam Mobile design
 - Added branded demo entry, a responsive and collapsible sidebar, and a data-backed dashboard with sales, estimated profit, stock, repair, credit and simulated reload summaries.
 - Applied green, gold and neutral theme tokens across existing modules, added report charts and stock/credit summaries, and branded the compact browser invoice.

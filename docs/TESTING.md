@@ -1,5 +1,14 @@
 # Testing
 
+## Client usability update · 2026-12-07
+
+- Production TypeScript and Vite build passed with Node 24.19.0. Vitest found no test files.
+- Playwright/Chrome passed 405 route and layout combinations across 15 routes, three languages, three sizes and 360, 768 and 1440 px widths. The Extra Large combinations used high contrast. No page-wide horizontal overflow or browser runtime errors occurred.
+- Verified first-run defaults, preference persistence, reduced-motion setting, bilingual mobile navigation, and keyboard focus and Escape for checkout. Preference switching left the stored database snapshot byte-for-byte unchanged.
+- Verified English barcode cash checkout with a discount, Tamil barcode credit checkout with a localized missing-customer message, persisted sale totals and credit, English and Tamil one-page 80 mm invoice PDFs, expense entry, credit display, repair registration and Tamil repair-status update, simulated reload, profit view and CSV download. Tested browser flows made no external requests.
+- Checked both locale files have matching keys and all 625 literal translation calls resolve. Spot contrast checks on body text, primary buttons and navigation labels ranged from 6.32:1 to 15.06:1. High-contrast borders against white measured 5.19:1.
+- Captured comparison screenshots for demo entry, dashboard, billing, repairs and reporting. Physical printer output, client terminology and default preferences, and full accessibility conformance remain to be verified.
+
 ## Gunam Mobile redesign · 2026-12-07
 
 - `npm run build` passed with Node 24.19.0 and locked dependencies. TypeScript and Vite compiled 2,244 modules. The three photographic assets total about 114 kB before bundling.

@@ -1,5 +1,7 @@
 # Asset inventory
 
+Bundled fonts live in src/assets/fonts/. Inter variable WOFF2 includes the official Inter OFL notice. Noto Sans Tamil Regular and Bold are from the system Debian fonts-noto-core package, with its copyright and license notice. Both are local for UI and receipt rendering.
+
 All photos below were cropped from the screenshots supplied with the Gunam Mobile design brief and encoded as WebP at their cropped native dimensions. The crops avoid the gallery attribution controls and preserve the photographs' aspect ratios.
 
 | Asset | Source | Size | Purpose and restrictions |
