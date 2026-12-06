@@ -1,0 +1,15 @@
+# Business Rules
+
+- All money is LKR. Report periods and daily boundaries use `Asia/Colombo`.
+- Sales revenue, cash received, receivables and profit are distinct. Credit repayments settle receivables and are not new sales.
+- Sale gross margin is sale value less recorded cost of goods sold. Existing historical sales without line costs may not contribute to cost-based margin.
+- Estimated net profit = product gross margin + paid repair margin + completed reload profit + other income − operating expenses − paid salary. Salary advances are cash outflows but are not salary expense until salary is paid. This demo estimate is not audited accounting.
+- A repair's estimate, actual cost, charge and amount received are separate. Repair receipt is capped at the customer charge. Outstanding repair charges are not income received.
+- A reload is simulated. Profit is customer charged amount less provider cost; credit reloads do not count as received cash and increase the selected customer's outstanding balance subject to credit limit.
+- Credit sale requires a customer, and due balance cannot exceed remaining credit limit. Checkout payment records contain only amounts actually received.
+- Cash/card POS checkout requires full payment. Credit checkout may have an initial partial payment.
+- Phone units are unique physical devices; IMEIs are 14–16 digits and unique. Only In stock units count as available. Sale marks a unit Sold and records movement. Accessory changes record signed movement quantities.
+- Product sales decrement stock only after checkout. Credit repayment is not a sale. Returns/refunds are not yet implemented.
+- Dashboard sales sum recorded sale totals, including credit sales. Repair earnings are amounts received on repair tickets; estimates and unpaid charges are excluded.
+- Daily/monthly reporting groups dates in Colombo time. Sample records are fictional and figures remain demo estimates.
+- Do not contact telecom providers or payment services; reload and payment activity is locally simulated.

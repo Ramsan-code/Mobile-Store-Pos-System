@@ -1,0 +1,13 @@
+# Decisions
+
+## 2026-12-06 — Operational demo scope
+- Telecom reloads are locally recorded demonstrations for Dialog, Mobitel, Hutch and Airtel. Do not claim airtime delivery or contact carrier systems.
+- The “online” backup requirement is represented only as an exportable JSON file plus same-browser local backup; real cloud sync requires an authorized backend.
+- Finance profit is a transparent demo estimate; salary advances are not expenses until salary paid, repair amounts count when received, and credit reloads do not count as cash.
+- Schema v3 adds operations collections through additive migration to preserve LocalStorage data.
+
+## 2026-12-05 — Foundation and inventory
+- One phone per stock-unit record; accessories remain quantity-based.
+- LocalStorage behind a repository boundary; bundled JSON is seed-only.
+- Demo role switching is visual only and stores no passwords.
+- LKR and `Asia/Colombo` are project defaults.

@@ -1,0 +1,24 @@
+# Changelog
+
+## 2026-12-06 — Vercel deployment preparation
+- Added `vercel.json` for the Vite build output and client-side route fallback, plus README deployment instructions.
+- Production build passed. Vercel publication is pending account sign-in, project linking and deployment audience review.
+
+## 2026-12-06 — Store operations modules
+- Added Dialog, Mobitel, Hutch and Airtel simulated reload recording with customer number, amount, cost, charge, profit and cash/card/credit settlement.
+- Added finance income/expense entry and estimated profit breakdown; daily/monthly reports with CSV export.
+- Added customer management and balance repayment, invoice history/reprint, employee salary/advance tracking, demo user management, inventory adjustments and JSON backup/restore.
+- Added schema v3 records and migration while preserving existing browser data.
+- Updated requirements, business rules, data and security documentation.
+- `npm.cmd run build` passes; browser interaction checks were unavailable.
+
+## 2026-12-05 — POS checkout and invoice
+- Replaced Point of Sale placeholder with product search/scanner cart, discounts, IMEI phone selection, accessory quantities and checkout.
+- Added cash/card/credit checkout, credit-limit checks, stock movements, payment records and printable invoices.
+
+## 2026-12-05 — Phone inventory and repairs
+- Added individual phone IMEI inventory and legacy-data migration.
+- Added repair lifecycle, costs, charges and received amounts; dashboard sales and repair summaries.
+
+## 2026-12-05 — Foundation
+- Created React/Vite/TypeScript application, responsive navigation, fictional seed data and LocalStorage repository boundary.

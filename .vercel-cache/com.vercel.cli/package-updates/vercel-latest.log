@@ -1,0 +1,15 @@
+[2026-12-05T19:14:07.599Z] [debug] Notifying parent we're ready
+[2026-12-05T19:14:07.637Z] [debug] Received message from parent: {
+  cacheFile: 'C:\\Users\\tsaru\\Desktop\\POS System for mobile store\\project\\.vercel-cache\\com.vercel.cli\\package-updates\\vercel-latest.json',
+  distTag: 'latest',
+  name: 'vercel',
+  updateCheckInterval: 86400000
+}
+[2026-12-05T19:14:07.637Z] [debug] Disconnecting from parent
+[2026-12-05T19:14:07.639Z] [debug] Checking lock file: C:\Users\tsaru\Desktop\POS System for mobile store\project\.vercel-cache\com.vercel.cli\package-updates\vercel-latest.lock
+[2026-12-05T19:14:07.640Z] [debug] Initializing lock file with pid 25080
+[2026-12-05T19:14:07.642Z] [debug] Fetching dist-tags for vercel
+[2026-12-05T19:14:08.221Z] [debug] Found dist tag "latest" with version "68.6.0"
+[2026-12-05T19:14:08.221Z] [debug] Writing cache file: C:\Users\tsaru\Desktop\POS System for mobile store\project\.vercel-cache\com.vercel.cli\package-updates\vercel-latest.json
+[2026-12-05T19:14:08.223Z] [debug] Releasing lock file: C:\Users\tsaru\Desktop\POS System for mobile store\project\.vercel-cache\com.vercel.cli\package-updates\vercel-latest.lock
+[2026-12-05T19:14:08.223Z] [debug] Worker finished successfully!

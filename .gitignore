@@ -1,0 +1,9 @@
+
+# Dependencies
+node_modules/
+
+# Vercel deployment files
+.vercel/
+
+# Environment files
+.env*

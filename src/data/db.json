@@ -1,0 +1,63 @@
+{
+  "schemaVersion": 3, "revision": 0,
+  "settings": { "shopName": "MobileHub Store", "address": "No. 42, Main Street, Colombo 04, Sri Lanka", "phone": "+94 11 234 5678", "currency": "LKR", "timezone": "Asia/Colombo" },
+  "users": [
+    { "id": "usr-admin", "name": "Store Admin", "username": "admin", "role": "admin", "active": true },
+    { "id": "usr-cashier", "name": "Nimal Perera", "username": "cashier", "role": "cashier", "active": true }
+  ],
+  "employees": [
+    { "id": "emp-001", "name": "Nimal Perera", "phone": "+94 77 123 4567", "position": "Sales Associate", "monthlySalary": 65000, "startDate": "2025-08-01", "active": true },
+    { "id": "emp-002", "name": "Ishan Jayawardena", "phone": "+94 71 987 6543", "position": "Repair Technician", "monthlySalary": 72000, "startDate": "2025-10-15", "active": true }
+  ],
+  "customers": [
+    { "id": "cus-001", "name": "Kavindu Silva", "phone": "+94 77 123 4567", "email": "kavindu@example.lk", "creditLimit": 50000, "outstanding": 12500 },
+    { "id": "cus-002", "name": "Amaya Fernando", "phone": "+94 71 234 5678", "email": "amaya@example.lk", "creditLimit": 30000, "outstanding": 7900 }
+  ],
+  "suppliers": [],
+  "products": [
+    { "id": "prd-001", "name": "Samsung Galaxy A55 5G (8/256GB)", "category": "Mobile Phones", "sku": "SAM-A55-256", "barcode": "8806095467100", "unitPrice": 154900, "costPrice": 136000, "stock": 8, "lowStockAt": 3, "active": true },
+    { "id": "prd-002", "name": "Apple iPhone 15 (128GB)", "category": "Mobile Phones", "sku": "APL-IP15-128", "barcode": "194253012345", "unitPrice": 289900, "costPrice": 266000, "stock": 4, "lowStockAt": 2, "active": true },
+    { "id": "prd-003", "name": "Anker 20W USB-C Charger", "category": "Accessories", "sku": "ANK-20W-USB", "barcode": "194644123456", "unitPrice": 8900, "costPrice": 5400, "stock": 16, "lowStockAt": 5, "active": true },
+    { "id": "prd-004", "name": "Tempered Glass Screen Protector", "category": "Accessories", "sku": "ACC-TG-UNI", "barcode": "4792123456789", "unitPrice": 1500, "costPrice": 450, "stock": 24, "lowStockAt": 8, "active": true },
+    { "id": "prd-005", "name": "JBL Tune 520BT Headphones", "category": "Audio", "sku": "JBL-T520-BT", "barcode": "6925281961234", "unitPrice": 17900, "costPrice": 11500, "stock": 2, "lowStockAt": 4, "active": true },
+    { "id": "prd-006", "name": "USB-C to Lightning Cable 1m", "category": "Accessories", "sku": "CBL-C-L-1M", "barcode": "4792987654321", "unitPrice": 3200, "costPrice": 1200, "stock": 0, "lowStockAt": 6, "active": true }
+  ],
+  "stockUnits": [
+    { "id": "unit-sam-001", "productId": "prd-001", "imei": "352099001761481", "serialNumber": "R58W10A01", "color": "Awesome Navy", "condition": "New", "status": "In stock", "costPrice": 136000, "receivedAt": "2026-11-18" },
+    { "id": "unit-sam-002", "productId": "prd-001", "imei": "352099001761499", "serialNumber": "R58W10A02", "color": "Awesome Iceblue", "condition": "New", "status": "In stock", "costPrice": 136000, "receivedAt": "2026-11-20" },
+    { "id": "unit-sam-003", "productId": "prd-001", "imei": "352099001761507", "serialNumber": "R58W10A03", "color": "Awesome Lilac", "condition": "New", "status": "In stock", "costPrice": 136000, "receivedAt": "2026-11-22" },
+    { "id": "unit-sam-004", "productId": "prd-001", "imei": "352099001761515", "serialNumber": "R58W10A04", "color": "Awesome Navy", "condition": "New", "status": "In stock", "costPrice": 136000, "receivedAt": "2026-11-23" },
+    { "id": "unit-sam-005", "productId": "prd-001", "imei": "352099001761523", "serialNumber": "R58W10A05", "color": "Awesome Iceblue", "condition": "New", "status": "In stock", "costPrice": 136000, "receivedAt": "2026-11-24" },
+    { "id": "unit-sam-006", "productId": "prd-001", "imei": "352099001761531", "serialNumber": "R58W10A06", "color": "Awesome Lilac", "condition": "New", "status": "In stock", "costPrice": 136000, "receivedAt": "2026-11-25" },
+    { "id": "unit-sam-007", "productId": "prd-001", "imei": "352099001761549", "serialNumber": "R58W10A07", "color": "Awesome Navy", "condition": "New", "status": "In stock", "costPrice": 136000, "receivedAt": "2026-11-26" },
+    { "id": "unit-sam-008", "productId": "prd-001", "imei": "352099001761556", "serialNumber": "R58W10A08", "color": "Awesome Iceblue", "condition": "New", "status": "In stock", "costPrice": 136000, "receivedAt": "2026-11-27" },
+    { "id": "unit-apple-001", "productId": "prd-002", "imei": "359876543210987", "serialNumber": "F2LQ90P0Q05N", "color": "Black", "condition": "New", "status": "In stock", "costPrice": 266000, "receivedAt": "2026-11-16" },
+    { "id": "unit-apple-002", "productId": "prd-002", "imei": "359876543210995", "serialNumber": "F2LQ90P0Q05P", "color": "Blue", "condition": "New", "status": "In stock", "costPrice": 266000, "receivedAt": "2026-11-19" },
+    { "id": "unit-apple-003", "productId": "prd-002", "imei": "359876543211001", "serialNumber": "F2LQ90P0Q05Q", "color": "Pink", "condition": "New", "status": "In stock", "costPrice": 266000, "receivedAt": "2026-11-22" },
+    { "id": "unit-apple-004", "productId": "prd-002", "imei": "359876543211019", "serialNumber": "F2LQ90P0Q05R", "color": "Green", "condition": "New", "status": "In stock", "costPrice": 266000, "receivedAt": "2026-11-26" }
+  ], "stockMovements": [], "sales": [
+    { "id": "sale-001", "invoiceNumber": "INV-20261205-001", "soldAt": "2026-12-05T09:15:00+05:30", "customerName": "Walk-in customer", "items": [{ "productId": "prd-003", "productName": "Anker 20W USB-C Charger", "sku": "ANK-20W-USB", "quantity": 1, "unitPrice": 8900, "unitCost": 5400, "lineTotal": 8900 }], "subtotal": 8900, "discount": 0, "total": 8900, "amountPaid": 8900, "paymentMethod": "Cash" },
+    { "id": "sale-002", "invoiceNumber": "INV-20261205-002", "soldAt": "2026-12-05T10:42:00+05:30", "customerName": "Amaya Fernando", "customerId": "cus-002", "items": [{ "productId": "prd-005", "productName": "JBL Tune 520BT Headphones", "sku": "JBL-T520-BT", "quantity": 1, "unitPrice": 17900, "unitCost": 11500, "lineTotal": 17900 }], "subtotal": 17900, "discount": 0, "total": 17900, "amountPaid": 10000, "paymentMethod": "Credit" }
+  ], "payments": [
+    { "id": "pay-sale-001", "saleId": "sale-001", "amount": 8900, "method": "Cash", "kind": "Sale payment", "receivedAt": "2026-12-05T09:15:00+05:30" },
+    { "id": "pay-sale-002", "saleId": "sale-002", "customerId": "cus-002", "amount": 10000, "method": "Cash", "kind": "Sale payment", "receivedAt": "2026-12-05T10:42:00+05:30" }
+  ], "returns": [], "expenses": [
+    { "id": "exp-001", "date": "2026-12-01", "category": "Rent", "description": "December shop rent", "amount": 80000, "paymentMethod": "Bank transfer" },
+    { "id": "exp-002", "date": "2026-12-04", "category": "Utilities", "description": "Electricity and internet", "amount": 12000, "paymentMethod": "Cash" }
+  ], "incomes": [
+    { "id": "inc-001", "date": "2026-12-05", "category": "Other income", "description": "Screen protector fitting service", "amount": 2500, "paymentMethod": "Cash" }
+  ],
+  "repairs": [
+    { "id": "rep-001", "ticketNumber": "RPR-202612-001", "customerId": "cus-001", "customerName": "Kavindu Silva", "customerPhone": "+94 77 123 4567", "device": "Samsung Galaxy A52", "imei": "356781234567890", "issue": "Screen flickering after drop", "status": "In progress", "receivedAt": "2026-12-03", "dueDate": "2026-12-06", "estimatedCost": 8500, "actualCost": 0, "charge": 12000, "amountPaid": 0, "notes": "Customer requested original quality replacement." },
+    { "id": "rep-002", "ticketNumber": "RPR-202612-002", "customerId": "cus-002", "customerName": "Amaya Fernando", "customerPhone": "+94 71 234 5678", "device": "Apple iPhone 12", "imei": "351234567890127", "issue": "Battery drains quickly", "status": "Ready for pickup", "receivedAt": "2026-12-02", "dueDate": "2026-12-05", "estimatedCost": 14000, "actualCost": 0, "charge": 18500, "amountPaid": 0, "notes": "Battery health tested after replacement." },
+    { "id": "rep-003", "ticketNumber": "RPR-202612-003", "customerId": "cus-001", "customerName": "Kavindu Silva", "customerPhone": "+94 77 123 4567", "device": "Xiaomi Redmi Note 12", "issue": "Charging port not connecting", "status": "Diagnosing", "receivedAt": "2026-12-05", "dueDate": "2026-12-08", "estimatedCost": 0, "actualCost": 0, "charge": 6500, "amountPaid": 0, "notes": "" },
+    { "id": "rep-004", "ticketNumber": "RPR-202612-004", "customerId": "cus-002", "customerName": "Amaya Fernando", "customerPhone": "+94 71 234 5678", "device": "Huawei Nova 9", "issue": "Speaker replacement", "status": "Collected", "receivedAt": "2026-11-28", "dueDate": "2026-12-02", "estimatedCost": 4200, "actualCost": 3900, "charge": 7500, "amountPaid": 7500, "paidAt": "2026-12-02", "notes": "Collected and tested with customer." }
+  ],
+  "reloads": [
+    { "id": "reload-001", "provider": "Dialog", "mobileNumber": "+94 77 000 1234", "amount": 500, "providerCost": 490, "chargedAmount": 500, "profit": 10, "status": "Completed", "createdAt": "2026-12-05T11:20:00+05:30", "reference": "RLD-20261205-001", "paymentMethod": "Cash" }
+  ],
+  "salaryPayments": [
+    { "id": "sal-001", "employeeId": "emp-001", "employeeName": "Nimal Perera", "type": "Salary", "amount": 65000, "date": "2026-12-01", "note": "December salary" },
+    { "id": "sal-002", "employeeId": "emp-002", "employeeName": "Ishan Jayawardena", "type": "Advance", "amount": 10000, "date": "2026-12-03", "note": "Salary advance" }
+  ], "auditLogs": []
+}

@@ -1,0 +1,24 @@
+# Tasks
+
+## Completed
+- [x] Create responsive React/Vite/TypeScript application and shared LocalStorage repository.
+- [x] Track phones individually by IMEI and accessories by quantity; record stock movements.
+- [x] Implement repairs, customer directory/credit repayment, POS checkout, payment records and printable invoices.
+- [x] Implement income/expense entry, estimated profit calculations and daily/monthly reports with CSV export.
+- [x] Implement simulated Dialog, Mobitel, Hutch and Airtel reload records with cash/card/credit options.
+- [x] Implement employee salary and advance tracking plus demo user profile management.
+- [x] Implement invoice history/reprint and JSON import/export with schema migration.
+- [x] Add a same-browser backup convenience and label its local-only nature.
+- [x] Update product, business, schema, security, architecture and testing documentation for the delivered scope.
+- [x] Pass `npm.cmd run build` after the module changes.
+- [x] Add Vercel build/output settings and SPA route fallback; production build succeeds.
+
+## Remaining
+- [ ] Add product-model CRUD, supplier management and receiving workflow.
+- [ ] Add POS returns/refunds, split-tender checkout and a detailed per-invoice credit repayment ledger.
+- [ ] Normalize repair payment records and connect parts usage to inventory.
+- [ ] Add actual authenticated users and server-enforced permissions before production use.
+- [ ] Design and authorize backend/cloud backup and telecom/payment integrations if required.
+- [ ] Link this workspace to the user's Vercel project, confirm deployment audience, and publish after authentication.
+- [ ] Run browser interaction checks for critical workflows when browser automation is available.
+- [ ] Add automated tests for repository migrations, checkout, finance and report calculations.
