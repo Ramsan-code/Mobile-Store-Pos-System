@@ -5,6 +5,7 @@ import App from './App';
 import './styles.css';
 import './repairs.css';
 import './modules.css';
+import './brand.css';
 
 ReactDOM.createRoot(document.getElementById('root')!).render(
   <React.StrictMode><BrowserRouter><App /></BrowserRouter></React.StrictMode>,

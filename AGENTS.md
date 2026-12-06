@@ -1,6 +1,7 @@
 # Mobile Store POS — Development Instructions
 
 ## Source of truth
+For design and image provenance, read [Brand Guidelines](docs/BRAND_GUIDELINES.md) and [Asset Inventory](docs/ASSETS.md) alongside [UI Style Guide](docs/STYLES.md).
 Read this file and relevant `docs/` files before changing the app. Keep requirements, business rules, seed data and implementation aligned. The project is a demo and must not connect to a real backend, payment processor, SMS service or telecom API without explicit approval.
 
 ## Stack and product rules

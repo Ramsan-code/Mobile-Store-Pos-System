@@ -4,6 +4,8 @@ A responsive, offline-friendly demo for a Sri Lankan mobile store. It includes P
 
 ## Run locally
 
+The root opens the Gunam Mobile demo profile picker on a fresh browser session. Use the profile control to reopen it. Module links remain directly accessible.
+
 1. Install Node.js LTS.
 2. Run `npm install`.
 3. Run `npm run dev` and open the local URL printed by Vite.

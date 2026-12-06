@@ -1,17 +1,17 @@
-# UI Style Guide
+# UI style guide
 
-## Tokens
-- Primary `#2563EB`; background `#F8FAFC`; surface `#FFFFFF`; text `#0F172A`.
-- Success `#15803D`; danger `#B91C1C`; warning `#B45309`; border `#E2E8F0`.
-- Typography: Manrope for prominent headings, DM Sans for interface copy; system fallback remains available.
+## Theme
 
-## Interface
-Use a white left navigation rail, compact top bar, pale slate page background, white rounded panels, restrained borders and blue primary actions. Keep tables scannable and show explicit empty and low-stock states. Use Lucide icons consistently for navigation, status and common actions; pair unfamiliar actions with short text labels and accessible names. Keep touch targets usable and allow horizontal table scrolling on narrow screens.
+Use the Gunam Mobile palette and photography guidance in [BRAND_GUIDELINES.md](BRAND_GUIDELINES.md). CSS variables live in `src/brand.css`. Existing module styles consume the same green actions, pale canvas, white panels and semantic colors. Use the shared system font stack, tabular financial numerals, Lucide icons and 10–14px corner radii.
 
-Telecom reload selection uses simple text/letter marks rather than third-party carrier logo assets. Keep provider selection clearly labeled and mark the transaction flow as simulated.
+## Workspace
 
-## Responsive/accessibility
-Desktop navigation becomes a dismissible drawer on small screens. Use semantic navigation, headings, labels and buttons; icon-only controls require accessible labels. Retain keyboard focus visibility and adequate contrast when expanding the component set.
+Use the dark green sidebar and contextual top bar, with white cards, readable table headers and compact actions. Keep payment, stock, repair, customer and staff workflows on plain surfaces. Show text next to status indicators. Provider selection uses labeled letter marks and semantic accent colors. Reload remains a local simulation.
+
+## Responsive and keyboard behavior
+
+Use the sidebar collapse control on desktop and the drawer on screens 820px wide or narrower. The drawer can close through its control, the backdrop or Escape. Keep page layouts within the viewport and scroll wide tables inside their panels. Icon-only buttons require accessible names. Preserve visible focus and usable target sizes. Show chart values through accessible text.
 
 ## Printing
-The checkout invoice uses browser printing. Print styles hide the app chrome and include shop details, invoice/customer information, line items, IMEI/SKU, totals, discount, amount received, balance and payment type.
+
+Checkout and invoice history share `InvoicePrint`. Styles hide app chrome and render a compact monochrome demo invoice using the browser's chosen paper width and lays it out in document flow so longer receipts can paginate. The receipt includes the photographed store mark, an explicit demo label, configured demo contact information, invoice/customer details, line items with IMEI or SKU, payment, discount, and balance.

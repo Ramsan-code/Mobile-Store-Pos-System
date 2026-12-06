@@ -1,0 +1,11 @@
+# Asset inventory
+
+All photos below were cropped from the screenshots supplied with the Gunam Mobile design brief and encoded as WebP at their cropped native dimensions. The crops avoid the gallery attribution controls and preserve the photographs' aspect ratios.
+
+| Asset | Source | Size | Purpose and restrictions |
+|---|---|---|---|
+| `src/assets/shop/storefront.webp` | Image 10, Screenshot from 2026-12-07 00-17-57.png | 560 × 357, 53.9 kB | Demo entry hero. Preserve the recognizable green shutters and yellow counter. |
+| `src/assets/shop/interior.webp` | Image 9, Screenshot from 2026-12-07 00-18-06.png | 568 × 399, 58.3 kB | Dashboard welcome only. Use a green overlay for text contrast. |
+| `src/assets/brand/counter-logo.webp` | Image 10, Screenshot from 2026-12-07 00-17-57.png, yellow counter | 75 × 51, 1.8 kB | Photographic logo crop for entry, navigation and demo receipts. Keep small and proportional. |
+
+The other eight screenshots are design references and are not bundled. The supplied ZTE phone photo does not match a demo catalogue item. Product surfaces use Lucide category icons pending verified model-specific photos. Keep the supplied photos within the project demo. Production reuse or distribution of photography should be confirmed with the rights holders. Vite bundles the assets with the app. No service worker is supplied for offline cold starts.

@@ -1,5 +1,10 @@
 # Decisions
 
+## 2026-12-07 — Gunam Mobile presentation
+- Use the photographed shop mark with the Gunam Mobile wordmark in the UI. Use photos only for entry and dashboard welcome so the working surfaces remain easy to scan.
+- Use a session-only profile selection. The entry screen does not authenticate and direct module links still work. Seed and restored shop settings remain demo data.
+- Render the same branded receipt for new and saved sales. Mark configured demo contact details explicitly.
+
 ## 2026-12-06 — Operational demo scope
 - Telecom reloads are locally recorded demonstrations for Dialog, Mobitel, Hutch and Airtel. Do not claim airtime delivery or contact carrier systems.
 - The “online” backup requirement is represented only as an exportable JSON file plus same-browser local backup; real cloud sync requires an authorized backend.

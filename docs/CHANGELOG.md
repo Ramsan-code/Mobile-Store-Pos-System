@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-07 — Gunam Mobile design
+- Added branded demo entry, a responsive and collapsible sidebar, and a data-backed dashboard with sales, estimated profit, stock, repair, credit and simulated reload summaries.
+- Applied green, gold and neutral theme tokens across existing modules, added report charts and stock/credit summaries, and branded the compact browser invoice.
+- Bundled cropped local storefront, interior and counter-logo assets and documented their sources.
+
 ## 2026-12-06 — Vercel deployment preparation
 - Added `vercel.json` for the Vite build output and client-side route fallback, plus README deployment instructions.
 - Production build passed. Vercel publication is pending account sign-in, project linking and deployment audience review.

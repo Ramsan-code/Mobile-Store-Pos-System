@@ -1,7 +1,9 @@
 # Architecture
 
 ## Current structure
-- `src/App.tsx`: shell, navigation and route wiring.
+- `src/App.tsx`: shell, navigation, demo session profile and route wiring.
+- `src/pages/DemoEntry.tsx` and `src/pages/Dashboard.tsx`: branded entry and data-backed workspace overview.
+- `src/brand.css`, `src/components/` and `src/assets/`: shared theme, mark, chart and bundled photography.
 - `src/pages/`: dashboard, POS, products/IMEI units, customers, inventory, repairs, finance, reloads, employees, invoices, reports, demo users and backup.
 - `src/data/db.json`: schema-versioned fictional seed.
 - `src/repositories/databaseRepository.ts`: LocalStorage load/save, validation, migrations and import/export preparation.

@@ -1,16 +1,23 @@
 # Progress
 
-Last updated: 2026-12-06
+Last updated: 2026-12-07
 
 ## Current status
+The Gunam Mobile design adds local photography, the original photographed counter mark, a session-only demo entry screen, a themed navigation shell and a richer operating dashboard. Module surfaces share the same theme. The report chart and compact receipt reuse existing operational data. Seed, repository and calculations are unchanged.
+
 Implemented the product owner's missing operational requirements as local demo modules: POS sales/billing and invoice printing/history; stock adjustments; customers and repayment; income/expenses and estimated profit; daily/monthly CSV reports; repairs; Dialog/Mobitel/Hutch/Airtel reload recording; employees and salary; demo user profiles; and JSON backup/restore. Schema v3 preserves and migrates existing LocalStorage data. Reload, payment, role switching and same-browser backup are explicitly simulated/local.
 
 Prepared Vercel hosting with `vercel.json` (Vite `dist` output and SPA route fallback). Production build passes. Deployment is not yet published: Vercel CLI is waiting for device sign-in, then the project must be linked and audience checked.
 
 ## Verification
+The 2026-12-07 production build and Chrome smoke check passed. The smoke check covered five viewport widths, key checkout and reporting flows, and 80 mm PDF output. Vitest found no test files. See [Testing](TESTING.md) for scope and remaining checks.
+
+### Earlier verification
 `npm.cmd run build` passed after the final code changes: TypeScript compilation succeeded and Vite transformed 2,234 modules. Browser interaction tests were not run because the browser automation host was unavailable. No automated test suite was run.
 
 ## Documentation review
+Added Brand Guidelines and Asset Inventory, and updated AGENTS, README, Architecture, Styles, Tasks, Progress, Changelog, Decisions and Testing for the brand work. Reviewed PRD, Roadmap, Business Rules, Database and Security. Their operating rules, schema and security boundaries still apply.
+
 Reviewed and updated PRD, database, business rules, architecture, roadmap, tasks, progress, changelog, testing, styles, decisions, security and README to reflect requirements, implementation boundaries and remaining work.
 
 ## Remaining work

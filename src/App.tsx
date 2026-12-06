@@ -1,6 +1,10 @@
-import { useMemo, useState } from 'react';
-import { NavLink, Route, Routes } from 'react-router-dom';
-import { Activity, ArrowDownRight, ArrowUpRight, Bell, ChevronDown, CircleDollarSign, Clock3, LayoutDashboard, Menu, Package, Plus, Search, ShoppingBag, ShoppingCart, Users, Wrench, X, ClipboardList, Smartphone, CalendarDays, Banknote, Pencil, Trash2, RotateCw, Wallet, FileText, UserRound, ChartNoAxesCombined, ShieldCheck, DatabaseBackup, Boxes } from 'lucide-react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { NavLink, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
+import { Bell, CalendarDays, LayoutDashboard, Menu, Package, PanelLeftClose, PanelLeftOpen, Plus, Search, ShoppingCart, Users, Wrench, X, ClipboardList, Smartphone, Banknote, Pencil, Trash2, RotateCw, Wallet, FileText, UserRound, ChartNoAxesCombined, ShieldCheck, DatabaseBackup, Boxes } from 'lucide-react';
+import StoreBrand from './components/StoreBrand';
+import DemoEntry from './pages/DemoEntry';
+import Dashboard from './pages/Dashboard';
+import { dayInColombo, money as currency } from './utils/presentation';
 import { loadDatabase, saveDatabase } from './repositories/databaseRepository';
 import type { Database, RepairJob, RepairStatus, StockUnit, StockUnitStatus } from './types/database';
 import Pos from './pages/Pos';
@@ -32,58 +36,101 @@ const manageItems = [
   { label: 'Users', path: '/users', icon: ShieldCheck },
   { label: 'Backup', path: '/backup', icon: DatabaseBackup },
 ];
-const currency = (amount: number) => new Intl.NumberFormat('en-LK', { style: 'currency', currency: 'LKR', maximumFractionDigits: 0 }).format(amount);
 
 export default function App() {
   const [db, setDb] = useState<Database>(loadDatabase);
-  const [activeUserId, setActiveUserId] = useState('usr-admin');
+  const [activeUserId, setActiveUserId] = useState(() => sessionStorage.getItem('mobile-store-demo-profile') ?? 'usr-admin');
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [collapsed, setCollapsed] = useState(false);
+  const [demoEntered, setDemoEntered] = useState(() => sessionStorage.getItem('mobile-store-demo-entered') === 'yes');
   const [search, setSearch] = useState('');
+  const { pathname } = useLocation();
+  const navigate = useNavigate();
+  const menuButton = useRef<HTMLButtonElement>(null);
+  const closeButton = useRef<HTMLButtonElement>(null);
+  const closeNavigation = () => {
+    setSidebarOpen(false);
+    requestAnimationFrame(() => menuButton.current?.focus());
+  };
+  useEffect(() => {
+    if (!sidebarOpen) return;
+    closeButton.current?.focus();
+    function closeOnEscape(event: KeyboardEvent) {
+      if (event.key === 'Escape') {
+        closeNavigation();
+      }
+    }
+    const desktop = window.matchMedia('(min-width: 821px)');
+    const closeOnDesktop = () => { if (desktop.matches) setSidebarOpen(false); };
+    desktop.addEventListener('change', closeOnDesktop);
+    window.addEventListener('keydown', closeOnEscape);
+    return () => {
+      desktop.removeEventListener('change', closeOnDesktop);
+      window.removeEventListener('keydown', closeOnEscape);
+    };
+  }, [sidebarOpen]);
   const activeUser = db.users.find((user) => user.id === activeUserId && user.active) ?? db.users.find((user) => user.active) ?? db.users[0];
-  const role = activeUser?.role ?? 'admin';
+  const roleLabel = activeUser ? activeUser.role === 'admin' ? 'Administrator' : 'Cashier' : 'Demo workspace';
+  const initials = activeUser?.name.split(' ').map((part) => part[0]).slice(0, 2).join('');
+  const currentPage = [...navItems, ...manageItems].find((item) => item.path === pathname)?.label ?? 'Workspace';
+  const canSearch = ['/products', '/customers', '/repairs'].includes(pathname);
+  const setProfile = (id: string) => {
+    setActiveUserId(id);
+    sessionStorage.setItem('mobile-store-demo-profile', id);
+  };
   const persist = (next: Database) => setDb(saveDatabase(next));
   const lowStock = db.products.filter((product) => product.stock <= product.lowStockAt);
 
-  return <div className="app-shell">
-    <aside className={`sidebar ${sidebarOpen ? 'sidebar-open' : ''}`}>
-      <div className="brand"><div className="brand-mark"><ShoppingBag size={20} /></div><div><strong>mobilehub</strong><span>STORE MANAGEMENT</span></div><button className="icon-button sidebar-close" onClick={() => setSidebarOpen(false)} aria-label="Close navigation"><X size={18} /></button></div>
-      <div className="store-select"><div className="store-avatar">M</div><div className="store-copy"><strong>{db.settings.shopName}</strong><span>Colombo 04, Sri Lanka</span></div><ChevronDown size={15} /></div>
-      <div className="nav-label">WORKSPACE</div><nav className="nav-list">{navItems.map(({ label, path, icon: Icon }) => <NavLink key={path} to={path} end={path === '/'} onClick={() => setSidebarOpen(false)} className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}><Icon size={18} strokeWidth={1.9} /><span>{label}</span>{label === 'Products' && lowStock.length > 0 && <i>{lowStock.length}</i>}</NavLink>)}</nav>
-      <div className="nav-label nav-label-spaced">MANAGE</div><nav className="nav-list muted-nav">{manageItems.map(({ label, path, icon: Icon }) => <NavLink key={path} to={path} onClick={() => setSidebarOpen(false)} className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}><Icon size={18} strokeWidth={1.8}/><span>{label}</span></NavLink>)}</nav>
-      <div className="sidebar-bottom"><div className="help-card"><div className="help-icon"><Bell size={16} /></div><strong>Need a hand?</strong><p>Your store workspace is ready. More tools are on the way.</p><button onClick={() => alert('Demo workspace · Contact your system administrator for help.')}>View help center <span>↗</span></button></div><div className="profile"><div className="profile-avatar">{activeUser?.name.split(' ').map((part) => part[0]).slice(0,2).join('')}</div><div className="profile-copy"><strong>{activeUser?.name}</strong><span>{role === 'admin' ? 'Administrator' : 'Cashier'}</span></div><select aria-label="Switch demo user" value={activeUser?.id ?? ''} onChange={(event) => setActiveUserId(event.target.value)}>{db.users.filter((user) => user.active).map((user) => <option key={user.id} value={user.id}>{user.name} ({user.role})</option>)}</select></div></div>
+  if (pathname === '/login' || (pathname === '/' && !demoEntered)) {
+    return <DemoEntry users={db.users.filter((user) => user.active)} currentId={activeUser?.active ? activeUser.id : undefined} onEnter={(id) => {
+      setProfile(id);
+      sessionStorage.setItem('mobile-store-demo-entered', 'yes');
+      setDemoEntered(true);
+      navigate('/', { replace: true });
+    }} />;
+  }
+
+  const renderLinks = (items: typeof navItems) => items.map(({ label, path, icon: Icon }) =>
+    <NavLink key={path} to={path} end={path === '/'} aria-label={label} title={collapsed ? label : undefined}
+      onClick={() => { setSearch(''); setSidebarOpen(false); }} className="nav-link">
+      <Icon size={19} strokeWidth={1.8} /><span>{label}</span>
+      {label === 'Products' && lowStock.length > 0 && <i>{lowStock.length}</i>}
+    </NavLink>
+  );
+
+  return <div className={`app-shell${collapsed ? ' rail-collapsed' : ''}`}>
+    <aside id="workspace-navigation" className={`sidebar${sidebarOpen ? ' sidebar-open' : ''}`}>
+      <div className="brand"><NavLink to="/" onClick={() => setSidebarOpen(false)} aria-label="Gunam Mobile dashboard"><StoreBrand /></NavLink>
+        <button ref={closeButton} className="icon-button sidebar-close" onClick={closeNavigation} aria-label="Close navigation"><X size={20} /></button>
+      </div>
+      <div className="sidebar-scroll">
+        <nav aria-label="Workspace"><div className="nav-label">Workspace</div><div className="nav-list">{renderLinks(navItems)}</div></nav>
+        <nav aria-label="Management"><div className="nav-label">Management</div><div className="nav-list">{renderLinks(manageItems)}</div></nav>
+      </div>
+      <div className="sidebar-bottom">
+        <NavLink to="/login" onClick={() => setSidebarOpen(false)} className="profile" aria-label={`Switch demo profile. ${activeUser?.name ?? ''} ${roleLabel}`}>
+          <div className="profile-avatar">{initials || <UserRound size={16} />}</div>
+          <div className="profile-copy"><strong>{activeUser?.name ?? 'Choose a profile'}</strong><span>{roleLabel} · Demo</span></div>
+        </NavLink>
+      </div>
     </aside>
-    {sidebarOpen && <button className="scrim" aria-label="Close menu" onClick={() => setSidebarOpen(false)} />}
-    <main className="main-area"><header className="topbar"><div className="topbar-left"><button className="icon-button menu-button" onClick={() => setSidebarOpen(true)} aria-label="Open navigation"><Menu size={21} /></button><div className="breadcrumb"><span>Workspace</span><b>/</b><strong>Overview</strong></div></div><div className="topbar-right"><label className="searchbox"><Search size={16} /><input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search anything..." /><kbd>⌘ K</kbd></label><button className="icon-button notification" aria-label={`${lowStock.length} low stock alerts`}><Bell size={19} />{lowStock.length > 0 && <i />}</button><div className="top-profile"><div className="profile-avatar">{role === 'admin' ? 'SA' : 'NP'}</div><div><strong>{activeUser?.name}</strong><span>{role === 'admin' ? 'Administrator' : 'Cashier'}</span></div><ChevronDown size={15} /></div></div></header>
-      <Routes><Route path="/" element={<Dashboard db={db} lowStock={lowStock.length} />} /><Route path="/pos" element={<Pos db={db} onSave={persist} />} /><Route path="/products" element={<Products db={db} search={search} onSave={persist} />} /><Route path="/inventory" element={<Inventory db={db} onSave={persist} />} /><Route path="/customers" element={<CustomerManager db={db} search={search} onSave={persist} />} /><Route path="/repairs" element={<Repairs db={db} search={search} onSave={persist} />} /><Route path="/finance" element={<Finance db={db} onSave={persist} />} /><Route path="/reloads" element={<Reloads db={db} onSave={persist} />} /><Route path="/employees" element={<Employees db={db} onSave={persist} />} /><Route path="/reports" element={<Reports db={db} />} /><Route path="/invoices" element={<Invoices db={db} />} /><Route path="/users" element={<UsersPage db={db} onSave={persist} />} /><Route path="/backup" element={<Backup db={db} onSave={persist} />} /><Route path="*" element={<ComingSoon />} /></Routes>
+    {sidebarOpen && <button className="scrim" aria-label="Close menu" onClick={closeNavigation} />}
+    <main className="main-area" inert={sidebarOpen}>
+      <header className="topbar">
+        <div className="topbar-left">
+          <button ref={menuButton} className="icon-button menu-button" onClick={() => setSidebarOpen(true)} aria-controls="workspace-navigation" aria-expanded={sidebarOpen} aria-label="Open navigation"><Menu size={21} /></button>
+          <button className="icon-button rail-toggle" onClick={() => setCollapsed(!collapsed)} aria-controls="workspace-navigation" aria-expanded={!collapsed} aria-label={collapsed ? 'Expand navigation' : 'Collapse navigation'}>{collapsed ? <PanelLeftOpen size={20} /> : <PanelLeftClose size={20} />}</button>
+          <div className="breadcrumb"><span>Workspace</span><b aria-hidden="true">/</b><strong>{currentPage}</strong></div>
+        </div>
+        <div className="topbar-right">
+          {canSearch && <label className="searchbox"><Search size={16} /><input aria-label={`Search ${currentPage.toLowerCase()}`} value={search} onChange={(event) => setSearch(event.target.value)} placeholder={`Search ${currentPage.toLowerCase()}`} /></label>}
+          <NavLink to="/products" className="icon-button notification" aria-label={`${lowStock.length} low stock alerts`}><Bell size={19} />{lowStock.length > 0 && <i />}</NavLink>
+          <NavLink to="/login" className="top-profile" aria-label="Switch demo profile"><div className="profile-avatar">{initials || <UserRound size={16} />}</div><div><strong>{activeUser?.name ?? 'Demo profile'}</strong><span>{roleLabel}</span></div></NavLink>
+        </div>
+      </header>
+      <Routes><Route path="/" element={<Dashboard db={db} />} /><Route path="/pos" element={<Pos db={db} onSave={persist} />} /><Route path="/products" element={<Products db={db} search={search} onSave={persist} />} /><Route path="/inventory" element={<Inventory db={db} onSave={persist} />} /><Route path="/customers" element={<CustomerManager db={db} search={search} onSave={persist} />} /><Route path="/repairs" element={<Repairs db={db} search={search} onSave={persist} />} /><Route path="/finance" element={<Finance db={db} onSave={persist} />} /><Route path="/reloads" element={<Reloads db={db} onSave={persist} />} /><Route path="/employees" element={<Employees db={db} onSave={persist} />} /><Route path="/reports" element={<Reports db={db} />} /><Route path="/invoices" element={<Invoices db={db} />} /><Route path="/users" element={<UsersPage db={db} onSave={persist} />} /><Route path="/backup" element={<Backup db={db} onSave={persist} />} /><Route path="*" element={<ComingSoon />} /></Routes>
     </main>
   </div>;
-}
-
-function Dashboard({ db, lowStock }: { db: Database; lowStock: number }) {
-  const salesTotal = db.sales.reduce((sum, sale) => sum + sale.total, 0);
-  const repairEarnings = db.repairs.reduce((sum, repair) => sum + repair.amountPaid, 0);
-  const salesToday = db.sales.filter((sale) => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Colombo' }).format(new Date(sale.soldAt)) === todayInColombo());
-  const latestRepairs = [...db.repairs].sort((a, b) => b.receivedAt.localeCompare(a.receivedAt)).slice(0, 3);
-  const weeklySales = Array.from({ length: 7 }, (_, index) => {
-    const date = new Date(Date.now() - (6 - index) * 86_400_000);
-    const dayKey = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Colombo' }).format(date);
-    return { dayKey, label: new Intl.DateTimeFormat('en-LK', { weekday: 'short', timeZone: 'Asia/Colombo' }).format(date), total: db.sales.filter((sale) => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Colombo' }).format(new Date(sale.soldAt)) === dayKey).reduce((sum, sale) => sum + sale.total, 0) };
-  });
-  const weeklyMax = Math.max(...weeklySales.map((day) => day.total), 1);
-  const weeklyTotal = weeklySales.reduce((sum, day) => sum + day.total, 0);
-  const todayLabel = new Intl.DateTimeFormat('en-LK', { weekday: 'long', year: 'numeric', month: 'long', day: '2-digit', timeZone: 'Asia/Colombo' }).format(new Date()).toUpperCase();
-  return <div className="page-content"><div className="page-heading"><div><div className="eyebrow">{todayLabel} <span className="live-dot" /> STORE OPEN</div><h1>Good morning, {db.users.find((user) => user.role === 'admin')?.name.split(' ')[1]} <span className="wave">✦</span></h1><p>Here’s what’s happening with your store today.</p></div><button className="primary-button" onClick={() => window.location.assign('/pos')}><Plus size={17} /> New sale</button></div>
-    <div className="stat-grid"><StatCard label="Total sales" value={currency(salesTotal)} change={`${salesToday.length} recorded today`} icon="sales" positive /><StatCard label="Transactions" value={String(db.sales.length)} change="Recorded sales" icon="orders" /><StatCard label="Repair earnings" value={currency(repairEarnings)} change={`${db.repairs.filter((repair) => repair.amountPaid > 0).length} jobs with payments`} icon="inventory" /><StatCard label="Low stock alerts" value={String(lowStock)} change={lowStock ? 'Items need attention' : 'All stock levels healthy'} icon="alerts" alert={lowStock > 0} /></div>
-    <div className="dashboard-grid"><section className="panel sales-panel"><div className="panel-heading"><div><h2>Sales overview</h2><p>Last 7 days · {currency(weeklyTotal)}</p></div><span className="chart-period"><Activity size={13}/> Daily sales</span></div><div className="chart-empty sales-chart"><div className="chart-gridline one"/><div className="chart-gridline two"/><div className="chart-gridline three"/><div className="sales-bars">{weeklySales.map((day) => <div className="sales-bar-column" key={day.dayKey} title={`${day.label}: ${currency(day.total)}`}><div className="sales-bar-track"><i style={{ height: `${day.total ? Math.max(8, day.total / weeklyMax * 100) : 2}%` }} className={day.dayKey === todayInColombo() ? 'today-bar' : ''}/></div><small>{day.label}</small></div>)}</div>{weeklyTotal === 0 && <span className="chart-no-data">No sales have been recorded this week.</span>}</div></section>
-      <section className="panel stock-panel"><div className="panel-heading"><div><h2>Stock at a glance</h2><p>Products that may need a restock</p></div><NavLink to="/products" className="text-link">View all <span>→</span></NavLink></div><div className="stock-list">{db.products.filter((product) => product.stock <= product.lowStockAt).slice(0, 4).map((product) => <div className="stock-row" key={product.id}><div className="product-thumb"><Package size={18}/></div><div className="stock-product"><strong>{product.name}</strong><span>{product.sku}</span></div><div className={`stock-pill ${product.stock === 0 ? 'out' : ''}`}>{product.stock === 0 ? 'Out of stock' : `${product.stock} left`}</div></div>)}{lowStock === 0 && <div className="stock-empty">Everything is comfortably stocked.</div>}</div><div className="stock-footer"><span><i className="orange-dot"/> {lowStock} products need attention</span><NavLink to="/products">Manage stock</NavLink></div></section></div>
-    <div className="bottom-grid"><section className="panel activity-panel"><div className="panel-heading"><div><h2>Repair activity</h2><p>Latest jobs and their current status</p></div><NavLink className="text-link" to="/repairs">All repairs →</NavLink></div><div className="dashboard-repair-list">{latestRepairs.map((repair) => <NavLink className="dashboard-repair-row" to="/repairs" key={repair.id}><span className="dashboard-repair-icon"><Wrench size={15}/></span><span className="dashboard-repair-copy"><strong>{repair.device}</strong><small>{repair.ticketNumber} · {repair.customerName}</small></span><span className={`repair-status status-${repair.status.toLowerCase().replaceAll(' ', '-')}`}><i/>{repair.status}</span></NavLink>)}{latestRepairs.length === 0 && <div className="empty-activity"><div className="activity-icon"><Clock3 size={20}/></div><div><strong>No repair activity</strong><span>New repair tickets will appear here.</span></div></div>}</div></section><section className="panel quick-panel"><div className="panel-heading"><div><h2>Quick actions</h2><p>Common tasks, right at your fingertips</p></div></div><div className="quick-actions"><NavLink to="/pos"><span className="quick-icon blue"><ShoppingCart size={18}/></span><span><strong>Create a sale</strong><small>Ring up a customer</small></span><b>→</b></NavLink><NavLink to="/products"><span className="quick-icon violet"><Package size={18}/></span><span><strong>Manage inventory</strong><small>Check phones and stock</small></span><b>→</b></NavLink><NavLink to="/repairs"><span className="quick-icon green"><Wrench size={18}/></span><span><strong>New repair job</strong><small>Track a device repair</small></span><b>→</b></NavLink></div></section></div>
-  </div>;
-}
-
-function StatCard({ label, value, change, icon, positive, alert }: { label: string; value: string; change: string; icon: string; positive?: boolean; alert?: boolean }) {
-  return <section className="stat-card"><div className="stat-top"><span>{label}</span><div className={`stat-icon ${icon}`}>
-    {icon === 'sales' ? <CircleDollarSign size={18}/> : icon === 'orders' ? <ShoppingBag size={18}/> : icon === 'inventory' ? <Package size={18}/> : <Bell size={18}/>}
-  </div></div><strong className="stat-value">{value}</strong><div className={`stat-change ${positive ? 'green-text' : alert ? 'orange-text' : ''}`}>{positive ? <ArrowUpRight size={14}/> : alert ? <ArrowDownRight size={14}/> : null}{change}</div></section>;
 }
 
 function Products({ db, search, onSave }: { db: Database; search: string; onSave: (database: Database) => void }) {
@@ -101,7 +148,7 @@ function Products({ db, search, onSave }: { db: Database; search: string; onSave
     const changed = newUnits.flatMap((unit) => { const old = oldUnits.find((item) => item.id === unit.id); return old && old.status !== unit.status ? [{ id: `mov-${Date.now()}-${unit.id}`, productId, unitId: unit.id, quantityChange: (unit.status === 'In stock' ? 1 : 0) - (old.status === 'In stock' ? 1 : 0), type: 'Status changed' as const, occurredAt: now, note: `IMEI ${unit.imei || 'not recorded'}: ${old.status} → ${unit.status}` }] : []; });
     onSave({ ...db, stockUnits: units, stockMovements: [...added, ...removed, ...changed, ...db.stockMovements], products: db.products.map((product) => product.id === productId ? { ...product, stock: inStock } : product) });
   };
-  return <div className="page-content"><div className="page-heading"><div><div className="eyebrow">CATALOGUE <span className="live-dot"/> {db.products.length} PRODUCTS</div><h1>Products</h1><p>Keep your catalogue, individual phone IMEIs and stock levels in one place.</p></div><button className="primary-button" onClick={() => alert('Product creation is planned for the Inventory & Customers milestone.')}><Plus size={17}/> Add product</button></div><section className="panel table-panel"><div className="table-toolbar"><div className="tabs">{categories.map((name) => <button key={name} className={category === name ? 'selected' : ''} onClick={() => setCategory(name)}>{name}</button>)}</div><span className="result-count">{filtered.length} products</span></div><div className="table-wrap"><table><thead><tr><th>PRODUCT</th><th>SKU / BARCODE</th><th>CATEGORY</th><th>PRICE</th><th>IN STOCK</th><th>IMEI TRACKING</th><th>STATUS</th></tr></thead><tbody>{filtered.map((product) => { const isPhone = product.category === 'Mobile Phones'; const units = db.stockUnits.filter((unit) => unit.productId === product.id); return <tr key={product.id}><td><div className="table-product"><div className="product-thumb"><Package size={17}/></div><strong>{product.name}</strong></div></td><td><span className="mono">{product.sku}</span><small className="barcode">{product.barcode}</small></td><td>{product.category}</td><td className="price-cell">{currency(product.unitPrice)}</td><td><strong>{product.stock}</strong><span className="muted"> units</span></td><td>{isPhone ? <button className="imei-link" onClick={() => setUnitProduct(product)}><Smartphone size={13}/>{units.length} devices</button> : <span className="muted">—</span>}</td><td><span className={`status ${product.stock === 0 ? 'status-red' : product.stock <= product.lowStockAt ? 'status-amber' : 'status-green'}`}><i/>{product.stock === 0 ? 'Out of stock' : product.stock <= product.lowStockAt ? 'Low stock' : 'In stock'}</span></td></tr>; })}</tbody></table>{filtered.length === 0 && <div className="table-empty">No products match this search.</div>}</div></section><div className="repair-note"><span className="simulated-badge">IMEI INVENTORY</span><span>Phones are tracked per device. Accessories remain quantity-based.</span></div>{unitProduct && <PhoneUnits db={db} product={unitProduct} onClose={() => setUnitProduct(null)} onSave={persistUnits}/>}</div>;
+  return <div className="page-content"><div className="page-heading"><div><div className="eyebrow">CATALOGUE <span className="live-dot"/> {db.products.length} PRODUCTS</div><h1>Products</h1><p>Keep your catalogue, individual phone IMEIs and stock levels in one place.</p></div><button className="primary-button" onClick={() => alert('Product creation is planned for the Inventory & Customers milestone.')}><Plus size={17}/> Add product</button></div><section className="panel table-panel"><div className="table-toolbar"><div className="tabs">{categories.map((name) => <button key={name} className={category === name ? 'selected' : ''} onClick={() => setCategory(name)}>{name}</button>)}</div><span className="result-count">{filtered.length} products</span></div><div className="table-wrap"><table><thead><tr><th>PRODUCT</th><th>SKU / BARCODE</th><th>CATEGORY</th><th>SELLING PRICE</th><th>PURCHASE COST</th><th>IN STOCK</th><th>IMEI TRACKING</th><th>STATUS</th></tr></thead><tbody>{filtered.map((product) => { const isPhone = product.category === 'Mobile Phones'; const units = db.stockUnits.filter((unit) => unit.productId === product.id); return <tr key={product.id}><td><div className="table-product"><div className="product-thumb" aria-hidden="true">{isPhone ? <Smartphone size={17}/> : <Package size={17}/>}</div><strong>{product.name}</strong></div></td><td><span className="mono">{product.sku}</span><small className="barcode">{product.barcode}</small></td><td>{product.category}</td><td className="price-cell">{currency(product.unitPrice)}</td><td>{currency(product.costPrice)}</td><td><strong>{product.stock}</strong><span className="muted"> units</span></td><td>{isPhone ? <button className="imei-link" onClick={() => setUnitProduct(product)}><Smartphone size={13}/>{units.length} devices</button> : <span className="muted">—</span>}</td><td><span className={`status ${product.stock === 0 ? 'status-red' : product.stock <= product.lowStockAt ? 'status-amber' : 'status-green'}`}><i/>{product.stock === 0 ? 'Out of stock' : product.stock <= product.lowStockAt ? 'Low stock' : 'In stock'}</span></td></tr>; })}</tbody></table>{filtered.length === 0 && <div className="table-empty">No products match this search.</div>}</div></section><div className="repair-note"><span className="simulated-badge">IMEI INVENTORY</span><span>Phones are tracked per device. Accessories remain quantity-based.</span></div>{unitProduct && <PhoneUnits db={db} product={unitProduct} onClose={() => setUnitProduct(null)} onSave={persistUnits}/>}</div>;
 }
 
 function PhoneUnits({ db, product, onClose, onSave }: { db: Database; product: Database['products'][number]; onClose: () => void; onSave: (units: StockUnit[], productId: string) => void }) {
@@ -134,7 +181,7 @@ function PhoneUnits({ db, product, onClose, onSave }: { db: Database; product: D
 }
 
 const repairStatuses: RepairStatus[] = ['Received', 'Diagnosing', 'Waiting for parts', 'In progress', 'Ready for pickup', 'Collected'];
-const todayInColombo = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Colombo' }).format(new Date());
+const todayInColombo = () => dayInColombo(new Date());
 const money = (amount: number) => currency(amount);
 
 function Repairs({ db, search, onSave }: { db: Database; search: string; onSave: (database: Database) => void }) {
