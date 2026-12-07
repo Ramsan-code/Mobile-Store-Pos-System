@@ -3,6 +3,8 @@
 Last updated: 2026-12-07
 
 ## Current status
+English is now the first-run language. Reviewed Localization, Accessibility, PRD, Decisions, Styles, Brand Guidelines and Assets. The built app passed preference and display-scale smoke checks.
+
 Added Tamil, English and bilingual display, separate LocalStorage UI preferences, larger controls, keyboard dialog behavior, and localized receipts. Reviewed PRD, Styles, Brand Guidelines, Assets, Architecture, Security, Database, Business Rules and Roadmap. Added accessibility and localization documentation. Business data and calculation rules remain intact. Client acceptance is pending.
 
 The Gunam Mobile design adds local photography, the original photographed counter mark, a session-only demo entry screen, a themed navigation shell and a richer operating dashboard. Module surfaces share the same theme. The report chart and compact receipt reuse existing operational data. Seed, repository and calculations are unchanged.

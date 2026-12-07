@@ -1,5 +1,10 @@
 # Testing
 
+## Default language · 2026-12-07
+
+- TypeScript and Vite production build passed on Node 20.20.0.
+- Built-app jsdom smoke checks passed on Node 24.19.0 for first-run English, fallback to English for an invalid language, and saved Tamil and bilingual modes. The checks covered HTML language metadata and the 100%, 115% and 130% scale settings. Visual layout was outside this check.
+
 ## Deployment investigation · 2026-12-07
 
 - Remote GitHub `main` and local `main` matched at `e439db2be1d4e158b86de983f800c538c3b340b5`. The public GitHub API returned zero deployment records, commit statuses, check runs and GitHub Actions runs.
