@@ -1,0 +1,35 @@
+# Deployment
+
+The app is a static React/Vite SPA. GitHub's default branch is `main` in [Ramsan-code/Mobile-Store-Pos-System](https://github.com/Ramsan-code/Mobile-Store-Pos-System). The Vercel production branch and domain assignment need to be confirmed in the project dashboard.
+
+## Build from the repository root
+
+Use Node 24.19.0, the version verified against the lockfile with strict engine checking. Node 20.20.0 produced a build but npm warned about unsupported engines in the locked test dependencies, including Vitest and jsdom.
+
+```sh
+git status --short --branch
+git rev-parse HEAD
+git ls-remote --symref origin HEAD refs/heads/main
+node --version
+npm ci --engine-strict
+npm run build
+npm test -- --run --passWithNoTests
+```
+
+`npm run build` runs `tsc -b` and then `vite build`. Vite uses the React and Tailwind plugins and writes `dist/index.html` and hashed bundles to `dist/assets/`. The repository's `vercel.json` specifies `npm run build`, output directory `dist`, and a fallback to `/index.html` for SPA routes. The app requires no custom build or runtime environment variables. Check project-level overrides in Vercel when diagnosing a failed build.
+
+## Verify the release in Vercel
+
+1. In the project dashboard, find the domain the users open and identify the deployment it points to. Compare that deployment's source SHA and target environment with the expected GitHub SHA and Production.
+2. Check the connected GitHub repository under Git settings and the production branch under Production branch tracking. Inspect the deployment list and build logs for the expected SHA. If the SHA is absent, inspect GitHub integration access, the branch match, and any ignored build or automatic-deployment rules. If it is present, inspect the build status, promotion checks and domain assignment.
+3. Confirm that the root directory, build command, output directory and Node runtime match the repository build. Review the production environment variable names and overrides without exposing values.
+4. After the intended revision is assigned to the domain, load the homepage and open `/pos` directly. Use authorized access if the domain redirects to Vercel sign-in. Check that HTML and assets load, then verify Tamil and English, display scaling, fonts and icons. Compare the hashed asset references against the known build when the builds use matching inputs.
+5. If an authenticated browser still looks stale, disable cache in DevTools and reload, then compare the HTML and asset responses. Check saved language and display preferences and inspect existing service-worker registrations for that origin. The current app has no service worker or PWA cache. Avoid clearing site data, which would remove the browser's POS records. Export a JSON backup before moving to a different domain because LocalStorage is scoped to the origin.
+
+Project settings, protection, and production promotion require owner approval before changes. [Vercel Git deployments](https://vercel.com/docs/git) · [Vercel Authentication](https://vercel.com/docs/deployment-protection/methods-to-protect-deployments/vercel-authentication)
+
+## Investigation on 2026-12-07
+
+- GitHub `main`, the local `main` and the local remote-tracking branch matched at `e439db2be1d4e158b86de983f800c538c3b340b5`. The public GitHub API returned zero deployments, zero statuses or checks on that commit, and zero GitHub Actions runs. The Vercel Git integration and production branch are unverified.
+- The [supplied Vercel URL](https://project-hello-93307407.vercel.app/) returned HTTP 302 to Vercel SSO for `/` and `/pos` with `Cache-Control: no-store, max-age=0`. A cache-busting request also returned 302. The existing CLI session was rejected as invalid by Vercel's API. Sign-in is the confirmed access blocker. The deployed SHA, production domain assignment and reason the user saw older content require dashboard evidence.
+- A clean locked Node 24.19.0 build emitted `index-DYsoIqQh.js` and `index-D63__LeY.css`. See [Testing](TESTING.md) for the artifact checks.

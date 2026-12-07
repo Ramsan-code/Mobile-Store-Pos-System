@@ -6,7 +6,7 @@
 - **English** displays English interface copy.
 - **Tamil + English** uses Tamil first and adds English to navigation, page titles, and selected action labels. Compact labels and invoices use Tamil.
 
-The display settings are available on demo entry and through Settings. Tamil and 115% are proposed initial defaults pending client confirmation. Simpler wording and larger text came from client feedback.
+The display settings are available on demo entry and through Settings. English is the default language. Large (115%) is the default display size. Simpler wording and larger text came from client feedback.
 
 ## Architecture and persistence
 

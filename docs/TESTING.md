@@ -1,5 +1,12 @@
 # Testing
 
+## Deployment investigation · 2026-12-07
+
+- Remote GitHub `main` and local `main` matched at `e439db2be1d4e158b86de983f800c538c3b340b5`. The public GitHub API returned zero deployment records, commit statuses, check runs and GitHub Actions runs.
+- A fresh copy from `git archive HEAD` passed `npm ci --offline --engine-strict` and `npm run build` on Node 24.19.0. TypeScript passed and Vite transformed 2,250 modules into `dist`. A separate Node 20.20.0 build emitted identical HTML, JS and CSS hashes, with npm engine warnings for test dependencies.
+- Vitest found no test files. An isolated jsdom smoke check executed the built bundle at `/` and `/pos` in Tamil, English and bilingual modes. It verified localized headings, HTML language, display scale, contrast and reduced-motion settings, and Lucide SVG output. Static checks verified font assets, their CSS references and accessibility rules. Real-browser font rendering and Vercel's SPA rewrite were outside this check.
+- The [supplied Vercel URL](https://project-hello-93307407.vercel.app/) returned HTTP 302 to Vercel SSO on both routes, including on cache-busting requests. The redirects had `Cache-Control: no-store, max-age=0`. The Vercel API rejected the existing CLI session as invalid. Hosted HTML, asset caching and deployment metadata remain unverified.
+
 ## Client usability update · 2026-12-07
 
 - Production TypeScript and Vite build passed with Node 24.19.0. Vitest found no test files.
@@ -19,7 +26,7 @@
 
 ## Earlier results
 - `npm.cmd run build` passed on 2026-12-06. TypeScript compilation succeeded; Vite transformed 2,234 modules and generated the production bundle.
-- The Vercel build configuration was added; local production build passes. No hosted deployment has been created yet.
+- The Vercel build configuration was added on 2026-12-06 and the local production build passed that day.
 - Browser interaction checks were not available because the browser automation host was unavailable.
 - No automated unit or end-to-end tests were run.
 

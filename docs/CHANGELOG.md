@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-07 — Deployment check
+- Verified that local and GitHub `main` match at `e439db2` and that the clean production build includes Tamil and English localization, display settings, bundled fonts and Lucide icons.
+- Documented the Vercel sign-in blocker, Node version compatibility and steps to verify the production domain, revision and Git integration. See [Deployment](DEPLOYMENT.md).
+
 ## 2026-12-07 — Client usability feedback
 - Added Tamil, English and bilingual labels, bundled fonts, and a versioned display preference store.
 - Increased type and touch sizes across modules, improved checkout controls and added shared keyboard dialog behavior.

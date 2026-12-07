@@ -15,7 +15,7 @@ interface Preferences {
 }
 
 const key = 'mobile-store-pos-preferences-v1';
-const defaults: Preferences = { schemaVersion: 1, language: 'ta', displaySize: 'large', highContrast: false, reducedMotion: false };
+const defaults: Preferences = { schemaVersion: 1, language: 'en', displaySize: 'large', highContrast: false, reducedMotion: false };
 const english: Record<string, string> = en;
 const tamil: Record<string, string> = ta;
 const scales: Record<DisplaySize, number> = { normal: 1, large: 1.15, 'extra-large': 1.3 };

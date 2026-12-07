@@ -9,7 +9,7 @@ The Gunam Mobile design adds local photography, the original photographed counte
 
 Implemented the product owner's missing operational requirements as local demo modules: POS sales/billing and invoice printing/history; stock adjustments; customers and repayment; income/expenses and estimated profit; daily/monthly CSV reports; repairs; Dialog/Mobitel/Hutch/Airtel reload recording; employees and salary; demo user profiles; and JSON backup/restore. Schema v3 preserves and migrates existing LocalStorage data. Reload, payment, role switching and same-browser backup are explicitly simulated/local.
 
-Prepared Vercel hosting with `vercel.json` (Vite `dist` output and SPA route fallback). Production build passes. Deployment is not yet published: Vercel CLI is waiting for device sign-in, then the project must be linked and audience checked.
+Prepared Vercel hosting with `vercel.json` (Vite `dist` output and SPA route fallback). Production build passes. The release investigation confirmed that local and GitHub `main` match at `e439db2` and that a clean Node 24.19.0 build contains the accessibility and localization assets. The supplied Vercel URL redirects to sign-in, and the existing CLI session is invalid. The Vercel production branch, live SHA and automatic deployment history require authorized dashboard access. See [Deployment](DEPLOYMENT.md).
 
 ## Verification
 The usability production build and 405-case Chrome layout matrix passed. Verified preference persistence, Tamil credit and English cash checkout, localized print, and core operating flows. Vitest found no test files. See [Testing](TESTING.md) for the validation scope.
@@ -20,6 +20,8 @@ The 2026-12-07 production build and Chrome smoke check passed. The smoke check c
 `npm.cmd run build` passed after the final code changes: TypeScript compilation succeeded and Vite transformed 2,234 modules. Browser interaction tests were not run because the browser automation host was unavailable. No automated test suite was run.
 
 ## Documentation review
+Reviewed the README, Vercel/Vite configuration, Architecture, Accessibility and Localization for the deployment investigation. Added a deployment runbook. The application and persistence architecture were unaffected.
+
 Added Brand Guidelines and Asset Inventory, and updated AGENTS, README, Architecture, Styles, Tasks, Progress, Changelog, Decisions and Testing for the brand work. Reviewed PRD, Roadmap, Business Rules, Database and Security. Their operating rules, schema and security boundaries still apply.
 
 Reviewed and updated PRD, database, business rules, architecture, roadmap, tasks, progress, changelog, testing, styles, decisions, security and README to reflect requirements, implementation boundaries and remaining work.

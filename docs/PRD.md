@@ -7,7 +7,7 @@ Build a simple, responsive management and point-of-sale demo for a Sri Lankan mo
 - **Admin** and **Cashier** are demonstration profiles. Role switching changes the displayed identity only; it does not enforce permissions.
 
 ## Product owner requirements and delivery
-- **Client usability feedback:** use readable type, clear labels, larger targets and familiar Tamil. Provide Tamil, English and bilingual modes plus display, contrast and motion preferences. Tamil and Large are proposed defaults pending client review.
+- **Client usability feedback:** use readable type, clear labels, larger targets and familiar Tamil. Provide Tamil, English and bilingual modes plus display, contrast and motion preferences. English and Large (115%) are the initial defaults.
 - **Mobile sales and billing:** implemented demo checkout with product search/barcode entry, cart, discount, IMEI selection, cash/card/credit settlement and printable invoices.
 - **Stock management:** per-device phone IMEI, serial, color, condition, cost and status; accessory quantity adjustments and movement history. Product-model CRUD and suppliers remain incomplete.
 - **Customer management:** customer records, purchase history, credit balances and repayment recording.

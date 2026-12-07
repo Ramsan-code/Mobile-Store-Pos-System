@@ -1,7 +1,7 @@
 # Decisions
 
 ## 2026-12-07 — Language and display
-- The client reported small text and icons and difficult English wording. Larger rem-based controls and Tamil localization respond to that feedback. Tamil and 115% are proposed defaults pending confirmation.
+- The client reported small text and icons and difficult English wording. Larger rem-based controls and Tamil localization respond to that feedback. English is the default language and Large (115%) is the default display size.
 - UI preferences are independent of the business repository. Printed bills use the primary language. CSV headers remain stable.
 
 ## 2026-12-07 — Gunam Mobile presentation

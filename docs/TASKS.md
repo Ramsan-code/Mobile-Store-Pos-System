@@ -16,12 +16,14 @@
 - [x] Pass `npm.cmd run build` after the module changes.
 - [x] Add Vercel build/output settings and SPA route fallback; production build succeeds.
 
+- [x] Verify GitHub branch synchronization and run a clean Node 24 production build with localization, fonts, icon and accessibility artifact checks.
+
 ## Remaining
 - [ ] Add product-model CRUD, supplier management and receiving workflow.
 - [ ] Add POS returns/refunds, split-tender checkout and a detailed per-invoice credit repayment ledger.
 - [ ] Normalize repair payment records and connect parts usage to inventory.
 - [ ] Add actual authenticated users and server-enforced permissions before production use.
 - [ ] Design and authorize backend/cloud backup and telecom/payment integrations if required.
-- [ ] Link this workspace to the user's Vercel project, confirm deployment audience, and publish after authentication.
+- [ ] With authorized Vercel access, confirm the production domain, active SHA, production branch and Git integration. Check the latest deployment or build log, then smoke-test the hosted homepage and direct POS route.
 - [ ] Run browser interaction checks for critical workflows when browser automation is available.
 - [ ] Add automated tests for repository migrations, checkout, finance and report calculations.

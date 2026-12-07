@@ -16,7 +16,7 @@ The pre-change styles included 8–12 px labels and table text, compact quantity
 - Target WCAG 2.2 AA where applicable. Use visible focus, named controls, error alerts, and text alongside status colors. Aim for 4.5:1 for regular text, 3:1 for large text, and 3:1 for essential control boundaries and indicators.
 - Shared dialogs focus the dialog, cycle Tab, close with Escape, and restore focus when the original trigger remains available. Wide data tables scroll within their panels.
 
-Tamil and Large (115%) are proposed initial defaults. Users can choose English or bilingual, 100%, 115%, or 130%, high contrast, and reduced motion. Display scaling uses rem tokens and respects browser text resizing. Reduced motion also honors operating system preferences. Printed bills retain paper-appropriate sizes.
+English and Large (115%) are the initial defaults. Users can choose Tamil or bilingual, 100%, 115%, or 130%, high contrast, and reduced motion. Display scaling uses rem tokens and respects browser text resizing. Reduced motion also honors operating system preferences. Printed bills retain paper-appropriate sizes.
 
 ## Client acceptance session
 
