@@ -38,3 +38,18 @@ The configured cloud name contained whitespace. The current key and secret passe
 ### Rotated credentials retest
 
 The rotated key authenticates successfully. Cloudinary still denies the asset **create** action for signed uploads with HTTP 403. Review the development key’s Create permission on the intended folders, including the isolated diagnostic folder, or use a key with the appropriate development scope. Keep signed uploads and hosted API protection in place. [Cloudinary permission policies](https://cloudinary.com/documentation/permissions_custom_policies)
+
+## Upload permission audit
+
+The configured development key returned HTTP 200 from the asset-listing and product-configuration APIs. The environment reports **dynamic folders**. The POS sends a signed `asset_folder` and an explicit matching `public_id` path with a content hash and `overwrite=false`. It sends neither the legacy `folder` parameter nor a named `upload_preset`. The preset listing was readable and showed one entry. This does not establish the environment's default preset behavior. The prior minimal signed probe also failed, and the provider explicitly named the missing asset `create` action.
+
+The configured key could list root folders, but the requested POS root and branding folder returned 404. This does not establish whether the folders are absent or hidden from the key. No effective folder assignments or live Update/Delete authority could be verified with these reads.
+
+1. In Cloudinary Console, select the same product environment and open **Settings → API Keys**. Locate the development key and verify its role. In the Media Library, check whether the intended folders exist using an administrator account.
+2. Have an administrator grant the API key **Contributor** on the intended POS image folders for asset read and create. Apply API-key folder roles through the Cloudinary Admin API's `folder_operations` endpoint. The Console can assign folder roles to people and groups. An administrator should create missing folders before assigning permissions.
+3. For the isolated `kunam-mobiles/integration-tests` folder, grant the diagnostic key permission to create, read, and delete its disposable assets. **Manager** scoped to that folder is the system folder role covering cleanup. The POS replaces an image by uploading a new immutable ID and updating its MongoDB reference, so routine replacement does not require Cloudinary Update or Delete on client folders. If an in-place asset-edit operation is separately needed, Cloudinary’s **Editor** role includes Update.
+4. After the permission assignment, run `npm run test:cloud`, `npm run test:integration`, and `npm run build`. Require live upload, retrieval, replacement, MongoDB reference readback, and cleanup before reporting success.
+
+Application folder paths are `kunam-mobiles/branding/logos`, `kunam-mobiles/branding/backgrounds`, `kunam-mobiles/products`, and `kunam-mobiles/invoices`.
+
+[Cloudinary folder roles](https://cloudinary.com/documentation/permissions_system_roles_policies#folder_roles) · [Admin API folder operations](https://cloudinary.com/documentation/admin_api#folder_operations) · [Dynamic folder integration rules](https://cloudinary.com/documentation/folder_modes_in_integrations)

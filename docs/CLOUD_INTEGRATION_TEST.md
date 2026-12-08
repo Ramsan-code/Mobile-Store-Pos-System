@@ -74,3 +74,13 @@ Next, review the development key's Upload API permissions and applicable product
 | Isolated Chrome regressions | PASS | The demo and protected Atlas workspace passed checkout and receipt regressions. Chrome also verified offline handling, authorization, mocked image retry and recovery after a record-save failure, image-inclusive backup and restore, browser restart, and mobile layout. |
 
 Cloudinary authentication and asset creation are separate permissions. An authorized Cloudinary administrator must grant the development key Create access to the intended folders, or provide a development key scoped to those folders with Create access. The test also needs read and cleanup authority for its isolated prefix. No environment files or business records were edited during the retest. [Cloudinary permissions documentation](https://cloudinary.com/documentation/permissions_custom_policies)
+
+## Folder authorization follow-up
+
+- **PASS** — The configured key authenticated to Cloudinary, and the configuration endpoint confirmed dynamic folder mode.
+- **PASS** — The signed request uses `asset_folder` and an explicit `public_id` with overwrites disabled. It supplies no legacy `folder` or named preset. The preset endpoint returned 200 and listed one entry. Default preset behavior was not verified.
+- **FAIL** — The last live upload explicitly reported missing asset `create` permission with HTTP 403. Read-only authentication does not prove asset-level Create or Read in a particular folder.
+- **BLOCKED** — The configured key's root folder listing returned 200, but the POS root and branding folder queries returned 404. Per-folder role assignment and effective asset Read, Update and Delete remain unverified. See the [administrator procedure](CLOUDINARY.md#upload-permission-audit).
+- **PASS** — The active Vercel homepage and `/pos` returned 200. Both cloud API POSTs returned 403 with the disabled response.
+- **BLOCKED** — The available Vercel account session returned 403. Hosted environment values and deployment metadata were not independently confirmed in this follow-up.
+- **NOT TESTED** — No permission change was reported during this follow-up. The requested post-change write tests and build were not run. IndexedDB and existing records were untouched.

@@ -21,3 +21,5 @@ The audit found no occurrences of the five currently configured credential value
 The final audit found no matches for five effective credential values in nine reachable Git commits or the built frontend files. The active production URL returned HTTP 403 for both cloud API POSTs. Cloudinary signed upload restrictions remained in force. The POS forwards only a sanitized failure code.
 
 The rotated-credential scan found no matching values in nine reachable local commits or the built frontend. The retest used signed uploads only and kept the hosted cloud handlers disabled. Cloudinary continued to enforce its asset creation permission.
+
+The configured Cloudinary key can authenticate but its asset Create action was denied. Folder visibility does not prove authorization. Use folder-scoped Create and Read grants and scope diagnostic deletion to the isolated test folder.

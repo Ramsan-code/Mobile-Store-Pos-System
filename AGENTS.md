@@ -28,3 +28,5 @@ For customization workflows and storage boundaries, see [Admin Panel](docs/ADMIN
 Cloudinary is approved for protected development image uploads alongside IndexedDB. Keep hosted cloud writes disabled until server-side administrator authorization is available. MongoDB Atlas is approved for protected development and a read-only connection check. Keep hosted access closed pending trusted authorization. Production import requires separate approval. Other external services remain outside this phase.
 
 Use [System Health](docs/SYSTEM_HEALTH.md) for read-only cloud verification. Run write tests only in isolated namespaces, and document measured results.
+
+For Cloudinary role changes, use an administrator-approved, folder-scoped assignment and the [upload permission audit](docs/CLOUDINARY.md#upload-permission-audit).

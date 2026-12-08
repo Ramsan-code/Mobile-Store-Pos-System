@@ -2,9 +2,10 @@ import { randomUUID } from 'node:crypto';
 import { loadEnv } from 'vite';
 import { connectAtlas, atlasConfig } from '../server/atlas/connection.mjs';
 import { cloudinaryAccountStatus, signedCloudinaryForm } from '../server/cloudinary.mjs';
+import { readProtected } from './cloudinary-folders.mjs';
 import { readFileSync } from 'node:fs';
 
-const env = { ...loadEnv('development',process.cwd(),['MONGODB_','CLOUDINARY_']), ...process.env };
+let env = { ...loadEnv('development',process.cwd(),['MONGODB_','CLOUDINARY_']), ...process.env };
 const mode = process.argv[2] ?? 'health';
 const localPort = process.argv.find((arg) => arg.startsWith('--local-port='))?.slice(13);
 const safeFailures = new Set([
@@ -24,6 +25,17 @@ let rows;
 let first;
 let second;
 const cloud = env.CLOUDINARY_CLOUD_NAME;
+let diagnosticBlock;
+const diagnosticFile = process.argv.find((arg) => arg.startsWith('--diagnostic-env='))?.slice('--diagnostic-env='.length);
+if (['cloudinary','integration'].includes(mode)) {
+  try {
+    if (!diagnosticFile) throw new Error();
+    const test = readProtected(diagnosticFile);
+    if (test.CLOUDINARY_DIAGNOSTIC_CLOUD_NAME !== cloud || !test.CLOUDINARY_DIAGNOSTIC_API_KEY ||
+        !test.CLOUDINARY_DIAGNOSTIC_API_SECRET || test.CLOUDINARY_DIAGNOSTIC_API_KEY === env.CLOUDINARY_API_KEY) throw new Error();
+    env = { ...env, CLOUDINARY_API_KEY:test.CLOUDINARY_DIAGNOSTIC_API_KEY, CLOUDINARY_API_SECRET:test.CLOUDINARY_DIAGNOSTIC_API_SECRET };
+  } catch { diagnosticBlock = 'A separate diagnostic key for the same cloud is required in a protected file.'; }
+}
 const missingCloudKeys = ['CLOUDINARY_CLOUD_NAME','CLOUDINARY_API_KEY','CLOUDINARY_API_SECRET']
   .filter((key) => !env[key]?.trim());
 const cloudNameValid = /^[A-Za-z0-9_-]+$/.test(cloud ?? '');
@@ -158,14 +170,14 @@ try {
   if (!edits) {
     for (const test of ['MongoDB CRUD','Cloudinary signed upload','Cloudinary image retrieval','Combined lifecycle']) record(test,'NOT TESTED','Read-only health check');
   } else {
-    if(images && cloudConnected) {
+    if(images && cloudConnected && !diagnosticBlock) {
       await step('Cloudinary signed upload',async()=>{first=await upload(prefix+'-a',pngs[0]);return 'Isolated PNG and HTTPS reference received';});
       if(first) await step('Cloudinary image retrieval',()=>retrieve(first));
       else blocked('Cloudinary image retrieval','Initial upload failed');
       if(first) await step('Cloudinary replacement upload',async()=>{second=await upload(prefix+'-b',pngs[1]);return await retrieve(second);});
       else blocked('Cloudinary replacement upload','Initial upload failed');
     } else if(images) {
-      blocked('Cloudinary signed upload','Authenticated API check failed');
+      blocked('Cloudinary signed upload', diagnosticBlock ?? 'Authenticated API check failed');
       blocked('Cloudinary image retrieval','No temporary image created');
       blocked('Cloudinary replacement upload','No temporary image created');
     }

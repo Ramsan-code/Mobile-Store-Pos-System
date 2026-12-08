@@ -60,3 +60,7 @@ Corrected the malformed cloud slug in the ignored local environment. Verified li
 ## 2026-12-08 — Rotated credentials retest
 
 Cloudinary Admin API authentication now passes with the rotated credentials. The signed upload is denied by the provider’s asset Create permission. Verified temporary-ID absence, independent Atlas CRUD, browser regressions and the production build. Reviewed the security, diagnostic, Atlas and Cloudinary documentation.
+
+## Cloudinary folder authorization follow-up
+
+Reviewed Cloudinary configuration, signed parameters, Vercel routing, media storage, and security documentation. The read-only probe confirmed dynamic folder mode and authentication. The intended folders were not visible to the configured key. Scoped administrator assignment and the subsequent end-to-end retest remain pending.

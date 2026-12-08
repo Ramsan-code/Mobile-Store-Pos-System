@@ -65,3 +65,7 @@ Restored Cloudinary placeholders, added configuration-specific diagnostic messag
 ## 2026-12-08 — Rotated credentials retest
 
 The integration CLI now identifies Cloudinary’s missing asset Create permission without exposing the raw response. Live authentication, isolated Atlas CRUD and cleanup, and local regressions were reverified.
+
+## Cloudinary folder authorization follow-up
+
+Documented verified dynamic folder mode, folder visibility, and the scoped role assignment needed to resolve the provider Create denial.

@@ -15,3 +15,5 @@ The protected development adapter can sync saved media to Cloudinary. It records
 Atlas stores media metadata and Cloudinary delivery references. IndexedDB remains the local image cache. A local-only blob can be viewed on its original device until approved cloud sync completes. Migration requires shared Cloudinary references for images in use.
 
 A browser-side receipt preserves validated Cloudinary delivery metadata between a successful provider upload and a confirmed record save. Retrying reuses the receipt. Existing photos remain referenced until a confirmed update.
+
+Provider denial leaves IndexedDB images available. Replacements use a new Cloudinary asset and update the saved reference. Cloudinary deletion rights should be limited to the test namespace for diagnostic cleanup.

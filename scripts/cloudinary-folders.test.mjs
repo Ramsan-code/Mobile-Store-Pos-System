@@ -1,0 +1,59 @@
+import { expect, it } from 'vitest';
+import { auditFolders } from './cloudinary-folders.mjs';
+
+const application = {key:'test-app-key',secret:'test-app-secret'};
+const administrator = {cloud:'example',key:'test-admin-key',secret:'test-admin-secret'};
+const diagnostic = {cloud:'example',key:'test-probe-key',secret:'test-probe-secret'};
+
+function fixture() {
+  const folders = new Map();
+  const grants = new Map();
+  const posts = [];
+  const send = async (url, {method,body}) => {
+    const path = decodeURIComponent(new URL(url).pathname.replace('/v1_1/example',''));
+    if (path === '/config') return Response.json({settings:{folder_mode:'dynamic'}});
+    if (path.startsWith('/resources/')) return Response.json({resources:[]});
+    if (method === 'POST') posts.push({path, data:body && JSON.parse(body)});
+    if (path.startsWith('/folders')) {
+      const name = path.slice('/folders/'.length);
+      if (method === 'POST') {
+        folders.set(name,{path:name,external_id:'id-' + folders.size});
+        return Response.json({success:true});
+      }
+      return Response.json({folders:[...folders.values()].filter((item) =>
+        item.path.split('/').slice(0,-1).join('/') === name)});
+    }
+    if (method === 'POST') {
+      const {principal,roles} = JSON.parse(body);
+      grants.set(path,[...(grants.get(path) ?? []),{...principal,roles:roles.map((id)=>({id,inherited:false}))}]);
+      return Response.json({success:true});
+    }
+    return Response.json({shared_with:grants.get(path) ?? []});
+  };
+  return {posts,send};
+}
+
+it('defaults to a read-only audit and needs distinct administrator credentials to apply', async () => {
+  const f = fixture();
+  const messages = [];
+  await auditFolders({cloud:'example',application,send:f.send,log:(line)=>messages.push(line)});
+  expect(f.posts).toHaveLength(0);
+  expect(messages.some((line)=>line.includes('absence unconfirmed'))).toBe(true);
+  await expect(auditFolders({cloud:'example',application,apply:true,send:f.send})).rejects.toThrow('separate administrator');
+  await expect(auditFolders({cloud:'example',application,administrator:{...administrator,key:application.key},apply:true,send:f.send})).rejects.toThrow('distinct administrator');
+});
+
+it('creates parent folders first, scopes the diagnostic role, and verifies grants without duplicate writes', async () => {
+  const f = fixture();
+  const inputs = {cloud:'example',application,administrator,diagnostic,apply:true,send:f.send,log:()=>{}};
+  await auditFolders(inputs);
+  expect(f.posts[0].path).toBe('/folders/kunam-mobiles');
+  const grants = f.posts.filter(({data})=>data);
+  expect(grants.filter(({data})=>data.principal.id === application.key)).toHaveLength(4);
+  expect(grants.filter(({data})=>data.roles.includes('cld::role::folder::manager'))).toEqual([
+    {path:'/folder_operations/invite/id-6',data:{principal:{id:diagnostic.key,type:'apiKey'},operation:'add',roles:['cld::role::folder::manager']}},
+  ]);
+  const count = f.posts.length;
+  await auditFolders(inputs);
+  expect(f.posts).toHaveLength(count);
+});

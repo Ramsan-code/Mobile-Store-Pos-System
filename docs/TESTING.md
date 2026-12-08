@@ -80,3 +80,7 @@ The production build, 18 automated tests and isolated Chrome POS and mocked imag
 ## Rotated credentials retest · 2026-12-08
 
 Live Cloudinary authentication, independent Atlas CRUD, temporary-ID cleanup, the production build, 18 automated tests, and isolated Chrome regressions passed. Cloudinary rejected signed asset creation with HTTP 403 and explicitly identified missing Create permission. The live combined lifecycle remains blocked. See the [measured report](CLOUD_INTEGRATION_TEST.md#rotated-credentials-retest-on-2026-12-08).
+
+## Cloudinary folder authorization follow-up
+
+Read-only Cloudinary API checks confirmed authentication, dynamic folders, and preset-list access. POS root and branding folder queries returned 404. Public Vercel routes returned 200 and both cloud API POSTs returned disabled 403 responses. The post-permission write tests and build are pending administrator confirmation. See [audit results](CLOUD_INTEGRATION_TEST.md#folder-authorization-follow-up).

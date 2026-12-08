@@ -63,3 +63,6 @@
 
 - [x] Retest rotated Cloudinary credentials, reconfirm independent Atlas CRUD, and verify temporary cleanup.
 - [ ] Grant the development Cloudinary key scoped Create access and rerun the combined live lifecycle.
+
+- [x] Verify Cloudinary folder mode, inspect signed parameters and confirm public Vercel protection again.
+- [ ] Have the Cloudinary administrator check folder existence and assign scoped API-key roles, then run the live lifecycle and build.
