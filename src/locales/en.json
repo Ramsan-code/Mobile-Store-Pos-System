@@ -132,6 +132,7 @@
   "close navigation": "Close navigation",
   "cloud image sync": "Cloud image sync",
   "cloud uploads are disabled on this deployment.": "Cloud uploads are disabled on this deployment.",
+  "cloudinary denied signed uploads for this configuration.": "Cloudinary denied signed uploads for this configuration.",
   "cloudinary rejected the configured credentials.": "Cloudinary rejected the configured credentials.",
   "collapse navigation": "Collapse navigation",
   "collected": "Collected",

@@ -79,3 +79,10 @@ describe('Cloudinary server boundary', () => {
     expect((await request(handler)).status).toBe(502);
   });
 });
+
+it('reports signed upload permission failures without forwarding the provider response', async () => {
+  const handler = cloudinaryHandler(env, { local: true, fetchUpload: async () =>
+    new Response(JSON.stringify({ error: { message: 'private provider details' } }), { status: 403 }) });
+  const result = await request(handler);
+  expect(result).toMatchObject({ status: 502, data: { error: 'provider_permission' } });
+});

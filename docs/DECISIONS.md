@@ -36,3 +36,7 @@ Use an opt-in MongoDB development workspace with a consistent revision fence, ex
 ## 2026-12-08 — Developer-only integration diagnostics
 
 Expose diagnostics through a local CLI. Keep routine checks read-only and require explicit test commands for temporary writes and deletes. Preserve image upload receipts between provider success and confirmed record persistence.
+
+## 2026-12-08 — Cloudinary upload restriction
+
+Keep signed uploads and protected server routes as the only cloud write path. An authenticated Admin API request does not authorize an upload. Report the upstream denial and retain local images while the environment owner checks upload permissions.

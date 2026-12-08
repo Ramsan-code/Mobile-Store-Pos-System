@@ -107,7 +107,10 @@ export function cloudinaryHandler(env, { local = false, fetchUpload = fetch } = 
       const result = await fetchUpload(`https://api.cloudinary.com/v1_1/${cloud}/image/upload`, {
         method: 'POST', body: form, signal: AbortSignal.timeout(25_000),
       });
-      if (!result.ok) return reply(res, 502, { error: 'provider' });
+      if (!result.ok) {
+        await result.body?.cancel();
+        return reply(res, 502, { error: result.status === 403 ? 'provider_permission' : 'provider' });
+      }
       const asset = await result.json();
       const url = new URL(asset.secure_url);
       if (asset.public_id !== publicId || url.origin !== 'https://res.cloudinary.com' ||

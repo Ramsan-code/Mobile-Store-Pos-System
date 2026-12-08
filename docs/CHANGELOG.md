@@ -57,3 +57,11 @@ Added pooled Atlas access, a protected workspace, Decimal128 persistence, checko
 ## 2026-12-08 — Cloud integration diagnostics
 
 Added developer read-only diagnostics and isolated provider test commands. Cloudinary login checks provider credentials, and failed record links can reuse the existing uploaded asset.
+
+## 2026-12-08 — Final cloud verification
+
+Restored Cloudinary placeholders, added configuration-specific diagnostic messaging, and surfaced signed-upload permission denial in the cloud sync panel. Verified the active Vercel deployment and live Atlas and Cloudinary authentication.
+
+## 2026-12-08 — Rotated credentials retest
+
+The integration CLI now identifies Cloudinary’s missing asset Create permission without exposing the raw response. Live authentication, isolated Atlas CRUD and cleanup, and local regressions were reverified.

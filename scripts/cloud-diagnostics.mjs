@@ -24,7 +24,10 @@ let rows;
 let first;
 let second;
 const cloud = env.CLOUDINARY_CLOUD_NAME;
-const cloudReady = /^[A-Za-z0-9_-]+$/.test(cloud ?? '') && !!env.CLOUDINARY_API_KEY && !!env.CLOUDINARY_API_SECRET;
+const missingCloudKeys = ['CLOUDINARY_CLOUD_NAME','CLOUDINARY_API_KEY','CLOUDINARY_API_SECRET']
+  .filter((key) => !env[key]?.trim());
+const cloudNameValid = /^[A-Za-z0-9_-]+$/.test(cloud ?? '');
+const cloudReady = missingCloudKeys.length === 0 && cloudNameValid;
 const root = `https://api.cloudinary.com/v1_1/${cloud}`;
 const auth = () => 'Basic ' + Buffer.from(env.CLOUDINARY_API_KEY + ':' + env.CLOUDINARY_API_SECRET).toString('base64');
 const edits = ['mongodb','cloudinary','integration'].includes(mode);
@@ -42,7 +45,7 @@ async function step(test, run) {
   } catch (error) {
     const status = error.status;
     const code = error.code;
-    const safe = typeof status === 'number' ? 'HTTP ' + status :
+    const safe = typeof status === 'number' ? 'HTTP ' + status + (error.providerHint ? ' · ' + error.providerHint : '') :
       code === 18 || code === 8000 ? 'Database authentication rejected' :
       code === 13 ? 'Database permission rejected' :
       code === 'configuration' ? 'Missing or invalid database configuration' :
@@ -68,7 +71,25 @@ async function upload(publicId,bytes) {
   const form = signedCloudinaryForm(env,{public_id:publicId,asset_folder:folder,overwrite:'false',allowed_formats:'png',timestamp:timestamp()},
     {blob:new Blob([bytes],{type:'image/png'}),name:'audit.png'});
   const response=await request(root+'/image/upload',{method:'POST',body:form});
-  responseOk(response);
+  if (!response.ok) {
+    const body = await response.json().catch(() => null);
+    const detail = typeof body?.error?.message === 'string' ? body.error.message : '';
+    const hints = [
+      [/missing permissions?[^\r\n]*\bactions?\s*=\s*\[[^\]]*["']create["']/i,
+        'Cloudinary key lacks the asset create permission'],
+      [/untrusted/i,'Cloudinary marked the product environment untrusted'],
+      [/disabled|suspended|blocked/i,'Cloudinary reports the product environment or operation is disabled'],
+      [/unsigned|signed upload|upload preset/i,'Cloudinary reports an upload preset or signed-upload restriction'],
+      [/permission|not allow|forbidden|access denied|unauthori[sz]ed/i,'Cloudinary reports an upload permission restriction'],
+      [/signature|timestamp/i,'Cloudinary reports a signing or timestamp error'],
+      [/quota|limit|credits/i,'Cloudinary reports a quota or limit'],
+      [/asset.folder|dynamic folders/i,'Cloudinary reports a folder policy conflict'],
+      [/invalid image|file format|decode/i,'Cloudinary reports invalid image content'],
+    ];
+    const providerHint = hints.find(([pattern])=>pattern.test(detail))?.[1] ??
+      (body?.error ? 'Provider returned an unclassified upload error' : 'Upload response did not contain a Cloudinary JSON error');
+    throw Object.assign(new Error('provider'),{status:response.status,providerHint});
+  }
   const asset=await response.json();
   const url=new URL(asset.secure_url);
   assert(asset.public_id===publicId && url.origin==='https://res.cloudinary.com' &&
@@ -106,7 +127,9 @@ try {
       if (status !== 200) throw Object.assign(new Error('provider'),{status});
       return 'Authenticated resource endpoint reachable';
     });
-    else blocked('Cloudinary authenticated API','Missing or invalid Cloudinary configuration');
+    else blocked('Cloudinary authenticated API',missingCloudKeys.length
+      ? 'Missing configuration: '+missingCloudKeys.join(', ')
+      : 'CLOUDINARY_CLOUD_NAME must be the product environment slug without spaces.');
   }
   if (localPort !== undefined) {
     if (!/^\d{1,5}$/.test(localPort) || Number(localPort) < 1 || Number(localPort) > 65535) {

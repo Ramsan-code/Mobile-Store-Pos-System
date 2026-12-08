@@ -53,3 +53,13 @@
 - [x] Verify Cloudinary account authentication and fix its local authorization check.
 - [ ] Replace rejected Cloudinary credentials and rerun the live combined test.
 - [ ] Confirm the active Vercel deployment and verify hosted routing.
+
+## Final cloud verification
+
+- [x] Correct the Cloudinary project slug and verify API authentication.
+- [x] Reconfirm Atlas CRUD, identify the active Vercel project and verify protected routes.
+- [ ] Review Cloudinary Upload API permissions or product-environment policy and repeat the live combined lifecycle.
+- [ ] Verify Vercel environment names and target scopes with authorized project access.
+
+- [x] Retest rotated Cloudinary credentials, reconfirm independent Atlas CRUD, and verify temporary cleanup.
+- [ ] Grant the development Cloudinary key scoped Create access and rerun the combined live lifecycle.

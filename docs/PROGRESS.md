@@ -52,3 +52,11 @@ The isolated replica-set and Chrome tests passed, including concurrent checkout,
 ## 2026-12-08 — Cloud integration audit
 
 Atlas live CRUD and cleanup passed. Cloudinary provider authentication returned 401. The patched route now rejects local sync when provider credentials fail. Added retained upload receipts and documented measured checks. The previously supplied Vercel URL returned 404. Reviewed environment, deployment, security, architecture, database, media and offline docs.
+
+## 2026-12-08 — Final cloud verification
+
+Corrected the malformed cloud slug in the ignored local environment. Verified live Atlas operations, Cloudinary authentication, the active Vercel project, the latest committed build and closed cloud API routes. Signed uploads still return HTTP 403. Reviewed setup, security and diagnostic documentation. Owner verification of provider upload permissions and Vercel environment settings remains pending.
+
+## 2026-12-08 — Rotated credentials retest
+
+Cloudinary Admin API authentication now passes with the rotated credentials. The signed upload is denied by the provider’s asset Create permission. Verified temporary-ID absence, independent Atlas CRUD, browser regressions and the production build. Reviewed the security, diagnostic, Atlas and Cloudinary documentation.

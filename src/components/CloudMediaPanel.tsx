@@ -54,13 +54,17 @@ export default function CloudMediaPanel({ db, onSave }: { db: Database; onSave: 
         }
         if (await saveRecord(uploaded)) forgetCloudUpload(next.id);
         else setMessage('An uploaded image is waiting for its record to be linked.');
-      } catch {
+      } catch (error) {
         if (uploaded) {
           setEnabled(false);
           setMessage('Image uploaded, but its record was not saved. Reload records and reconnect to retry.');
         } else {
-          try { await saveRecord({ ...next, syncStatus: navigator.onLine ? 'failed' : 'pending' }); }
-          catch {
+          try {
+            await saveRecord({ ...next, syncStatus: navigator.onLine ? 'failed' : 'pending' });
+            if (error instanceof Error && error.message === 'Cloudinary denied signed uploads for this configuration.') {
+              setMessage(error.message);
+            }
+          } catch {
             setEnabled(false);
             setMessage('Could not save cloud sync status. Reload before retrying.');
           }

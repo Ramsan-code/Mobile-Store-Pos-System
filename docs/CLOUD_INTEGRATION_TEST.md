@@ -36,3 +36,41 @@ Audit date: 2026-12-08, Asia/Colombo. Live cloud timings are individual measurem
 In the protected Atlas workspace, shop and invoice settings, catalogue, media metadata, inventory, customers, sales, credits and payments, finance, repairs, simulated reload records, and employees and salaries use the MongoDB snapshot. Browser demo records use LocalStorage. Per-device language, font and icon preferences use separate browser storage. Image bytes stay in IndexedDB and approved copies can sync to Cloudinary. Atlas checkout is paused offline. Returns and hosted staff permissions remain unimplemented.
 
 Replace the rejected Cloudinary credentials in the ignored server environment and rerun the read-only health check and combined test. Follow [Deployment](DEPLOYMENT.md) to identify the active Vercel URL and SHA. Keep hosted cloud writes disabled until trusted server authentication and staging verification are complete.
+
+## Final verification on 2026-12-08
+
+The initial run was blocked before contacting Cloudinary. The configured cloud name had internal whitespace. No development env override or process-level override supplied another Cloudinary value. The current key and secret returned HTTP 200 against the previously configured product environment, so only the cloud name was corrected in the ignored `.env`. Atlas credentials were untouched.
+
+| Check | Status | Result |
+| --- | --- | --- |
+| Atlas live CRUD | PASS | Initial connection 1,340 ms, pooled ping 68 ms. Create 83 ms, read 78 ms, update and readback 150 ms, cleanup and verified absence 144 ms. |
+| Cloudinary authentication | PASS | Read-only authenticated request succeeded in 3,019 ms. The combined test authenticated independently in 1,778 ms. |
+| Cloudinary signed upload | FAIL | Provider returned HTTP 403 in 1,604 ms. A minimal signed request also returned 403, ruling out the extra diagnostic upload parameters as the sole cause. The exact console permission or policy still needs owner verification. |
+| Live retrieval, rendering, replacement and combined data flow | BLOCKED | The provider rejected image creation before an image could be linked. The integration command exited nonzero. No production records were updated. |
+| Cleanup | PASS | Cloudinary Admin API confirmed the attempted test IDs were absent. The independent Atlas CRUD test confirmed its temporary record was absent. |
+| Production Vercel routing | PASS | The [active site](https://mobilestorepossystem.vercel.app/) and `/pos` returned HTTP 200. Unauthenticated POSTs to both cloud APIs returned HTTP 403 with the disabled response. |
+| Previous Vercel address | FAIL | All tested paths returned Vercel's `DEPLOYMENT_NOT_FOUND`. The previous hostname no longer resolves to a deployment. |
+| Deployed source | PASS | GitHub and local `main` matched at `1c6642cdff7dfebe49ff225aefe3221725ea54df`. That commit had a successful Vercel deployment status for `mobile_store_pos_system` and its HTML, JS and CSS matched the production URL byte-for-byte before this follow-up's local edits. |
+| Vercel environment values and server-to-provider access | BLOCKED | Vercel account API returned HTTP 403 for the available session. Environment variable names and scopes, and provider connections from Vercel, could not be verified. Cloud access remains disabled in the deployed application. |
+| Security scan | PASS | No matches for five effective credential values across nine reachable commits or the built JS/CSS. No credential environment files were tracked. Hosted credential variable names were absent in the sampled assets. |
+| Build, automated tests and local Chrome regression | PASS | Production build succeeded. Eighteen tests passed. Chrome verified the POS demo regression and, with a mocked Cloudinary provider, the denied-upload message and recovery after an injected image metadata save failure. Live CDN restart behavior remains blocked by the upload restriction. |
+
+The application now exposes a sanitized signed-upload permission message. The CLI identifies a malformed cloud slug or missing key by variable name and categorizes upload failures without printing the provider response. The Cloudinary entries are restored in `.env.example`. These follow-up changes remain local.
+
+Next, review the development key's Upload API permissions and applicable product-environment upload rules in Cloudinary. Then rerun `npm run test:integration`. Keep public write routes disabled while server-side authorization is unavailable. [Cloudinary API key permissions](https://cloudinary.com/documentation/developer_onboarding_faq_find_credentials)
+
+## Rotated credentials retest on 2026-12-08
+
+| Check | Status | Actual result |
+| --- | --- | --- |
+| Cloudinary authentication | PASS | Authenticated live Admin API request completed in 2,260 ms. |
+| Cloudinary signed upload | FAIL | HTTP 403 in 1,616 ms. The minimal signed probe also returned 403. A diagnostic retest confirmed that Cloudinary denied asset **create** permission in 2,219 ms. |
+| Live image retrieval, replacement and deletion of an uploaded image | BLOCKED | The signed request was rejected before Cloudinary created an image. |
+| Cloudinary test cleanup | PASS | Admin API confirmed that the attempted disposable IDs were absent, including the minimal probe. The integration retest verified absence in 2,294 ms. |
+| Combined Atlas and Cloudinary lifecycle | BLOCKED | Both services authenticated. Cloudinary denied the upload before the combined run inserted a MongoDB test record. |
+| Independent live Atlas CRUD | PASS | Initial connection 931 ms, pooled ping 70 ms, create 81 ms, read 71 ms, update and readback 147 ms, delete and confirmed absence 148 ms. |
+| Secret exposure and endpoint regression | PASS | None of the five effective credential values tested matched built JS/CSS or nine locally reachable commits. No credential env files are tracked. Tests confirmed unauthorized request rejection and fail-closed deployed entry points. |
+| Production build and automated tests | PASS | TypeScript/Vite build succeeded with a 622 kB minified JS chunk advisory. All 18 tests passed. |
+| Isolated Chrome regressions | PASS | The demo and protected Atlas workspace passed checkout and receipt regressions. Chrome also verified offline handling, authorization, mocked image retry and recovery after a record-save failure, image-inclusive backup and restore, browser restart, and mobile layout. |
+
+Cloudinary authentication and asset creation are separate permissions. An authorized Cloudinary administrator must grant the development key Create access to the intended folders, or provide a development key scoped to those folders with Create access. The test also needs read and cleanup authority for its isolated prefix. No environment files or business records were edited during the retest. [Cloudinary permissions documentation](https://cloudinary.com/documentation/permissions_custom_policies)

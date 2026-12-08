@@ -72,3 +72,11 @@
 ## Cloud integration audit · 2026-12-08
 
 Atlas live CRUD and verified cleanup passed. Cloudinary returned HTTP 401 and blocked live image and combined tests. The production build, 17 tests, mocked Cloudinary Chrome recovery and production POS Chrome regression passed. See [the measured report](CLOUD_INTEGRATION_TEST.md).
+
+## Final cloud verification · 2026-12-08
+
+The production build, 18 automated tests and isolated Chrome POS and mocked image-recovery regressions passed. Live Atlas CRUD and cleanup passed. Live Cloudinary authentication passed, signed upload returned HTTP 403, and Admin API verified absence of the attempted test IDs. Hosted frontend and disabled API routing were verified on the active URL. See [measured results](CLOUD_INTEGRATION_TEST.md#final-verification-on-2026-12-08).
+
+## Rotated credentials retest · 2026-12-08
+
+Live Cloudinary authentication, independent Atlas CRUD, temporary-ID cleanup, the production build, 18 automated tests, and isolated Chrome regressions passed. Cloudinary rejected signed asset creation with HTTP 403 and explicitly identified missing Create permission. The live combined lifecycle remains blocked. See the [measured report](CLOUD_INTEGRATION_TEST.md#rotated-credentials-retest-on-2026-12-08).

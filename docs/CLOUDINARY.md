@@ -29,4 +29,12 @@ Replacing an image uploads a new immutable asset. Removing it from the POS detac
 
 Atlas mode stores Cloudinary metadata through the protected database API. Authorization for Cloudinary remains a separate loopback development session. Hosted Cloudinary production writes and permanent deletion still require server-side identity and reference checks.
 
-Local authorization verifies the provider credentials before enabling sync. The current account check returned HTTP 401 during the audit. Recheck the cloud name and rotate or replace the Cloudinary credentials before attempting a live upload.
+Local authorization verifies the provider credentials before enabling sync. The first integration audit recorded HTTP 401. See the follow-up verification below for the current result.
+
+## Follow-up verification
+
+The configured cloud name contained whitespace. The current key and secret passed the read-only provider check after setting the exact product environment slug. Signed uploads still return HTTP 403, including a minimal signed request. Review Upload API permissions and product-environment upload policies in Cloudinary before rerunning. The POS reports a sanitized signed-upload denial and keeps the local image available. [Cloudinary API key permissions](https://cloudinary.com/documentation/developer_onboarding_faq_find_credentials)
+
+### Rotated credentials retest
+
+The rotated key authenticates successfully. Cloudinary still denies the asset **create** action for signed uploads with HTTP 403. Review the development key’s Create permission on the intended folders, including the isolated diagnostic folder, or use a key with the appropriate development scope. Keep signed uploads and hosted API protection in place. [Cloudinary permission policies](https://cloudinary.com/documentation/permissions_custom_policies)

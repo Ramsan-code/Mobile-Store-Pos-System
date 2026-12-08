@@ -132,6 +132,7 @@
   "close navigation": "மெனுவை மூடு",
   "cloud image sync": "மேகப் பட ஒத்திசைவு",
   "cloud uploads are disabled on this deployment.": "இந்தப் பதிப்பில் மேகப் பதிவேற்றம் முடக்கப்பட்டுள்ளது.",
+  "cloudinary denied signed uploads for this configuration.": "இந்த அமைப்பில் கையொப்பமிட்ட பதிவேற்றத்தை Cloudinary அனுமதிக்கவில்லை.",
   "cloudinary rejected the configured credentials.": "அமைக்கப்பட்ட அணுகல் விபரங்களை Cloudinary நிராகரித்தது.",
   "collapse navigation": "மெனுவைச் சுருக்கு",
   "collected": "எடுத்துச் சென்றது",

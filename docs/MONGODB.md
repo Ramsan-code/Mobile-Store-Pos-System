@@ -9,3 +9,7 @@ The setup utility creates shop settings, users, categories, media, employees, cu
 See [Environment](ENVIRONMENT.md), [Migration](DATABASE_MIGRATION.md), and [Authentication](AUTHENTICATION.md). Only the live Atlas connection ping was performed against the supplied cluster. Collection setup and transactions were exercised on a disposable loopback MongoDB replica set.
 
 The isolated live CRUD probe passed create, read, update, delete and absence verification in the development database. See [Cloud audit](CLOUD_INTEGRATION_TEST.md).
+
+The final independent live CRUD run passed again in the configured development database. The isolated record was verified absent after cleanup. The combined run authenticated to Atlas and Cloudinary and stopped when Cloudinary rejected the signed upload.
+
+The read-only check and a separate live development CRUD run passed following Cloudinary credential rotation. The test record was verified absent after cleanup. The combined test stopped before its MongoDB write.

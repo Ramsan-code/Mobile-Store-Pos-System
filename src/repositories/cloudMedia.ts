@@ -42,8 +42,10 @@ export function uploadCloudImage(record: MediaRecord, blob: Blob, onProgress: (v
     request.upload.onprogress = (event) => { if (event.lengthComputable) onProgress(event.loaded / event.total); };
     request.onload = () => {
       try {
-        if (request.status !== 200) throw new Error('Cloud upload rejected.');
-        const { cloudinaryPublicId, secureUrl } = JSON.parse(request.responseText);
+        const result = JSON.parse(request.responseText);
+        if (request.status !== 200) throw new Error(result.error === 'provider_permission'
+          ? 'Cloudinary denied signed uploads for this configuration.' : 'Cloud upload rejected.');
+        const { cloudinaryPublicId, secureUrl } = result;
         const uploaded: MediaRecord = { ...record, storageProvider: 'hybrid', syncStatus: 'synced',
           cloudinaryPublicId, secureUrl, updatedAt: new Date().toISOString() };
         if (!cloudImageUrl(uploaded)) throw new Error('Invalid delivery URL.');

@@ -10,3 +10,5 @@ Use Node 24. Keep server credentials in an ignored environment file or the host 
 Start `npm run dev -- --host 127.0.0.1` with the values loaded in the server environment. Select **Open Atlas workspace** in Settings or open `/?mode=atlas`. Use the development token at the prompt. The token is cleared on refresh and is separate from Atlas database credentials.
 
 Verify the effective values with `npm run test:cloud`. This reports their presence and connectivity without showing values. Run Node 24.
+
+Set `CLOUDINARY_CLOUD_NAME` to the product environment slug from the Cloudinary API Keys page. A product display name with spaces is invalid. Provider authentication success and signed upload permission are separate checks. The final audit found no conflicting development-file or shell Cloudinary overrides.
