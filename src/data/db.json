@@ -1,6 +1,6 @@
 {
   "schemaVersion": 4, "revision": 0,
-  "settings": { "shopName": "Gunam Mobile", "address": "No. 42, Main Street, Colombo 04, Sri Lanka", "phone": "+94 11 234 5678", "secondaryPhone": "", "additionalPhones": [], "email": "", "branding": { "logoId": null, "backgrounds": [], "activeBackground": null, "enabled": true, "opacity": 0.65, "blur": 0, "position": "center", "overlay": 0.25, "primary": "#126348", "secondary": "#102e25", "accent": "#f2c54b" }, "invoice": { "useShopLogo": true, "logoId": null, "footer": "", "thanks": "", "showPhone": true, "showEmail": true, "showAddress": true }, "currency": "LKR", "timezone": "Asia/Colombo" },
+  "settings": { "shopName": "Gunam Mobile", "address": "No. 42, Main Street, Colombo 04, Sri Lanka", "phone": "+94 11 234 5678", "secondaryPhone": "", "additionalPhones": [], "email": "", "branding": { "logoId": null, "backgrounds": [], "activeBackground": null, "enabled": true, "opacity": 0.65, "blur": 0, "position": "center", "overlay": 0.25, "primary": "#126348", "secondary": "#102e25", "accent": "#f2c54b" }, "invoice": { "useShopLogo": true, "logoId": null, "footer": "", "thanks": "", "showPhone": true, "showEmail": true, "showAddress": true }, "currency": "LKR", "timezone": "Asia/Colombo", "defaultLanguage": "en", "defaultDisplaySize": "large" },
   "media": [],
   "categories": [
     {"id":"Mobile Phones","en":"Mobile Phones","ta":"கையடக்கத் தொலைபேசிகள்","order":0,"active":true},

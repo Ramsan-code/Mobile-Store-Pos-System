@@ -11,3 +11,7 @@ The route and navigation checks use the selected active demo profile. Treat the 
 ## Cloudinary boundary
 
 The approved Cloudinary development endpoint checks a same-origin loopback connection and a development token independent of demo roles. The hosted Vercel endpoint rejects cloud writes. Uploaded photos use public delivery links. Permanent deletion requires a server-maintained asset reference inventory.
+
+## Atlas boundary
+
+The server-only Atlas URI and development token must remain out of source, browser storage and exported records. Atlas development requests use loopback and separate owner-level authorization. Hosted service is closed until real authentication and per-role rules are verified.

@@ -24,3 +24,7 @@ The Vercel entry returns 403 for cloud writes. Adding env values alone leaves it
 Replacing an image uploads a new immutable asset. Removing it from the POS detaches the current reference. Permanent remote deletion is blocked until a server-side inventory can prove that no invoice, backup, or other client references an asset.
 
 [Cloudinary signed REST uploads](https://cloudinary.com/documentation/upload_images) · [Vercel Node.js functions](https://vercel.com/docs/functions/runtimes/node-js)
+
+## Atlas workspace
+
+Atlas mode stores Cloudinary metadata through the protected database API. Authorization for Cloudinary remains a separate loopback development session. Hosted Cloudinary production writes and permanent deletion still require server-side identity and reference checks.

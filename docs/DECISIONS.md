@@ -28,3 +28,7 @@ Use immutable media IDs for replacement so receipts can retain the original logo
 ## 2026-12-08 — Approved Cloudinary development integration
 
 Keep IndexedDB as the initial write path. Sign uploads server-side in loopback development with an independent development token. Keep hosted writes and hard deletion disabled pending server authorization and ownership checks.
+
+## 2026-12-08 — Atlas development
+
+Use an opt-in MongoDB development workspace with a consistent revision fence, exact BSON amounts and server-owned checkout. Keep the existing demo data store separate and hosted reads and writes closed.

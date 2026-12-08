@@ -49,3 +49,7 @@
 ## 2026-12-08 — Protected Cloudinary sync
 
 Added optional cloud image copies, progress and retry through a loopback development endpoint. Preserved local previews, historical invoice references and image-inclusive JSON backups. Hosted writes and permanent remote deletion remain disabled.
+
+## 2026-12-08 — MongoDB Atlas development
+
+Added pooled Atlas access, a protected workspace, Decimal128 persistence, checkout transactions and a controlled migration preview and import. Hosted credentials and production data remain outside development tests.

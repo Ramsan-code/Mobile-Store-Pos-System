@@ -59,3 +59,12 @@
 - Headless Chrome exercised the loopback Vite endpoint with a mocked Cloudinary provider. Verified rejected and accepted development tokens, local preview while offline, pending state, provider failure, retry to Synced, persistence after refresh, image-inclusive backup and restore with cloud metadata, and the mobile layout.
 - A separate production-build Chrome run passed the existing POS workflow, including shop and product images, browser restart, cash checkout, historical invoice reprint, demo role gating, backup restore, and bilingual Extra Large settings.
 - Verified the built frontend excludes Cloudinary secret variable names and mock secrets. Verified Git ignores local and production env files and the SPA fallback excludes the API path. Live Cloudinary and a Vercel-hosted function were outside this test run.
+
+## Atlas development · 2026-12-08
+
+- The supplied MongoDB Atlas URI passed a read-only ping. No Atlas collections or data were written.
+- The production build passed with a 620 kB minified JavaScript chunk advisory. Sixteen Vitest tests passed across browser persistence, Cloudinary, Atlas validation and checkout, and exact profit calculations.
+- A disposable loopback MongoDB replica set verified schema and index creation, Decimal128 persistence, source round-trip verification, idempotent migration, confirmed updates, concurrent checkout for the same stock, idempotent receipt recovery, and full rollback after a deliberately triggered unique-index write error.
+- The bundled source passed migration dry-run validation with two sales totaling LKR 26,800, LKR 20,400 outstanding credit and 54 units on hand. These are fictional seed figures. No production data set was selected or imported.
+- Chrome connected to the isolated replica set through the development API. It verified unauthorized entry rejection, saving shop settings, offline checkout blocking, checkout and invoice rendering, persisted settings after refresh, and 360 px layout.
+- The production-build browser demo also passed its existing v3 migration, product and image management, cash checkout, receipt PDF, roles, image-inclusive backups, and bilingual display checks. No Atlas URI or driver code appeared in the frontend bundle. The Vercel endpoint was verified to fail closed in tests. A hosted Vercel deployment and live Atlas CRUD remain outside this test run.

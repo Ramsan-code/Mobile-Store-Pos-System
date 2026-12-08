@@ -37,3 +37,7 @@ Project settings, protection, and production promotion require owner approval be
 ## Cloudinary configuration
 
 Use the approved loopback development workflow in [Cloudinary](CLOUDINARY.md). If a future hosted release enables cloud writes with server-side administrator checks, configure `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, and `CLOUDINARY_API_SECRET` as server-only environment variables. Never use the `VITE_` prefix for credentials.
+
+## Atlas route
+
+The Vercel Atlas endpoint denies writes and reads until trusted production authorization exists. Keep development tokens local. See [Environment](ENVIRONMENT.md) for future server-side Vercel variables.

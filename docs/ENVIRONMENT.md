@@ -1,0 +1,10 @@
+# Environment configuration
+
+Use Node 24. Keep server credentials in an ignored environment file or the host secret manager. `.env.example` contains placeholders.
+
+- `MONGODB_URI` is the Atlas driver connection string.
+- `MONGODB_DB` is the database name. The protected workspace and migration writer require an explicit name ending in `_dev`, `_staging`, or `_test`, with an optional identifying suffix.
+- `MONGODB_DEV_TOKEN` is an independent random string of at least 32 characters generated for loopback development. Never add it to Vercel or frontend environment variables.
+- `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET` and the separate development token remain configured as described in [Cloudinary](CLOUDINARY.md).
+
+Start `npm run dev -- --host 127.0.0.1` with the values loaded in the server environment. Select **Open Atlas workspace** in Settings or open `/?mode=atlas`. Use the development token at the prompt. The token is cleared on refresh and is separate from Atlas database credentials.

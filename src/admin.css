@@ -64,3 +64,4 @@
 .cloud-media-list li { margin-block: .5rem; overflow-wrap: anywhere; }
 .cloud-media-list :is(span,progress) { margin-inline-end: .75rem; }
 .cloud-media-list progress { max-width: 100%; }
+.atlas-status { display: flex; flex-wrap: wrap; align-items: center; gap: .65rem; margin: .65rem; padding: .65rem; }

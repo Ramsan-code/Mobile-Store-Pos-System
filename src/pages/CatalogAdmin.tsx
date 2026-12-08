@@ -15,7 +15,7 @@ export function categoryLabel(category: Category, language: Language) {
   return language === 'ta' ? category.ta : `${category.ta} · ${category.en}`;
 }
 
-interface CatalogProps { db: Database; onSave: (db: Database) => void }
+interface CatalogProps { db: Database; onSave: (db: Database) => Promise<void> }
 
 export function CatalogControls({ db, onSave, editing, setEditing }: CatalogProps & {
   editing: Product | null; setEditing: (product: Product | null) => void;
@@ -51,7 +51,7 @@ function ProductEditor({ db, onSave, product, onClose }: CatalogProps & { produc
     uploads.finish();
     onClose();
   };
-  const save = () => {
+  const save = async () => {
     const next = { ...draft, name: draft.name.trim(), sku: draft.sku.trim(), barcode: draft.barcode.trim() };
     if (!next.name || !next.sku || [next.unitPrice, next.costPrice, next.lowStockAt].some((value) => !Number.isFinite(value) || value < 0)) {
       setError(t('Enter a name, SKU and valid prices.')); return;
@@ -67,7 +67,7 @@ function ProductEditor({ db, onSave, product, onClose }: CatalogProps & { produc
     const products = exists ? db.products.map((item) => item.id === next.id ? { ...next, stock: item.stock } : item) : [...db.products, next];
     try {
       const saved = uploads.records().filter((item) => item.id === next.imageId);
-      onSave(audited({ ...db, products, media: [...db.media, ...saved] }, 'Product saved', next.id));
+      await onSave(audited({ ...db, products, media: [...db.media, ...saved] }, 'Product saved', next.id));
       uploads.finish(saved);
       onClose();
     } catch { setError(t('Could not save changes in this browser.')); }
@@ -112,7 +112,7 @@ function CategoryEditor({ db, onSave, onClose }: CatalogProps & { onClose: () =>
   const [draft, setDraft] = useState(fresh);
   const [message, setMessage] = useState('');
   const [error, setError] = useState('');
-  const save = () => {
+  const save = async () => {
     const item = { ...draft, en: draft.en.trim(), ta: draft.ta.trim() };
     if (!item.en || !item.ta || !Number.isSafeInteger(item.order) || item.order < 0) {
       setError(t('Enter English and Tamil names and a valid order.')); return;
@@ -127,7 +127,7 @@ function CategoryEditor({ db, onSave, onClose }: CatalogProps & { onClose: () =>
     try {
       const categories = db.categories.some((other) => other.id === item.id)
         ? db.categories.map((other) => other.id === item.id ? item : other) : [...db.categories, item];
-      onSave(audited({ ...db, categories }, 'Category saved', item.id));
+      await onSave(audited({ ...db, categories }, 'Category saved', item.id));
       setDraft(item); setError(''); setMessage(t('Category saved.'));
     } catch { setError(t('Could not save changes in this browser.')); }
   };

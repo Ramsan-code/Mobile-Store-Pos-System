@@ -1,0 +1,56 @@
+import { createHash, timingSafeEqual } from 'node:crypto';
+import { AtlasError, connectAtlas } from './connection.mjs';
+import { atlasRepository } from './repository.mjs';
+
+const limit = 4 * 1024 * 1024;
+function reply(res, status, body) {
+  res.writeHead(status, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' });
+  res.end(JSON.stringify(body));
+}
+
+async function payload(req) {
+  if (req.headers['content-type'] !== 'application/json') throw new AtlasError(415,'content_type');
+  if (Number(req.headers['content-length']) > limit) throw new AtlasError(413,'size');
+  const parts = [];
+  let size = 0;
+  for await (const chunk of req) {
+    size += chunk.length;
+    if (size > limit) throw new AtlasError(413,'size');
+    parts.push(chunk);
+  }
+  try { return JSON.parse(Buffer.concat(parts).toString('utf8')); }
+  catch { throw new AtlasError(400,'json'); }
+}
+
+export function atlasHandler(env, { local = false, repository = async () => atlasRepository(await connectAtlas(env)) } = {}) {
+  let windowEnd = 0;
+  let attempts = 0;
+  return async (req,res) => {
+    const host = req.headers.host ?? '';
+    if (!local || !['127.0.0.1','::1','::ffff:127.0.0.1'].includes(req.socket?.remoteAddress) ||
+        !/^(?:localhost|127\.0\.0\.1|\[::1\])(?::\d+)?$/.test(host)) return reply(res,403,{error:'disabled'});
+    if (req.method !== 'POST') return reply(res,405,{error:'method'});
+    if (req.headers.origin !== 'http://' + host) return reply(res,403,{error:'origin'});
+    const secret = env.MONGODB_DEV_TOKEN;
+    if (!secret || secret.length < 32 || !/_(?:dev|staging|test)(?:_\w+)?$/.test(env.MONGODB_DB ?? '')) return reply(res,503,{error:'configuration'});
+    if (Date.now() >= windowEnd) { windowEnd = Date.now()+60000; attempts=0; }
+    const hash = (value) => createHash('sha256').update(value).digest();
+    // A developer token grants full read/write access to the explicitly named dev database only.
+    if (!timingSafeEqual(hash('Bearer '+secret),hash(req.headers.authorization ?? ''))) {
+      if (++attempts > 20) return reply(res,429,{error:'rate'});
+      return reply(res,401,{error:'unauthorized'});
+    }
+    try {
+      const action = req.headers['x-atlas-action'];
+      if (!['read','save','checkout','lookup_checkout'].includes(action)) throw new AtlasError(400,'action');
+      const input = action === 'read' ? null : await payload(req);
+      const repo = await repository();
+      const data = action === 'read' ? await repo.read() : action === 'save' ? await repo.save(input) : action === 'checkout' ? await repo.checkout(input) : await repo.lookupCheckout(input?.key);
+      return reply(res,200,data);
+    } catch (error) {
+      if (error instanceof AtlasError) return reply(res,error.status,{error:error.code});
+      if (error.code === 11000) return reply(res,409,{error:'duplicate'});
+      return reply(res,503,{error:'unavailable'});
+    }
+  };
+}

@@ -11,3 +11,7 @@ Use **Save changes** to apply the editor draft. **Cancel** returns to saved valu
 ## Cloud image copies
 
 The existing logo and photo controls save local images and queue them for the authorized development session. Cloud status appears in Settings. See [Offline Sync](OFFLINE_SYNC.md).
+
+## Atlas settings
+
+Atlas mode saves settings in MongoDB and refreshes the existing views when a save is confirmed. A new device can use shop language and display defaults. Existing device preferences take precedence.

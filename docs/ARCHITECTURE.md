@@ -26,3 +26,7 @@ The app shares shop settings through its database state. Invoice rendering uses 
 ## Hybrid media
 
 The existing media repository owns IndexedDB blobs. The Cloudinary client syncs saved references using the loopback Vite middleware and server-signed upload requests. Vercel uses a fail-closed API entry until server-side identity and authorization are integrated.
+
+## Atlas workspace
+
+The Atlas mode is opt-in and isolated from LocalStorage business records. Snapshot mutations are revision-checked and transactional, while checkout uses a separate intent endpoint. See [Backend](BACKEND.md) and [API](API.md).

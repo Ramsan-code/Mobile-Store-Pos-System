@@ -5,7 +5,7 @@ import { cloudSession, uploadCloudImage } from '../repositories/cloudMedia';
 import { mediaRepository, referencedMedia } from '../repositories/mediaRepository';
 import type { Database, MediaRecord } from '../types/database';
 
-export default function CloudMediaPanel({ db, onSave }: { db: Database; onSave: (db: Database) => void }) {
+export default function CloudMediaPanel({ db, onSave }: { db: Database; onSave: (db: Database) => Promise<void> }) {
   const { t, label } = usePreferences();
   const [token, setToken] = useState('');
   const [enabled, setEnabled] = useState(!!cloudSession.token);
@@ -29,10 +29,10 @@ export default function CloudMediaPanel({ db, onSave }: { db: Database; onSave: 
 
   const ids = referencedMedia(db);
   const media = db.media.filter((record) => ids.has(record.id));
-  function saveRecord(record: MediaRecord) {
+  async function saveRecord(record: MediaRecord) {
     const { db: current, onSave: save } = latest.current;
     if (!referencedMedia(current).has(record.id)) return;
-    save({ ...current, media: current.media.map((item) => item.id === record.id ? record : item) });
+    await save({ ...current, media: current.media.map((item) => item.id === record.id ? record : item) });
   }
 
   useEffect(() => {
@@ -46,10 +46,10 @@ export default function CloudMediaPanel({ db, onSave }: { db: Database; onSave: 
       try {
         const blob = await mediaRepository.get(next.storageKey);
         if (!blob || !referencedMedia(latest.current.db).has(next.id)) throw new Error('Missing local image.');
-        saveRecord(await uploadCloudImage(next, blob, setProgress));
+        await saveRecord(await uploadCloudImage(next, blob, setProgress));
       } catch {
         try {
-          saveRecord({ ...next, syncStatus: navigator.onLine ? 'failed' : 'pending' });
+          await saveRecord({ ...next, syncStatus: navigator.onLine ? 'failed' : 'pending' });
         } catch {
           setEnabled(false);
           setMessage('Could not save cloud sync status. Reload before retrying.');
@@ -94,8 +94,8 @@ export default function CloudMediaPanel({ db, onSave }: { db: Database; onSave: 
         <span role="status">{t(status)}</span>
         {record.id === uploading && <progress aria-label={t('Upload progress')} value={progress} max={1}/>}
         {enabled && record.syncStatus !== 'synced' && record.syncStatus !== 'pending' && <button type="button" className="secondary-button" disabled={!!uploading}
-          onClick={() => {
-            try { saveRecord({ ...record, syncStatus: 'pending' }); }
+          onClick={async () => {
+            try { await saveRecord({ ...record, syncStatus: 'pending' }); }
             catch { setMessage('Could not save cloud sync status. Reload before retrying.'); }
           }}>{label(record.syncStatus === 'failed' ? 'Retry upload' : 'Sync image')}</button>}
       </li>;

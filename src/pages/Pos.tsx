@@ -1,3 +1,5 @@
+import { atlasMessage } from '../repositories/atlasRepository';
+import type { CheckoutRequest } from '../repositories/atlasRepository';
 import ModalBackdrop from '../components/ModalBackdrop';
 import { usePreferences } from '../locales/Preferences';
 import { createPortal } from 'react-dom';
@@ -10,10 +12,10 @@ import { counterLogo } from '../components/StoreBrand';
 import type { Database, PaymentMethod, PaymentRecord, Product, SaleLine, SaleRecord, StockMovement, StockUnit } from '../types/database';
 
 type CartLine = { productId: string; unitId?: string; quantity: number };
-const money = (amount: number) => new Intl.NumberFormat('en-LK', { style: 'currency', currency: 'LKR', maximumFractionDigits: 0 }).format(amount);
+const money = (amount: number) => new Intl.NumberFormat('en-LK', { style: 'currency', currency: 'LKR', minimumFractionDigits: 0, maximumFractionDigits: 2 }).format(amount);
 const colomboDate = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Colombo' }).format(new Date());
 
-export default function Pos({ db, onSave }: { db: Database; onSave: (database: Database) => void }) {
+export default function Pos({ db, onSave, atlasCheckout, recoverCheckout }: { db: Database; onSave: (database: Database) => Promise<void>; atlasCheckout?: (request: CheckoutRequest) => Promise<SaleRecord>; recoverCheckout?: () => Promise<SaleRecord> }) {
   const { t, label, preferences } = usePreferences();
 
   const [term, setTerm] = useState('');
@@ -34,14 +36,14 @@ export default function Pos({ db, onSave }: { db: Database; onSave: (database: D
   const cartDetails = cart.map((line) => {
     const product = db.products.find((item) => item.id === line.productId)!;
     const unit = line.unitId ? db.stockUnits.find((item) => item.id === line.unitId) : undefined;
-    return { ...line, product, unit, lineTotal: product.unitPrice * line.quantity };
+    return { ...line, product, unit, lineTotal: Math.round(product.unitPrice * 100) * line.quantity / 100 };
   });
-  const subtotal = cartDetails.reduce((sum, item) => sum + item.lineTotal, 0);
+  const subtotal = cartDetails.reduce((sum, item) => sum + Math.round(item.lineTotal * 100), 0) / 100;
   const safeDiscount = Math.min(Math.max(Number(discount) || 0, 0), subtotal);
-  const total = subtotal - safeDiscount;
+  const total = (Math.round(subtotal * 100) - Math.round(safeDiscount * 100)) / 100;
   const chosenCustomer = db.customers.find((customer) => customer.id === customerId);
   const paidAmount = Number(amountPaid || 0);
-  const dueAmount = Math.max(0, total - paidAmount);
+  const dueAmount = Math.max(0, Math.round(total * 100) - Math.round(paidAmount * 100)) / 100;
 
   const addAccessory = (product: Product) => {
     const current = cart.filter((line) => line.productId === product.id).reduce((sum, line) => sum + line.quantity, 0);
@@ -83,7 +85,10 @@ export default function Pos({ db, onSave }: { db: Database; onSave: (database: D
     if (!cart.length) return;
     setPaymentMethod('Cash'); setAmountPaid(String(total)); setError(''); setCheckoutOpen(true);
   };
-  const finishSale = () => {
+  const complete = (sale: SaleRecord) => {
+    setLastSale(sale); setCart([]); setDiscount('0'); setCheckoutOpen(false); setCustomerId(''); setError('');
+  };
+  const finishSale = async () => {
     if (!cartDetails.length || total <= 0) { setError(t("Add items and make sure the total is greater than zero.")); return; }
     const enteredDiscount = Number(discount || 0);
     if (!Number.isFinite(enteredDiscount) || enteredDiscount < 0 || enteredDiscount >= subtotal) { setError(t("Enter a non-negative discount lower than the subtotal.")); return; }
@@ -91,6 +96,11 @@ export default function Pos({ db, onSave }: { db: Database; onSave: (database: D
     if (paymentMethod !== 'Credit' && paidAmount !== total) { setError(t("Cash and card sales must be paid in full. Choose Credit for a balance.")); return; }
     if (paymentMethod === 'Credit' && !chosenCustomer) { setError(t("Choose a customer for a credit sale.")); return; }
     if (paymentMethod === 'Credit' && chosenCustomer && chosenCustomer.outstanding + dueAmount > chosenCustomer.creditLimit) { setError(t('This sale exceeds {name}’s available credit of {amount}.', { name: chosenCustomer.name, amount: money(Math.max(0, chosenCustomer.creditLimit - chosenCustomer.outstanding)) })); return; }
+    if (atlasCheckout) {
+      try { complete(await atlasCheckout({ lines: cart, customerId, method: paymentMethod, discount: enteredDiscount, paid: paidAmount })); }
+      catch (error) { setError(t(atlasMessage(error))); }
+      return;
+    }
     const today = colomboDate();
     const invoicePrefix = `INV-${today.replaceAll('-', '')}-`;
     const lastSequence = db.sales.reduce((max, sale) => sale.invoiceNumber.startsWith(invoicePrefix) ? Math.max(max, Number(sale.invoiceNumber.slice(invoicePrefix.length)) || 0) : max, 0);
@@ -111,14 +121,17 @@ export default function Pos({ db, onSave }: { db: Database; onSave: (database: D
     const soldPhones: StockMovement[] = [...soldUnitIds].map((unitId) => { const unit = db.stockUnits.find((item) => item.id === unitId)!; return { id: `mov-${Date.now()}-${unitId}`, productId: unit.productId, unitId, quantityChange: -1, type: 'Sold', occurredAt: new Date().toISOString(), note: `IMEI ${unit.imei} on ${invoiceNumber}` }; });
     const customers = db.customers.map((customer) => customer.id === chosenCustomer?.id && paymentMethod === 'Credit' ? { ...customer, outstanding: customer.outstanding + dueAmount } : customer);
     const next: Database = { ...db, products, stockUnits, stockMovements: [...db.stockMovements, ...soldAccessories, ...soldPhones], sales: [...db.sales, sale], payments: [...db.payments, ...newPayments], customers };
-    try { onSave(next); } catch { setError(t('Could not save changes in this browser.')); return; }
-    setLastSale(sale); setCart([]); setDiscount('0'); setCheckoutOpen(false); setCustomerId(''); setError('');
+    try { await onSave(next); } catch { setError(t('Could not save changes in this browser.')); return; }
+    complete(sale);
   };
   const printInvoice = () => window.print();
 
   return <div className="page-content pos-page">
     <div className="page-heading"><div><div className="eyebrow">{t("SALES COUNTER")} <span className="live-dot"/> {t("DEMO CHECKOUT")}</div><h1>{label("Point of Sale")}</h1><p>{t("Scan a barcode or add products, then review and complete the sale.")}</p></div><div className="pos-today"><Banknote size={17}/><span>{db.sales.length} {t("saved sales")}</span></div></div>
     <a className="secondary-button cart-shortcut" href="#pos-cart"><ShoppingCart size={24} /> {t('Current sale')} · {cart.length} · {money(total)}</a>
+    {recoverCheckout && <button className="secondary-button" onClick={async () => {
+      try { complete(await recoverCheckout()); } catch { /* The workspace displays the recovery result. */ }
+    }}>{label('Check previous checkout')}</button>}
     <div className="pos-layout">
       <section className="panel catalog-panel"><div className="pos-catalog-head"><div><h2>{t("Products")}</h2><p>{t("Choose an item or scan its barcode")}</p></div><span className="pos-count"><PackageCount/> {visibleProducts.length} {t("items")}</span></div>
         <label className="pos-search"><ScanBarcode size={18}/><input aria-label={t("Scan barcode or search products")} ref={searchRef} value={term} onChange={(event) => { setTerm(event.target.value); setError(''); }} onKeyDown={scanProduct} placeholder={t("Scan barcode or search name / SKU")}/><kbd>{t("ENTER")}</kbd></label>
@@ -138,7 +151,7 @@ export default function Pos({ db, onSave }: { db: Database; onSave: (database: D
       </section>
     </div>
     {phonePicker && <ModalBackdrop onClose={() => setPhonePicker(null)}><section className="repair-modal phone-picker" role="dialog" aria-modal="true" aria-labelledby="phone-picker-title"><header className="modal-header"><div><span className="eyebrow">{t("SELECT INDIVIDUAL DEVICE")}</span><h2 id="phone-picker-title">{phonePicker.name}</h2><p>{t("Select the IMEI being sold. Each device can only be sold once.")}</p></div><button className="icon-button" onClick={() => setPhonePicker(null)} aria-label={t("Close device selector")}><X size={19}/></button></header><div className="picker-units">{db.stockUnits.filter((unit) => unit.productId === phonePicker.id && unit.status === 'In stock' && !cart.some((line) => line.unitId === unit.id)).map((unit) => <button className="picker-unit" key={unit.id} onClick={() => addPhoneUnit(phonePicker, unit)} disabled={!unit.imei}><span className="picker-phone-icon"><Smartphone size={18}/></span><span><strong>{unit.imei ? `IMEI ${unit.imei}` : t('IMEI required before sale')}</strong><small>{unit.color} · {t(unit.condition)}{unit.serialNumber ? ` · S/N ${unit.serialNumber}` : ''}</small></span><span className={`picker-unit-state ${unit.imei ? '' : 'needs-imei'}`}>{t(unit.imei ? 'Select' : 'Update stock')}</span></button>)}{db.stockUnits.filter((unit) => unit.productId === phonePicker.id && unit.status === 'In stock' && !cart.some((line) => line.unitId === unit.id)).length === 0 && <div className="pos-empty"><Smartphone size={22}/><strong>{t("No sellable phones available")}</strong><span>{t("Check the unit statuses in Products.")}</span></div>}</div><footer className="modal-footer"><button className="secondary-button" onClick={() => setPhonePicker(null)}>{t("Cancel")}</button></footer></section></ModalBackdrop>}
-    {checkoutOpen && <ModalBackdrop onClose={() => setCheckoutOpen(false)}><section className="repair-modal checkout-modal" role="dialog" aria-modal="true" aria-labelledby="checkout-title"><header className="modal-header"><div><span className="eyebrow">{t("PAYMENT")}</span><h2 id="checkout-title">{t("Complete sale")}</h2><p>{cart.length} {t("items · Amount due")} <strong>{money(total)}</strong></p></div><button className="icon-button" onClick={() => setCheckoutOpen(false)} aria-label={t("Close checkout")}><X size={19}/></button></header><div className="checkout-form"><label className="checkout-label"><span><UserRound size={15}/> {t("Customer")}</span><select aria-label={t("Customer")} value={customerId} onChange={(event) => setCustomerId(event.target.value)}><option value="">{t("Walk-in customer")}</option>{db.customers.map((customer) => <option key={customer.id} value={customer.id}>{customer.name} {t("· Credit")} {money(Math.max(0, customer.creditLimit - customer.outstanding))}</option>)}</select></label><div className="checkout-label"><span>{t("Payment type")}</span><div className="payment-options">{(['Cash', 'Card', 'Credit'] as PaymentMethod[]).map((method) => <button key={method} aria-pressed={paymentMethod === method} className={paymentMethod === method ? 'selected' : ''} onClick={() => { setPaymentMethod(method); setAmountPaid(method === 'Credit' ? '0' : String(total)); setError(''); }}><i>{method === 'Cash' ? <Banknote size={16}/> : method === 'Card' ? <CreditCard size={16}/> : <UserRound size={16}/>}</i>{t(method)}</button>)}</div></div><label className="checkout-label"><span>{t("Amount received (LKR)")}</span><input type="number" min="0" max={total} step="1" value={amountPaid} onChange={(event) => setAmountPaid(event.target.value)} /></label>{paymentMethod === 'Credit' && <div className="credit-summary"><span>{t("Remaining on this sale")}</span><strong>{money(dueAmount)}</strong>{chosenCustomer && <small>{t("Available credit:")} {money(Math.max(0, chosenCustomer.creditLimit - chosenCustomer.outstanding))}</small>}</div>}{error && <div className="form-error" role="alert">{error}</div>}<div className="checkout-total"><span>{t("Total")}</span><strong>{money(total)}</strong></div></div><footer className="modal-footer"><button className="secondary-button" onClick={() => setCheckoutOpen(false)}>{t("Back to sale")}</button><button className="primary-button" onClick={finishSale}><Check size={16}/> {label("Complete sale")}</button></footer></section></ModalBackdrop>}
+    {checkoutOpen && <ModalBackdrop onClose={() => setCheckoutOpen(false)}><section className="repair-modal checkout-modal" role="dialog" aria-modal="true" aria-labelledby="checkout-title"><header className="modal-header"><div><span className="eyebrow">{t("PAYMENT")}</span><h2 id="checkout-title">{t("Complete sale")}</h2><p>{cart.length} {t("items · Amount due")} <strong>{money(total)}</strong></p></div><button className="icon-button" onClick={() => setCheckoutOpen(false)} aria-label={t("Close checkout")}><X size={19}/></button></header><div className="checkout-form"><label className="checkout-label"><span><UserRound size={15}/> {t("Customer")}</span><select aria-label={t("Customer")} value={customerId} onChange={(event) => setCustomerId(event.target.value)}><option value="">{t("Walk-in customer")}</option>{db.customers.map((customer) => <option key={customer.id} value={customer.id}>{customer.name} {t("· Credit")} {money(Math.max(0, customer.creditLimit - customer.outstanding))}</option>)}</select></label><div className="checkout-label"><span>{t("Payment type")}</span><div className="payment-options">{(['Cash', 'Card', 'Credit'] as PaymentMethod[]).map((method) => <button key={method} aria-pressed={paymentMethod === method} className={paymentMethod === method ? 'selected' : ''} onClick={() => { setPaymentMethod(method); setAmountPaid(method === 'Credit' ? '0' : String(total)); setError(''); }}><i>{method === 'Cash' ? <Banknote size={16}/> : method === 'Card' ? <CreditCard size={16}/> : <UserRound size={16}/>}</i>{t(method)}</button>)}</div></div><label className="checkout-label"><span>{t("Amount received (LKR)")}</span><input type="number" min="0" max={total} step="0.01" value={amountPaid} onChange={(event) => setAmountPaid(event.target.value)} /></label>{paymentMethod === 'Credit' && <div className="credit-summary"><span>{t("Remaining on this sale")}</span><strong>{money(dueAmount)}</strong>{chosenCustomer && <small>{t("Available credit:")} {money(Math.max(0, chosenCustomer.creditLimit - chosenCustomer.outstanding))}</small>}</div>}{error && <div className="form-error" role="alert">{error}</div>}<div className="checkout-total"><span>{t("Total")}</span><strong>{money(total)}</strong></div></div><footer className="modal-footer"><button className="secondary-button" onClick={() => setCheckoutOpen(false)}>{t("Back to sale")}</button><button className="primary-button" onClick={finishSale}><Check size={16}/> {label("Complete sale")}</button></footer></section></ModalBackdrop>}
     {lastSale && <ModalBackdrop onClose={() => setLastSale(null)} receipt><section className="repair-modal sale-success" role="dialog" aria-modal="true" aria-labelledby="sale-success-title"><div className="success-mark"><Check size={24}/></div><h2 id="sale-success-title">{t("Sale completed")}</h2><p>{t("Invoice")} <strong>{lastSale.invoiceNumber}</strong> {t("has been saved.")}</p><div className="success-total">{money(lastSale.total)}</div>{lastSale.total > lastSale.amountPaid && <div className="success-credit">{t("Credit balance:")} {money(lastSale.total - lastSale.amountPaid)}</div>}<button className="primary-button print-button" onClick={printInvoice}><Printer size={16}/> {label("Print invoice")}</button><button className="secondary-button new-sale-button" onClick={() => setLastSale(null)}>{t("Start another sale")}</button><InvoicePrint sale={lastSale}/></section></ModalBackdrop>}
   </div>;
 }

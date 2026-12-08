@@ -14,7 +14,7 @@ import interior from '../assets/shop/interior.webp';
 import type { CSSProperties } from 'react';
 import type { Database, ShopSettings } from '../types/database';
 
-export default function ShopAdmin({ db, onSave }: { db: Database; onSave: (db: Database) => void }) {
+export default function ShopAdmin({ db, onSave, atlas }: { db: Database; onSave: (db: Database) => Promise<void>; atlas: boolean }) {
   const { t, label } = usePreferences();
   const [draft, setDraft] = useState(db.settings);
   const [phones, setPhones] = useState(db.settings.additionalPhones.join('\n'));
@@ -32,7 +32,7 @@ export default function ShopAdmin({ db, onSave }: { db: Database; onSave: (db: D
   const onBusy = (state: boolean) => setBusy((count) => count + (state ? 1 : -1));
   const confirmRemove = () => window.confirm(t('Remove this image?'));
   const additionalPhones = phones.split(/[\n,]+/).map((phone) => phone.trim()).filter(Boolean);
-  const save = () => {
+  const save = async () => {
     const settings = { ...draft, shopName: draft.shopName.trim(), address: draft.address.trim(),
       phone: draft.phone.trim(), secondaryPhone: draft.secondaryPhone.trim(), email: draft.email.trim(), additionalPhones };
     setError('');
@@ -48,7 +48,7 @@ export default function ShopAdmin({ db, onSave }: { db: Database; onSave: (db: D
     const ids = new Set([draft.branding.logoId, draft.invoice.logoId, ...draft.branding.backgrounds]);
     try {
       const saved = uploads.records().filter((item) => ids.has(item.id));
-      onSave(audited({ ...db, settings, media: [...db.media, ...saved] }, 'Shop settings updated'));
+      await onSave(audited({ ...db, settings, media: [...db.media, ...saved] }, 'Shop settings updated'));
       uploads.finish(saved);
       setDraft(settings);
       setPhones(additionalPhones.join('\n'));
@@ -73,6 +73,16 @@ export default function ShopAdmin({ db, onSave }: { db: Database; onSave: (db: D
           <label>{label('Email')}<input type="email" value={draft.email} onChange={(e) => patch({ email: e.target.value })}/></label>
           <label>{label('Shop address')}<textarea rows={2} value={draft.address} onChange={(e) => patch({ address: e.target.value })}/></label>
         </div>
+        {atlas && <div className="settings-grid">
+          <label>{label('Shop default language')}<select value={draft.defaultLanguage ?? 'en'}
+            onChange={(event) => patch({ defaultLanguage: event.target.value as ShopSettings['defaultLanguage'] })}>
+            <option value="en">English</option><option value="ta">தமிழ்</option><option value="dual">தமிழ் + English</option>
+          </select></label>
+          <label>{label('Shop default display size')}<select value={draft.defaultDisplaySize ?? 'large'}
+            onChange={(event) => patch({ defaultDisplaySize: event.target.value as ShopSettings['defaultDisplaySize'] })}>
+            <option value="normal">{t('Normal')}</option><option value="large">{t('Large')}</option><option value="extra-large">{t('Extra large')}</option>
+          </select></label>
+        </div>}
         <button type="button" className="secondary-button" onClick={() => {
           patch(defaultProfile); setPhones('');
         }}>{label('Restore default business profile')}</button>

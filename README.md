@@ -30,3 +30,7 @@ The [client customization guide](docs/CLIENT_CUSTOMIZATION.md) covers shop brand
 ## Cloudinary development
 
 Optional image sync is available in protected local development. [Cloudinary setup](docs/CLOUDINARY.md) covers credentials and the Settings workflow. Hosted writes remain disabled while the POS uses demo roles. Use [Backup and Restore](docs/BACKUP_RESTORE.md) to move local records and images.
+
+## Atlas development workspace
+
+The optional Atlas workspace uses a protected loopback API. See [Atlas setup](docs/MONGODB.md), [Environment](docs/ENVIRONMENT.md), and [Migration](docs/DATABASE_MIGRATION.md). The hosted demo and the browser demo continue to use the separate local data store.

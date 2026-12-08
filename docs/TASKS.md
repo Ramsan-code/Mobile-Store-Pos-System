@@ -41,3 +41,10 @@
 - [ ] Verify uploads against a development Cloudinary account with rotated credentials.
 - [ ] Add server-side administrator authentication and durable rate limits before enabling hosted cloud writes.
 - [ ] Add asset-reference tracking before enabling remote deletion.
+
+## Atlas rollout
+
+- [x] Implement protected Atlas development workspace, transactional checkout and controlled migration utility.
+- [x] Complete the read-only Atlas connection test.
+- [ ] Approve an exported development data set and verify that import on Atlas.
+- [ ] Implement trusted production identity, role filtering, and verified recovery before hosted rollout.

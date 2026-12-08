@@ -9,3 +9,7 @@ Replacement creates a new immutable image ID. Removing an image clears the curre
 JSON export embeds all currently referenced blobs, including historical invoice logos, and includes their metadata. JSON restore validates images, stages fresh IDs, updates references, then saves the restored database. The same-browser backup references the same retained local files. Download a JSON backup to move records and photos to another browser or origin. Display preferences are local to each browser profile.
 
 The protected development adapter can sync saved media to Cloudinary. It records sync status, the Cloudinary public ID and the HTTPS delivery URL alongside the original local key. Local images remain the primary rendering source. Remote copies are retained when an image is replaced or removed. See [Cloudinary](CLOUDINARY.md) and [Backup and Restore](BACKUP_RESTORE.md).
+
+## Atlas metadata
+
+Atlas stores media metadata and Cloudinary delivery references. IndexedDB remains the local image cache. A local-only blob can be viewed on its original device until approved cloud sync completes. Migration requires shared Cloudinary references for images in use.

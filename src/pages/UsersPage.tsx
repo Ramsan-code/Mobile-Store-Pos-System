@@ -8,11 +8,11 @@ import type { Database, User, UserRole } from '../types/database';
 
 const roles: Record<UserRole, string> = { admin: 'Administrator', manager: 'Manager', cashier: 'Cashier' };
 
-export default function UsersPage({ db, onSave }: { db: Database; onSave: (database: Database) => void }) {
+export default function UsersPage({ db, onSave }: { db: Database; onSave: (database: Database) => Promise<void> }) {
   const { t, label } = usePreferences();
   const [editing, setEditing] = useState<User | null>(null);
   const [message, setMessage] = useState('');
-  const save = (user: User) => {
+  const save = async (user: User) => {
     if (!user.name || !user.username) return t('Enter a name and username.');
     if (db.users.some((item) => item.id !== user.id && item.username.toLowerCase() === user.username.toLowerCase())) {
       return t('That username is already in use.');
@@ -25,7 +25,7 @@ export default function UsersPage({ db, onSave }: { db: Database; onSave: (datab
     if (!users.some((item) => item.role === 'admin' && item.active)) return t('Keep at least one active administrator profile.');
     if (current?.active && !user.active && !window.confirm(t('Disable this demo account?'))) return '';
     try {
-      onSave(audited({ ...db, users }, 'Demo account saved', user.id));
+      await onSave(audited({ ...db, users }, 'Demo account saved', user.id));
       setEditing(null);
       setMessage(t('Demo account saved.'));
     } catch { return t('Could not save changes in this browser.'); }
@@ -55,7 +55,7 @@ export default function UsersPage({ db, onSave }: { db: Database; onSave: (datab
   </div>;
 }
 
-function UserForm({ user, db, onClose, onSave }: { user: User; db: Database; onClose: () => void; onSave: (user: User) => string }) {
+function UserForm({ user, db, onClose, onSave }: { user: User; db: Database; onClose: () => void; onSave: (user: User) => Promise<string> }) {
   const { t, label } = usePreferences();
   const [draft, setDraft] = useState(user);
   const [error, setError] = useState('');
@@ -64,8 +64,8 @@ function UserForm({ user, db, onClose, onSave }: { user: User; db: Database; onC
   return <ModalBackdrop onClose={onClose}><section className="repair-modal module-modal" role="dialog" aria-modal="true" aria-labelledby="demo-user-title">
     <header className="modal-header"><h2 id="demo-user-title">{label(title)}</h2>
       <button className="icon-button" onClick={onClose} aria-label={t('Close')}><X size={24}/></button></header>
-    <form className="module-form" onSubmit={(event) => {
-      event.preventDefault(); setError(onSave({ ...draft, name: draft.name.trim(), username: draft.username.trim() }));
+    <form className="module-form" onSubmit={async (event) => {
+      event.preventDefault(); setError(await onSave({ ...draft, name: draft.name.trim(), username: draft.username.trim() }));
     }}>
       <label>{label('Employee')}<select value={draft.employeeId ?? ''} onChange={(event) => {
         const employee = db.employees.find((item) => item.id === event.target.value);

@@ -17,3 +17,7 @@ Shop settings include contact details, branding and invoice controls. Categories
 ## Optional hybrid media metadata
 
 Version 4 media records can use the `hybrid` provider with `cloudinaryPublicId`, `secureUrl` and `syncStatus`. Older v4 metadata defaults to local-only behavior. The bundled seed continues to initialize an empty media collection. IndexedDB keys and sales snapshots are preserved.
+
+## Atlas storage
+
+See [Atlas collections and indexes](MONGODB.md). The database stores an existing v4 record per MongoDB document, with optional customer address and shop-wide display defaults. Existing browser seed and operational records remain valid.

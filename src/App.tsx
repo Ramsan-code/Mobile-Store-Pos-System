@@ -21,6 +21,8 @@ import Invoices from './pages/Invoices';
 import UsersPage from './pages/UsersPage';
 import Backup from './pages/Backup';
 import CustomerManager from './pages/CustomerManager';
+import { atlasMessage, AtlasRequestError, pendingAtlasCheckout } from './repositories/atlasRepository';
+import type { AtlasConnection, CheckoutRequest } from './repositories/atlasRepository';
 import './pos.css';
 import './admin.css';
 import { brandPalette, canOpen, tracksUnits } from './repositories/shopSettings';
@@ -47,11 +49,22 @@ const manageItems = [
   { label: 'Backup', path: '/backup', icon: DatabaseBackup },
 ];
 
-export default function App() {
+export default function App({ atlas, initialDatabase }: { atlas?: AtlasConnection; initialDatabase?: Database }) {
   const { t } = usePreferences();
 
-  const [db, setDb] = useState<Database>(loadDatabase);
+  const [db, setDb] = useState<Database>(() => initialDatabase ?? loadDatabase());
   const [activeUserId, setActiveUserId] = useState(() => sessionStorage.getItem('mobile-store-demo-profile') ?? 'usr-admin');
+  const [online, setOnline] = useState(navigator.onLine);
+  const [atlasStatus, setAtlasStatus] = useState('');
+  const [saving, setSaving] = useState(false);
+  const [conflict, setConflict] = useState(false);
+  const writeLock = useRef(false);
+  useEffect(() => {
+    const update = () => setOnline(navigator.onLine);
+    window.addEventListener('online', update);
+    window.addEventListener('offline', update);
+    return () => { window.removeEventListener('online', update); window.removeEventListener('offline', update); };
+  }, []);
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [collapsed, setCollapsed] = useState(false);
   const [demoEntered, setDemoEntered] = useState(() => sessionStorage.getItem('mobile-store-demo-entered') === 'yes');
@@ -81,7 +94,8 @@ export default function App() {
       window.removeEventListener('keydown', closeOnEscape);
     };
   }, [sidebarOpen]);
-  const activeUser = db.users.find((user) => user.id === activeUserId && user.active) ?? (!demoEntered ? db.users.find((user) => user.active) : undefined);
+  const activeUser = atlas ? db.users.find((user) => user.role === 'admin' && user.active) :
+    db.users.find((user) => user.id === activeUserId && user.active) ?? (!demoEntered ? db.users.find((user) => user.active) : undefined);
   const roleLabel = t(activeUser ? activeUser.role === 'admin' ? 'Administrator' : activeUser.role === 'manager' ? 'Manager' : 'Cashier' : 'Demo workspace');
   const allowed = (path: string) => canOpen(activeUser?.role, path);
   useEffect(() => { document.title = db.settings.shopName; }, [db.settings.shopName]);
@@ -94,10 +108,38 @@ export default function App() {
     setActiveUserId(id);
     sessionStorage.setItem('mobile-store-demo-profile', id);
   };
-  const persist = (next: Database) => setDb(saveDatabase(next, db.revision));
+  async function atlasOperation<T>(run: () => Promise<T>): Promise<T> {
+    if (writeLock.current) throw new AtlasRequestError('conflict');
+    writeLock.current = true;
+    setSaving(true);
+    setAtlasStatus('');
+    try { return await run(); }
+    catch (error) {
+      if (error instanceof AtlasRequestError && error.code === 'conflict') setConflict(true);
+      setAtlasStatus(atlasMessage(error));
+      throw error;
+    } finally {
+      writeLock.current = false;
+      setSaving(false);
+    }
+  }
+  const persist = async (next: Database) => {
+    if (!atlas) { setDb(saveDatabase(next, db.revision)); return; }
+    await atlasOperation(async () => { setDb(await atlas.save(next)); });
+  };
+  const recoverCheckout = atlas ? async () => atlasOperation(async () => {
+    const result = await atlas.recoverCheckout();
+    setDb(result.database);
+    return result.sale;
+  }) : undefined;
+  const checkout = atlas ? async (request: CheckoutRequest) => atlasOperation(async () => {
+    const result = await atlas.checkout(request, db.revision);
+    setDb(result.database);
+    return result.sale;
+  }) : undefined;
   const lowStock = db.products.filter((product) => product.active && product.stock <= product.lowStockAt);
 
-  if (pathname === '/login' || (pathname === '/' && !demoEntered)) {
+  if (!atlas && (pathname === '/login' || (pathname === '/' && !demoEntered))) {
     return <MediaCatalog.Provider value={db.media}><DemoEntry settings={db.settings} palette={palette} users={db.users.filter((user) => user.active)} currentId={activeUser?.active ? activeUser.id : undefined} onEnter={(id) => {
       setProfile(id);
       sessionStorage.setItem('mobile-store-demo-entered', 'yes');
@@ -127,7 +169,7 @@ export default function App() {
         <NavLink to="/settings" className="nav-link settings-link" aria-label={t('Settings')} onClick={() => setSidebarOpen(false)}>
           <Settings2 size={24} /><LocalizedLabel copy="Settings" />
         </NavLink>
-        <NavLink to="/login" onClick={() => setSidebarOpen(false)} className="profile" aria-label={t('Switch demo profile. {name} {role}', { name: activeUser?.name ?? '', role: roleLabel })}>
+        <NavLink to={atlas ? "/settings" : "/login"} onClick={() => setSidebarOpen(false)} className="profile" aria-label={t('Switch demo profile. {name} {role}', { name: activeUser?.name ?? '', role: roleLabel })}>
           <div className="profile-avatar">{initials || <UserRound size={16} />}</div>
           <div className="profile-copy"><strong>{activeUser?.name ?? t('Choose a profile')}</strong><span>{roleLabel} {t("· Demo")}</span></div>
         </NavLink>
@@ -145,15 +187,26 @@ export default function App() {
         <div className="topbar-right">
           {canSearch && allowed(pathname) && <label className="searchbox"><Search size={16} /><input aria-label={t('Search {page}', { page: t(currentPage) })} value={search} onChange={(event) => setSearch(event.target.value)} placeholder={t('Search {page}', { page: t(currentPage) })} /></label>}
           {allowed("/products") && <NavLink to="/products" className="icon-button notification" aria-label={t('{count} low stock alerts', { count: lowStock.length })}><Bell size={19} />{lowStock.length > 0 && <i />}</NavLink>}
-          <NavLink to="/login" className="top-profile" aria-label={t("Switch demo profile")}><div className="profile-avatar">{initials || <UserRound size={16} />}</div><div><strong>{activeUser?.name ?? t('Demo profile')}</strong><span>{roleLabel}</span></div></NavLink>
+          <NavLink to={atlas ? "/settings" : "/login"} className="top-profile" aria-label={t("Switch demo profile")}><div className="profile-avatar">{initials || <UserRound size={16} />}</div><div><strong>{activeUser?.name ?? t('Demo profile')}</strong><span>{roleLabel}</span></div></NavLink>
         </div>
       </header>
-      {!allowed(pathname) ? <Navigate to={demoEntered ? '/' : '/login'} replace/> : <Routes><Route path="/" element={<Dashboard db={db} canManage={allowed("/products")} />} /><Route path="/pos" element={<Pos db={db} onSave={persist} />} /><Route path="/products" element={<Products db={db} search={search} onSave={persist} />} /><Route path="/inventory" element={<Inventory db={db} onSave={persist} />} /><Route path="/customers" element={<CustomerManager db={db} search={search} onSave={persist} />} /><Route path="/repairs" element={<Repairs db={db} search={search} onSave={persist} />} /><Route path="/finance" element={<Finance db={db} onSave={persist} />} /><Route path="/reloads" element={<Reloads db={db} onSave={persist} />} /><Route path="/employees" element={<Employees db={db} onSave={persist} />} /><Route path="/reports" element={<Reports db={db} />} /><Route path="/invoices" element={<Invoices db={db} />} /><Route path="/users" element={<UsersPage db={db} onSave={persist} />} /><Route path="/backup" element={<Backup db={db} onSave={persist} />} /><Route path="/settings" element={<Settings db={db} onSave={persist} admin={activeUser?.role === "admin"}/>} /><Route path="*" element={<ComingSoon />} /></Routes>}
+      {atlas && <section className="panel atlas-status">
+        <strong>{t('Atlas development workspace')}</strong>
+        <span role={atlasStatus ? 'alert' : 'status'}>{t(!online ? 'Offline. Atlas changes and checkout are paused.'
+          : saving ? 'Atlas operation pending' : atlasStatus || 'Atlas records loaded')}</span>
+        <button className="secondary-button" disabled={!online || saving} onClick={() => {
+          void atlasOperation(async () => { setDb(await atlas.read()); setConflict(false); }).catch(() => {});
+        }}>{t('Reload Atlas records')}</button>
+        <a className="secondary-button" href="/?mode=demo">{t('Open browser demo')}</a>
+      </section>}
+      <div inert={!!atlas && (!online || saving || conflict)}>
+      {!allowed(pathname) ? <Navigate to={demoEntered ? '/' : '/login'} replace/> : <Routes><Route path="/login" element={<Navigate to="/" replace/>}/><Route path="/" element={<Dashboard db={db} canManage={allowed("/products")} />} /><Route path="/pos" element={<Pos db={db} onSave={persist} atlasCheckout={checkout} recoverCheckout={pendingAtlasCheckout() ? recoverCheckout : undefined} />} /><Route path="/products" element={<Products db={db} search={search} onSave={persist} />} /><Route path="/inventory" element={<Inventory db={db} onSave={persist} />} /><Route path="/customers" element={<CustomerManager db={db} search={search} onSave={persist} />} /><Route path="/repairs" element={<Repairs db={db} search={search} onSave={persist} preserveRecords={!!atlas} />} /><Route path="/finance" element={<Finance db={db} onSave={persist} />} /><Route path="/reloads" element={<Reloads db={db} onSave={persist} />} /><Route path="/employees" element={<Employees db={db} onSave={persist} />} /><Route path="/reports" element={<Reports db={db} />} /><Route path="/invoices" element={<Invoices db={db} />} /><Route path="/users" element={<UsersPage db={db} onSave={persist} />} /><Route path="/backup" element={<Backup db={db} onSave={persist} atlas={!!atlas} />} /><Route path="/settings" element={<Settings db={db} onSave={persist} admin={activeUser?.role === "admin"} atlas={!!atlas}/>} /><Route path="*" element={<ComingSoon />} /></Routes>}
+      </div>
     </main>
   </div></MediaCatalog.Provider>;
 }
 
-function Products({ db, search, onSave }: { db: Database; search: string; onSave: (database: Database) => void }) {
+function Products({ db, search, onSave }: { db: Database; search: string; onSave: (database: Database) => Promise<void> }) {
   const { t, label } = usePreferences();
 
   const [category, setCategory] = useState('All products');
@@ -166,7 +219,7 @@ function Products({ db, search, onSave }: { db: Database; search: string; onSave
   };
   const [editing, setEditing] = useState<Database['products'][number] | null>(null);
   const filtered = useMemo(() => db.products.filter((product) => (category === 'All products' || product.category === category) && `${product.name} ${product.sku} ${product.barcode} ${product.brand ?? ''} ${product.model ?? ''}`.toLowerCase().includes(search.toLowerCase())), [db.products, category, search]);
-  const persistUnits = (units: StockUnit[], productId: string) => {
+  const persistUnits = async (units: StockUnit[], productId: string) => {
     const inStock = units.filter((unit) => unit.productId === productId && unit.status === 'In stock').length;
     const oldUnits = db.stockUnits.filter((unit) => unit.productId === productId);
     const newUnits = units.filter((unit) => unit.productId === productId);
@@ -174,12 +227,12 @@ function Products({ db, search, onSave }: { db: Database; search: string; onSave
     const added = newUnits.filter((unit) => !oldUnits.some((old) => old.id === unit.id)).map((unit) => ({ id: `mov-${Date.now()}-${unit.id}`, productId, unitId: unit.id, quantityChange: 1, type: 'Stock received' as const, occurredAt: now, note: `IMEI ${unit.imei || 'not recorded'} received` }));
     const removed = oldUnits.filter((unit) => !newUnits.some((next) => next.id === unit.id)).map((unit) => ({ id: `mov-${Date.now()}-${unit.id}`, productId, unitId: unit.id, quantityChange: -1, type: 'Stock removed' as const, occurredAt: now, note: `IMEI ${unit.imei || 'not recorded'} removed` }));
     const changed = newUnits.flatMap((unit) => { const old = oldUnits.find((item) => item.id === unit.id); return old && old.status !== unit.status ? [{ id: `mov-${Date.now()}-${unit.id}`, productId, unitId: unit.id, quantityChange: (unit.status === 'In stock' ? 1 : 0) - (old.status === 'In stock' ? 1 : 0), type: 'Status changed' as const, occurredAt: now, note: `IMEI ${unit.imei || 'not recorded'}: ${old.status} → ${unit.status}` }] : []; });
-    onSave({ ...db, stockUnits: units, stockMovements: [...added, ...removed, ...changed, ...db.stockMovements], products: db.products.map((product) => product.id === productId ? { ...product, stock: inStock } : product) });
+    await onSave({ ...db, stockUnits: units, stockMovements: [...added, ...removed, ...changed, ...db.stockMovements], products: db.products.map((product) => product.id === productId ? { ...product, stock: inStock } : product) });
   };
   return <div className="page-content"><div className="page-heading"><div><div className="eyebrow">{t("CATALOGUE")} <span className="live-dot"/> {db.products.length} {t("PRODUCTS")}</div><h1>{label("Products")}</h1><p>{t("Keep your catalogue, individual phone IMEIs and stock levels in one place.")}</p></div></div><CatalogControls db={db} onSave={onSave} editing={editing} setEditing={setEditing}/><section className="panel table-panel"><div className="table-toolbar"><div className="tabs">{['All products', ...categories.map((item) => item.id)].map((name) => <button key={name} className={category === name ? 'selected' : ''} onClick={() => setCategory(name)}>{name === 'All products' ? t(name) : categoryName(name)}</button>)}</div><span className="result-count">{filtered.length} {t("products")}</span></div><div className="table-wrap" tabIndex={0} role="region" aria-label={t("Scrollable table")}><table><thead><tr><th>{t("PRODUCT")}</th><th>{t("SKU / BARCODE")}</th><th>{t("CATEGORY")}</th><th>{t("SELLING PRICE")}</th><th>{t("PURCHASE COST")}</th><th>{t("IN STOCK")}</th><th>{t("IMEI TRACKING")}</th><th>{t("STATUS")}</th></tr></thead><tbody>{filtered.map((product) => { const isPhone = tracksUnits(product); const units = db.stockUnits.filter((unit) => unit.productId === product.id); return <tr key={product.id}><td><div className="table-product"><div className="product-thumb" aria-hidden="true"><MediaImage id={product.imageId} alt="" className="catalog-thumb" fallback={isPhone ? <Smartphone size={17}/> : <Package size={17}/>}/></div><strong>{product.name}</strong></div><button className="subtle-button" onClick={() => setEditing(product)} aria-label={t("Edit {name}", { name: product.name })}><Pencil size={18}/>{t("Edit")}</button></td><td><span className="mono">{product.sku}</span><small className="barcode">{product.barcode}</small></td><td>{categoryName(product.category)}</td><td className="price-cell">{currency(product.unitPrice)}</td><td>{currency(product.costPrice)}</td><td><strong>{product.stock}</strong><span className="muted"> {t("units")}</span></td><td>{isPhone ? <button className="imei-link" onClick={() => setUnitProduct(product)}><Smartphone size={13}/>{units.length} {t("devices")}</button> : <span className="muted">—</span>}</td><td><span className={`status ${product.stock === 0 ? 'status-red' : product.stock <= product.lowStockAt ? 'status-amber' : 'status-green'}`}><i/>{t(!product.active ? 'Inactive' : product.stock === 0 ? 'Out of stock' : product.stock <= product.lowStockAt ? 'Low stock' : 'In stock')}</span></td></tr>; })}</tbody></table>{filtered.length === 0 && <div className="table-empty">{t("No products match this search.")}</div>}</div></section><div className="repair-note"><span className="simulated-badge">{t("IMEI INVENTORY")}</span><span>{t("Phones are tracked per device. Accessories remain quantity-based.")}</span></div>{unitProduct && <PhoneUnits db={db} product={unitProduct} onClose={() => setUnitProduct(null)} onSave={persistUnits}/>}</div>;
 }
 
-function PhoneUnits({ db, product, onClose, onSave }: { db: Database; product: Database['products'][number]; onClose: () => void; onSave: (units: StockUnit[], productId: string) => void }) {
+function PhoneUnits({ db, product, onClose, onSave }: { db: Database; product: Database['products'][number]; onClose: () => void; onSave: (units: StockUnit[], productId: string) => Promise<void> }) {
   const { t, label } = usePreferences();
 
   const [imei, setImei] = useState('');
@@ -191,14 +244,14 @@ function PhoneUnits({ db, product, onClose, onSave }: { db: Database; product: D
   const [editingImei, setEditingImei] = useState('');
   const [error, setError] = useState('');
   const units = db.stockUnits.filter((unit) => unit.productId === product.id);
-  const changeStatus = (unit: StockUnit, status: StockUnitStatus) => onSave(db.stockUnits.map((item) => item.id === unit.id ? { ...item, status } : item), product.id);
-  const saveLegacyImei = (unit: StockUnit) => {
+  const changeStatus = (unit: StockUnit, status: StockUnitStatus) => { void onSave(db.stockUnits.map((item) => item.id === unit.id ? { ...item, status } : item), product.id).catch(() => setError(t("Could not save changes in this browser."))); };
+  const saveLegacyImei = async (unit: StockUnit) => {
     const value = editingImei.trim();
     if (!/^\d{14,16}$/.test(value)) { setError(t("IMEI must contain 14 to 16 digits.")); return; }
     if (db.stockUnits.some((item) => item.id !== unit.id && item.imei === value)) { setError(t("That IMEI is already recorded in inventory.")); return; }
-    onSave(db.stockUnits.map((item) => item.id === unit.id ? { ...item, imei: value } : item), product.id); setEditingUnitId(null); setEditingImei(''); setError('');
+    try { await onSave(db.stockUnits.map((item) => item.id === unit.id ? { ...item, imei: value } : item), product.id); } catch { setError(t("Could not save changes in this browser.")); return; } setEditingUnitId(null); setEditingImei(''); setError('');
   };
-  const addUnit = (event: React.FormEvent<HTMLFormElement>) => {
+  const addUnit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (db.stockUnits.some((unit) => unit.imei.trim() === imei.trim())) { setError(t("That IMEI is already recorded in inventory.")); return; }
     if (serialNumber.trim() && db.stockUnits.some((unit) => unit.serialNumber.trim().toLowerCase() === serialNumber.trim().toLowerCase())) {
@@ -207,9 +260,9 @@ function PhoneUnits({ db, product, onClose, onSave }: { db: Database; product: D
     const amount = Number(costPrice);
     if (!Number.isFinite(amount) || amount < 0) { setError(t("Enter a valid non-negative cost.")); return; }
     const unit: StockUnit = { id: `unit-${Date.now()}`, productId: product.id, imei: imei.trim(), serialNumber: serialNumber.trim(), color: color.trim(), condition, status: 'In stock', costPrice: amount, receivedAt: todayInColombo() };
-    onSave([...db.stockUnits, unit], product.id); setImei(''); setSerialNumber(''); setColor(''); setError('');
+    try { await onSave([...db.stockUnits, unit], product.id); } catch { setError(t("Could not save changes in this browser.")); return; } setImei(''); setSerialNumber(''); setColor(''); setError('');
   };
-  const removeUnit = (unit: StockUnit) => { if (unit.status !== 'In stock') return; if (window.confirm(t('Remove IMEI {imei} from this inventory?', { imei: unit.imei }))) onSave(db.stockUnits.filter((item) => item.id !== unit.id), product.id); };
+  const removeUnit = (unit: StockUnit) => { if (unit.status !== 'In stock') return; if (window.confirm(t('Remove IMEI {imei} from this inventory?', { imei: unit.imei }))) void onSave(db.stockUnits.filter((item) => item.id !== unit.id), product.id).catch(() => setError(t("Could not save changes in this browser."))); };
   return <ModalBackdrop onClose={onClose}><section className="repair-modal unit-modal" role="dialog" aria-modal="true" aria-labelledby="unit-modal-title"><header className="modal-header"><div><span className="eyebrow">{t("SERIALIZED INVENTORY ·")} {units.length} {t("DEVICES")}</span><h2 id="unit-modal-title">{product.name}</h2><p>{t("Each physical phone is recorded by its unique IMEI.")}</p></div><button className="icon-button" aria-label={t("Close IMEI inventory")} onClick={onClose}><X size={19}/></button></header><div className="unit-list">{units.map((unit) => <div className="unit-row" key={unit.id}><div className="unit-phone-icon"><Smartphone size={17}/></div><div className="unit-ident">{unit.imei ? <strong>{t("IMEI")} {unit.imei}</strong> : editingUnitId === unit.id ? <div className="legacy-imei-edit"><input autoFocus aria-label={t("Enter device IMEI")} inputMode="numeric" maxLength={16} value={editingImei} onChange={(event) => setEditingImei(event.target.value.replace(/\D/g, ''))} placeholder={t("Enter IMEI")}/><button type="button" onClick={() => saveLegacyImei(unit)}>{t("Save")}</button></div> : <button className="record-imei" onClick={() => { setEditingUnitId(unit.id); setEditingImei(''); setError(''); }}>{t("+ Record IMEI")}</button>}<small>{unit.color || t('Color not recorded')} · {t(unit.condition)}{unit.serialNumber ? ` · S/N ${unit.serialNumber}` : ''}</small></div><div className="unit-received"><small>{t("Received")}</small><span>{unit.receivedAt || t('Legacy stock')}</span></div><select aria-label={t('Set IMEI {imei} status', { imei: unit.imei || t('Not recorded') })} value={unit.status} onChange={(event) => changeStatus(unit, event.target.value as StockUnitStatus)}>{(['In stock', 'Reserved', 'Sold', 'In repair'] as StockUnitStatus[]).map((status) => <option key={status} value={status}>{t(status)}</option>)}</select>{unit.status === 'In stock' && <button className="icon-button delete-repair" aria-label={t('Remove IMEI {imei}', { imei: unit.imei || t('Not recorded') })} onClick={() => removeUnit(unit)}><Trash2 size={24}/>{t("Delete")}</button>}</div>)}{units.length === 0 && <div className="table-empty">{t("No individual devices recorded yet.")}</div>}</div><form className="unit-add-form" onSubmit={addUnit}><h3><Plus size={15}/> {t("Receive a phone")}</h3><div className="unit-form-grid"><label>{t("IMEI")}<input required inputMode="numeric" pattern="[0-9]{14,16}" maxLength={16} value={imei} onChange={(event) => setImei(event.target.value.replace(/\D/g, ''))} placeholder={t("15 digit IMEI")}/></label><label>{t("Serial number")} <span className="optional">{t("Optional")}</span><input value={serialNumber} onChange={(event) => setSerialNumber(event.target.value)} placeholder={t("Serial number")}/></label><label>{t("Color")}<input value={color} onChange={(event) => setColor(event.target.value)} placeholder={t("Device color")}/></label><label>{t("Condition")}<select value={condition} onChange={(event) => setCondition(event.target.value as StockUnit['condition'])}><option value={"New"}>{t("New")}</option><option value={"Used"}>{t("Used")}</option><option value={"Refurbished"}>{t("Refurbished")}</option></select></label><label>{t("Unit cost (LKR)")}<input type="number" min="0" step="1" required value={costPrice} onChange={(event) => setCostPrice(event.target.value)}/></label><button className="primary-button" type="submit"><Plus size={15}/> {label("Add device")}</button></div>{error && <div role="alert" className="form-error">{error}</div>}</form><footer className="modal-footer"><button className="secondary-button" onClick={onClose}>{t("Done")}</button></footer></section></ModalBackdrop>;
 }
 
@@ -217,7 +270,7 @@ const repairStatuses: RepairStatus[] = ['Received', 'Diagnosing', 'Waiting for p
 const todayInColombo = () => dayInColombo(new Date());
 const money = (amount: number) => currency(amount);
 
-function Repairs({ db, search, onSave }: { db: Database; search: string; onSave: (database: Database) => void }) {
+function Repairs({ db, search, onSave, preserveRecords }: { db: Database; search: string; onSave: (database: Database) => Promise<void>; preserveRecords: boolean }) {
   const { t, label } = usePreferences();
 
   const [statusFilter, setStatusFilter] = useState('All jobs');
@@ -228,15 +281,15 @@ function Repairs({ db, search, onSave }: { db: Database; search: string; onSave:
   const activeJobs = db.repairs.filter((job) => job.status !== 'Collected').length;
   const readyJobs = db.repairs.filter((job) => job.status === 'Ready for pickup').length;
   const dueToday = db.repairs.filter((job) => job.dueDate <= todayInColombo() && job.status !== 'Collected').length;
-  const updateStatus = (job: RepairJob, status: RepairStatus) => onSave({ ...db, repairs: db.repairs.map((item) => item.id === job.id ? { ...item, status } : item) });
+  const updateStatus = (job: RepairJob, status: RepairStatus) => { void onSave({ ...db, repairs: db.repairs.map((item) => item.id === job.id ? { ...item, status } : item) }).catch(() => {}); };
   const removeJob = (job: RepairJob) => {
-    if (window.confirm(t('Delete repair ticket {ticket}?', { ticket: job.ticketNumber }))) onSave({ ...db, repairs: db.repairs.filter((item) => item.id !== job.id) });
+    if (window.confirm(t('Delete repair ticket {ticket}?', { ticket: job.ticketNumber }))) void onSave({ ...db, repairs: db.repairs.filter((item) => item.id !== job.id) }).catch(() => {});
   };
-  const saveJob = (job: RepairJob) => {
+  const saveJob = async (job: RepairJob) => {
     const previous = db.repairs.find((item) => item.id === job.id);
     const savedJob = previous && job.amountPaid > previous.amountPaid ? { ...job, paidAt: todayInColombo() } : job;
     const exists = Boolean(previous);
-    onSave({ ...db, repairs: exists ? db.repairs.map((item) => item.id === job.id ? savedJob : item) : [savedJob, ...db.repairs] });
+    await onSave({ ...db, repairs: exists ? db.repairs.map((item) => item.id === job.id ? savedJob : item) : [savedJob, ...db.repairs] });
     setShowForm(false); setEditing(null);
   };
   const openNew = () => { setEditing(null); setShowForm(true); };
@@ -246,7 +299,7 @@ function Repairs({ db, search, onSave }: { db: Database; search: string; onSave:
     <div className="repair-stats"><div className="repair-stat"><span className="repair-stat-icon blue"><ClipboardList size={17}/></span><div><small>{t("Active jobs")}</small><strong>{activeJobs}</strong></div></div><div className="repair-stat"><span className="repair-stat-icon green"><Smartphone size={17}/></span><div><small>{t("Ready for pickup")}</small><strong>{readyJobs}</strong></div></div><div className="repair-stat"><span className="repair-stat-icon amber"><CalendarDays size={17}/></span><div><small>{t("Due today / overdue")}</small><strong>{dueToday}</strong></div></div><div className="repair-stat"><span className="repair-stat-icon violet"><Banknote size={17}/></span><div><small>{t("Potential charges")}</small><strong>{money(db.repairs.filter((job) => job.status !== 'Collected').reduce((sum, job) => sum + job.charge, 0))}</strong></div></div></div>
     <section className="panel repair-panel"><div className="repair-toolbar"><div className="repair-filters">{['All jobs', ...repairStatuses].map((status) => <button key={status} className={statusFilter === status ? 'selected' : ''} onClick={() => setStatusFilter(status)}>{t(status)}<span>{status === 'All jobs' ? db.repairs.length : db.repairs.filter((job) => job.status === status).length}</span></button>)}</div><span className="result-count">{jobs.length} {t(jobs.length === 1 ? 'job' : 'jobs')}</span></div>
       {jobs.length ? <div className="repair-list">{jobs.map((job) => <article className="repair-card" key={job.id}>
-        <div className="repair-card-main"><div className="repair-device-icon"><Smartphone size={21}/></div><div className="repair-primary"><div className="repair-ticket-line"><button className="ticket-link" onClick={() => setSelectedJob(job)}>{job.ticketNumber}</button><span className={`repair-status status-${job.status.toLowerCase().replaceAll(' ', '-')}`}><i/>{t(job.status)}</span></div><h3>{job.device}</h3><p>{job.issue}</p></div><div className="repair-customer"><span>{t("CUSTOMER")}</span><strong>{job.customerName}</strong><small>{job.customerPhone}</small></div><div className="repair-due"><span>{t("DUE DATE")}</span><strong className={job.dueDate <= todayInColombo() && job.status !== 'Collected' ? 'overdue' : ''}>{new Date(`${job.dueDate}T12:00:00`).toLocaleDateString('en-LK',{day:'2-digit',month:'short',year:'numeric'})}</strong></div><div className="repair-charge"><span>{t("EST. CHARGE")}</span><strong>{money(job.charge)}</strong></div><div className="repair-actions"><select aria-label={t('Update {ticket} status', { ticket: job.ticketNumber })} value={job.status} onChange={(event) => updateStatus(job, event.target.value as RepairStatus)}>{repairStatuses.map((status) => <option key={status} value={status}>{t(status)}</option>)}</select><button className="icon-button" aria-label={t('Edit {ticket}', { ticket: job.ticketNumber })} onClick={() => openEdit(job)}><Pencil size={24}/>{t("Edit")}</button><button className="icon-button delete-repair" aria-label={t('Delete {ticket}', { ticket: job.ticketNumber })} onClick={() => removeJob(job)}><Trash2 size={24}/>{t("Delete")}</button></div></div>
+        <div className="repair-card-main"><div className="repair-device-icon"><Smartphone size={21}/></div><div className="repair-primary"><div className="repair-ticket-line"><button className="ticket-link" onClick={() => setSelectedJob(job)}>{job.ticketNumber}</button><span className={`repair-status status-${job.status.toLowerCase().replaceAll(' ', '-')}`}><i/>{t(job.status)}</span></div><h3>{job.device}</h3><p>{job.issue}</p></div><div className="repair-customer"><span>{t("CUSTOMER")}</span><strong>{job.customerName}</strong><small>{job.customerPhone}</small></div><div className="repair-due"><span>{t("DUE DATE")}</span><strong className={job.dueDate <= todayInColombo() && job.status !== 'Collected' ? 'overdue' : ''}>{new Date(`${job.dueDate}T12:00:00`).toLocaleDateString('en-LK',{day:'2-digit',month:'short',year:'numeric'})}</strong></div><div className="repair-charge"><span>{t("EST. CHARGE")}</span><strong>{money(job.charge)}</strong></div><div className="repair-actions"><select aria-label={t('Update {ticket} status', { ticket: job.ticketNumber })} value={job.status} onChange={(event) => updateStatus(job, event.target.value as RepairStatus)}>{repairStatuses.map((status) => <option key={status} value={status}>{t(status)}</option>)}</select><button className="icon-button" aria-label={t('Edit {ticket}', { ticket: job.ticketNumber })} onClick={() => openEdit(job)}><Pencil size={24}/>{t("Edit")}</button>{!preserveRecords && <button className="icon-button delete-repair" aria-label={t('Delete {ticket}', { ticket: job.ticketNumber })} onClick={() => removeJob(job)}><Trash2 size={24}/>{t("Delete")}</button>}</div></div>
         <div className="repair-card-meta"><span><CalendarDays size={13}/> {t("Received")} {new Date(`${job.receivedAt}T12:00:00`).toLocaleDateString('en-LK',{day:'2-digit',month:'short'})}</span>{job.imei && <span><Smartphone size={13}/> {t("IMEI")} {job.imei}</span>}{job.estimatedCost > 0 && <span>{t("Est. cost")} {money(job.estimatedCost)}</span>}</div>
       </article>)}</div> : <div className="repair-empty"><div className="empty-repair-icon"><Wrench size={22}/></div><strong>{t(db.repairs.length ? 'No matching repair jobs' : 'No repair jobs yet')}</strong><p>{t(db.repairs.length ? 'Try a different filter or search term.' : 'Register a customer device to start tracking its repair.')}</p>{!db.repairs.length && <button className="primary-button" onClick={openNew}><Plus size={16}/> {label("Create first repair job")}</button>}</div>}
     </section>
@@ -256,7 +309,7 @@ function Repairs({ db, search, onSave }: { db: Database; search: string; onSave:
   </div>;
 }
 
-function RepairForm({ db, job, onClose, onSave }: { db: Database; job: RepairJob | null; onClose: () => void; onSave: (job: RepairJob) => void }) {
+function RepairForm({ db, job, onClose, onSave }: { db: Database; job: RepairJob | null; onClose: () => void; onSave: (job: RepairJob) => Promise<void> }) {
   const { t } = usePreferences();
 
   const [customerId, setCustomerId] = useState(job?.customerId ?? db.customers[0]?.id ?? '');
@@ -272,7 +325,7 @@ function RepairForm({ db, job, onClose, onSave }: { db: Database; job: RepairJob
   const [amountPaid, setAmountPaid] = useState(job?.amountPaid ? String(job.amountPaid) : '');
   const [notes, setNotes] = useState(job?.notes ?? '');
   const [error, setError] = useState('');
-  const submit = (event: React.FormEvent<HTMLFormElement>) => {
+  const submit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (!selectedCustomer) { setError(t("Choose a customer before saving.")); return; }
     const nCharge = Number(charge), nCost = Number(estimatedCost || 0), nActualCost = Number(actualCost || 0), nAmountPaid = Number(amountPaid || 0);
@@ -285,7 +338,7 @@ function RepairForm({ db, job, onClose, onSave }: { db: Database; job: RepairJob
     const latestSequence = db.repairs.reduce((latest, item) => item.ticketNumber.startsWith(ticketPrefix) ? Math.max(latest, Number(item.ticketNumber.slice(ticketPrefix.length)) || 0) : latest, 0);
     const sequence = String(latestSequence + 1).padStart(3, '0');
     const repair: RepairJob = { id, ticketNumber: job?.ticketNumber ?? `${ticketPrefix}${sequence}`, customerId, customerName: selectedCustomer.name, customerPhone: selectedCustomer.phone, device: device.trim(), ...(imei.trim() ? { imei: imei.trim() } : {}), issue: issue.trim(), status, receivedAt: job?.receivedAt ?? now, dueDate, estimatedCost: nCost, actualCost: nActualCost, charge: nCharge, amountPaid: nAmountPaid, notes: notes.trim() };
-    onSave(repair);
+    try { await onSave(repair); } catch { setError(t("Could not save changes in this browser.")); }
   };
   return <ModalBackdrop onClose={onClose}><section className="repair-modal" role="dialog" aria-modal="true" aria-labelledby="repair-form-title"><header className="modal-header"><div><span className="eyebrow">{t("SERVICE DESK")}</span><h2 id="repair-form-title">{t(job ? 'Update repair job' : 'New repair job')}</h2><p>{t("Capture the device, issue, service costs and any payment received.")}</p></div><button className="icon-button" aria-label={t("Close form")} onClick={onClose}><X size={19}/></button></header><form onSubmit={submit}><div className="repair-form-grid"><label className="form-wide">{t("Customer")}<select aria-label={t("Customer")} required value={customerId} onChange={(event) => setCustomerId(event.target.value)}><option value="" disabled>{t("Select a customer")}</option>{db.customers.map((customer) => <option key={customer.id} value={customer.id}>{customer.name} · {customer.phone}</option>)}</select>{db.customers.length === 0 && <small>{t("Add a customer record before registering a repair.")}</small>}</label><label>{t("Device model")}<input required value={device} onChange={(event) => setDevice(event.target.value)} placeholder={t("e.g. Samsung Galaxy A55")}/></label><label>{t("IMEI / serial")} <span className="optional">{t("Optional")}</span><input value={imei} onChange={(event) => setImei(event.target.value)} placeholder={t("Device identifier")}/></label><label className="form-wide">{t("Reported issue")}<textarea required rows={2} value={issue} onChange={(event) => setIssue(event.target.value)} placeholder={t("Describe the fault reported by the customer")}/></label><label>{t("Status")}<select value={status} onChange={(event) => setStatus(event.target.value as RepairStatus)}>{repairStatuses.map((value) => <option key={value}>{value}</option>)}</select></label><label>{t("Target date")}<input required type="date" value={dueDate} onChange={(event) => setDueDate(event.target.value)}/></label><label>{t("Estimated parts / cost (LKR)")}<input type="number" min="0" step="1" value={estimatedCost} onChange={(event) => setEstimatedCost(event.target.value)} placeholder={t("0")}/></label><label>{t("Actual parts / cost (LKR)")}<input type="number" min="0" step="1" value={actualCost} onChange={(event) => setActualCost(event.target.value)} placeholder={t("0")}/></label><label>{t("Customer charge (LKR)")}<input required type="number" min="0" step="1" value={charge} onChange={(event) => setCharge(event.target.value)} placeholder={t("0")}/></label><label>{t("Amount received (LKR)")}<input type="number" min="0" step="1" value={amountPaid} onChange={(event) => setAmountPaid(event.target.value)} placeholder={t("0")}/></label><label className="form-wide">{t("Technician notes")} <span className="optional">{t("Optional")}</span><textarea rows={2} value={notes} onChange={(event) => setNotes(event.target.value)} placeholder={t("Parts, checks or customer instructions")}/></label></div>{error && <div className="form-error" role="alert">{error}</div>}<footer className="modal-footer"><button className="secondary-button" type="button" onClick={onClose}>{t("Cancel")}</button><button className="primary-button" type="submit" disabled={!db.customers.length}>{t(job ? 'Save changes' : 'Create repair ticket')}</button></footer></form></section></ModalBackdrop>;
 }

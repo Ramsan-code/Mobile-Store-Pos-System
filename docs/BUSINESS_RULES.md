@@ -18,3 +18,9 @@
 - Categories can be archived after active products are moved or archived. Stock tracking stays linked to the product and its stock history.
 - Keep at least one active administrator. Disabling an account does not remove its linked employee or salary records.
 - New sales capture the invoice header, visible contact fields, text and logo reference at checkout.
+
+## Atlas checkout
+
+Checkout computes all totals on the server in LKR cents and records the current price and cost snapshots. The shop revision serializes changes, and retries reuse a server-tracked checkout key. Stock, invoice, payment and credit changes commit together. Generic updates cannot rewrite completed sales, finance entries or payment history. Returns and refunds remain unimplemented.
+
+Legacy sale items without a recorded cost leave that cost unknown in profit estimates. Reports no longer substitute later catalogue prices for that cost.

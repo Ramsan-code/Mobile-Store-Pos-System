@@ -15,3 +15,7 @@ Administrative settings, category, product, employee and profile edits add local
 ## Cloud image sync
 
 The Settings panel displays the status of referenced media, upload progress, and retry controls during an authorized development session. Regular image controls continue to use the local store in the hosted demo.
+
+## Atlas development
+
+Settings links to the optional Atlas development workspace when running the local development server. The developer token gates access. Use Reload Atlas records when another device commits a change first.

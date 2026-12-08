@@ -29,3 +29,7 @@ Build a simple, responsive management and point-of-sale demo for a Sri Lankan mo
 - Preserve saved browser data during schema migration; demo names and numbers are fictional.
 
 See [Admin Panel](ADMIN_PANEL.md) for the client self-management workflows.
+
+## Atlas phase
+
+An opt-in development workspace uses MongoDB for settings, media metadata, inventory, customer records, billing, repairs, reloads, finance and staff modules. Hosted access and production migration require authentication and migration approval.

@@ -8,7 +8,7 @@ const logos: Record<ReloadRecord['provider'], string> = { Dialog: 'D', Mobitel: 
 const money = (n: number) => new Intl.NumberFormat('en-LK', { style: 'currency', currency: 'LKR', maximumFractionDigits: 0 }).format(n);
 const dateNow = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Colombo' }).format(new Date());
 
-export default function Reloads({ db, onSave }: { db: Database; onSave: (database: Database) => void }) {
+export default function Reloads({ db, onSave }: { db: Database; onSave: (database: Database) => Promise<void> }) {
   const { t, label } = usePreferences();
 
   const [carrier, setCarrier] = useState<ReloadRecord['provider']>('Dialog');
@@ -23,7 +23,7 @@ export default function Reloads({ db, onSave }: { db: Database; onSave: (databas
   const [failed, setFailed] = useState(false);
   const records = useMemo(() => [...db.reloads].filter((r) => `${r.reference} ${r.provider} ${r.mobileNumber}`.toLowerCase().includes(filter.toLowerCase())).sort((a, b) => b.createdAt.localeCompare(a.createdAt)), [db.reloads, filter]);
 
-  const save = () => {
+  const save = async () => {
     setFailed(true);
     const value = Number(amount), providerCost = Number(cost), charge = Number(charged);
     const cleanPhone = phone.replace(/[\s()-]/g, '');
@@ -35,7 +35,7 @@ export default function Reloads({ db, onSave }: { db: Database; onSave: (databas
     const day = dateNow().replaceAll('-', ''), prefix = `RLD-${day}-`;
     const sequence = db.reloads.filter((r) => r.reference.startsWith(prefix)).length + 1;
     const record: ReloadRecord = { id: `reload-${Date.now()}`, provider: carrier, mobileNumber: cleanPhone, amount: value, providerCost, chargedAmount: charge, profit: charge - providerCost, status: 'Completed', createdAt: new Date().toISOString(), reference: `${prefix}${String(sequence).padStart(3, '0')}`, paymentMethod: method, ...(method === 'Credit' && customer ? { customerId: customer.id } : {}) };
-    onSave({ ...db, reloads: [record, ...db.reloads], customers: method === 'Credit' && customer ? db.customers.map((c) => c.id === customer.id ? { ...c, outstanding: c.outstanding + charge } : c) : db.customers });
+    try { await onSave({ ...db, reloads: [record, ...db.reloads], customers: method === 'Credit' && customer ? db.customers.map((c) => c.id === customer.id ? { ...c, outstanding: (Math.round(c.outstanding * 100) + charge * 100) / 100 } : c) : db.customers }); } catch { setMessage(t("Could not save changes in this browser.")); return; }
     setFailed(false); setPhone(''); setAmount(''); setCost(''); setCharged(''); setCustomerId(''); setMessage(t('{carrier} reload recorded · {reference}', { carrier, reference: record.reference }));
   };
 

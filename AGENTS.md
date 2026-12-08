@@ -25,4 +25,4 @@ For customization workflows and storage boundaries, see [Admin Panel](docs/ADMIN
 
 ## Approved image provider
 
-Cloudinary is approved for protected development image uploads alongside IndexedDB. Keep hosted cloud writes disabled until server-side administrator authorization is available. Other external services, including MongoDB Atlas, require separate approval and remain outside this phase.
+Cloudinary is approved for protected development image uploads alongside IndexedDB. Keep hosted cloud writes disabled until server-side administrator authorization is available. MongoDB Atlas is approved for protected development and a read-only connection check. Keep hosted access closed pending trusted authorization. Production import requires separate approval. Other external services remain outside this phase.

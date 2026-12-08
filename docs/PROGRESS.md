@@ -42,3 +42,9 @@ Production TypeScript and Vite build succeeded. Eight Vitest tests and the Chrom
 Implemented hybrid media metadata, a protected development upload path, a Settings sync panel and a fail-closed Vercel route. Reviewed accessibility, localization, branding, persistence, backup and deployment documentation. Live Cloudinary and hosted Vercel checks require authorized development configuration.
 
 Verified the production build, 12 Vitest tests, a loopback Chrome session against a mocked Cloudinary provider, and the production-build billing and backup regressions. See [Testing](TESTING.md).
+
+## 2026-12-08 — Atlas integration
+
+The supplied Atlas connection passed a read-only ping. Added the driver, collection initialization, migration, protected development API and workspace. Reviewed data integrity, privacy, accessibility, localization and recovery documentation. Production migration and hosted authorization remain pending.
+
+The isolated replica-set and Chrome tests passed, including concurrent checkout, idempotent replay, a database-error rollback, offline operation blocking and persistent shop settings. The production build and 16 automated tests passed.
