@@ -733,5 +733,14 @@
   "· credit": "· கடன்",
   "· demo": "· மாதிரி",
   "· demo workspace": "· மாதிரிப் பணிப்பகுதி",
-  "· qty": "· எண்ணிக்கை"
+  "· qty": "· எண்ணிக்கை",
+  "preparing image preview…": "படத்தின் முன்னோட்டம் தயாராகிறது…",
+  "preview ready. save your changes to keep the image.": "முன்னோட்டம் தயார். படத்தை வைத்திருக்க மாற்றங்களைச் சேமிக்கவும்.",
+  "saved locally": "இந்தச் சாதனத்தில் சேமிக்கப்பட்டது",
+  "cloud upload failed.": "மேகச் சேமிப்பில் படத்தைப் பதிவேற்ற முடியவில்லை.",
+  "internet unavailable. your image is still on this device.": "இணைய இணைப்பு இல்லை. படம் இந்தச் சாதனத்தில் உள்ளது.",
+  "cloud authentication required. reconnect cloud sync.": "மேகச் சேமிப்புக்கான அங்கீகாரம் தேவை. மீண்டும் இணைக்கவும்.",
+  "image uploaded to cloudinary, but the database save failed. reload records and reconnect to retry.": "படம் Cloudinary-இல் பதிவேற்றப்பட்டது. தரவுத்தளத்தில் சேமிக்க முடியவில்லை. பதிவுகளை மீளேற்றி மீண்டும் இணைக்கவும்.",
+  "uploaded to cloudinary and saved to atlas": "படம் Cloudinary-இல் பதிவேற்றப்பட்டது. அதன் இணைப்பு Atlas-இல் சேமிக்கப்பட்டது.",
+  "uploaded to cloudinary. reference saved on this device.": "படம் Cloudinary-இல் பதிவேற்றப்பட்டது. அதன் இணைப்பு இந்தச் சாதனத்தில் சேமிக்கப்பட்டது."
 }

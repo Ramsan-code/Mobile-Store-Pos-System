@@ -136,3 +136,31 @@ The production build and 24 automated tests passed. Vercel returned HTTP 200 for
 The developer reported running the administrator apply command. An initial read-only role lookup timed out. The proxy retry succeeded. A separate direct check of Cloudinary's `shared_with` response returned HTTP 200 with zero visible entries on all four image folders and the disposable test folder for the key loaded from the POS environment. The four Contributor assignments therefore could not be independently confirmed with this key. Compare the administrator's `Verified:` output and selected application key using an administrator-authorized readback.
 
 No scoped cleanup grant was visible, so no signed upload, MongoDB link, or deletion was attempted. The production build and all 24 tests passed. No credentials or business data were changed by verification.
+
+## Assignment readback investigation
+
+The effective Cloudinary cloud name, application key and secret match the project `.env`. No corresponding shell override or development-specific environment file was present. The script now prints matching non-secret fingerprints to compare the application key and assignment target across runs.
+
+The request matches Cloudinary’s documented POST contract. It sends `principal.type=apiKey`, the target key as `principal.id`, `operation=add`, and the folder role ID. The documented success response has `success: true`. A GET on the same folder endpoint returns `shared_with` entries with direct or inherited roles.
+
+The previous administrator POST response and the earlier terminal’s environment are unavailable. Current application-key folder readback does not establish what the prior administrator wrote or what rights that administrator had. No assignment was repeated. No live uploads were attempted.
+
+The script now prevents writes when effective Cloudinary values differ from `.env`, reports inherited grants, skips redundant Contributor grants for Contributor-equivalent folder roles, and verifies both the POST success flag and role readback. It prints sanitized status only. The next action is an administrator-authenticated read-only preview and comparison with any saved prior `Verified:` output.
+
+## Post-grant verification on 2026-12-08
+
+- **PASS** Cloudinary authentication and folder readback. The project key matched the authorization target with no shell overrides. Readback returned HTTP 200 and showed direct Contributor grants on `gunam-mobile/branding/logos`, `gunam-mobile/branding/backgrounds`, `gunam-mobile/products`, and `gunam-mobile/invoices`. The test folder resolved and showed no matching application-key grant.
+- **FAIL** Atlas connection. `npm run test:cloud`, `npm run test:integration`, and the separate `npm run test:mongodb` retry each hit a server selection timeout after about five seconds. The reason for the timeout was not established.
+- **BLOCKED** Isolated Atlas CRUD and combined image lifecycle, including MongoDB image reference persistence. The independent `npm run test:cloudinary` confirmed that the explicit Manager grant required for cleanup could not be verified on `gunam-mobile/integration-tests`. The diagnostics sent no uploads and created no test records or assets.
+- **PASS** The 26 existing automated tests and the production build passed. Build output went to a temporary directory to preserve the workspace's existing build artifacts. Vite reported its large-chunk warning. Local Chrome rendered the POS catalog and cart. Hosted `/pos` returned HTTP 200. Unauthenticated POST requests to both cloud APIs returned HTTP 401 locally and HTTP 403 on Vercel.
+- **NOT TESTED** The four live application-folder upload flows, real-asset deletion, full interactive POS regression, IndexedDB image reload persistence, and authorized hosted writes.
+- For an application-key lifecycle test, have a Cloudinary administrator assign the existing application key the Manager folder role on `gunam-mobile/integration-tests` only. Keep the four application-folder grants at Contributor. Use the existing project `.env` as configured. Run `npm run test:cloudinary` after the grant is visible, and run `npm run test:integration` after Atlas is reachable from the same environment. A separate test key can validate its own lifecycle but cannot prove that the application key can upload.
+
+## Manual POS image upload verification on 2026-12-09
+
+- **PASS** Local development and current Vercel deployment, using a disposable Chrome profile. Selected PNGs through the shop logo, background, invoice logo, and product inputs. Saved the settings and disposable product, reloaded them, and verified the file input remained visible at 130% display size. These saves were browser-local.
+- **FAIL** Hosted cloud upload acceptance. The file controls sent no cloud requests. Separate POST probes to `/api/cloudinary` and `/api/atlas` returned HTTP 403 with `disabled`. Demo sign-in has no trusted server-side authorization. Hosted provider calls, function logs, private environment values, and the deployed Git commit were not verified.
+- **PASS** Atlas SRV lookup returned three targets and all three resolved and accepted TLS. Isolated Atlas CRUD and cleanup passed. Connection and pooled ping measured 1,569 ms and 245 ms in the standalone run. The earlier timeout did not reproduce.
+- **PASS** Cloudinary authentication in the combined diagnostic. **BLOCKED** Live signed upload, retrieval, replacement and Atlas image reference verification. The cleanup preflight could not verify Manager on `gunam-mobile/integration-tests`, so the runner stopped before creating an asset.
+- **PASS** A local Chrome regression with an intercepted provider response confirmed that a connected product save triggered the upload outside Settings and persisted the returned reference in browser storage.
+- **PASS** All 29 automated tests, including server signing and folder selection for all four application purposes. Production build passed with a large bundle warning. Build output was redirected to a temporary directory to preserve existing workspace artifacts.

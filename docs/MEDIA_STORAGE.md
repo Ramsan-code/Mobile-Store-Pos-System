@@ -21,3 +21,11 @@ Provider denial leaves IndexedDB images available. Replacements use a new Cloudi
 The folder authorization script configures Cloudinary access independently of the app. It leaves IndexedDB and existing image references untouched. A separate diagnostic key controls cleanup in the isolated test folder.
 
 New signed uploads use the existing Cloudinary `gunam-mobile` API paths. Existing `kunam-mobiles` public IDs and URLs remain readable. No stored references or IndexedDB images were changed.
+
+## Post-grant verification on 2026-12-08
+
+Cloudinary returned direct Contributor grants for all four media destinations. Live application uploads and IndexedDB image reload persistence remain unverified in this run. See the [post-grant verification](CLOUD_INTEGRATION_TEST.md#post-grant-verification-on-2026-12-08).
+
+## Manual POS image upload verification on 2026-12-09
+
+Pick an image and save the parent settings or product form to keep it on the device. The panel identifies local saves, Cloudinary uploads with a local reference, and uploads linked through Atlas. The signed upload queue remains active across development workspace routes. After a database link error, reconnect after reloading the records to reuse the retained receipt.

@@ -1,3 +1,4 @@
+import CloudMediaPanel from './components/CloudMediaPanel';
 import ModalBackdrop from './components/ModalBackdrop';
 import { usePreferences } from './locales/Preferences';
 import { useEffect, useMemo, useRef, useState } from 'react';
@@ -201,6 +202,9 @@ export default function App({ atlas, initialDatabase }: { atlas?: AtlasConnectio
       </section>}
       <div inert={!!atlas && (!online || saving || conflict)}>
       {!allowed(pathname) ? <Navigate to={demoEntered ? '/' : '/login'} replace/> : <Routes><Route path="/login" element={<Navigate to="/" replace/>}/><Route path="/" element={<Dashboard db={db} canManage={allowed("/products")} />} /><Route path="/pos" element={<Pos db={db} onSave={persist} atlasCheckout={checkout} recoverCheckout={pendingAtlasCheckout() ? recoverCheckout : undefined} />} /><Route path="/products" element={<Products db={db} search={search} onSave={persist} />} /><Route path="/inventory" element={<Inventory db={db} onSave={persist} />} /><Route path="/customers" element={<CustomerManager db={db} search={search} onSave={persist} />} /><Route path="/repairs" element={<Repairs db={db} search={search} onSave={persist} preserveRecords={!!atlas} />} /><Route path="/finance" element={<Finance db={db} onSave={persist} />} /><Route path="/reloads" element={<Reloads db={db} onSave={persist} />} /><Route path="/employees" element={<Employees db={db} onSave={persist} />} /><Route path="/reports" element={<Reports db={db} />} /><Route path="/invoices" element={<Invoices db={db} />} /><Route path="/users" element={<UsersPage db={db} onSave={persist} />} /><Route path="/backup" element={<Backup db={db} onSave={persist} atlas={!!atlas} />} /><Route path="/settings" element={<Settings db={db} onSave={persist} admin={activeUser?.role === "admin"} atlas={!!atlas}/>} /><Route path="*" element={<ComingSoon />} /></Routes>}
+        {activeUser?.role === 'admin' && <div className="page-content settings-page" hidden={pathname !== '/settings'}>
+          <CloudMediaPanel db={db} onSave={persist} atlas={!!atlas} paused={saving || conflict}/>
+        </div>}
       </div>
     </main>
   </div></MediaCatalog.Provider>;

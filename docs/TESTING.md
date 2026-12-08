@@ -102,3 +102,15 @@ The protected administrator preview stopped at local credential validation. The 
 The single-file workflow passed 24 tests and the production build. Live provider health passed. Unverified test-folder cleanup authority blocked integration writes. Vercel POS and protected API checks passed.
 
 Post-apply role verification returned HTTP 200 with zero visible entries on the five target folders. The production build and 24 tests passed. No live write test ran because cleanup authority could not be verified.
+
+Folder authorization tests cover inherited equivalent grants and an HTTP 200 assignment response with `success: false`. The latter logs sanitized status and stops without further writes. No live role changes or upload tests were performed during this investigation.
+
+All 26 tests passed. The live application-key preview confirmed that the effective key fingerprint matched the project configuration. The role endpoint returned HTTP 200 with zero visible principals on all five target folders. No administrator-authenticated readback was available.
+
+## Post-grant verification on 2026-12-08
+
+All 26 automated tests and the production build passed. Local Chrome rendered the catalog and cart. Both cloud APIs rejected unauthenticated requests locally and hosted. Live CRUD and the signed image lifecycle were blocked. See the [measured results](CLOUD_INTEGRATION_TEST.md#post-grant-verification-on-2026-12-08).
+
+## Manual POS image upload verification on 2026-12-09
+
+29 automated tests and the production build passed. Chrome exercised the four file inputs, browser persistence after reload and the 130% display setting locally and hosted. Atlas CRUD passed. Live Cloudinary upload and cross-device verification were blocked. See [manual upload verification](CLOUD_INTEGRATION_TEST.md#manual-pos-image-upload-verification-on-2026-12-09).

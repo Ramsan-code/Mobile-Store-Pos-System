@@ -33,3 +33,13 @@ The final upload preflight stopped before any write because independent test cle
 Cloudinary administration can use ephemeral shell credentials. An explicit Manager assignment on the disposable folder is checked before any integration image upload. Normal POS uploads require scoped Contributor on application folders and do not require delete permission.
 
 The post-apply audit used read-only provider calls. Empty application-key listings did not provide enough evidence to authorize disposable uploads, so test writes remained blocked.
+
+Cloudinary role diagnostics report hashed API-key fingerprints, field names, role names, and HTTP status. They omit credentials and provider response bodies. Apply refuses effective application configuration that differs from the project environment.
+
+## Post-grant verification on 2026-12-08
+
+Unauthenticated POSTs to both cloud APIs returned HTTP 401 locally and HTTP 403 on Vercel. Verified Contributor grants are limited to the four application destinations observed in the audit. The isolated Cloudinary probe stopped before upload when it could not verify the test-folder Manager grant.
+
+## Manual POS image upload verification on 2026-12-09
+
+The manual image flow keeps public writes disabled. Neither a demo administrator profile nor Vercel access to the page grants cloud-write permission. The live integration probe stopped before upload when isolated cleanup authority could not be verified.

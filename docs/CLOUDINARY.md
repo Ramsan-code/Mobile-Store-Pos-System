@@ -90,6 +90,18 @@ New uploads use the centralized folder configuration. Delivery validation still 
 
 ## Application-key probe prerequisite
 
-A controlled application-key upload against the verified test path requires verified cleanup authority. A combined test run with the optional diagnostic key verifies only that key’s lifecycle. The latest preview showed no application-key folder assignments. Do not apply the proposed Contributor roles until developer approval. See [final verification](CLOUD_INTEGRATION_TEST.md#final-upload-safety-check-on-2026-12-08).
+A controlled application-key upload against the verified test path requires verified cleanup authority. A combined test run with the optional diagnostic key verifies only that key’s lifecycle. The initial preview showed no application-key folder assignments. Do not apply the proposed Contributor roles until developer approval. See [final verification](CLOUD_INTEGRATION_TEST.md#final-upload-safety-check-on-2026-12-08).
 
 If a post-apply readback with the application key returns empty listings, rerun the administrator preview using hidden terminal prompts and compare its `Verified:` or `Planned:` lines against the intended key. Confirm cleanup before any disposable upload. A test-only key needs delete access only on `gunam-mobile/integration-tests`; use the existing temporary shell workflow and keep it out of Vercel.
+
+### Assignment troubleshooting
+
+Run the hidden-prompt administrator preview without `--apply`. Compare `Project .env application key fingerprint` with `Target application key fingerprint`; a different value signals an override or a different project directory. The preview labels administrator and application folder roles as direct or inherited. A successful apply requires both Cloudinary’s `success: true` flag and a matching role on readback. Save the sanitized output. If a write has already been attempted, reconcile that response before repeating it. [Cloudinary folder operations](https://cloudinary.com/documentation/admin_api#folder_operations)
+
+## Post-grant verification on 2026-12-08
+
+Application-key readback returned HTTP 200 and confirmed all four direct Contributor grants. The test folder resolved with no visible grant for the application key. The isolated diagnostic stopped before upload. See [post-grant verification](CLOUD_INTEGRATION_TEST.md#post-grant-verification-on-2026-12-08) for the folder-scoped cleanup grant and retest commands.
+
+## Manual POS image upload verification on 2026-12-09
+
+The file picker prepares an IndexedDB preview. A connected development session queues cloud upload after the record is saved and processes pending work across route changes. The server signs immutable asset IDs in the mapped folders. Live upload verification remains blocked by missing isolated cleanup authority. See [manual upload verification](CLOUD_INTEGRATION_TEST.md#manual-pos-image-upload-verification-on-2026-12-09).

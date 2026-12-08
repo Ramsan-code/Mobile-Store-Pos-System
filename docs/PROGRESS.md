@@ -88,3 +88,15 @@ The existing ignored environment remains the only required application configura
 ## Cloudinary post-apply verification
 
 The developer reported applying folder grants. Read-only API calls for the current application key returned empty role listings on all five destinations. Reviewed Cloudinary and security documentation. The production build and 24 tests passed. Administrator readback and scoped cleanup verification remain pending.
+
+## Folder assignment investigation
+
+Confirmed the current application configuration matches the project environment without overrides. Verified the official Cloudinary assignment contract. Added target fingerprints, inherited-role reporting, override protection, and sanitized assignment and readback status. Reviewed Cloudinary and security documentation. The original administrator response is unavailable and awaits operator evidence.
+
+## Post-grant verification on 2026-12-08
+
+Verified all four direct Cloudinary Contributor grants. Cloudinary authentication, the automated suite, the production build, local Chrome render smoke check, and local and hosted API rejection passed. Reviewed the provider, system health, deployment, media storage and security documentation for the updated verification scope. See the [remaining blockers](CLOUD_INTEGRATION_TEST.md#post-grant-verification-on-2026-12-08).
+
+## Manual POS image upload verification on 2026-12-09
+
+Confirmed browser upload controls and local persistence in both environments. Fixed the route-bound development sync worker and localized image status messages. Reviewed Cloudinary, Atlas, authentication, media storage, security and deployment docs. See [manual upload verification](CLOUD_INTEGRATION_TEST.md#manual-pos-image-upload-verification-on-2026-12-09).

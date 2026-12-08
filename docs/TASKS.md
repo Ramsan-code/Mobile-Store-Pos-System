@@ -84,3 +84,19 @@
 - [ ] Have an administrator grant the application key Contributor on the four image folders. Verify scoped cleanup authority before running the live disposable lifecycle.
 
 - [ ] Reconcile the administrator readback with the application key currently loaded from the project environment. Verify scoped diagnostic cleanup before live testing.
+
+- [x] Verify current target identity, environment precedence, and the Cloudinary role assignment contract.
+- [ ] Run the administrator read-only preview and compare it with the previous sanitized apply output before considering a new grant.
+
+## Post-grant verification on 2026-12-08
+
+- [x] Verify the four Cloudinary application Contributor grants.
+- [ ] Verify Manager access on the diagnostic folder and run the signed image lifecycle.
+- [ ] Restore Atlas reachability from the test runner and verify isolated CRUD and combined image reference persistence.
+
+## Manual POS image upload verification on 2026-12-09
+
+- [x] Reproduce all four manual controls locally and on Vercel.
+- [x] Keep development sync active across routes and clarify image persistence states.
+- [ ] Configure hosted trusted identity and server-managed shop permissions.
+- [ ] Verify isolated Cloudinary cleanup authority and complete live image and cross-device reference acceptance.

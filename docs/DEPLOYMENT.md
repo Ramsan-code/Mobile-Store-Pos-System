@@ -55,3 +55,11 @@ The redeployed production URL returned 200 for the homepage and direct POS route
 The folder role script runs locally and requires credentials outside the repository. Never add its administrator or diagnostic files to Vercel. Public route and guard checks passed again. Hosted authorized uploads require trusted server-side authentication.
 
 The corrected Cloudinary destinations are local source changes. Hosted Cloudinary authorization and deployment were outside this change. Existing Vercel guards were preserved.
+
+## Post-grant verification on 2026-12-08
+
+Hosted `/pos` passed with HTTP 200. Both hosted cloud API endpoints returned HTTP 403 for unauthenticated POST requests. Authorized hosted uploads were not tested.
+
+## Manual POS image upload verification on 2026-12-09
+
+The current public Vercel POS loaded and saved disposable images to the isolated browser profile. Both cloud API entry points returned HTTP 403 with `disabled`. Private project settings, function logs and the deployed commit were unavailable from the public route. The local changes were not deployed.

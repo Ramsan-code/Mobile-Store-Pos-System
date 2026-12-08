@@ -13,3 +13,11 @@ The isolated live CRUD probe passed create, read, update, delete and absence ver
 The final independent live CRUD run passed again in the configured development database. The isolated record was verified absent after cleanup. The combined run authenticated to Atlas and Cloudinary and stopped when Cloudinary rejected the signed upload.
 
 The read-only check and a separate live development CRUD run passed following Cloudinary credential rotation. The test record was verified absent after cleanup. The combined test stopped before its MongoDB write.
+
+## Post-grant verification on 2026-12-08
+
+Atlas server selection timed out in the health, integration and standalone MongoDB diagnostic runs. Isolated CRUD and live image reference persistence were blocked during this verification.
+
+## Manual POS image upload verification on 2026-12-09
+
+The previous timeout did not reproduce. Three SRV targets resolved and accepted TLS. The standalone diagnostic verified isolated CRUD and cleanup. The combined run reached Atlas and stopped at the Cloudinary cleanup preflight before linking images. See [manual upload verification](CLOUD_INTEGRATION_TEST.md#manual-pos-image-upload-verification-on-2026-12-09).

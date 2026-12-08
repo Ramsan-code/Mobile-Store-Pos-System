@@ -75,3 +75,39 @@ it('requires a direct diagnostic Manager assignment to authorize cleanup', async
     expect(await verifyDiagnosticCleanup(env,send)).toBe(expected);
   }
 });
+
+it('reports inherited equivalent grants and skips duplicate Contributor assignments', async () => {
+  const f = fixture(['gunam-mobile','gunam-mobile/branding','gunam-mobile/branding/logos',
+    'gunam-mobile/branding/backgrounds','gunam-mobile/products','gunam-mobile/invoices','gunam-mobile/integration-tests']);
+  const messages = [];
+  const send = async (url, options) => {
+    if (url.includes('/folder_operations/') && options.method === 'GET') return Response.json({shared_with:[
+      {type:'apiKey',id:application.key,roles:[{id:'cld::role::folder::editor',inherited:true}]},
+    ]});
+    return f.send(url,options);
+  };
+  await auditFolders({cloud:'example',application,administrator,apply:true,send,log:(line)=>messages.push(line)});
+  expect(f.posts).toHaveLength(0);
+  expect(messages.some((line)=>line.includes('editor (inherited)'))).toBe(true);
+  expect(messages.join('\n')).not.toContain(application.key);
+});
+
+it('stops after an unconfirmed POST and logs only sanitized readback status', async () => {
+  const f = fixture(['gunam-mobile','gunam-mobile/branding','gunam-mobile/branding/logos',
+    'gunam-mobile/branding/backgrounds','gunam-mobile/products','gunam-mobile/invoices','gunam-mobile/integration-tests']);
+  const messages = [];
+  let writes = 0;
+  const send = async (url, options) => {
+    if (options.method === 'POST') {
+      writes++;
+      return Response.json({success:false,detail:'provider confidential detail'});
+    }
+    return f.send(url,options);
+  };
+  await expect(auditFolders({cloud:'example',application,administrator,apply:true,send,log:(line)=>messages.push(line)}))
+    .rejects.toThrow('did not confirm');
+  expect(writes).toBe(1);
+  expect(messages.join('\n')).toContain('assignment HTTP 200, success=false');
+  expect(messages.join('\n')).toContain('target role visible=false');
+  expect(messages.join('\n')).not.toContain('provider confidential detail');
+});

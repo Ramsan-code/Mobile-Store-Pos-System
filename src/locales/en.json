@@ -733,5 +733,14 @@
   "· credit": "· Credit",
   "· demo": "· Demo",
   "· demo workspace": "· Demo workspace",
-  "· qty": "· Qty"
+  "· qty": "· Qty",
+  "preparing image preview…": "Preparing image preview…",
+  "preview ready. save your changes to keep the image.": "Preview ready. Save your changes to keep the image.",
+  "saved locally": "Saved locally",
+  "cloud upload failed.": "Cloud upload failed.",
+  "internet unavailable. your image is still on this device.": "Internet unavailable. Your image is still on this device.",
+  "cloud authentication required. reconnect cloud sync.": "Cloud authentication required. Reconnect cloud sync.",
+  "image uploaded to cloudinary, but the database save failed. reload records and reconnect to retry.": "Image uploaded to Cloudinary, but the database save failed. Reload records and reconnect to retry.",
+  "uploaded to cloudinary and saved to atlas": "Uploaded to Cloudinary and saved to Atlas",
+  "uploaded to cloudinary. reference saved on this device.": "Uploaded to Cloudinary. Reference saved on this device."
 }

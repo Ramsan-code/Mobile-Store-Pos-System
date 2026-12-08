@@ -9,6 +9,7 @@ export default function ImageUpload({ title, purpose, replacing, onUpload, onBus
 }) {
   const { label, t } = usePreferences();
   const [error, setError] = useState('');
+  const [staged, setStaged] = useState<string>();
   const [busy, setBusy] = useState(false);
   const mounted = useRef(false);
   useEffect(() => {
@@ -25,7 +26,10 @@ export default function ImageUpload({ title, purpose, replacing, onUpload, onBus
       setError('');
       try {
         const image = await (replacing ? mediaRepository.replace(replacing, file, purpose) : mediaRepository.upload(file, purpose));
-        if (mounted.current) onUpload(image);
+        if (mounted.current) {
+          onUpload(image);
+          setStaged(image.id);
+        }
         else await mediaRepository.remove(image.id);
       } catch (error) {
         if (mounted.current) setError(t(error instanceof Error && error.message === 'invalid'
@@ -35,7 +39,9 @@ export default function ImageUpload({ title, purpose, replacing, onUpload, onBus
         onBusy(false);
       }
     }} />
-    {busy && <span role="status">{t('Uploading image…')}</span>}
+    {!import.meta.env.DEV && <span>{t('Cloud uploads are disabled on this deployment.')}</span>}
+    {busy && <span role="status">{t('Preparing image preview…')}</span>}
+    {!busy && staged && (replacing === undefined || replacing === staged) && <span role="status">{t('Preview ready. Save your changes to keep the image.')}</span>}
     {error && <span className="form-error" role="alert">{error}</span>}
   </label>;
 }

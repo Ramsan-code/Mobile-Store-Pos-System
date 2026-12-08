@@ -44,3 +44,7 @@ Keep signed uploads and protected server routes as the only cloud write path. An
 ## Cloudinary folder assignment
 
 Application uploads use folder-scoped Contributor. The isolated diagnostic key can use Manager on the test folder for cleanup. The administrator credential stays in a separate local file and the apply operation requires explicit approval.
+
+## Manual POS image upload verification on 2026-12-09
+
+The development upload queue follows the workspace across route changes. Browser storage remains available in hosted mode. Hosted upload and database operations require trusted server authorization and verified shop scope before enablement.

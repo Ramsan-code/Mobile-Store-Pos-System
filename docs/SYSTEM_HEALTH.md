@@ -11,3 +11,7 @@ The final verification passed read-only Cloudinary authentication after correcti
 The rotated credentials passed the read-only health command. The live combined command still fails on asset creation. The CLI recognizes Cloudinary’s missing Create permission response and reports a sanitized reason.
 
 Image-writing diagnostics require a verified Manager assignment on the disposable folder. The command uses the existing key by default. A test-only key in a short-lived shell or protected file is optional. [Setup](CLOUDINARY.md#one-time-folder-authorization)
+
+## Post-grant verification on 2026-12-08
+
+Cloudinary authentication passed. The Atlas ping failed with a server selection timeout in all three runs from the verification environment. See the [measured results](CLOUD_INTEGRATION_TEST.md#post-grant-verification-on-2026-12-08).

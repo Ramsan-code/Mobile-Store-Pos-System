@@ -1,7 +1,6 @@
 import { usePreferences } from '../locales/Preferences';
 import type { DisplaySize, Language } from '../locales/Preferences';
 
-import CloudMediaPanel from '../components/CloudMediaPanel';
 import ShopAdmin from './ShopAdmin';
 import type { Database } from '../types/database';
 
@@ -42,6 +41,6 @@ export default function Settings({ db, onSave, admin, atlas }: { db: Database; o
       })}>{label('Restore display defaults')}</button>
     </section>
     {admin && !atlas && import.meta.env.DEV && <a className="secondary-button" href="/?mode=atlas">{label('Open Atlas workspace')}</a>}
-    {admin && <><ShopAdmin db={db} onSave={onSave} atlas={atlas}/><CloudMediaPanel db={db} onSave={onSave}/></>}
+    {admin && <ShopAdmin db={db} onSave={onSave} atlas={atlas}/>}
   </div>;
 }

@@ -52,24 +52,30 @@ describe('Cloudinary server boundary', () => {
     expect(fetchUpload).not.toHaveBeenCalled();
   });
 
-  it('signs server-controlled parameters and uses the same immutable asset ID on retry', async () => {
+  it.each([
+    ['shop-logo', 'gunam-mobile/branding/logos'],
+    ['background', 'gunam-mobile/branding/backgrounds'],
+    ['product', 'gunam-mobile/products'],
+    ['invoice-logo', 'gunam-mobile/invoices'],
+  ])('signs server-controlled parameters for %s and uses the same immutable asset ID on retry', async (purpose, folder) => {
     const fetchUpload = vi.fn(async (origin, { body }) => {
       expect(origin).toBe('https://api.cloudinary.com/v1_1/pos-test/image/upload');
       const fields = ['allowed_formats', 'asset_folder', 'overwrite', 'public_id', 'timestamp'];
       const signed = fields.map((field) => `${field}=${body.get(field)}`).join('&');
       expect(body.get('signature')).toBe(createHash('sha256').update(signed + env.CLOUDINARY_API_SECRET).digest('hex'));
       expect(body.get('overwrite')).toBe('false');
-      expect(body.get('asset_folder')).toBe('gunam-mobile/products');
+      expect(body.get('asset_folder')).toBe(folder);
       expect(body.get('file').size).toBe(jpeg.length);
       const public_id = body.get('public_id');
       return Response.json({ public_id, secure_url: `https://res.cloudinary.com/pos-test/image/upload/v1/${public_id}.jpg` });
     });
     const handler = cloudinaryHandler(env, { local: true, fetchUpload });
-    const first = await request(handler);
-    const retry = await request(handler);
+    const headers = { 'x-media-purpose': purpose };
+    const first = await request(handler, headers);
+    const retry = await request(handler, headers);
     expect(first.status).toBe(200);
     expect(first.data).toEqual(retry.data);
-    expect(first.data.cloudinaryPublicId).toMatch(/^gunam-mobile\/products\/[a-f0-9]{64}$/);
+    expect(first.data.cloudinaryPublicId).toBe(folder + '/' + createHash('sha256').update(jpeg).digest('hex'));
     expect(Object.keys(first.data).sort()).toEqual(['cloudinaryPublicId', 'secureUrl']);
   });
 

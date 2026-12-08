@@ -1,5 +1,6 @@
 import { cloudinaryAssetFolders, cloudinaryDiagnosticFolder as testFolder } from '../shared/cloudinary-folders.mjs';
-import { lstatSync, readFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import { existsSync, lstatSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { parseEnv } from 'node:util';
@@ -18,7 +19,7 @@ class AdminError extends Error {
   constructor(message, status) { super(message); this.status = status; }
 }
 
-function client(cloud, key, secret, send) {
+function client(cloud, key, secret, send, onResponse) {
   return async (path, method = 'GET', data) => {
     let response;
     try {
@@ -31,6 +32,7 @@ function client(cloud, key, secret, send) {
         ...(data ? { body: JSON.stringify(data) } : {}),
       });
     } catch { throw new AdminError('Cloudinary request failed or timed out.'); }
+    onResponse?.(response.status);
     if (!response.ok) {
       await response.body?.cancel();
       throw new AdminError('Cloudinary rejected the request.', response.status);
@@ -63,11 +65,18 @@ function roleRows(body) {
 }
 
 function principalRoles(rows, key) {
-  return [...new Set(rows.filter((row) => row.type === 'apiKey' && row.id === key)
-    .flatMap((row) => row.roles ?? [])
-    .map((item) => item.id)
-    .filter((item) => typeof item === 'string'))];
+  return rows.filter((row) => row.type === 'apiKey' && typeof row.id === 'string' && row.id === key)
+    .flatMap((row) => Array.isArray(row.roles) ? row.roles : [])
+    .filter((item) => typeof item?.id === 'string');
 }
+
+function satisfiesRole(rows, target) {
+  return principalRoles(rows,target.key).some(({id,inherited}) =>
+    target.role === role('manager') ? id === target.role && inherited === false
+      : [role('contributor'), role('editor'), role('manager')].includes(id));
+}
+
+const fingerprint = (key) => createHash('sha256').update(key).digest('hex').slice(0,16);
 
 function required(value) { return typeof value === 'string' && value.trim() && !value.startsWith('your_'); }
 
@@ -97,7 +106,11 @@ export async function auditFolders({ cloud, application, administrator, diagnost
   if (apply && !administrator) throw new AdminError('Applying changes requires separate administrator credentials.');
   const appApi = client(cloud, application.key, application.secret, send);
   if (administrator) await appApi('/resources/image/upload?max_results=1');
-  const api = administrator ? client(cloud,administrator.key,administrator.secret,send) : appApi;
+  let httpStatus;
+  const api = client(cloud,administrator?.key ?? application.key,administrator?.secret ?? application.secret,send,
+    (status) => { httpStatus = status; });
+  log('Target application key fingerprint: ' + fingerprint(application.key));
+  if (administrator) log('Readback administrator key fingerprint: ' + fingerprint(administrator.key));
   const config = await api('/config?settings=true');
   const mode = config.settings?.folder_mode ?? config.folder_mode;
   if (mode !== 'dynamic') throw new AdminError('The configured environment did not confirm dynamic folder mode.');
@@ -148,19 +161,27 @@ export async function auditFolders({ cloud, application, administrator, diagnost
       log(path + ': external ID ' + externalId + ', role listing unavailable' + (error.status ? ' (HTTP ' + error.status + ')' : ''));
       continue;
     }
-    const describe = (key) => principalRoles(rows,key).map((r) => knownRoles.has(r) ? r : 'custom role').join(', ') || 'no assignment visible';
-    log(path + ': external ID ' + externalId + ', application ' + describe(application.key) +
+    const describe = (key) => principalRoles(rows,key).map(({id,inherited}) =>
+      (knownRoles.has(id) ? id : 'custom role') +
+      (inherited === true ? ' (inherited)' : inherited === false ? ' (direct)' : ' (inheritance unspecified)'))
+      .join(', ') || 'no matching assignment visible';
+    log(path + ': external ID ' + externalId + ', readback HTTP ' + httpStatus + ', visible principals ' + rows.length +
+      ', application ' + describe(application.key) + (administrator ? ', administrator ' + describe(administrator.key) : '') +
       (diagnostic ? ', diagnostic ' + describe(diagnostic.key) : ''));
     const target = destinations.includes(path) ? { key:application.key, role:role('contributor') }
       : path === testFolder && diagnostic ? { key:diagnostic.key, role:role('manager') } : null;
-    if (!target || principalRoles(rows,target.key).includes(target.role)) continue;
+    if (!target || satisfiesRole(rows,target)) continue;
     log('Planned: ' + target.role + ' on ' + path);
     changes.push({endpoint, target, path});
   }
   if (apply) for (const {endpoint, target, path} of changes) {
-    await api(endpoint,'POST',{ principal:{ id:target.key, type:'apiKey' }, operation:'add', roles:[target.role] });
-    if (!principalRoles(roleRows(await api(endpoint)),target.key).includes(target.role)) {
-      throw new AdminError('The role write was sent but read-back could not verify it. Review Cloudinary before retrying.');
+    const response = await api(endpoint,'POST',{ principal:{ id:target.key, type:'apiKey' }, operation:'add', roles:[target.role] });
+    log(path + ': assignment HTTP ' + httpStatus + ', success=' + (response?.success === true));
+    const rows = roleRows(await api(endpoint));
+    const verified = satisfiesRole(rows,target);
+    log(path + ': assignment readback HTTP ' + httpStatus + ', target role visible=' + verified);
+    if (response?.success !== true || !verified) {
+      throw new AdminError('Cloudinary did not confirm the assignment and readback. Review the folder before retrying.');
     }
     log('Verified: ' + target.role + ' on ' + path);
   }
@@ -185,6 +206,16 @@ async function main() {
   }
   const [adminFile, diagnosticFile] = flags.map((flag) => args.find((arg) => arg.startsWith(flag))?.slice(flag.length));
   const env = loadEnv('development',process.cwd(),'CLOUDINARY_');
+  const source = resolve('.env');
+  const base = existsSync(source) ? parseEnv(readFileSync(source,'utf8')) : {};
+  const fields = ['CLOUDINARY_CLOUD_NAME','CLOUDINARY_API_KEY','CLOUDINARY_API_SECRET'];
+  const mismatches = fields.filter((field) => env[field] !== base[field]);
+  const shell = fields.filter((field) => Object.hasOwn(process.env,field));
+  console.log('Project .env application key fingerprint: ' + (base.CLOUDINARY_API_KEY ? fingerprint(base.CLOUDINARY_API_KEY) : 'unavailable'));
+  console.log('Application values differing from .env: ' + (mismatches.join(', ') || 'none'));
+  console.log('Application values set in shell: ' + (shell.join(', ') || 'none'));
+  if (apply && mismatches.length) throw new AdminError('The effective Cloudinary configuration differs from .env. Resolve overrides before applying.');
+
   const extra = adminFile ? readProtected(adminFile) : process.env.CLOUDINARY_ADMIN_API_KEY ? process.env : undefined;
   const test = diagnosticFile ? readProtected(diagnosticFile) : process.env.CLOUDINARY_DIAGNOSTIC_API_KEY ? process.env : undefined;
   await auditFolders({

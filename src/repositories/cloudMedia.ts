@@ -1,6 +1,23 @@
 import { cloudinaryDeliveryUrl } from '../../shared/cloudinary-folders.mjs';
 import type { MediaRecord } from '../types/database';
 
+export const cloudUploadMessages = {
+  offline: 'Internet unavailable. Your image is still on this device.',
+  unauthorized: 'Cloud authentication required. Reconnect cloud sync.',
+  disabled: 'Cloud uploads are disabled on this deployment.',
+  permission: 'Cloudinary denied signed uploads for this configuration.',
+  providerAuth: 'Cloudinary rejected the configured credentials.',
+  failed: 'Cloud upload failed.',
+} as const;
+
+function cloudError(status: number, code: unknown) {
+  if (status === 401) return new Error(cloudUploadMessages.unauthorized);
+  if (code === 'disabled') return new Error(cloudUploadMessages.disabled);
+  if (status === 403 || code === 'provider_permission') return new Error(cloudUploadMessages.permission);
+  if (code === 'provider_auth') return new Error(cloudUploadMessages.providerAuth);
+  return new Error(cloudUploadMessages.failed);
+}
+
 let token = '';
 
 export const cloudSession = {
@@ -8,13 +25,13 @@ export const cloudSession = {
   clear() { token = ''; },
   async authorize(candidate: string) {
     token = '';
+    if (!navigator.onLine) throw new Error(cloudUploadMessages.offline);
     const response = await fetch('/api/cloudinary', {
       method: 'POST', headers: { Authorization: `Bearer ${candidate}`, 'X-Media-Action': 'authorize' },
       signal: AbortSignal.timeout(10_000),
     });
     const result = await response.json();
-    if (!response.ok || !result.authorized) throw new Error(result.error === 'provider_auth'
-      ? 'Cloudinary rejected the configured credentials.' : 'Could not authorize cloud sync.');
+    if (!response.ok || !result.authorized) throw cloudError(response.status, result.error);
     token = candidate;
   },
 };
@@ -26,7 +43,8 @@ export function cloudImageUrl(record?: MediaRecord) {
 
 export function uploadCloudImage(record: MediaRecord, blob: Blob, onProgress: (value: number) => void): Promise<MediaRecord> {
   return new Promise((resolve, reject) => {
-    if (!token || !navigator.onLine) return reject(new Error('Cloud unavailable.'));
+    if (!navigator.onLine) return reject(new Error(cloudUploadMessages.offline));
+    if (!token) return reject(new Error(cloudUploadMessages.unauthorized));
     const request = new XMLHttpRequest();
     request.open('POST', '/api/cloudinary');
     request.timeout = 35_000;
@@ -38,8 +56,7 @@ export function uploadCloudImage(record: MediaRecord, blob: Blob, onProgress: (v
     request.onload = () => {
       try {
         const result = JSON.parse(request.responseText);
-        if (request.status !== 200) throw new Error(result.error === 'provider_permission'
-          ? 'Cloudinary denied signed uploads for this configuration.' : 'Cloud upload rejected.');
+        if (request.status !== 200) throw cloudError(request.status, result.error);
         const { cloudinaryPublicId, secureUrl } = result;
         const uploaded: MediaRecord = { ...record, storageProvider: 'hybrid', syncStatus: 'synced',
           cloudinaryPublicId, secureUrl, updatedAt: new Date().toISOString() };
@@ -47,7 +64,7 @@ export function uploadCloudImage(record: MediaRecord, blob: Blob, onProgress: (v
         resolve(uploaded);
       } catch (error) { reject(error); }
     };
-    request.onerror = request.ontimeout = request.onabort = () => reject(new Error('Cloud upload interrupted.'));
+    request.onerror = request.ontimeout = request.onabort = () => reject(new Error(navigator.onLine ? cloudUploadMessages.failed : cloudUploadMessages.offline));
     request.send(blob);
   });
 }

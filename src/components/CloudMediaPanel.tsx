@@ -1,11 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
 import { CloudUpload } from 'lucide-react';
 import { usePreferences } from '../locales/Preferences';
-import { cloudSession, forgetCloudUpload, hasUnlinkedCloudUploads, pendingCloudUpload, rememberCloudUpload, uploadCloudImage } from '../repositories/cloudMedia';
+import { cloudSession, cloudUploadMessages, forgetCloudUpload, hasUnlinkedCloudUploads, pendingCloudUpload, rememberCloudUpload, uploadCloudImage } from '../repositories/cloudMedia';
 import { mediaRepository, referencedMedia } from '../repositories/mediaRepository';
 import type { Database, MediaRecord } from '../types/database';
 
-export default function CloudMediaPanel({ db, onSave }: { db: Database; onSave: (db: Database) => Promise<void> }) {
+export default function CloudMediaPanel({ db, onSave, atlas, paused }: { db: Database; onSave: (db: Database) => Promise<void>; atlas: boolean; paused: boolean }) {
   const { t, label } = usePreferences();
   const [token, setToken] = useState('');
   const [enabled, setEnabled] = useState(!!cloudSession.token);
@@ -38,7 +38,7 @@ export default function CloudMediaPanel({ db, onSave }: { db: Database; onSave: 
 
   useEffect(() => {
     const next = media.find((record) => record.syncStatus === 'pending');
-    if (!enabled || !online || uploading || !next || inFlight.current) return;
+    if (!enabled || !cloudSession.token || !online || paused || uploading || !next || inFlight.current) return;
     inFlight.current = true;
     setUploading(next.id);
     setProgress(0);
@@ -56,14 +56,20 @@ export default function CloudMediaPanel({ db, onSave }: { db: Database; onSave: 
         else setMessage('An uploaded image is waiting for its record to be linked.');
       } catch (error) {
         if (uploaded) {
+          cloudSession.clear();
           setEnabled(false);
-          setMessage('Image uploaded, but its record was not saved. Reload records and reconnect to retry.');
+          setMessage(atlas ? 'Image uploaded to Cloudinary, but the database save failed. Reload records and reconnect to retry.'
+            : 'Image uploaded, but its record was not saved. Reload records and reconnect to retry.');
         } else {
           try {
-            await saveRecord({ ...next, syncStatus: navigator.onLine ? 'failed' : 'pending' });
-            if (error instanceof Error && error.message === 'Cloudinary denied signed uploads for this configuration.') {
-              setMessage(error.message);
+            const detail = error instanceof Error ? error.message : '';
+            if (detail === cloudUploadMessages.unauthorized) {
+              cloudSession.clear();
+              setEnabled(false);
+            } else if (navigator.onLine) {
+              await saveRecord({ ...next, syncStatus: 'failed' });
             }
+            setMessage(Object.values<string>(cloudUploadMessages).includes(detail) ? detail : cloudUploadMessages.failed);
           } catch {
             setEnabled(false);
             setMessage('Could not save cloud sync status. Reload before retrying.');
@@ -74,7 +80,7 @@ export default function CloudMediaPanel({ db, onSave }: { db: Database; onSave: 
         setUploading(undefined);
       }
     })();
-  }, [enabled, online, uploading, db]); // Only persisted records may be synchronized.
+  }, [enabled, online, uploading, db, paused]); // Only persisted records may be synchronized.
 
   return <section className="panel settings-panel" aria-labelledby="cloud-media-title">
     <h2 id="cloud-media-title">{label('Cloud image sync')}</h2>
@@ -93,8 +99,8 @@ export default function CloudMediaPanel({ db, onSave }: { db: Database; onSave: 
           setEnabled(true);
           setToken('');
         } catch (error) {
-          setMessage(error instanceof Error && error.message === 'Cloudinary rejected the configured credentials.'
-            ? error.message : 'Could not authorize cloud sync.');
+          const detail = error instanceof Error ? error.message : '';
+          setMessage(Object.values<string>(cloudUploadMessages).includes(detail) ? detail : 'Could not authorize cloud sync.');
         }
         finally { setBusy(false); }
       }}>
@@ -107,7 +113,7 @@ export default function CloudMediaPanel({ db, onSave }: { db: Database; onSave: 
     {import.meta.env.DEV && hasUnlinkedCloudUploads(ids) && <p role="status">{t('An uploaded image is waiting for its record to be linked.')}</p>}
     {media.length > 0 && <ul className="cloud-media-list">{media.map((record) => {
       const status = record.id === uploading ? 'Uploading image…'
-        : { 'local-only': 'Local only', pending: 'Pending upload', synced: 'Synced', failed: 'Upload failed' }[record.syncStatus ?? 'local-only'];
+        : { 'local-only': 'Saved locally', pending: 'Pending upload', synced: atlas ? 'Uploaded to Cloudinary and saved to Atlas' : 'Uploaded to Cloudinary. Reference saved on this device.', failed: 'Upload failed' }[record.syncStatus ?? 'local-only'];
       return <li key={record.id}>
         <span>{record.fileName}</span>
         <span role="status">{t(status)}</span>

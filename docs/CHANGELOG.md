@@ -93,3 +93,15 @@ Cloud diagnostics can use the existing key when its test-folder cleanup role is 
 ## Cloudinary post-apply check
 
 Recorded the live read-only role responses and the successful build and tests. The live image lifecycle remains pending verified cleanup authority.
+
+## Cloudinary assignment diagnostics
+
+Added key fingerprint comparison, override safeguards, inherited-role reporting, and separate verification of assignment response and readback.
+
+## Post-grant verification on 2026-12-08
+
+- Confirmed all four direct Cloudinary Contributor grants and documented the isolated cleanup and Atlas reachability blockers. Recorded 26 passing automated tests, a successful production build and API rejection checks.
+
+## Manual POS image upload verification on 2026-12-09
+
+- Fixed development media synchronization after navigating out of Settings. Added Tamil and English upload and persistence feedback, and expanded signing regression coverage to all four media purposes.
