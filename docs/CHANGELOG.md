@@ -81,3 +81,15 @@ Centralized the actual Cloudinary folder paths, preserved legacy delivery refere
 ## Cloudinary upload verification baseline
 
 Recorded the read-only permission preview and local and hosted verification. The live upload probe remains blocked pending independently authorized cleanup.
+
+## Protected Cloudinary preview
+
+Recorded credential validation, the read-only application-key preview, and the build and test baseline. No permission changes were applied.
+
+## Cloudinary configuration simplification
+
+Cloud diagnostics can use the existing key when its test-folder cleanup role is verified. One-time administration can use local shell credentials without additional files.
+
+## Cloudinary post-apply check
+
+Recorded the live read-only role responses and the successful build and tests. The live image lifecycle remains pending verified cleanup authority.

@@ -29,3 +29,7 @@ The Cloudinary folder CLI is read-only by default. Apply mode requires a distinc
 The corrected authorization script operates only on verified existing folders. Apply preflights all paths and role listings before writing assignments. Diagnostic cleanup is scoped to `gunam-mobile/integration-tests`.
 
 The final upload preflight stopped before any write because independent test cleanup authorization was unavailable. No folder permissions were changed and the hosted cloud API guards remained active.
+
+Cloudinary administration can use ephemeral shell credentials. An explicit Manager assignment on the disposable folder is checked before any integration image upload. Normal POS uploads require scoped Contributor on application folders and do not require delete permission.
+
+The post-apply audit used read-only provider calls. Empty application-key listings did not provide enough evidence to authorize disposable uploads, so test writes remained blocked.

@@ -47,7 +47,7 @@ The configured key could list root folders, but the requested POS root and brand
 
 1. In Cloudinary Console, select the same product environment and open **Settings → API Keys**. Locate the development key and verify its role. In the Media Library, check whether the intended folders exist using an administrator account.
 2. Have an administrator grant the API key **Contributor** on the intended POS image folders for asset read and create. Apply API-key folder roles through the Cloudinary Admin API's `folder_operations` endpoint. The Console can assign folder roles to people and groups. An administrator should create missing folders before assigning permissions.
-3. For the isolated `gunam-mobile/integration-tests` folder, grant the diagnostic key permission to create, read, and delete its disposable assets. **Manager** scoped to that folder is the system folder role covering cleanup. The POS replaces an image by uploading a new immutable ID and updating its MongoDB reference, so routine replacement does not require Cloudinary Update or Delete on client folders. If an in-place asset-edit operation is separately needed, Cloudinary’s **Editor** role includes Update.
+3. For the isolated `gunam-mobile/integration-tests` folder, grant the selected test key permission to create, read, and delete its disposable assets. **Manager** scoped to that folder is the system folder role covering cleanup. The POS replaces an image by uploading a new immutable ID and updating its MongoDB reference, so routine replacement does not require Cloudinary Update or Delete on client folders. If an in-place asset-edit operation is separately needed, Cloudinary’s **Editor** role includes Update.
 4. After the permission assignment, run `npm run test:cloud`, `npm run test:integration`, and `npm run build`. Require live upload, retrieval, replacement, MongoDB reference readback, and cleanup before reporting success.
 
 Application folder paths are `gunam-mobile/branding/logos`, `gunam-mobile/branding/backgrounds`, `gunam-mobile/products`, and `gunam-mobile/invoices`.
@@ -58,39 +58,29 @@ Application folder paths are `gunam-mobile/branding/logos`, `gunam-mobile/brandi
 
 Use Node 24. The script reads the application key from the ignored POS environment. Its default mode is read-only and prints visible folder paths, available external IDs, and recognizable assignments for the selected keys. Missing entries are reported as unconfirmed because Cloudinary filters folder visibility. The latest read-only audit verified the existing `gunam-mobile` root and all five destination IDs. Leave the existing roots untouched.
 
-Keep the administrator and diagnostic credentials in separate files outside the project. Create the files locally before editing them.
+The application uses the existing ignored project `.env`, including `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET`, and the local sync gate `CLOUDINARY_DEV_TOKEN`. Administrator and diagnostic credentials are optional and should stay out of the project environment and Vercel.
 
-```sh
-umask 077
-mkdir -p "$HOME/.config/kunam-pos"
-touch "$HOME/.config/kunam-pos/cloudinary-admin.env" "$HOME/.config/kunam-pos/cloudinary-diagnostic.env"
-chmod 600 "$HOME/.config/kunam-pos/cloudinary-admin.env" "$HOME/.config/kunam-pos/cloudinary-diagnostic.env"
+### One-time role change without a credential file
+
+Ask a Cloudinary administrator to use a short-lived administrator credential from the same product environment. In Bash, use a subshell and hidden prompts so values stay out of command history and disappear when the subshell exits:
+
+```bash
+(
+  read -r -p 'Cloud name: ' CLOUDINARY_ADMIN_CLOUD_NAME
+  read -rs -p 'Administrator API key: ' CLOUDINARY_ADMIN_API_KEY; printf '\n'
+  read -rs -p 'Administrator API secret: ' CLOUDINARY_ADMIN_API_SECRET; printf '\n'
+  export CLOUDINARY_ADMIN_CLOUD_NAME CLOUDINARY_ADMIN_API_KEY CLOUDINARY_ADMIN_API_SECRET
+  node scripts/cloudinary-folders.mjs
+)
 ```
 
-In `cloudinary-admin.env`, set `CLOUDINARY_ADMIN_CLOUD_NAME`, `CLOUDINARY_ADMIN_API_KEY`, and `CLOUDINARY_ADMIN_API_SECRET` for a separate administrator key in the same Cloudinary product environment. In `cloudinary-diagnostic.env`, set `CLOUDINARY_DIAGNOSTIC_CLOUD_NAME`, `CLOUDINARY_DIAGNOSTIC_API_KEY`, and `CLOUDINARY_DIAGNOSTIC_API_SECRET` for a third key in that environment. Use a diagnostic key with no broader existing grants. Keep both files out of Vercel, Git and chat.
+The script previews Contributor on the four existing application destinations. Have the developer approve those changes, then repeat the command with `--apply`. The script confirms the existing folder IDs and reads each role back. Contributor permits viewing and creating assets. The POS replaces an image by creating a new immutable asset and updating its link. Routine replacement does not require Delete on client folders. [Cloudinary folder roles](https://cloudinary.com/documentation/permissions_system_roles_policies#folder_roles) · [Cloudinary Admin API folder operations](https://cloudinary.com/documentation/admin_api#folder_operations)
 
-From the repository root, preview the configuration:
+### Disposable integration test
 
-```sh
-node scripts/cloudinary-folders.mjs \
-  --admin-env="$HOME/.config/kunam-pos/cloudinary-admin.env" \
-  --diagnostic-env="$HOME/.config/kunam-pos/cloudinary-diagnostic.env"
-```
+`npm run test:cloud` and the normal POS need only the existing configuration. `npm run test:integration` uses the existing key when it already has an explicit folder Manager role on `gunam-mobile/integration-tests`. The script checks that role before uploading and deletes only IDs generated by that invocation. The application does not need Manager for normal operation.
 
-After developer approval, repeat with `--apply`. The script checks dynamic folder mode, requires every existing case-sensitive path to be visible, reads folder external IDs, adds Contributor on the four application folders and Manager for the separate diagnostic key only on `gunam-mobile/integration-tests`. It verifies assignments with readback and leaves other roles in place. Review any pre-existing wider roles separately. A partially completed run can be reviewed with a dry run before repeating. Any missing or unreadable folder halts apply before assignments begin. The script has no folder creation, rename, move or deletion operation.
-
-Contributor includes viewing and creating assets. App replacement writes a new signed asset and updates its database reference. Manager is restricted to the diagnostic folder so integration cleanup has delete authority there. [Cloudinary folder roles](https://cloudinary.com/documentation/permissions_system_roles_policies#folder_roles) · [Cloudinary Admin API folder operations](https://cloudinary.com/documentation/admin_api#folder_operations)
-
-After approval and verified assignments, run:
-
-```sh
-npm run test:cloud
-npm run test:integration -- --diagnostic-env="$HOME/.config/kunam-pos/cloudinary-diagnostic.env"
-npm run build
-```
-
-The health command authenticates the application key. The combined test uses the separate diagnostic key for signed disposable upload, retrieval, replacement and cleanup. Its Atlas record is isolated in the existing development test collection. A combined test pass verifies that diagnostic path. The approved application folder grant is verified separately by Admin API readback. Hosted writes require trusted server authorization before they can be tested.
-
+If the application key should stay limited to its four folders, an optional test-only key can be scoped to Manager on the diagnostic folder. Provide it using exported `CLOUDINARY_DIAGNOSTIC_CLOUD_NAME`, `CLOUDINARY_DIAGNOSTIC_API_KEY`, and `CLOUDINARY_DIAGNOSTIC_API_SECRET` in a short-lived local shell, or a protected file passed with `--diagnostic-env`. Protected files remain an option for both admin and diagnostics. Hosted writes require trusted server authorization.
 
 ## Verified API folder paths
 
@@ -100,4 +90,6 @@ New uploads use the centralized folder configuration. Delivery validation still 
 
 ## Application-key probe prerequisite
 
-A controlled application-key upload against the verified test path requires an independently authorized cleanup key. The standard combined test uploads with the diagnostic key, which verifies that key’s lifecycle. The latest preview showed no application-key folder assignments. Do not apply the proposed Contributor roles until developer approval. See [final verification](CLOUD_INTEGRATION_TEST.md#final-upload-safety-check-on-2026-12-08).
+A controlled application-key upload against the verified test path requires verified cleanup authority. A combined test run with the optional diagnostic key verifies only that key’s lifecycle. The latest preview showed no application-key folder assignments. Do not apply the proposed Contributor roles until developer approval. See [final verification](CLOUD_INTEGRATION_TEST.md#final-upload-safety-check-on-2026-12-08).
+
+If a post-apply readback with the application key returns empty listings, rerun the administrator preview using hidden terminal prompts and compare its `Verified:` or `Planned:` lines against the intended key. Confirm cleanup before any disposable upload. A test-only key needs delete access only on `gunam-mobile/integration-tests`; use the existing temporary shell workflow and keep it out of Vercel.

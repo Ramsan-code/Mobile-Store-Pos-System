@@ -96,3 +96,9 @@ Read-only Cloudinary calls confirmed the five destination paths and external IDs
 ## Final upload safety check · 2026-12-08
 
 Live health, read-only folder listing, all 23 tests and the production build passed. Chrome rendered the POS catalog both locally and on Vercel, which rejected unauthorized cloud writes. The live integration command blocked before uploading because the protected diagnostic key was unavailable.
+
+The protected administrator preview stopped at local credential validation. The read-only application preview, live health, 23 automated tests and production build passed. The post-approval combined lifecycle was not run.
+
+The single-file workflow passed 24 tests and the production build. Live provider health passed. Unverified test-folder cleanup authority blocked integration writes. Vercel POS and protected API checks passed.
+
+Post-apply role verification returned HTTP 200 with zero visible entries on the five target folders. The production build and 24 tests passed. No live write test ran because cleanup authority could not be verified.

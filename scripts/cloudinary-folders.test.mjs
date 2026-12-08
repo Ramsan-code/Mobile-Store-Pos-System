@@ -63,3 +63,15 @@ it('refuses to apply any grant if the exact existing folders cannot all be verif
     .rejects.toThrow('Every required existing folder');
   expect(f.posts).toHaveLength(0);
 });
+
+it('requires a direct diagnostic Manager assignment to authorize cleanup', async () => {
+  const { verifyDiagnosticCleanup } = await import('./cloudinary-folders.mjs');
+  const env = { CLOUDINARY_CLOUD_NAME:'example', CLOUDINARY_API_KEY:'test-api-key', CLOUDINARY_API_SECRET:'test-api-secret' };
+  for (const [role, inherited, expected] of [['manager',false,true],['manager',true,false],['contributor',false,false]]) {
+    const send = async (url) => url.includes('/folders/')
+      ? Response.json({folders:[{path:'gunam-mobile/integration-tests',external_id:'folder-id'}]})
+      : Response.json({shared_with:[{type:'apiKey',id:env.CLOUDINARY_API_KEY,
+        roles:[{id:'cld::role::folder::'+role,inherited}]}]});
+    expect(await verifyDiagnosticCleanup(env,send)).toBe(expected);
+  }
+});

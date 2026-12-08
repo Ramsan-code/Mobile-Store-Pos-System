@@ -71,6 +71,21 @@ function principalRoles(rows, key) {
 
 function required(value) { return typeof value === 'string' && value.trim() && !value.startsWith('your_'); }
 
+// Accept only an explicit Manager grant on the disposable folder as cleanup proof.
+export async function verifyDiagnosticCleanup(env, send = fetch) {
+  const { CLOUDINARY_CLOUD_NAME:cloud, CLOUDINARY_API_KEY:key, CLOUDINARY_API_SECRET:secret } = env;
+  if (!/^[A-Za-z0-9_-]+$/.test(cloud ?? '') || !required(key) || !required(secret)) return false;
+  try {
+    const api = client(cloud,key,secret,send);
+    const parent = testFolder.slice(0,testFolder.lastIndexOf('/'));
+    const folder = (await listFolders(api,parent)).find((item) => item.path === testFolder);
+    if (!/^[A-Za-z0-9_-]+$/.test(folder?.external_id ?? '')) return false;
+    const rows = roleRows(await api('/folder_operations/invite/' + encodeURIComponent(folder.external_id)));
+    return rows.some((row) => row.type === 'apiKey' && row.id === key &&
+      row.roles?.some((entry) => entry.id === role('manager') && entry.inherited === false));
+  } catch { return false; }
+}
+
 export async function auditFolders({ cloud, application, administrator, diagnostic, apply = false, send = fetch, log = console.log }) {
   if (!/^[A-Za-z0-9_-]+$/.test(cloud ?? '') || !required(application?.key) || !required(application?.secret)) {
     throw new AdminError('Configure the application Cloudinary environment and key in the ignored POS environment file.');
@@ -170,8 +185,8 @@ async function main() {
   }
   const [adminFile, diagnosticFile] = flags.map((flag) => args.find((arg) => arg.startsWith(flag))?.slice(flag.length));
   const env = loadEnv('development',process.cwd(),'CLOUDINARY_');
-  const extra = adminFile ? readProtected(adminFile) : undefined;
-  const test = diagnosticFile ? readProtected(diagnosticFile) : undefined;
+  const extra = adminFile ? readProtected(adminFile) : process.env.CLOUDINARY_ADMIN_API_KEY ? process.env : undefined;
+  const test = diagnosticFile ? readProtected(diagnosticFile) : process.env.CLOUDINARY_DIAGNOSTIC_API_KEY ? process.env : undefined;
   await auditFolders({
     cloud:env.CLOUDINARY_CLOUD_NAME,
     application:{key:env.CLOUDINARY_API_KEY, secret:env.CLOUDINARY_API_SECRET},

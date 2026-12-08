@@ -12,3 +12,5 @@ Start `npm run dev -- --host 127.0.0.1` with the values loaded in the server env
 Verify the effective values with `npm run test:cloud`. This reports their presence and connectivity without showing values. Run Node 24.
 
 Set `CLOUDINARY_CLOUD_NAME` to the product environment slug from the Cloudinary API Keys page. A product display name with spaces is invalid. Provider authentication success and signed upload permission are separate checks. The final audit found no conflicting development-file or shell Cloudinary overrides.
+
+The existing ignored `.env` is sufficient for normal POS operation. Use temporary local credentials for one-time administration and keep them out of Vercel.

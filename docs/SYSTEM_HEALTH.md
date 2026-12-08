@@ -10,4 +10,4 @@ The final verification passed read-only Cloudinary authentication after correcti
 
 The rotated credentials passed the read-only health command. The live combined command still fails on asset creation. The CLI recognizes Cloudinary’s missing Create permission response and reports a sanitized reason.
 
-Image-writing diagnostic commands require a separate protected key file. Use `npm run test:integration -- --diagnostic-env=/secure/path.env` after administrator approval and verified folder grants. [Setup](CLOUDINARY.md#one-time-folder-authorization)
+Image-writing diagnostics require a verified Manager assignment on the disposable folder. The command uses the existing key by default. A test-only key in a short-lived shell or protected file is optional. [Setup](CLOUDINARY.md#one-time-folder-authorization)

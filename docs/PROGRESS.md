@@ -76,3 +76,15 @@ Centralized signed uploads, delivery validation, role planning and diagnostic cl
 ## Final upload safety check
 
 Reverified exact folder IDs and available assignments, provider health, production build and local and hosted POS rendering. Reviewed Cloudinary setup, security and testing documentation. The live application-key probe and combined lifecycle require an authorized cleanup key. No permission changes were applied.
+
+## Protected credential preview
+
+Verified both credential files have mode 600. Placeholder values blocked administrator and diagnostic validation. The fallback app-key audit, provider health check, 23 tests, and production build passed. Reviewed the setup guide and audit report. No grants were applied.
+
+## Simplified Cloudinary configuration
+
+The existing ignored environment remains the only required application configuration. Reused it for live health and read-only cleanup checks. Reviewed deployment protection and credential instructions. Test-only and administrator credentials can be supplied from a temporary shell. No live integration write ran because cleanup authority was unverified.
+
+## Cloudinary post-apply verification
+
+The developer reported applying folder grants. Read-only API calls for the current application key returned empty role listings on all five destinations. Reviewed Cloudinary and security documentation. The production build and 24 tests passed. Administrator readback and scoped cleanup verification remain pending.

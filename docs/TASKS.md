@@ -77,3 +77,10 @@
 
 - [x] Recheck the folder preview, health, build and POS rendering without writes.
 - [ ] Provide a protected, authorized diagnostic cleanup key and probe the application key on the corrected test path. Approve folder grants only if the probe establishes a need.
+
+- [ ] Replace the placeholders in the protected administrator and diagnostic files, rerun the administrator preview, then approve only missing scoped grants.
+
+- [x] Remove mandatory additional credential files from the Cloudinary workflow and verify read-only health and hosted guards.
+- [ ] Have an administrator grant the application key Contributor on the four image folders. Verify scoped cleanup authority before running the live disposable lifecycle.
+
+- [ ] Reconcile the administrator readback with the application key currently loaded from the project environment. Verify scoped diagnostic cleanup before live testing.

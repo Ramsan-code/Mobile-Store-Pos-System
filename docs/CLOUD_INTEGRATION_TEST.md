@@ -116,3 +116,23 @@ The read-only Cloudinary Admin API returned the following canonical paths and ex
 - **PASS — Hosted API protection.** Both unauthorized cloud POST requests returned HTTP 403 with `disabled`. No hosted settings, folders, permissions, credentials, client images or business records were changed.
 
 Providing an already-authorized cleanup key enables a controlled application-key upload probe against the corrected test path before deciding on grants. Passing the existing integration command with the separate diagnostic key verifies that key's lifecycle. It does not by itself confirm application-key Create authority.
+
+## Protected credential preview on 2026-12-08
+
+Both credential files existed with mode 600. Local validation found placeholder keys and secrets, and neither file's cloud name matched the application environment. The administrator preview stopped before contacting Cloudinary with either file. The fallback read-only application preview resolved all five existing folder IDs again and found no matching application-key folder assignment. Inherited permissions and diagnostic cleanup authority remain unverified.
+
+Proposed grants, subject to a valid administrator preview and approval, are Contributor on the four POS image folders and Manager for a distinct diagnostic key on `gunam-mobile/integration-tests` only if it lacks cleanup authority. No grants or assets were changed. The live lifecycle test was not run.
+
+Cloudinary authentication passed in 1,868 ms. Atlas initial and pooled pings passed in 1,096 ms and 83 ms. All 23 automated tests and the production build passed.
+
+## Single-file configuration check
+
+The existing application credentials authenticated to Cloudinary in 1,761 ms. Atlas initial and reused pings took 977 ms and 69 ms. The read-only diagnostic-folder preflight could not verify an explicit Manager grant for the current key, so no integration write test was run. The last live signed-upload error remains Cloudinary HTTP 403 for missing asset Create permission.
+
+The production build and 24 automated tests passed. Vercel returned HTTP 200 for `/pos` and HTTP 403 with the disabled response for both unauthorized cloud API requests. The environment, folders, and business records were left untouched.
+
+## Post-apply application-key readback
+
+The developer reported running the administrator apply command. An initial read-only role lookup timed out. The proxy retry succeeded. A separate direct check of Cloudinary's `shared_with` response returned HTTP 200 with zero visible entries on all four image folders and the disposable test folder for the key loaded from the POS environment. The four Contributor assignments therefore could not be independently confirmed with this key. Compare the administrator's `Verified:` output and selected application key using an administrator-authorized readback.
+
+No scoped cleanup grant was visible, so no signed upload, MongoDB link, or deletion was attempted. The production build and all 24 tests passed. No credentials or business data were changed by verification.
