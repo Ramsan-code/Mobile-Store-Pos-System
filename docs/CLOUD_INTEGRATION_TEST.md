@@ -105,3 +105,14 @@ The read-only Cloudinary Admin API returned the following canonical paths and ex
 - `gunam-mobile/integration-tests` — `d12b3e55d689130dff794243c2c28fc2a4`
 
 **PASS:** Provider health, 23 automated tests and production build. **Pending:** Administrator approval and a live signed lifecycle with the corrected targets. A signed upload against the old path was denied. The read-only results do not establish whether folder correction alone restores Create permission.
+
+## Final upload safety check on 2026-12-08
+
+- **PASS — Read-only folder preview.** The application key resolved all five approved external IDs and no matching application-key assignment appeared in the returned folder role listings. Effective inherited access remains unverified. The preview proposed Contributor on the four application folders. No role changes were made.
+- **PASS — Live health.** Cloudinary authenticated in 2,089 ms. The initial Atlas connection and ping took 1,344 ms, and the pooled ping took 70 ms.
+- **BLOCKED — Signed upload with the corrected path, retrieval, replacement, deletion and Atlas image linkage.** The protected local administrator and diagnostic files were absent. The integration command returned a nonzero exit before writing any images or records because no separate cleanup credential was available. Consequently, there is no new signed-upload response. The previous HTTP 403 for missing asset Create applied to the old path.
+- **NOT TESTED — Asset deletion and MongoDB image metadata persistence.** No test image or database record was created in this run, so cleanup was unnecessary.
+- **PASS — Local verification.** The production build and all 23 automated tests passed. Chrome rendered the POS catalog from the local production preview and from the existing Vercel deployment.
+- **PASS — Hosted API protection.** Both unauthorized cloud POST requests returned HTTP 403 with `disabled`. No hosted settings, folders, permissions, credentials, client images or business records were changed.
+
+Providing an already-authorized cleanup key enables a controlled application-key upload probe against the corrected test path before deciding on grants. Passing the existing integration command with the separate diagnostic key verifies that key's lifecycle. It does not by itself confirm application-key Create authority.

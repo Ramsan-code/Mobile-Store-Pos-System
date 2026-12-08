@@ -77,3 +77,7 @@ Added read-only auditing, explicit administrator apply mode, verified folder-spe
 ## Existing Cloudinary folder correction
 
 Centralized the actual Cloudinary folder paths, preserved legacy delivery references, and removed folder creation from the authorization workflow.
+
+## Cloudinary upload verification baseline
+
+Recorded the read-only permission preview and local and hosted verification. The live upload probe remains blocked pending independently authorized cleanup.

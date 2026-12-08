@@ -92,3 +92,7 @@ The live application-key audit listed two visible root folders and made no write
 ## Existing Cloudinary folder correction
 
 Read-only Cloudinary calls confirmed the five destination paths and external IDs. The application key had no visible assignment in the returned folder role lists. The provider health check, production build and 23 automated tests passed. Live uploads and combined Atlas linking were not tested pending diagnostic credentials and approved permissions.
+
+## Final upload safety check · 2026-12-08
+
+Live health, read-only folder listing, all 23 tests and the production build passed. Chrome rendered the POS catalog both locally and on Vercel, which rejected unauthorized cloud writes. The live integration command blocked before uploading because the protected diagnostic key was unavailable.

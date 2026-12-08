@@ -74,3 +74,6 @@
 - [x] Verify existing Cloudinary paths and external IDs and switch new uploads to them.
 - [ ] Review the read-only folder role plan with protected administrator credentials and approve the scoped grants.
 - [ ] Verify the complete live image and MongoDB lifecycle after permissions are confirmed.
+
+- [x] Recheck the folder preview, health, build and POS rendering without writes.
+- [ ] Provide a protected, authorized diagnostic cleanup key and probe the application key on the corrected test path. Approve folder grants only if the probe establishes a need.

@@ -72,3 +72,7 @@ Built and verified a dry-run-first folder authorization script. The application 
 ## Existing Cloudinary folder correction
 
 Centralized signed uploads, delivery validation, role planning and diagnostic cleanup around the existing Cloudinary folders. The API reports lowercase `invoices` and `integration-tests`. Reviewed storage, authorization, integration tests and deployment documentation. Existing references remain readable. Live permission changes remain pending.
+
+## Final upload safety check
+
+Reverified exact folder IDs and available assignments, provider health, production build and local and hosted POS rendering. Reviewed Cloudinary setup, security and testing documentation. The live application-key probe and combined lifecycle require an authorized cleanup key. No permission changes were applied.

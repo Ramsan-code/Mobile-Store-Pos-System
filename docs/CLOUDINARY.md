@@ -97,3 +97,7 @@ The health command authenticates the application key. The combined test uses the
 The Cloudinary Admin API returned lowercase paths and lowercase names for `gunam-mobile/invoices` and `gunam-mobile/integration-tests`. Use those API paths for signed uploads, cleanup, and role lookup. The application folder assignments are prepared for `gunam-mobile/branding/logos`, `gunam-mobile/branding/backgrounds`, `gunam-mobile/products`, and `gunam-mobile/invoices`. Diagnostic Manager access is limited to `gunam-mobile/integration-tests`.
 
 New uploads use the centralized folder configuration. Delivery validation still accepts previously saved `kunam-mobiles` image references. Existing public IDs, URLs, and Atlas records require no migration.
+
+## Application-key probe prerequisite
+
+A controlled application-key upload against the verified test path requires an independently authorized cleanup key. The standard combined test uploads with the diagnostic key, which verifies that key’s lifecycle. The latest preview showed no application-key folder assignments. Do not apply the proposed Contributor roles until developer approval. See [final verification](CLOUD_INTEGRATION_TEST.md#final-upload-safety-check-on-2026-12-08).

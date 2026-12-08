@@ -32,3 +32,5 @@ Use [System Health](docs/SYSTEM_HEALTH.md) for read-only cloud verification. Run
 For Cloudinary role changes, use an administrator-approved, folder-scoped assignment and the [upload permission audit](docs/CLOUDINARY.md#upload-permission-audit).
 
 Use the [one-time folder authorization procedure](docs/CLOUDINARY.md#one-time-folder-authorization) for approved Cloudinary changes. Keep administration and diagnostic keys in separate protected local files.
+
+Before a live Cloudinary upload probe, verify an independent cleanup credential for the exact diagnostic folder. A diagnostic-key upload pass does not verify application-key Create permission.

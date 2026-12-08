@@ -27,3 +27,5 @@ The configured Cloudinary key can authenticate but its asset Create action was d
 The Cloudinary folder CLI is read-only by default. Apply mode requires a distinct administrator key and explicit developer approval. Diagnostic image writes use a dedicated key and a test-only folder, while hosted cloud API guards stay enabled.
 
 The corrected authorization script operates only on verified existing folders. Apply preflights all paths and role listings before writing assignments. Diagnostic cleanup is scoped to `gunam-mobile/integration-tests`.
+
+The final upload preflight stopped before any write because independent test cleanup authorization was unavailable. No folder permissions were changed and the hosted cloud API guards remained active.
