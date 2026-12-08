@@ -1,13 +1,16 @@
+import { cloudinaryAssetFolders, cloudinaryDiagnosticFolder as testFolder } from '../shared/cloudinary-folders.mjs';
 import { lstatSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { parseEnv } from 'node:util';
 import { loadEnv } from 'vite';
 
-const root = 'kunam-mobiles';
-const testFolder = root + '/integration-tests';
-const destinations = ['branding/logos', 'branding/backgrounds', 'products', 'invoices'].map((name) => root + '/' + name);
-const paths = [root, root + '/branding', ...destinations, testFolder];
+const destinations = Object.values(cloudinaryAssetFolders);
+const targets = [...destinations, testFolder];
+const paths = [...new Set(targets.flatMap((path) => {
+  const parts = path.split('/');
+  return parts.map((_, index) => parts.slice(0, index + 1).join('/'));
+}))];
 const role = (name) => 'cld::role::folder::' + name;
 const knownRoles = new Set(['viewer','distributor','contributor','editor','manager'].map(role));
 
@@ -101,21 +104,19 @@ export async function auditFolders({ cloud, application, administrator, diagnost
         log(parent + ': child listing unavailable (HTTP ' + error.status + ')');
       }
     }
-    let folder = children.get(parent).find((item) => item.path === path);
-    if (!folder && apply) {
-      try { await api('/folders/' + encodeURIComponent(path),'POST'); }
-      catch (error) { if (error.status !== 409) throw error; }
-      children.set(parent,await listFolders(api,parent));
-      folder = children.get(parent).find((item) => item.path === path);
-      if (!folder) throw new AdminError('Folder existence could not be verified after creation.');
-    }
+    const folder = children.get(parent).find((item) => item.path === path);
     if (folder) visible.set(path,folder);
+    else {
+      const differentCase = children.get(parent).find((item) => item.path?.toLowerCase() === path.toLowerCase());
+      if (differentCase) log(path + ': visible with different capitalization: ' + differentCase.path);
+    }
   }
+  const changes = [];
   for (const path of paths) {
     const folder = visible.get(path);
     if (!folder) {
-      log(path + ': not visible to the selected key (absence unconfirmed)' +
-        (administrator ? '. Apply attempts verified creation if still missing.' : ''));
+      log(path + ': not visible to the selected key (absence unconfirmed)');
+      if (apply) throw new AdminError('Every required existing folder must be visible before applying roles.');
       continue;
     }
     const externalId = folder.external_id;
@@ -138,7 +139,10 @@ export async function auditFolders({ cloud, application, administrator, diagnost
     const target = destinations.includes(path) ? { key:application.key, role:role('contributor') }
       : path === testFolder && diagnostic ? { key:diagnostic.key, role:role('manager') } : null;
     if (!target || principalRoles(rows,target.key).includes(target.role)) continue;
-    if (!apply) { log('Planned: ' + target.role + ' on ' + path); continue; }
+    log('Planned: ' + target.role + ' on ' + path);
+    changes.push({endpoint, target, path});
+  }
+  if (apply) for (const {endpoint, target, path} of changes) {
     await api(endpoint,'POST',{ principal:{ id:target.key, type:'apiKey' }, operation:'add', roles:[target.role] });
     if (!principalRoles(roleRows(await api(endpoint)),target.key).includes(target.role)) {
       throw new AdminError('The role write was sent but read-back could not verify it. Review Cloudinary before retrying.');

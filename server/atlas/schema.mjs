@@ -1,3 +1,4 @@
+import { cloudinaryDeliveryUrl } from '../../shared/cloudinary-folders.mjs';
 import { isDeepStrictEqual } from 'node:util';
 import { AtlasError } from './connection.mjs';
 
@@ -117,9 +118,7 @@ export function validateSnapshot(data, { migration = false } = {}) {
       if (key === 'stockUnits' && !['In stock','Reserved','Sold','In repair'].includes(row.status)) fail(key);
       if (key === 'stockUnits' && row.imei && !/^\d{14,16}$/.test(row.imei)) fail('imei');
       if (key === 'media' && row.storageProvider === 'hybrid' &&
-          (!/^kunam-mobiles\/(branding\/(logos|backgrounds)|invoices|products)\/[a-f\d]{64}$/.test(row.cloudinaryPublicId ?? '') ||
-           !/^https:\/\/res\.cloudinary\.com\/[\w-]+\/image\/upload\//.test(row.secureUrl ?? '') ||
-           !['.jpg','.jpeg','.png','.webp'].some((ext)=>row.secureUrl.endsWith('/'+row.cloudinaryPublicId+ext)))) fail('media');
+          !cloudinaryDeliveryUrl(row.cloudinaryPublicId, row.secureUrl)) fail('media');
       if (key === 'sales' && row.items !== undefined) {
         if (!Array.isArray(row.items)) fail('sales');
         for (const line of row.items) {

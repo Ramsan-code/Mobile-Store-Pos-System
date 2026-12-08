@@ -53,3 +53,5 @@ The previous hostname returned `DEPLOYMENT_NOT_FOUND` for all four tested paths.
 The redeployed production URL returned 200 for the homepage and direct POS route. Both public cloud write POSTs returned the expected disabled 403 JSON. The available account session returned 403, so hosted environment settings were not verified.
 
 The folder role script runs locally and requires credentials outside the repository. Never add its administrator or diagnostic files to Vercel. Public route and guard checks passed again. Hosted authorized uploads require trusted server-side authentication.
+
+The corrected Cloudinary destinations are local source changes. Hosted Cloudinary authorization and deployment were outside this change. Existing Vercel guards were preserved.

@@ -59,7 +59,7 @@ describe('Cloudinary server boundary', () => {
       const signed = fields.map((field) => `${field}=${body.get(field)}`).join('&');
       expect(body.get('signature')).toBe(createHash('sha256').update(signed + env.CLOUDINARY_API_SECRET).digest('hex'));
       expect(body.get('overwrite')).toBe('false');
-      expect(body.get('asset_folder')).toBe('kunam-mobiles/products');
+      expect(body.get('asset_folder')).toBe('gunam-mobile/products');
       expect(body.get('file').size).toBe(jpeg.length);
       const public_id = body.get('public_id');
       return Response.json({ public_id, secure_url: `https://res.cloudinary.com/pos-test/image/upload/v1/${public_id}.jpg` });
@@ -69,7 +69,7 @@ describe('Cloudinary server boundary', () => {
     const retry = await request(handler);
     expect(first.status).toBe(200);
     expect(first.data).toEqual(retry.data);
-    expect(first.data.cloudinaryPublicId).toMatch(/^kunam-mobiles\/products\/[a-f0-9]{64}$/);
+    expect(first.data.cloudinaryPublicId).toMatch(/^gunam-mobile\/products\/[a-f0-9]{64}$/);
     expect(Object.keys(first.data).sort()).toEqual(['cloudinaryPublicId', 'secureUrl']);
   });
 

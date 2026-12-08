@@ -68,3 +68,7 @@ Reviewed Cloudinary configuration, signed parameters, Vercel routing, media stor
 ## Cloudinary administrator workflow
 
 Built and verified a dry-run-first folder authorization script. The application key sees two existing roots, and the requested POS root is unconfirmed. Reviewed the provider role contract, image storage, security, diagnostics and deployment docs. Protected administrator credentials and developer approval are pending.
+
+## Existing Cloudinary folder correction
+
+Centralized signed uploads, delivery validation, role planning and diagnostic cleanup around the existing Cloudinary folders. The API reports lowercase `invoices` and `integration-tests`. Reviewed storage, authorization, integration tests and deployment documentation. Existing references remain readable. Live permission changes remain pending.

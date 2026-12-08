@@ -88,3 +88,7 @@ Read-only Cloudinary API checks confirmed authentication, dynamic folders, and p
 ## Administrator folder script
 
 The live application-key audit listed two visible root folders and made no writes. The documented role-response fixture covers dry run, administrator validation, scoped grants and idempotence. Production build and 20 tests passed. Administrator inspection, grants and combined lifecycle await protected credentials and approval.
+
+## Existing Cloudinary folder correction
+
+Read-only Cloudinary calls confirmed the five destination paths and external IDs. The application key had no visible assignment in the returned folder role lists. The provider health check, production build and 23 automated tests passed. Live uploads and combined Atlas linking were not tested pending diagnostic credentials and approved permissions.

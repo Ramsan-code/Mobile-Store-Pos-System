@@ -93,3 +93,15 @@ Cloudinary authentication and asset creation are separate permissions. An author
 - **PASS** — The hosted homepage and direct POS route returned 200. Unauthorized Cloudinary and Atlas POSTs returned disabled 403 responses. The available Vercel account session returned 403, which blocks hosted environment inspection. Trusted production authentication is still required for authorized hosted uploads.
 
 The baseline `npm run test:cloud` also passed. Cloudinary authentication took 1,844 ms, the initial Atlas connection and ping took 957 ms, and a reused connection ping took 67 ms. This was a read-only baseline before folder grants.
+
+## Existing folder path audit
+
+The read-only Cloudinary Admin API returned the following canonical paths and external IDs. The API returned lowercase names and paths for the invoice and diagnostic folders. Each role listing returned HTTP 200 with no matching application-key assignment. This does not rule out higher-level permissions. Administrator credentials were not configured in the documented location, so an administrator-authenticated preview remains pending.
+
+- `gunam-mobile/branding/logos` — `d12b3d7583094cf2fecbc7dab3fa19fa4c`
+- `gunam-mobile/branding/backgrounds` — `d12b3dae430969a806ec39e30755aaf238`
+- `gunam-mobile/products` — `d12b3df1bc8974d6a673b9660f45fd52b6`
+- `gunam-mobile/invoices` — `d12b3e2fb6094a5e8dadd24f45d3dbbf27`
+- `gunam-mobile/integration-tests` — `d12b3e55d689130dff794243c2c28fc2a4`
+
+**PASS:** Provider health, 23 automated tests and production build. **Pending:** Administrator approval and a live signed lifecycle with the corrected targets. A signed upload against the old path was denied. The read-only results do not establish whether folder correction alone restores Create permission.

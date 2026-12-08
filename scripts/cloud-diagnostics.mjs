@@ -1,3 +1,4 @@
+import { cloudinaryDiagnosticFolder as folder } from '../shared/cloudinary-folders.mjs';
 import { randomUUID } from 'node:crypto';
 import { loadEnv } from 'vite';
 import { connectAtlas, atlasConfig } from '../server/atlas/connection.mjs';
@@ -16,7 +17,6 @@ const safeFailures = new Set([
 const version = JSON.parse(readFileSync(new URL('../package.json',import.meta.url),'utf8')).version;
 const report = { version, timestamp: new Date().toISOString(), mode, checks: [] };
 const id = 'audit-' + randomUUID();
-const folder = 'kunam-mobiles/integration-tests';
 const prefix = folder + '/' + id;
 const pendingAssets = new Set();
 let client;

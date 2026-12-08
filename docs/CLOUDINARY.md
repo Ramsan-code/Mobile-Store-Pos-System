@@ -15,7 +15,7 @@ The local token is held in browser memory. Refreshing the page or switching demo
 
 The handler checks same-origin requests, a loopback connection, token authorization, and a 24-request-per-minute process-local rate limit. It limits cloud uploads to 4 MiB, checks permitted formats and file signatures, selects the folder, and signs the Cloudinary request on the server. The browser sees upload status and sanitized asset metadata.
 
-The server uses immutable public IDs derived from the image bytes and category. It disables overwrites so interrupted uploads can retry the same asset. Folders are `kunam-mobiles/branding/logos`, `kunam-mobiles/branding/backgrounds`, `kunam-mobiles/products` and `kunam-mobiles/invoices`.
+The server uses immutable public IDs derived from the image bytes and category. It disables overwrites so interrupted uploads can retry the same asset. Folders are `gunam-mobile/branding/logos`, `gunam-mobile/branding/backgrounds`, `gunam-mobile/products` and `gunam-mobile/invoices`.
 
 ## Hosted deployment and future work
 
@@ -47,16 +47,16 @@ The configured key could list root folders, but the requested POS root and brand
 
 1. In Cloudinary Console, select the same product environment and open **Settings → API Keys**. Locate the development key and verify its role. In the Media Library, check whether the intended folders exist using an administrator account.
 2. Have an administrator grant the API key **Contributor** on the intended POS image folders for asset read and create. Apply API-key folder roles through the Cloudinary Admin API's `folder_operations` endpoint. The Console can assign folder roles to people and groups. An administrator should create missing folders before assigning permissions.
-3. For the isolated `kunam-mobiles/integration-tests` folder, grant the diagnostic key permission to create, read, and delete its disposable assets. **Manager** scoped to that folder is the system folder role covering cleanup. The POS replaces an image by uploading a new immutable ID and updating its MongoDB reference, so routine replacement does not require Cloudinary Update or Delete on client folders. If an in-place asset-edit operation is separately needed, Cloudinary’s **Editor** role includes Update.
+3. For the isolated `gunam-mobile/integration-tests` folder, grant the diagnostic key permission to create, read, and delete its disposable assets. **Manager** scoped to that folder is the system folder role covering cleanup. The POS replaces an image by uploading a new immutable ID and updating its MongoDB reference, so routine replacement does not require Cloudinary Update or Delete on client folders. If an in-place asset-edit operation is separately needed, Cloudinary’s **Editor** role includes Update.
 4. After the permission assignment, run `npm run test:cloud`, `npm run test:integration`, and `npm run build`. Require live upload, retrieval, replacement, MongoDB reference readback, and cleanup before reporting success.
 
-Application folder paths are `kunam-mobiles/branding/logos`, `kunam-mobiles/branding/backgrounds`, `kunam-mobiles/products`, and `kunam-mobiles/invoices`.
+Application folder paths are `gunam-mobile/branding/logos`, `gunam-mobile/branding/backgrounds`, `gunam-mobile/products`, and `gunam-mobile/invoices`.
 
 [Cloudinary folder roles](https://cloudinary.com/documentation/permissions_system_roles_policies#folder_roles) · [Admin API folder operations](https://cloudinary.com/documentation/admin_api#folder_operations) · [Dynamic folder integration rules](https://cloudinary.com/documentation/folder_modes_in_integrations)
 
 ## One-time folder authorization
 
-Use Node 24. The script reads the application key from the ignored POS environment. Its default mode is read-only and prints visible folder paths, available external IDs, and recognizable assignments for the selected keys. Missing entries are reported as unconfirmed because Cloudinary filters folder visibility. On 2026-12-08, the application key saw `gunam-mobile` and `projects` as root folders. It did not see the required `kunam-mobiles` root. Leave the existing roots untouched.
+Use Node 24. The script reads the application key from the ignored POS environment. Its default mode is read-only and prints visible folder paths, available external IDs, and recognizable assignments for the selected keys. Missing entries are reported as unconfirmed because Cloudinary filters folder visibility. The latest read-only audit verified the existing `gunam-mobile` root and all five destination IDs. Leave the existing roots untouched.
 
 Keep the administrator and diagnostic credentials in separate files outside the project. Create the files locally before editing them.
 
@@ -77,7 +77,7 @@ node scripts/cloudinary-folders.mjs \
   --diagnostic-env="$HOME/.config/kunam-pos/cloudinary-diagnostic.env"
 ```
 
-After developer approval, repeat with `--apply`. The script checks dynamic folder mode, creates required missing paths in parent-first order, reads folder external IDs, adds Contributor on the four application folders and Manager for the separate diagnostic key only on `kunam-mobiles/integration-tests`. It verifies assignments with readback and leaves other roles in place. Review any pre-existing wider roles separately. A partially completed run can be reviewed with a dry run before repeating. A folder that cannot be rediscovered after create/conflict halts the run. The script never removes roles or deletes folders or assets.
+After developer approval, repeat with `--apply`. The script checks dynamic folder mode, requires every existing case-sensitive path to be visible, reads folder external IDs, adds Contributor on the four application folders and Manager for the separate diagnostic key only on `gunam-mobile/integration-tests`. It verifies assignments with readback and leaves other roles in place. Review any pre-existing wider roles separately. A partially completed run can be reviewed with a dry run before repeating. Any missing or unreadable folder halts apply before assignments begin. The script has no folder creation, rename, move or deletion operation.
 
 Contributor includes viewing and creating assets. App replacement writes a new signed asset and updates its database reference. Manager is restricted to the diagnostic folder so integration cleanup has delete authority there. [Cloudinary folder roles](https://cloudinary.com/documentation/permissions_system_roles_policies#folder_roles) · [Cloudinary Admin API folder operations](https://cloudinary.com/documentation/admin_api#folder_operations)
 
@@ -90,3 +90,10 @@ npm run build
 ```
 
 The health command authenticates the application key. The combined test uses the separate diagnostic key for signed disposable upload, retrieval, replacement and cleanup. Its Atlas record is isolated in the existing development test collection. A combined test pass verifies that diagnostic path. The approved application folder grant is verified separately by Admin API readback. Hosted writes require trusted server authorization before they can be tested.
+
+
+## Verified API folder paths
+
+The Cloudinary Admin API returned lowercase paths and lowercase names for `gunam-mobile/invoices` and `gunam-mobile/integration-tests`. Use those API paths for signed uploads, cleanup, and role lookup. The application folder assignments are prepared for `gunam-mobile/branding/logos`, `gunam-mobile/branding/backgrounds`, `gunam-mobile/products`, and `gunam-mobile/invoices`. Diagnostic Manager access is limited to `gunam-mobile/integration-tests`.
+
+New uploads use the centralized folder configuration. Delivery validation still accepts previously saved `kunam-mobiles` image references. Existing public IDs, URLs, and Atlas records require no migration.

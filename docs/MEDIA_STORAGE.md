@@ -19,3 +19,5 @@ A browser-side receipt preserves validated Cloudinary delivery metadata between 
 Provider denial leaves IndexedDB images available. Replacements use a new Cloudinary asset and update the saved reference. Cloudinary deletion rights should be limited to the test namespace for diagnostic cleanup.
 
 The folder authorization script configures Cloudinary access independently of the app. It leaves IndexedDB and existing image references untouched. A separate diagnostic key controls cleanup in the isolated test folder.
+
+New signed uploads use the existing Cloudinary `gunam-mobile` API paths. Existing `kunam-mobiles` public IDs and URLs remain readable. No stored references or IndexedDB images were changed.

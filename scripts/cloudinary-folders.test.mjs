@@ -5,8 +5,8 @@ const application = {key:'test-app-key',secret:'test-app-secret'};
 const administrator = {cloud:'example',key:'test-admin-key',secret:'test-admin-secret'};
 const diagnostic = {cloud:'example',key:'test-probe-key',secret:'test-probe-secret'};
 
-function fixture() {
-  const folders = new Map();
+function fixture(existing = []) {
+  const folders = existing.map((path,index)=>({path, external_id:'id-' + index}));
   const grants = new Map();
   const posts = [];
   const send = async (url, {method,body}) => {
@@ -16,11 +16,8 @@ function fixture() {
     if (method === 'POST') posts.push({path, data:body && JSON.parse(body)});
     if (path.startsWith('/folders')) {
       const name = path.slice('/folders/'.length);
-      if (method === 'POST') {
-        folders.set(name,{path:name,external_id:'id-' + folders.size});
-        return Response.json({success:true});
-      }
-      return Response.json({folders:[...folders.values()].filter((item) =>
+      if (method === 'POST') throw new Error('Folder creation is forbidden');
+      return Response.json({folders:folders.filter((item) =>
         item.path.split('/').slice(0,-1).join('/') === name)});
     }
     if (method === 'POST') {
@@ -43,11 +40,12 @@ it('defaults to a read-only audit and needs distinct administrator credentials t
   await expect(auditFolders({cloud:'example',application,administrator:{...administrator,key:application.key},apply:true,send:f.send})).rejects.toThrow('distinct administrator');
 });
 
-it('creates parent folders first, scopes the diagnostic role, and verifies grants without duplicate writes', async () => {
-  const f = fixture();
+it('uses existing case-sensitive folders and verifies scoped grants without duplicate writes', async () => {
+  const f = fixture(['gunam-mobile','gunam-mobile/branding','gunam-mobile/branding/logos',
+    'gunam-mobile/branding/backgrounds','gunam-mobile/products','gunam-mobile/invoices','gunam-mobile/integration-tests']);
   const inputs = {cloud:'example',application,administrator,diagnostic,apply:true,send:f.send,log:()=>{}};
   await auditFolders(inputs);
-  expect(f.posts[0].path).toBe('/folders/kunam-mobiles');
+  expect(f.posts.every(({path})=>path.startsWith('/folder_operations/invite/'))).toBe(true);
   const grants = f.posts.filter(({data})=>data);
   expect(grants.filter(({data})=>data.principal.id === application.key)).toHaveLength(4);
   expect(grants.filter(({data})=>data.roles.includes('cld::role::folder::manager'))).toEqual([
@@ -56,4 +54,12 @@ it('creates parent folders first, scopes the diagnostic role, and verifies grant
   const count = f.posts.length;
   await auditFolders(inputs);
   expect(f.posts).toHaveLength(count);
+});
+
+it('refuses to apply any grant if the exact existing folders cannot all be verified', async () => {
+  const f = fixture(['gunam-mobile','gunam-mobile/branding','gunam-mobile/branding/logos',
+    'gunam-mobile/branding/backgrounds','gunam-mobile/products','gunam-mobile/Invoices','gunam-mobile/integration-tests']);
+  await expect(auditFolders({cloud:'example',application,administrator,diagnostic,apply:true,send:f.send,log:()=>{}}))
+    .rejects.toThrow('Every required existing folder');
+  expect(f.posts).toHaveLength(0);
 });

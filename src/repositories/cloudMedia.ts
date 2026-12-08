@@ -1,3 +1,4 @@
+import { cloudinaryDeliveryUrl } from '../../shared/cloudinary-folders.mjs';
 import type { MediaRecord } from '../types/database';
 
 let token = '';
@@ -19,14 +20,8 @@ export const cloudSession = {
 };
 
 export function cloudImageUrl(record?: MediaRecord) {
-  if (record?.storageProvider !== 'hybrid' || !record.secureUrl || !record.cloudinaryPublicId) return undefined;
-  try {
-    const url = new URL(record.secureUrl);
-    return url.origin === 'https://res.cloudinary.com' && url.pathname.includes('/image/upload/') &&
-      /^kunam-mobiles\/(branding\/(logos|backgrounds)|products|invoices)\/[a-f0-9]{64}$/.test(record.cloudinaryPublicId) &&
-      /^\.(jpe?g|png|webp)$/.test(url.pathname.split(`/${record.cloudinaryPublicId}`).at(1) ?? '')
-      ? url.href : undefined;
-  } catch { return undefined; }
+  return record?.storageProvider === 'hybrid'
+    ? cloudinaryDeliveryUrl(record.cloudinaryPublicId, record.secureUrl) : undefined;
 }
 
 export function uploadCloudImage(record: MediaRecord, blob: Blob, onProgress: (value: number) => void): Promise<MediaRecord> {

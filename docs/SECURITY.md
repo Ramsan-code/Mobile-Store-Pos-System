@@ -25,3 +25,5 @@ The rotated-credential scan found no matching values in nine reachable local com
 The configured Cloudinary key can authenticate but its asset Create action was denied. Folder visibility does not prove authorization. Use folder-scoped Create and Read grants and scope diagnostic deletion to the isolated test folder.
 
 The Cloudinary folder CLI is read-only by default. Apply mode requires a distinct administrator key and explicit developer approval. Diagnostic image writes use a dedicated key and a test-only folder, while hosted cloud API guards stay enabled.
+
+The corrected authorization script operates only on verified existing folders. Apply preflights all paths and role listings before writing assignments. Diagnostic cleanup is scoped to `gunam-mobile/integration-tests`.

@@ -73,3 +73,7 @@ Documented verified dynamic folder mode, folder visibility, and the scoped role 
 ## Cloudinary folder authorization script
 
 Added read-only auditing, explicit administrator apply mode, verified folder-specific grants, and separate disposable-image credentials.
+
+## Existing Cloudinary folder correction
+
+Centralized the actual Cloudinary folder paths, preserved legacy delivery references, and removed folder creation from the authorization workflow.

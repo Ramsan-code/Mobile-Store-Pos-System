@@ -70,3 +70,7 @@
 - [x] Implement dry-run-first folder inventory and scoped role configuration.
 - [ ] Configure separate protected administrator and diagnostic credentials, confirm the plan and approve apply.
 - [ ] Verify live grants and rerun the signed image lifecycle and Atlas integration.
+
+- [x] Verify existing Cloudinary paths and external IDs and switch new uploads to them.
+- [ ] Review the read-only folder role plan with protected administrator credentials and approve the scoped grants.
+- [ ] Verify the complete live image and MongoDB lifecycle after permissions are confirmed.

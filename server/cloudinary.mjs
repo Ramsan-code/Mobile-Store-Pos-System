@@ -1,10 +1,8 @@
+import { cloudinaryAssetFolders, cloudinaryDeliveryUrl } from '../shared/cloudinary-folders.mjs';
 import { createHash, timingSafeEqual } from 'node:crypto';
 
 const maxBytes = 4 * 1024 * 1024;
-const folders = new Map([
-  ['shop-logo', 'branding/logos'], ['background', 'branding/backgrounds'],
-  ['product', 'products'], ['invoice-logo', 'invoices'],
-]);
+const folders = new Map(Object.entries(cloudinaryAssetFolders));
 const limits = new Map();
 
 function reply(res, status, data) {
@@ -98,9 +96,9 @@ export function cloudinaryHandler(env, { local = false, fetchUpload = fetch } = 
       const format = imageFormat(bytes);
       if (size !== length || !format || mime !== `image/${format}`) return reply(res, 400, { error: 'image' });
       const digest = createHash('sha256').update(bytes).digest('hex');
-      const publicId = `kunam-mobiles/${folder}/${digest}`;
+      const publicId = `${folder}/${digest}`;
       const params = {
-        allowed_formats: 'jpg,jpeg,png,webp', asset_folder: `kunam-mobiles/${folder}`,
+        allowed_formats: 'jpg,jpeg,png,webp', asset_folder: folder,
         overwrite: 'false', public_id: publicId, timestamp: String(Math.floor(now / 1000)),
       };
       const form = signedCloudinaryForm(env, params, { blob: new Blob([bytes], { type: mime }), name: `image.${format}` });
@@ -112,10 +110,10 @@ export function cloudinaryHandler(env, { local = false, fetchUpload = fetch } = 
         return reply(res, 502, { error: result.status === 403 ? 'provider_permission' : 'provider' });
       }
       const asset = await result.json();
-      const url = new URL(asset.secure_url);
-      if (asset.public_id !== publicId || url.origin !== 'https://res.cloudinary.com' ||
-          !url.pathname.startsWith(`/${cloud}/image/upload/`)) return reply(res, 502, { error: 'provider' });
-      return reply(res, 200, { cloudinaryPublicId: publicId, secureUrl: url.href });
+      const secureUrl = cloudinaryDeliveryUrl(publicId, asset.secure_url);
+      if (asset.public_id !== publicId || !secureUrl ||
+          !new URL(secureUrl).pathname.startsWith(`/${cloud}/image/upload/`)) return reply(res, 502, { error: 'provider' });
+      return reply(res, 200, { cloudinaryPublicId: publicId, secureUrl });
     } catch {
       return reply(res, 502, { error: 'provider' });
     }
