@@ -30,3 +30,5 @@ Cloudinary is approved for protected development image uploads alongside Indexed
 Use [System Health](docs/SYSTEM_HEALTH.md) for read-only cloud verification. Run write tests only in isolated namespaces, and document measured results.
 
 For Cloudinary role changes, use an administrator-approved, folder-scoped assignment and the [upload permission audit](docs/CLOUDINARY.md#upload-permission-audit).
+
+Use the [one-time folder authorization procedure](docs/CLOUDINARY.md#one-time-folder-authorization) for approved Cloudinary changes. Keep administration and diagnostic keys in separate protected local files.

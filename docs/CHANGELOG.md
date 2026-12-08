@@ -69,3 +69,7 @@ The integration CLI now identifies Cloudinary’s missing asset Create permissio
 ## Cloudinary folder authorization follow-up
 
 Documented verified dynamic folder mode, folder visibility, and the scoped role assignment needed to resolve the provider Create denial.
+
+## Cloudinary folder authorization script
+
+Added read-only auditing, explicit administrator apply mode, verified folder-specific grants, and separate disposable-image credentials.

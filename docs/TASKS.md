@@ -66,3 +66,7 @@
 
 - [x] Verify Cloudinary folder mode, inspect signed parameters and confirm public Vercel protection again.
 - [ ] Have the Cloudinary administrator check folder existence and assign scoped API-key roles, then run the live lifecycle and build.
+
+- [x] Implement dry-run-first folder inventory and scoped role configuration.
+- [ ] Configure separate protected administrator and diagnostic credentials, confirm the plan and approve apply.
+- [ ] Verify live grants and rerun the signed image lifecycle and Atlas integration.

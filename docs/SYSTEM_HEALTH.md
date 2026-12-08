@@ -9,3 +9,5 @@ Use `npm run test:mongodb`, `npm run test:cloudinary`, or `npm run test:integrat
 The final verification passed read-only Cloudinary authentication after correcting the cloud slug. The live signed upload still returned HTTP 403. A read-only PASS verifies authentication and connectivity. Run `npm run test:integration` to verify upload authority and combined operations separately. See [final verification](CLOUD_INTEGRATION_TEST.md#final-verification-on-2026-12-08).
 
 The rotated credentials passed the read-only health command. The live combined command still fails on asset creation. The CLI recognizes Cloudinary’s missing Create permission response and reports a sanitized reason.
+
+Image-writing diagnostic commands require a separate protected key file. Use `npm run test:integration -- --diagnostic-env=/secure/path.env` after administrator approval and verified folder grants. [Setup](CLOUDINARY.md#one-time-folder-authorization)

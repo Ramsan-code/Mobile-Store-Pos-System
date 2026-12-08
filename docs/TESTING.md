@@ -84,3 +84,7 @@ Live Cloudinary authentication, independent Atlas CRUD, temporary-ID cleanup, th
 ## Cloudinary folder authorization follow-up
 
 Read-only Cloudinary API checks confirmed authentication, dynamic folders, and preset-list access. POS root and branding folder queries returned 404. Public Vercel routes returned 200 and both cloud API POSTs returned disabled 403 responses. The post-permission write tests and build are pending administrator confirmation. See [audit results](CLOUD_INTEGRATION_TEST.md#folder-authorization-follow-up).
+
+## Administrator folder script
+
+The live application-key audit listed two visible root folders and made no writes. The documented role-response fixture covers dry run, administrator validation, scoped grants and idempotence. Production build and 20 tests passed. Administrator inspection, grants and combined lifecycle await protected credentials and approval.

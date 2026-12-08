@@ -64,3 +64,7 @@ Cloudinary Admin API authentication now passes with the rotated credentials. The
 ## Cloudinary folder authorization follow-up
 
 Reviewed Cloudinary configuration, signed parameters, Vercel routing, media storage, and security documentation. The read-only probe confirmed dynamic folder mode and authentication. The intended folders were not visible to the configured key. Scoped administrator assignment and the subsequent end-to-end retest remain pending.
+
+## Cloudinary administrator workflow
+
+Built and verified a dry-run-first folder authorization script. The application key sees two existing roots, and the requested POS root is unconfirmed. Reviewed the provider role contract, image storage, security, diagnostics and deployment docs. Protected administrator credentials and developer approval are pending.

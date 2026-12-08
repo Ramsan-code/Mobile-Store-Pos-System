@@ -17,3 +17,5 @@ Atlas stores media metadata and Cloudinary delivery references. IndexedDB remain
 A browser-side receipt preserves validated Cloudinary delivery metadata between a successful provider upload and a confirmed record save. Retrying reuses the receipt. Existing photos remain referenced until a confirmed update.
 
 Provider denial leaves IndexedDB images available. Replacements use a new Cloudinary asset and update the saved reference. Cloudinary deletion rights should be limited to the test namespace for diagnostic cleanup.
+
+The folder authorization script configures Cloudinary access independently of the app. It leaves IndexedDB and existing image references untouched. A separate diagnostic key controls cleanup in the isolated test folder.

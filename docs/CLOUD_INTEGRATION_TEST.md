@@ -84,3 +84,12 @@ Cloudinary authentication and asset creation are separate permissions. An author
 - **PASS** — The active Vercel homepage and `/pos` returned 200. Both cloud API POSTs returned 403 with the disabled response.
 - **BLOCKED** — The available Vercel account session returned 403. Hosted environment values and deployment metadata were not independently confirmed in this follow-up.
 - **NOT TESTED** — No permission change was reported during this follow-up. The requested post-change write tests and build were not run. IndexedDB and existing records were untouched.
+
+## Folder administrator script verification
+
+- **PASS** — Live read-only audit authenticated with the application key. It saw two root folders, `gunam-mobile` and `projects`, and could not see `kunam-mobiles`. The intended folder external IDs and assignments are unverified. Absence from the visible list does not establish nonexistence.
+- **PASS** — Mock API tests verified that default mode sends no write requests, applying requires a distinct administrator key, parents are created first, any diagnostic Manager grant is confined to the test folder, and a second run skips verified grants. The mocked response uses Cloudinary's documented `shared_with` schema. The production build and 20 automated tests passed.
+- **BLOCKED** — Live administrator discovery and assignment require protected administrator credentials and developer approval. Cloudinary's last signed upload denied the asset Create action. The combined lifecycle and post-assignment retest remain pending.
+- **PASS** — The hosted homepage and direct POS route returned 200. Unauthorized Cloudinary and Atlas POSTs returned disabled 403 responses. The available Vercel account session returned 403, which blocks hosted environment inspection. Trusted production authentication is still required for authorized hosted uploads.
+
+The baseline `npm run test:cloud` also passed. Cloudinary authentication took 1,844 ms, the initial Atlas connection and ping took 957 ms, and a reused connection ping took 67 ms. This was a read-only baseline before folder grants.

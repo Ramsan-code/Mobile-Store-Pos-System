@@ -40,3 +40,7 @@ Expose diagnostics through a local CLI. Keep routine checks read-only and requir
 ## 2026-12-08 — Cloudinary upload restriction
 
 Keep signed uploads and protected server routes as the only cloud write path. An authenticated Admin API request does not authorize an upload. Report the upstream denial and retain local images while the environment owner checks upload permissions.
+
+## Cloudinary folder assignment
+
+Application uploads use folder-scoped Contributor. The isolated diagnostic key can use Manager on the test folder for cleanup. The administrator credential stays in a separate local file and the apply operation requires explicit approval.

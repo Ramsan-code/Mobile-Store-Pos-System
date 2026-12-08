@@ -23,3 +23,5 @@ The final audit found no matches for five effective credential values in nine re
 The rotated-credential scan found no matching values in nine reachable local commits or the built frontend. The retest used signed uploads only and kept the hosted cloud handlers disabled. Cloudinary continued to enforce its asset creation permission.
 
 The configured Cloudinary key can authenticate but its asset Create action was denied. Folder visibility does not prove authorization. Use folder-scoped Create and Read grants and scope diagnostic deletion to the isolated test folder.
+
+The Cloudinary folder CLI is read-only by default. Apply mode requires a distinct administrator key and explicit developer approval. Diagnostic image writes use a dedicated key and a test-only folder, while hosted cloud API guards stay enabled.

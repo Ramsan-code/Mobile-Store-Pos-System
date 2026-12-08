@@ -53,3 +53,40 @@ The configured key could list root folders, but the requested POS root and brand
 Application folder paths are `kunam-mobiles/branding/logos`, `kunam-mobiles/branding/backgrounds`, `kunam-mobiles/products`, and `kunam-mobiles/invoices`.
 
 [Cloudinary folder roles](https://cloudinary.com/documentation/permissions_system_roles_policies#folder_roles) · [Admin API folder operations](https://cloudinary.com/documentation/admin_api#folder_operations) · [Dynamic folder integration rules](https://cloudinary.com/documentation/folder_modes_in_integrations)
+
+## One-time folder authorization
+
+Use Node 24. The script reads the application key from the ignored POS environment. Its default mode is read-only and prints visible folder paths, available external IDs, and recognizable assignments for the selected keys. Missing entries are reported as unconfirmed because Cloudinary filters folder visibility. On 2026-12-08, the application key saw `gunam-mobile` and `projects` as root folders. It did not see the required `kunam-mobiles` root. Leave the existing roots untouched.
+
+Keep the administrator and diagnostic credentials in separate files outside the project. Create the files locally before editing them.
+
+```sh
+umask 077
+mkdir -p "$HOME/.config/kunam-pos"
+touch "$HOME/.config/kunam-pos/cloudinary-admin.env" "$HOME/.config/kunam-pos/cloudinary-diagnostic.env"
+chmod 600 "$HOME/.config/kunam-pos/cloudinary-admin.env" "$HOME/.config/kunam-pos/cloudinary-diagnostic.env"
+```
+
+In `cloudinary-admin.env`, set `CLOUDINARY_ADMIN_CLOUD_NAME`, `CLOUDINARY_ADMIN_API_KEY`, and `CLOUDINARY_ADMIN_API_SECRET` for a separate administrator key in the same Cloudinary product environment. In `cloudinary-diagnostic.env`, set `CLOUDINARY_DIAGNOSTIC_CLOUD_NAME`, `CLOUDINARY_DIAGNOSTIC_API_KEY`, and `CLOUDINARY_DIAGNOSTIC_API_SECRET` for a third key in that environment. Use a diagnostic key with no broader existing grants. Keep both files out of Vercel, Git and chat.
+
+From the repository root, preview the configuration:
+
+```sh
+node scripts/cloudinary-folders.mjs \
+  --admin-env="$HOME/.config/kunam-pos/cloudinary-admin.env" \
+  --diagnostic-env="$HOME/.config/kunam-pos/cloudinary-diagnostic.env"
+```
+
+After developer approval, repeat with `--apply`. The script checks dynamic folder mode, creates required missing paths in parent-first order, reads folder external IDs, adds Contributor on the four application folders and Manager for the separate diagnostic key only on `kunam-mobiles/integration-tests`. It verifies assignments with readback and leaves other roles in place. Review any pre-existing wider roles separately. A partially completed run can be reviewed with a dry run before repeating. A folder that cannot be rediscovered after create/conflict halts the run. The script never removes roles or deletes folders or assets.
+
+Contributor includes viewing and creating assets. App replacement writes a new signed asset and updates its database reference. Manager is restricted to the diagnostic folder so integration cleanup has delete authority there. [Cloudinary folder roles](https://cloudinary.com/documentation/permissions_system_roles_policies#folder_roles) · [Cloudinary Admin API folder operations](https://cloudinary.com/documentation/admin_api#folder_operations)
+
+After approval and verified assignments, run:
+
+```sh
+npm run test:cloud
+npm run test:integration -- --diagnostic-env="$HOME/.config/kunam-pos/cloudinary-diagnostic.env"
+npm run build
+```
+
+The health command authenticates the application key. The combined test uses the separate diagnostic key for signed disposable upload, retrieval, replacement and cleanup. Its Atlas record is isolated in the existing development test collection. A combined test pass verifies that diagnostic path. The approved application folder grant is verified separately by Admin API readback. Hosted writes require trusted server authorization before they can be tested.
