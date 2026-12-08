@@ -20,3 +20,11 @@
 - LocalStorage behind a repository boundary; bundled JSON is seed-only.
 - Demo role switching is visual only and stores no passwords.
 - LKR and `Asia/Colombo` are project defaults.
+
+## 2026-12-08 — Browser-local self-management
+
+Use immutable media IDs for replacement so receipts can retain the original logo. Keep metadata and settings in the existing repository, blobs in IndexedDB, and display preferences in their separate LocalStorage key. Use stable category IDs and explicit per-device tracking.
+
+## 2026-12-08 — Approved Cloudinary development integration
+
+Keep IndexedDB as the initial write path. Sign uploads server-side in loopback development with an independent development token. Keep hosted writes and hard deletion disabled pending server authorization and ownership checks.

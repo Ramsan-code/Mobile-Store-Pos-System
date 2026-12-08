@@ -4,19 +4,23 @@ import { Link } from 'react-router-dom';
 import { ArrowRight, Settings2 } from 'lucide-react';
 import StoreBrand from '../components/StoreBrand';
 import storefront from '../assets/shop/storefront.webp';
-import type { User } from '../types/database';
+import BrandPhoto from '../components/BrandPhoto';
+import type { CSSProperties } from 'react';
+import type { ShopSettings, User } from '../types/database';
 
-export default function DemoEntry({ users, currentId, onEnter }: {
+export default function DemoEntry({ users, currentId, onEnter, settings, palette }: {
   users: User[];
+  settings: ShopSettings;
+  palette: CSSProperties;
   currentId?: string;
   onEnter: (id: string) => void;
 }) {
   const { t, label } = usePreferences();
 
   const [profile, setProfile] = useState(currentId ?? '');
-  return <main className="entry-page">
+  return <main className="entry-page" style={palette}>
     <section className="entry-form">
-      <div className="entry-brand-row"><StoreBrand /><Link className="secondary-button" to="/settings"><Settings2 size={24} /> {t("Settings")}</Link></div>
+      <div className="entry-brand-row"><StoreBrand settings={settings}/><Link className="secondary-button" to="/settings"><Settings2 size={24} /> {t("Settings")}</Link></div>
       <div className="entry-copy">
         <h1>{label("Open your workspace")}</h1>
         <p>{t("Choose a demo profile to try the store’s point of sale and management tools.")}</p>
@@ -24,7 +28,7 @@ export default function DemoEntry({ users, currentId, onEnter }: {
           {users.length > 0 && <label htmlFor="entry-profile">{t("Demo profile")}
             <select id="entry-profile" value={profile} onChange={(event) => setProfile(event.target.value)} required>
               <option value="" disabled>{t("Choose a profile")}</option>
-              {users.map((user) => <option key={user.id} value={user.id}>{user.name} · {t(user.role === 'admin' ? 'Administrator' : 'Cashier')}</option>)}
+              {users.map((user) => <option key={user.id} value={user.id}>{user.name} · {t(user.role === 'admin' ? 'Administrator' : user.role === 'manager' ? 'Manager' : 'Cashier')}</option>)}
             </select>
           </label>}
           <button className="primary-button" type="submit">{label("Enter workspace")} <ArrowRight size={18} /></button>
@@ -33,8 +37,8 @@ export default function DemoEntry({ users, currentId, onEnter }: {
       </div>
     </section>
     <figure className="entry-photo">
-      <img src={storefront} alt={t("Gunam Mobile storefront with green shutters and a yellow display counter")} fetchPriority="high" />
-      <figcaption>{t("Gunam Mobile · Vavuniya")}</figcaption>
+      <BrandPhoto branding={settings.branding} defaultSrc={storefront}/>
+      <figcaption>{settings.shopName}</figcaption>
     </figure>
   </main>;
 }

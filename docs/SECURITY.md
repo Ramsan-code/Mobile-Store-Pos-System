@@ -3,3 +3,11 @@
 This is an unauthenticated local demo. The role switcher is not an authorization boundary. Do not enter real customer or payment data. LocalStorage is readable by scripts running on the same origin and is not encrypted. The seed uses fictional names, phone numbers and email addresses. No passwords, card data or payment credentials are stored.
 
 Before production use, add server-enforced authentication and permissions, validated API boundaries, secure backups, privacy retention controls and audit logging. Do not imply that browser-only roles protect business data.
+
+## Browser demo roles
+
+The route and navigation checks use the selected active demo profile. Treat the picker, profile records, audit records and backups as editable client data. Add session verification and server-side role checks to every operation before hosting real business records. A future approved Firebase Authentication or Supabase Auth identity can map to a server-side account ID. If approved, move transactional records to MongoDB with database-enforced uniqueness and stock/payment transactions before migrating real data. Sign Cloudinary uploads on the backend and authorize asset operations against the same account.
+
+## Cloudinary boundary
+
+The approved Cloudinary development endpoint checks a same-origin loopback connection and a development token independent of demo roles. The hosted Vercel endpoint rejects cloud writes. Uploaded photos use public delivery links. Permanent deletion requires a server-maintained asset reference inventory.

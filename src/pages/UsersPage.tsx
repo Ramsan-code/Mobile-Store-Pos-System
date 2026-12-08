@@ -1,11 +1,85 @@
+import { useState } from 'react';
+import { Link } from 'react-router-dom';
+import { KeyRound, Plus, Save, X } from 'lucide-react';
 import ModalBackdrop from '../components/ModalBackdrop';
 import { usePreferences } from '../locales/Preferences';
-import { useState } from 'react';
-import { KeyRound, Plus, ShieldCheck, UserRound, X } from 'lucide-react';
+import { audited } from '../repositories/shopSettings';
 import type { Database, User, UserRole } from '../types/database';
-export default function UsersPage({db,onSave}:{db:Database;onSave:(database:Database)=>void}){
+
+const roles: Record<UserRole, string> = { admin: 'Administrator', manager: 'Manager', cashier: 'Cashier' };
+
+export default function UsersPage({ db, onSave }: { db: Database; onSave: (database: Database) => void }) {
   const { t, label } = usePreferences();
-const[open,setOpen]=useState(false);const[editing,setEditing]=useState<User|null>(null);const toggle=(user:User)=>{if(user.role==='admin'&&user.active&&db.users.filter(u=>u.role==='admin'&&u.active).length===1){window.alert(t("Keep at least one active administrator profile."));return;}onSave({...db,users:db.users.map(u=>u.id===user.id?{...u,active:!u.active}:u)});};const save=(user:User)=>{const duplicate=db.users.some(u=>u.username.toLowerCase()===user.username.toLowerCase()&&u.id!==user.id);if(duplicate){window.alert(t("That username is already in use."));return;}onSave({...db,users:db.users.some(u=>u.id===user.id)?db.users.map(u=>u.id===user.id?user:u):[...db.users,user]});setOpen(false);setEditing(null);};return <div className="page-content module-page"><div className="page-heading"><div><div className="eyebrow">{t("DEMO ACCESS PROFILES")} <span className="live-dot"/></div><h1>{label("Users")}</h1><p>{t("Manage admin and cashier demo profiles.")}</p></div><button className="primary-button" onClick={()=>{setEditing(null);setOpen(true);}}><Plus size={16}/> {label("Add user")}</button></div><div className="finance-stat-grid"><div className="finance-metric"><span className="finance-metric-icon blue"><UserRound size={18}/></span><small>{t("Profiles")}</small><strong>{db.users.length}</strong></div><div className="finance-metric"><span className="finance-metric-icon violet"><ShieldCheck size={18}/></span><small>{t("Administrators")}</small><strong>{db.users.filter(u=>u.role==='admin'&&u.active).length}</strong></div><div className="finance-metric"><span className="finance-metric-icon green"><UserRound size={18}/></span><small>{t("Cashiers")}</small><strong>{db.users.filter(u=>u.role==='cashier'&&u.active).length}</strong></div></div><section className="panel table-panel"><div className="table-wrap" tabIndex={0} role="region" aria-label={t("Scrollable table")}><table><thead><tr><th>{t("USER")}</th><th>{t("USERNAME")}</th><th>{t("ROLE")}</th><th>{t("STATUS")}</th><th>{t("ACTION")}</th></tr></thead><tbody>{db.users.map(user=><tr key={user.id}><td><strong>{user.name}</strong></td><td className="mono">{user.username}</td><td>{t(user.role==='admin'?'Administrator':'Cashier')}</td><td><span className={`status ${user.active?'status-green':'status-red'}`}><i/>{t(user.active?'Active':'Inactive')}</span></td><td><div className="employee-actions"><button className="subtle-button" onClick={()=>{setEditing(user);setOpen(true);}}>{t("Edit")}</button><button className="subtle-button" onClick={()=>toggle(user)}>{t(user.active?'Deactivate':'Activate')}</button></div></td></tr>)}</tbody></table></div></section><div className="backup-warning"><KeyRound size={17}/><span><strong>{t("Demo profiles only.")}</strong> {t("This browser app does not authenticate users or enforce permissions. Do not use real accounts or sensitive data; production access control requires a secured backend.")}</span></div>{open&&<UserForm user={editing} onClose={()=>{setOpen(false);setEditing(null);}} onSave={save}/>}</div>}
-function UserForm({user,onClose,onSave}:{user:User|null;onClose:()=>void;onSave:(u:User)=>void}){
+  const [editing, setEditing] = useState<User | null>(null);
+  const [message, setMessage] = useState('');
+  const save = (user: User) => {
+    if (!user.name || !user.username) return t('Enter a name and username.');
+    if (db.users.some((item) => item.id !== user.id && item.username.toLowerCase() === user.username.toLowerCase())) {
+      return t('That username is already in use.');
+    }
+    if (user.employeeId && db.users.some((item) => item.id !== user.id && item.employeeId === user.employeeId)) {
+      return t('This employee already has a demo account.');
+    }
+    const current = db.users.find((item) => item.id === user.id);
+    const users = current ? db.users.map((item) => item.id === user.id ? user : item) : [...db.users, user];
+    if (!users.some((item) => item.role === 'admin' && item.active)) return t('Keep at least one active administrator profile.');
+    if (current?.active && !user.active && !window.confirm(t('Disable this demo account?'))) return '';
+    try {
+      onSave(audited({ ...db, users }, 'Demo account saved', user.id));
+      setEditing(null);
+      setMessage(t('Demo account saved.'));
+    } catch { return t('Could not save changes in this browser.'); }
+    return '';
+  };
+  return <div className="page-content module-page">
+    <div className="page-heading"><div><h1>{label('Demo accounts')}</h1><p>{t('Manage demo profiles and employee access.')}</p></div>
+      <button className="primary-button" onClick={() => setEditing({ id: crypto.randomUUID(), name: '', username: '', role: 'cashier', active: true })}>
+        <Plus size={24}/>{label('Add user')}
+      </button>
+    </div>
+    <div className="admin-links"><Link className="secondary-button" to="/employees">{label('Employees')}</Link></div>
+    <section className="panel table-panel"><div className="table-wrap" tabIndex={0} role="region" aria-label={t('Scrollable table')}>
+      <table><thead><tr>{['User', 'Username', 'Employee', 'Role', 'Status', 'Action'].map((key) => <th key={key}>{t(key)}</th>)}</tr></thead>
+        <tbody>{db.users.map((user) => <tr key={user.id}>
+          <td><strong>{user.name}</strong></td><td>{user.username}</td>
+          <td>{db.employees.find((item) => item.id === user.employeeId)?.name ?? '—'}</td>
+          <td>{t(roles[user.role])}</td>
+          <td><span className={`status ${user.active ? 'status-green' : 'status-red'}`}><i/>{t(user.active ? 'Active' : 'Inactive')}</span></td>
+          <td><button className="subtle-button" onClick={() => setEditing(user)}>{label('Edit')}</button></td>
+        </tr>)}</tbody>
+      </table>
+    </div></section>
+    {message && <p role="status">{message}</p>}
+    <div className="backup-warning"><KeyRound size={20}/><span>{t('Demo profiles only. Production access requires secure authentication and server permissions.')}</span></div>
+    {editing && <UserForm key={editing.id} user={editing} db={db} onClose={() => setEditing(null)} onSave={save}/>}
+  </div>;
+}
+
+function UserForm({ user, db, onClose, onSave }: { user: User; db: Database; onClose: () => void; onSave: (user: User) => string }) {
   const { t, label } = usePreferences();
-const[name,setName]=useState(user?.name??'');const[username,setUsername]=useState(user?.username??'');const[role,setRole]=useState<UserRole>(user?.role??'cashier');const[active,setActive]=useState(user?.active??true);return <ModalBackdrop onClose={onClose}><section className="repair-modal module-modal" role="dialog" aria-modal="true"><header className="modal-header"><div><span className="eyebrow">{t("DEMO USER PROFILE")}</span><h2>{t(user?'Edit user':'Add user')}</h2></div><button className="icon-button" onClick={onClose} aria-label={t("Close")}><X size={18}/></button></header><form className="module-form" onSubmit={e=>{e.preventDefault();onSave({id:user?.id??`usr-${Date.now()}`,name:name.trim(),username:username.trim(),role,active});}}><label>{t("Name")}<input required value={name} onChange={e=>setName(e.target.value)}/></label><label>{t("Username")}<input required value={username} onChange={e=>setUsername(e.target.value)}/></label><label>{t("Role")}<select value={role} onChange={e=>setRole(e.target.value as UserRole)}><option value="admin">{t("Administrator")}</option><option value="cashier">{t("Cashier")}</option></select></label><label className="checkbox-line"><input type="checkbox" checked={active} onChange={e=>setActive(e.target.checked)}/> {t("Active profile")}</label><p className="form-hint form-wide">{t("No password is stored. This profile only changes the displayed demo role.")}</p><footer className="modal-footer form-wide"><button type="button" className="secondary-button" onClick={onClose}>{t("Cancel")}</button><button className="primary-button" type="submit">{label("Save profile")}</button></footer></form></section></ModalBackdrop>}
+  const [draft, setDraft] = useState(user);
+  const [error, setError] = useState('');
+  const patch = (change: Partial<User>) => setDraft((current) => ({ ...current, ...change }));
+  const title = db.users.some((item) => item.id === user.id) ? 'Edit user' : 'Add user';
+  return <ModalBackdrop onClose={onClose}><section className="repair-modal module-modal" role="dialog" aria-modal="true" aria-labelledby="demo-user-title">
+    <header className="modal-header"><h2 id="demo-user-title">{label(title)}</h2>
+      <button className="icon-button" onClick={onClose} aria-label={t('Close')}><X size={24}/></button></header>
+    <form className="module-form" onSubmit={(event) => {
+      event.preventDefault(); setError(onSave({ ...draft, name: draft.name.trim(), username: draft.username.trim() }));
+    }}>
+      <label>{label('Employee')}<select value={draft.employeeId ?? ''} onChange={(event) => {
+        const employee = db.employees.find((item) => item.id === event.target.value);
+        patch({ employeeId: employee?.id, name: employee?.name ?? draft.name });
+      }}><option value="">{t('No employee linked')}</option>{db.employees.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}</select></label>
+      <label>{label('Name')}<input required value={draft.name} onChange={(event) => patch({ name: event.target.value })}/></label>
+      <label>{label('Username')}<input required value={draft.username} onChange={(event) => patch({ username: event.target.value })}/></label>
+      <label>{label('Role')}<select value={draft.role} onChange={(event) => patch({ role: event.target.value as UserRole })}>
+        {(Object.keys(roles) as UserRole[]).map((role) => <option key={role} value={role}>{t(roles[role])}</option>)}
+      </select></label>
+      <label className="checkbox-line"><input type="checkbox" checked={draft.active} onChange={(event) => patch({ active: event.target.checked })}/>{label('Active profile')}</label>
+      {error && <p role="alert" className="form-error form-wide">{error}</p>}
+      <footer className="modal-footer form-wide"><button type="button" className="secondary-button" onClick={onClose}>{label('Cancel')}</button>
+        <button type="submit" className="primary-button"><Save size={24}/>{label('Save profile')}</button></footer>
+    </form>
+  </section></ModalBackdrop>;
+}

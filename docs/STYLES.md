@@ -17,3 +17,5 @@ Use the sidebar collapse control on desktop and the drawer on screens 820px wide
 ## Printing
 
 Checkout and invoice history share `InvoicePrint`. Styles hide app chrome and render a compact monochrome demo invoice using the browser's chosen paper width and lays it out in document flow so longer receipts can paginate. The receipt includes the photographed store mark, an explicit demo label, configured demo contact information, invoice/customer details, line items with IMEI or SKU, payment, discount, and balance.
+
+Use the Settings patterns for editable forms, image previews, wrapping gallery actions and localized status feedback. Uploaded backgrounds belong only in branded areas. Use centralized custom brand variables and keep semantic status colors independent.

@@ -1,6 +1,6 @@
 import React from 'react';
 import ReactDOM from 'react-dom/client';
-import { BrowserRouter } from 'react-router-dom';
+import { createBrowserRouter, RouterProvider } from 'react-router-dom';
 import App from './App';
 import { PreferencesProvider } from './locales/Preferences';
 import './styles.css';
@@ -9,6 +9,8 @@ import './modules.css';
 import './brand.css';
 import './accessibility.css';
 
+const router = createBrowserRouter([{ path: '*', element: <App/> }]);
+
 ReactDOM.createRoot(document.getElementById('root')!).render(
-  <React.StrictMode><BrowserRouter><PreferencesProvider><App /></PreferencesProvider></BrowserRouter></React.StrictMode>,
+  <React.StrictMode><PreferencesProvider><RouterProvider router={router}/></PreferencesProvider></React.StrictMode>,
 );

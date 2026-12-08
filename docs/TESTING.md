@@ -41,3 +41,21 @@
 - Verify reload credit limits, financial formulas, report period boundaries and CSV content.
 - Exercise repair edits, customer repayments, salary entries, invoice reprint and responsive layouts.
 - Confirm invoice print output in a browser.
+
+## Client self-management · 2026-12-08
+
+- TypeScript and Vite production build succeeded. Vite reported a 599 kB minified JavaScript chunk advisory.
+- Vitest passed eight tests covering v1/v2/v3 migration, revision conflicts, backup payload separation and validation, invoice snapshots, role checks, phone validation and brand contrast.
+- Headless Chrome exercised the production build with an isolated profile. Verified business name and contacts, invalid image rejection and injected IndexedDB failure feedback, shop logo upload and replacement, background gallery selection, preset colors, image and settings persistence across a full browser restart, and default restoration.
+- Verified bilingual Extra Large settings at 360 px with no page-wide horizontal overflow. Captured desktop and mobile settings screenshots.
+- Verified category creation, product upload and price editing, duplicate barcode rejection, accessory stock movement, POS image rendering and cash checkout. The saved sale retained its purchase-cost and price snapshots.
+- Verified invoice preview branding, an 80 mm PDF with customer, line item, payment and footer text, and historical reprint after updating the footer. Physical printer testing remains pending.
+- Verified employee creation, linked Manager account, last-admin demotion protection, Cashier admin-route denial, JSON export including images, and successful restore with new media IDs. Verified embedded backup images were excluded from LocalStorage runtime records.
+
+## Cloudinary development integration · 2026-12-08
+
+- Production TypeScript and Vite build passed. Vite reported a 607 kB minified JavaScript chunk advisory.
+- Vitest passed 12 tests. The Cloudinary handler tests checked public-mode rejection, loopback and token authorization, origin, folder, size and file validation, the remote deletion guard, signed server-side upload parameters, duplicate public IDs on retry, and rejection of unexpected delivery origins. Provider requests were mocked.
+- Headless Chrome exercised the loopback Vite endpoint with a mocked Cloudinary provider. Verified rejected and accepted development tokens, local preview while offline, pending state, provider failure, retry to Synced, persistence after refresh, image-inclusive backup and restore with cloud metadata, and the mobile layout.
+- A separate production-build Chrome run passed the existing POS workflow, including shop and product images, browser restart, cash checkout, historical invoice reprint, demo role gating, backup restore, and bilingual Extra Large settings.
+- Verified the built frontend excludes Cloudinary secret variable names and mock secrets. Verified Git ignores local and production env files and the SPA fallback excludes the API path. Live Cloudinary and a Vercel-hosted function were outside this test run.

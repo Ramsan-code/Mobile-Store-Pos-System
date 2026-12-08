@@ -1,6 +1,6 @@
 # Deployment
 
-The app is a static React/Vite SPA. GitHub's default branch is `main` in [Ramsan-code/Mobile-Store-Pos-System](https://github.com/Ramsan-code/Mobile-Store-Pos-System). The Vercel production branch and domain assignment need to be confirmed in the project dashboard.
+The app is a React/Vite SPA with a Vercel function for the disabled-by-default Cloudinary endpoint. GitHub's default branch is `main` in [Ramsan-code/Mobile-Store-Pos-System](https://github.com/Ramsan-code/Mobile-Store-Pos-System). The Vercel production branch and domain assignment need to be confirmed in the project dashboard.
 
 ## Build from the repository root
 
@@ -16,7 +16,7 @@ npm run build
 npm test -- --run --passWithNoTests
 ```
 
-`npm run build` runs `tsc -b` and then `vite build`. Vite uses the React and Tailwind plugins and writes `dist/index.html` and hashed bundles to `dist/assets/`. The repository's `vercel.json` specifies `npm run build`, output directory `dist`, and a fallback to `/index.html` for SPA routes. The app requires no custom build or runtime environment variables. Check project-level overrides in Vercel when diagnosing a failed build.
+`npm run build` runs `tsc -b` and then `vite build`. Vite uses the React and Tailwind plugins and writes `dist/index.html` and hashed bundles to `dist/assets/`. The repository's `vercel.json` specifies `npm run build`, output directory `dist`, and a fallback to `/index.html` for SPA routes. The hosted demo operates without Cloudinary credentials. Cloud writes remain disabled until a production authentication provider is integrated. Check project-level overrides in Vercel when diagnosing a failed build.
 
 ## Verify the release in Vercel
 
@@ -33,3 +33,7 @@ Project settings, protection, and production promotion require owner approval be
 - GitHub `main`, the local `main` and the local remote-tracking branch matched at `e439db2be1d4e158b86de983f800c538c3b340b5`. The public GitHub API returned zero deployments, zero statuses or checks on that commit, and zero GitHub Actions runs. The Vercel Git integration and production branch are unverified.
 - The [supplied Vercel URL](https://project-hello-93307407.vercel.app/) returned HTTP 302 to Vercel SSO for `/` and `/pos` with `Cache-Control: no-store, max-age=0`. A cache-busting request also returned 302. The existing CLI session was rejected as invalid by Vercel's API. Sign-in is the confirmed access blocker. The deployed SHA, production domain assignment and reason the user saw older content require dashboard evidence.
 - A clean locked Node 24.19.0 build emitted `index-DYsoIqQh.js` and `index-D63__LeY.css`. See [Testing](TESTING.md) for the artifact checks.
+
+## Cloudinary configuration
+
+Use the approved loopback development workflow in [Cloudinary](CLOUDINARY.md). If a future hosted release enables cloud writes with server-side administrator checks, configure `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, and `CLOUDINARY_API_SECRET` as server-only environment variables. Never use the `VITE_` prefix for credentials.

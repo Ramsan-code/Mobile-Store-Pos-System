@@ -13,3 +13,8 @@
 - Dashboard sales sum recorded sale totals, including credit sales. Repair earnings are amounts received on repair tickets; estimates and unpaid charges are excluded.
 - Daily/monthly reporting groups dates in Colombo time. Sample records are fictional and figures remain demo estimates.
 - Do not contact telecom providers or payment services; reload and payment activity is locally simulated.
+
+- Product edits change future sales and leave existing sale amounts, prices, costs and stock quantities intact. Archive products to remove them from checkout and retain their identity for reports.
+- Categories can be archived after active products are moved or archived. Stock tracking stays linked to the product and its stock history.
+- Keep at least one active administrator. Disabling an account does not remove its linked employee or salary records.
+- New sales capture the invoice header, visible contact fields, text and logo reference at checkout.

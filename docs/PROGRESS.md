@@ -1,6 +1,6 @@
 # Progress
 
-Last updated: 2026-12-07
+Last updated: 2026-12-08
 
 ## Current status
 English is now the first-run language. Reviewed Localization, Accessibility, PRD, Decisions, Styles, Brand Guidelines and Assets. The built app passed preference and display-scale smoke checks.
@@ -30,3 +30,15 @@ Reviewed and updated PRD, database, business rules, architecture, roadmap, tasks
 
 ## Remaining work
 Product-model and supplier workflows, returns/refunds, split tenders, normalized repair payment/parts ledger, real authentication, and cloud backup remain future work. Real external integrations require explicit approval.
+
+## 2026-12-08 — Client self-management
+
+Implemented the settings, catalogue, account and invoice changes, schema v4 and IndexedDB with media-inclusive JSON backups. Reviewed and updated PRD, Architecture, Database, Business Rules, Styles, Brand Guidelines, Assets, Accessibility, Localization, Security, Decisions, Tasks and Change Log. Client acceptance and thermal-hardware validation remain pending.
+
+Production TypeScript and Vite build succeeded. Eight Vitest tests and the Chrome production-build workflow passed, including an image storage failure, complete browser restart, receipt reprint and portable restore. See [Testing](TESTING.md).
+
+## 2026-12-08 — Cloudinary development integration
+
+Implemented hybrid media metadata, a protected development upload path, a Settings sync panel and a fail-closed Vercel route. Reviewed accessibility, localization, branding, persistence, backup and deployment documentation. Live Cloudinary and hosted Vercel checks require authorized development configuration.
+
+Verified the production build, 12 Vitest tests, a loopback Chrome session against a mocked Cloudinary provider, and the production-build billing and backup regressions. See [Testing](TESTING.md).

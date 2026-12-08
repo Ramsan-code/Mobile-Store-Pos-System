@@ -39,3 +39,5 @@ Use the storefront on demo entry and a compact, darkened interior crop in the da
 - Reports use the same chart bars and financial tables as the workspace. Invoice printing uses the photographed mark, visible demo labeling and a compact monochrome layout.
 
 See [ASSETS.md](ASSETS.md) for image sources and placement.
+
+Administrators can restore the bundled palette and photography or choose uploaded imagery and editable colors. Keep uploaded photos in the entry panel and dashboard welcome area. Use the darker action and sidebar palette rules to protect contrast.

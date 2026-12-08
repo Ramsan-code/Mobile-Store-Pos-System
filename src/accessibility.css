@@ -30,9 +30,9 @@
   --text-total: 2.25rem;
   --target: 2.75rem;
   --action-height: 3rem;
-  --nav-icon: 1.5rem;
-  --action-icon: 1.5rem;
-  --quick-icon: 1.75rem;
+  --nav-icon: calc(1.5rem * var(--icon-ratio, 1));
+  --action-icon: calc(1.5rem * var(--icon-ratio, 1));
+  --quick-icon: calc(1.75rem * var(--icon-ratio, 1));
   --space: .75rem;
 }
 :root:lang(ta) { --font-ui: 'Noto Sans Tamil', Inter, 'Nirmala UI', system-ui, sans-serif; }

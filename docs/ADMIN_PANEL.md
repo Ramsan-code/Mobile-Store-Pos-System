@@ -1,0 +1,17 @@
+# Admin panel
+
+Settings contains Language & Display for every demo role. Administrators also see Business Profile, Branding & Appearance, and Invoice Settings. Links go to Products & Categories, Employees, and Demo Accounts in existing modules.
+
+- **Administrator** can use all modules, including employee salaries, backups, account management and shop customization.
+- **Manager** can use operational modules, catalogue, stock, finance and reports.
+- **Cashier** can use Dashboard, POS, Customers, Repairs, Mobile Reloads, Invoices and personal display settings.
+
+Use Employees for staff details and payroll. Use Demo Accounts to link a profile to an employee, set a role and enable or disable demo access. Account changes are separate from employment and payroll status. The last active administrator cannot be demoted or disabled through the editor. The login screen shows active demo profiles.
+
+Add or edit products from Products. Manage Categories sets names, display order and active status. To archive a category, first reassign or archive its active products. Change stock using Inventory for quantities or the IMEI dialog for individual units. Product editing updates future prices and preserves sales snapshots.
+
+Administrative settings, category, product, employee and profile edits add local audit events. The role picker and route checks demonstrate navigation and access rules in the browser. See [Security](SECURITY.md).
+
+## Cloud image sync
+
+The Settings panel displays the status of referenced media, upload progress, and retry controls during an authorized development session. Regular image controls continue to use the local store in the hosted demo.

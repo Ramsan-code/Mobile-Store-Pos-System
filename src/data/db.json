@@ -1,9 +1,22 @@
 {
-  "schemaVersion": 3, "revision": 0,
-  "settings": { "shopName": "MobileHub Store", "address": "No. 42, Main Street, Colombo 04, Sri Lanka", "phone": "+94 11 234 5678", "currency": "LKR", "timezone": "Asia/Colombo" },
+  "schemaVersion": 4, "revision": 0,
+  "settings": { "shopName": "Gunam Mobile", "address": "No. 42, Main Street, Colombo 04, Sri Lanka", "phone": "+94 11 234 5678", "secondaryPhone": "", "additionalPhones": [], "email": "", "branding": { "logoId": null, "backgrounds": [], "activeBackground": null, "enabled": true, "opacity": 0.65, "blur": 0, "position": "center", "overlay": 0.25, "primary": "#126348", "secondary": "#102e25", "accent": "#f2c54b" }, "invoice": { "useShopLogo": true, "logoId": null, "footer": "", "thanks": "", "showPhone": true, "showEmail": true, "showAddress": true }, "currency": "LKR", "timezone": "Asia/Colombo" },
+  "media": [],
+  "categories": [
+    {"id":"Mobile Phones","en":"Mobile Phones","ta":"கையடக்கத் தொலைபேசிகள்","order":0,"active":true},
+    {"id":"Accessories","en":"Accessories","ta":"தொலைபேசி உபகரணங்கள்","order":1,"active":true},
+    {"id":"Audio","en":"Audio","ta":"ஒலி சாதனங்கள்","order":2,"active":true},
+    {"id":"Chargers","en":"Chargers","ta":"சார்ஜர்கள்","order":3,"active":true},
+    {"id":"Earphones","en":"Earphones","ta":"இயர்போன்கள்","order":4,"active":true},
+    {"id":"Mobile Cases","en":"Mobile Cases","ta":"தொலைபேசி உறைகள்","order":5,"active":true},
+    {"id":"Screen Protectors","en":"Screen Protectors","ta":"திரைப் பாதுகாப்புகள்","order":6,"active":true},
+    {"id":"Batteries","en":"Batteries","ta":"மின்கலங்கள்","order":7,"active":true},
+    {"id":"Power Banks","en":"Power Banks","ta":"பவர் பேங்குகள்","order":8,"active":true},
+    {"id":"Other Products","en":"Other Products","ta":"ஏனைய பொருட்கள்","order":9,"active":true}
+  ],
   "users": [
     { "id": "usr-admin", "name": "Store Admin", "username": "admin", "role": "admin", "active": true },
-    { "id": "usr-cashier", "name": "Nimal Perera", "username": "cashier", "role": "cashier", "active": true }
+    { "id": "usr-cashier", "employeeId": "emp-001", "name": "Nimal Perera", "username": "cashier", "role": "cashier", "active": true }
   ],
   "employees": [
     { "id": "emp-001", "name": "Nimal Perera", "phone": "+94 77 123 4567", "position": "Sales Associate", "monthlySalary": 65000, "startDate": "2025-08-01", "active": true },

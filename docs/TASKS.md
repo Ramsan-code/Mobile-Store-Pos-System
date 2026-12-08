@@ -20,7 +20,7 @@
 - [x] Verify GitHub branch synchronization and run a clean Node 24 production build with localization, fonts, icon and accessibility artifact checks.
 
 ## Remaining
-- [ ] Add product-model CRUD, supplier management and receiving workflow.
+- [ ] Add supplier management and receiving workflow.
 - [ ] Add POS returns/refunds, split-tender checkout and a detailed per-invoice credit repayment ledger.
 - [ ] Normalize repair payment records and connect parts usage to inventory.
 - [ ] Add actual authenticated users and server-enforced permissions before production use.
@@ -28,3 +28,16 @@
 - [ ] With authorized Vercel access, confirm the production domain, active SHA, production branch and Git integration. Check the latest deployment or build log, then smoke-test the hosted homepage and direct POS route.
 - [ ] Run browser interaction checks for critical workflows when browser automation is available.
 - [ ] Add automated tests for repository migrations, checkout, finance and report calculations.
+
+## Client self-management
+
+- [x] Implement editable business profile, branding, catalogue and categories, employee-linked demo accounts, invoice settings and language/display options.
+- [x] Add v4 migration and IndexedDB image storage with portable backup.
+- [ ] Run a client acceptance session in Tamil and confirm output on the shop thermal printer.
+
+## Cloudinary
+
+- [x] Add protected Cloudinary development uploads, sync queue and hybrid backup metadata.
+- [ ] Verify uploads against a development Cloudinary account with rotated credentials.
+- [ ] Add server-side administrator authentication and durable rate limits before enabling hosted cloud writes.
+- [ ] Add asset-reference tracking before enabling remote deletion.

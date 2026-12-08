@@ -1,11 +1,19 @@
 # Database Schema
 
-`src/data/db.json` is the fictional seed source (schema version 3). `revision` tracks browser saves. Settings include store details, LKR and `Asia/Colombo`.
+`src/data/db.json` is the fictional seed source (schema version 4). `revision` tracks browser saves. Settings include store details, LKR and `Asia/Colombo`.
 
-Collections: `users`, `employees`, `customers`, `suppliers`, `products`, `stockUnits`, `stockMovements`, `sales`, `payments`, `returns`, `expenses`, `incomes`, `repairs`, `reloads`, `salaryPayments`, `auditLogs`.
+Collections: `categories`, `media`, `users`, `employees`, `customers`, `suppliers`, `products`, `stockUnits`, `stockMovements`, `sales`, `payments`, `returns`, `expenses`, `incomes`, `repairs`, `reloads`, `salaryPayments`, `auditLogs`.
 
 Schema includes individual phone `StockUnit` records (IMEI, serial, color, condition, status, cost, received date); quantity movement deltas; sale lines and optional unit costs; payments with sale/customer references and payment type; operating expenses/income; repair ticket charge/cost/payment dates; simulated reload provider, number, cost, charged amount, profit and payment mode; employee and salary payment records. Payment methods are Cash, Card and Credit. Reload providers are Dialog, Mobitel, Hutch and Airtel. All seed content is fictional.
 
 The checked-in demo seed has two users, two customers, six products, twelve phone stock units, two sale records with line items and payments, four repair tickets, employee profiles, and sample finance, reload and salary entries. Do not store passwords or card details.
 
-LocalStorage key: `mobile-store-pos-db-v1`. The repository validates versions and collection shapes. Version 1 migrates to v2, preserving records and converting legacy aggregate phone quantities to placeholder units; v2 migrates to v3 by adding the new operational collections and optional fields with safe defaults. Imported JSON is validated and migrated before it replaces browser state. Browser code cannot update the bundled JSON. Update types, seed, validation/migrations and this document together for schema changes.
+LocalStorage key: `mobile-store-pos-db-v1`. The repository validates versions and collection shapes. Version 1 first converts legacy aggregate phone quantities to placeholder units. Versions 1–3 migrate to v4, preserving operational records and filling missing collections from the older schema with empty defaults. Imported JSON is validated and migrated before it replaces browser state. Browser code cannot update the bundled JSON. Update types, seed, validation/migrations and this document together for schema changes.
+
+## Version 4 additions
+
+Shop settings include contact details, branding and invoice controls. Categories use stable IDs with editable English/Tamil names and ordering. Product records retain the existing category field as the category ID and separate IMEI tracking from naming. Users may link to employee IDs. Employees can store email. New sale records capture invoice branding, contact visibility and text alongside unchanged item price and purchase-cost snapshots. Existing sales and employee payments are preserved. Audit records store important administrative actions. Image metadata identifies the immutable blob in IndexedDB.
+
+## Optional hybrid media metadata
+
+Version 4 media records can use the `hybrid` provider with `cloudinaryPublicId`, `secureUrl` and `syncStatus`. Older v4 metadata defaults to local-only behavior. The bundled seed continues to initialize an empty media collection. IndexedDB keys and sales snapshots are preserved.

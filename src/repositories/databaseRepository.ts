@@ -1,34 +1,80 @@
+import { defaultBranding, defaultInvoice, defaultProfile, legacyInvoiceBrand, tracksUnits } from './shopSettings';
+import { packMedia } from './mediaRepository';
 import seed from '../data/db.json';
 import type { Database } from '../types/database';
 
 const STORAGE_KEY = 'mobile-store-pos-db-v1';
 const seedDatabase = seed as Database;
+const collections = ['users', 'employees', 'customers', 'suppliers', 'products', 'stockUnits', 'stockMovements', 'sales', 'payments', 'returns', 'expenses', 'incomes', 'repairs', 'reloads', 'salaryPayments', 'auditLogs'] as const;
+const legacyOptional = new Set(['stockUnits', 'stockMovements', 'payments', 'returns', 'expenses', 'incomes', 'reloads', 'salaryPayments', 'auditLogs']);
+
+function validCustomization(db: Partial<Database>) {
+  const settings = db.settings;
+  const branding = settings?.branding;
+  const invoice = settings?.invoice;
+  const imageId = (id: unknown) => id === null || typeof id === 'string';
+  return Array.isArray(db.categories) && db.categories.every((item) =>
+    item && typeof item.id === 'string' && typeof item.en === 'string' && typeof item.ta === 'string' &&
+    Number.isSafeInteger(item.order) && typeof item.active === 'boolean') &&
+    Array.isArray(db.media) && db.media.every((item) =>
+      item && typeof item.id === 'string' && typeof item.fileName === 'string' && ['local', 'hybrid'].includes(item.storageProvider) &&
+      (item.syncStatus === undefined || ['local-only', 'pending', 'synced', 'failed'].includes(item.syncStatus)) &&
+      (item.storageProvider !== 'hybrid' || (typeof item.cloudinaryPublicId === 'string' && typeof item.secureUrl === 'string'))) &&
+    !!settings && [settings.phone, settings.secondaryPhone, settings.email, settings.address].every((value) => typeof value === 'string') &&
+    Array.isArray(settings.additionalPhones) && settings.additionalPhones.every((phone) => typeof phone === 'string') &&
+    !!branding && imageId(branding.logoId) && imageId(branding.activeBackground) &&
+    Array.isArray(branding.backgrounds) && branding.backgrounds.every((id) => typeof id === 'string') &&
+    ['center', 'top', 'bottom'].includes(branding.position) &&
+    [branding.opacity, branding.blur, branding.overlay].every(Number.isFinite) &&
+    [branding.primary, branding.secondary, branding.accent].every((color) => /^#[0-9a-f]{6}$/i.test(color)) &&
+    typeof branding.enabled === 'boolean' &&
+    !!invoice && imageId(invoice.logoId) &&
+    [invoice.showAddress, invoice.showEmail, invoice.showPhone, invoice.useShopLogo].every((value) => typeof value === 'boolean') &&
+    [invoice.footer, invoice.thanks].every((value) => typeof value === 'string');
+}
 
 export function validateDatabase(value: unknown): value is Database {
   if (!value || typeof value !== 'object') return false;
   const db = value as Partial<Database>;
-  return (db.schemaVersion === 1 || db.schemaVersion === 2 || db.schemaVersion === 3) && typeof db.revision === 'number' && !!db.settings &&
-    ['users', 'employees', 'customers', 'suppliers', 'products', 'stockUnits', 'stockMovements', 'sales', 'payments', 'returns', 'expenses', 'incomes', 'repairs', 'reloads', 'salaryPayments', 'auditLogs'].every((key) => Array.isArray((db as Record<string, unknown>)[key]));
+  return (db.schemaVersion === 1 || db.schemaVersion === 2 || db.schemaVersion === 3 || db.schemaVersion === 4) &&
+    Number.isSafeInteger(db.revision) && typeof db.settings?.shopName === 'string' &&
+    (db.schemaVersion !== 4 || validCustomization(db)) &&
+    collections.every((key) => Array.isArray(db[key]) || (Number(db.schemaVersion) < 3 && db[key] === undefined && legacyOptional.has(key)));
 }
 
 function migrateDatabase(database: Database): Database {
-  if (database.schemaVersion >= 3) return database;
-  let next: Database = database;
+  if (database.schemaVersion >= 4) return database;
+  let next: Database = {
+    stockUnits: [], stockMovements: [], payments: [], returns: [], expenses: [], incomes: [], reloads: [], salaryPayments: [], auditLogs: [],
+    ...(database as Partial<Database>),
+  } as Database;
   if (database.schemaVersion < 2) {
-    const stockUnits = [...database.stockUnits];
+    const stockUnits = [...next.stockUnits];
     for (const product of database.products.filter((item) => item.category === 'Mobile Phones')) {
       const tracked = stockUnits.filter((unit) => unit.productId === product.id && unit.status === 'In stock').length;
       for (let index = tracked; index < product.stock; index += 1) {
         stockUnits.push({ id: `legacy-${product.id}-${index + 1}`, productId: product.id, imei: '', serialNumber: '', color: 'Not recorded', condition: 'New', status: 'In stock', costPrice: product.costPrice, receivedAt: '' });
       }
     }
-    next = { ...database, schemaVersion: 2, stockUnits, repairs: database.repairs.map((repair) => ({ ...repair, actualCost: repair.actualCost ?? 0, amountPaid: repair.amountPaid ?? 0 })) };
+    next = { ...next, schemaVersion: 2, stockUnits, repairs: database.repairs.map((repair) => ({ ...repair, actualCost: repair.actualCost ?? 0, amountPaid: repair.amountPaid ?? 0 })) };
   }
-  return { ...next, schemaVersion: 3 };
+  const categories = structuredClone(seedDatabase.categories);
+  for (const product of next.products) {
+    if (!categories.some((category) => category.id === product.category)) {
+      categories.push({ id: product.category, en: product.category, ta: '', order: categories.length, active: true });
+    }
+  }
+  return {
+    ...next, schemaVersion: 4, categories, media: [],
+    settings: { ...defaultProfile, ...next.settings, legacyInvoice: { ...legacyInvoiceBrand, address: next.settings.address, phones: [next.settings.phone].filter(Boolean) }, branding: { ...defaultBranding, ...next.settings.branding }, invoice: { ...defaultInvoice, ...next.settings.invoice } },
+    products: next.products.map((product) => ({ ...product, serialized: tracksUnits(product) })),
+  };
 }
 
 export function prepareImportedDatabase(value: unknown): Database | null {
-  return validateDatabase(value) ? migrateDatabase(value) : null;
+  if (!validateDatabase(value)) return null;
+  const { mediaBackup: _mediaBackup, ...database } = value as Database & { mediaBackup?: unknown };
+  return migrateDatabase(database);
 }
 
 export function loadDatabase(): Database {
@@ -38,7 +84,9 @@ export function loadDatabase(): Database {
       const parsed: unknown = JSON.parse(stored);
       if (validateDatabase(parsed)) {
         const migrated = migrateDatabase(parsed);
-        if (migrated !== parsed) localStorage.setItem(STORAGE_KEY, JSON.stringify(migrated));
+        if (migrated !== parsed) {
+          try { localStorage.setItem(STORAGE_KEY, JSON.stringify(migrated)); } catch { /* Preserve the migrated records in memory. */ }
+        }
         return migrated;
       }
     }
@@ -46,14 +94,18 @@ export function loadDatabase(): Database {
   return structuredClone(seedDatabase);
 }
 
-export function saveDatabase(database: Database): Database {
-  const next = { ...database, revision: database.revision + 1 };
+export function saveDatabase(database: Database, expectedRevision = database.revision): Database {
+  const current: unknown = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? 'null');
+  if (validateDatabase(current) && current.revision !== expectedRevision) {
+    throw new Error('The saved database changed in another tab. Reload before saving.');
+  }
+  const next = { ...database, revision: expectedRevision + 1 };
   localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
   return next;
 }
 
-export function exportDatabase(database: Database): void {
-  const blob = new Blob([JSON.stringify(database, null, 2)], { type: 'application/json' });
+export async function exportDatabase(database: Database): Promise<void> {
+  const blob = new Blob([JSON.stringify(await packMedia(database), null, 2)], { type: 'application/json' });
   const url = URL.createObjectURL(blob);
   const anchor = document.createElement('a');
   anchor.href = url;

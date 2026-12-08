@@ -1,7 +1,11 @@
 import { usePreferences } from '../locales/Preferences';
 import type { DisplaySize, Language } from '../locales/Preferences';
 
-export default function Settings() {
+import CloudMediaPanel from '../components/CloudMediaPanel';
+import ShopAdmin from './ShopAdmin';
+import type { Database } from '../types/database';
+
+export default function Settings({ db, onSave, admin }: { db: Database; onSave: (db: Database) => void; admin: boolean }) {
   const { preferences, update, t, label } = usePreferences();
   return <div className="page-content module-page settings-page">
     <div className="page-heading"><h1>{label('Settings')}</h1></div>
@@ -22,10 +26,21 @@ export default function Settings() {
             <option value="extra-large">{t('Extra large')} · 130%</option>
           </select>
         </label>
+        <label>{label('Icon size')}
+          <select value={preferences.iconSize} onChange={(event) => update({ iconSize: event.target.value as DisplaySize })}>
+            <option value="normal">{t('Normal')}</option>
+            <option value="large">{t('Large')}</option>
+            <option value="extra-large">{t('Extra large')}</option>
+          </select>
+        </label>
         <label className="settings-check"><input type="checkbox" checked={preferences.highContrast} onChange={(event) => update({ highContrast: event.target.checked })} />{t('High contrast')}</label>
         <label className="settings-check"><input type="checkbox" checked={preferences.reducedMotion} onChange={(event) => update({ reducedMotion: event.target.checked })} />{t('Reduce motion')}</label>
       </div>
       <p>{t('Changes are saved on this device.')}</p>
+      <button className="secondary-button" onClick={() => update({
+        language: 'en', displaySize: 'large', iconSize: 'large', highContrast: false, reducedMotion: false,
+      })}>{label('Restore display defaults')}</button>
     </section>
+    {admin && <><ShopAdmin db={db} onSave={onSave}/><CloudMediaPanel db={db} onSave={onSave}/></>}
   </div>;
 }

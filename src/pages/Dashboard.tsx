@@ -2,14 +2,14 @@ import { usePreferences } from '../locales/Preferences';
 import { Link } from 'react-router-dom';
 import { ArrowDownRight, ArrowRight, ArrowUpRight, Banknote, Boxes, CalendarDays, CircleDollarSign, FileText, Plus, RotateCw, ShoppingCart, Wallet, Wrench } from 'lucide-react';
 import interior from '../assets/shop/interior.webp';
-import { storeName } from '../components/StoreBrand';
+import BrandPhoto from '../components/BrandPhoto';
 import SalesChart from '../components/SalesChart';
 import type { Database } from '../types/database';
 import { calculateProfit } from '../utils/finance';
 import { dayInColombo, money } from '../utils/presentation';
 
 
-export default function Dashboard({ db }: { db: Database }) {
+export default function Dashboard({ db, canManage }: { db: Database; canManage: boolean }) {
   const { t, label, preferences } = usePreferences();
   const locale = preferences.language === 'en' ? 'en-LK' : 'ta-LK';
 
@@ -44,10 +44,11 @@ export default function Dashboard({ db }: { db: Database }) {
 
   return <div className="page-content dashboard">
     <section className="dashboard-welcome">
-      <img src={interior} alt="" />
+      <BrandPhoto branding={db.settings.branding} defaultSrc={interior}/>
       <div className="welcome-copy">
         <p><CalendarDays size={15} /> {dateLabel.format(now)}</p>
-        <h1>{storeName} {label("overview")}</h1>
+        <h1>{db.settings.shopName} {label("overview")}</h1>
+        <p className="shop-contact">{[db.settings.phone, db.settings.secondaryPhone, ...db.settings.additionalPhones, db.settings.email, db.settings.address].filter(Boolean).join(' · ')}</p>
         <Link className="primary-button" to="/pos"><Plus size={18} /> {t("New sale")}</Link>
       </div>
     </section>
@@ -60,7 +61,7 @@ export default function Dashboard({ db }: { db: Database }) {
     </div>
 
     <div className="dashboard-actions">
-      <Link to="/products"><span className="dashboard-icon warning"><Boxes size={18} /></span><span><strong>{t("Low stock alerts")}</strong><small>{lowStock.length} {t("products at or below threshold")}</small></span><ArrowRight size={16} /></Link>
+      <Link to={canManage ? "/products" : "/pos"}><span className="dashboard-icon warning"><Boxes size={18} /></span><span><strong>{t("Low stock alerts")}</strong><small>{lowStock.length} {t("products at or below threshold")}</small></span><ArrowRight size={16} /></Link>
       <Link to="/repairs"><span className="dashboard-icon primary"><Wrench size={18} /></span><span><strong>{t("Pending repairs")}</strong><small>{waitingRepairs.length} {t("uncollected ·")} {waitingRepairs.filter((job) => job.status === 'Ready for pickup').length} {t("ready")}</small></span><ArrowRight size={16} /></Link>
       <Link to="/reloads"><span className="dashboard-icon neutral"><RotateCw size={18} /></span><span><strong>{t("Simulated mobile reloads")}</strong><small>{reloads.length} {t("completed ·")} {money(finance.reloadProfit)} {t("margin")}</small></span><ArrowRight size={16} /></Link>
     </div>
@@ -99,9 +100,9 @@ export default function Dashboard({ db }: { db: Database }) {
     </div>
 
     {lowStock.length > 0 && <section className="panel dashboard-panel">
-      <div className="panel-heading"><div><h2>{t("Products that need restocking")}</h2></div><Link className="text-link" to="/products">{t("View products")} <ArrowUpRight size={15} /></Link></div>
+      <div className="panel-heading"><div><h2>{t("Products that need restocking")}</h2></div><Link className="text-link" to={canManage ? "/products" : "/pos"}>{t("View products")} <ArrowUpRight size={15} /></Link></div>
       <div className="dashboard-quick">
-        {lowStock.slice(0, 4).map((product) => <Link to="/products" key={product.id}><Boxes size={16} /><span>{product.name}</span><span className="stock-pill">{product.stock > 0 ? t('{count} left', { count: product.stock }) : t('Out of stock')}</span></Link>)}
+        {lowStock.slice(0, 4).map((product) => <Link to={canManage ? "/products" : "/pos"} key={product.id}><Boxes size={16} /><span>{product.name}</span><span className="stock-pill">{product.stock > 0 ? t('{count} left', { count: product.stock }) : t('Out of stock')}</span></Link>)}
       </div>
     </section>}
   </div>;

@@ -34,3 +34,5 @@ Use a separate demo browser profile. Let the client complete each task without c
 10. Increase display size and find the checkout button.
 
 Record preferred defaults and any terminology changes. Client acceptance, physical printer testing, and a full WCAG audit are pending. See [Testing](TESTING.md) for engineering verification.
+
+Icon size can be adjusted separately from font size. Use labeled or named upload controls, live feedback and a keyboard-accessible preview. Branding colors preserve body and action text contrast through dark primary and sidebar values and automatic accent foregrounds.

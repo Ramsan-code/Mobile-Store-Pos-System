@@ -4,7 +4,7 @@ A responsive, offline-friendly demo for a Sri Lankan mobile store. It includes P
 
 ## Run locally
 
-The root opens the Gunam Mobile demo profile picker on a fresh browser session. Use the profile control to reopen it. Module links remain directly accessible.
+The root opens the Gunam Mobile demo profile picker on a fresh browser session. Use the profile control to reopen it. Module routes follow the selected demo role.
 
 1. Install Node.js LTS.
 2. Run `npm install`.
@@ -15,12 +15,18 @@ The root opens the Gunam Mobile demo profile picker on a fresh browser session. 
 
 `vercel.json` configures the Vite build output and SPA route fallback. From the project directory, sign in with `vercel login`, link the project with `vercel link` if needed, then deploy with `vercel --prod`. Review the Vercel project's access settings before production deployment. The app uses browser LocalStorage, so data is per browser and is not shared with other users.
 
-The app persists data in browser LocalStorage; exported JSON is the portable backup. The same-browser backup is not cloud backup. Clearing site data resets the database to the bundled seed. Schema versions 1 and 2 migrate to version 3 while preserving existing records.
+The app persists data in browser LocalStorage; exported JSON is the portable backup. The same-browser backup is not cloud backup. Clearing site data resets the database to the bundled seed. Schema versions 1–3 migrate to version 4 while preserving existing records. Uploaded images are stored in IndexedDB and included in portable JSON backups.
 
 ## Demo boundaries
 
-Reload transactions, payment recording and role switching are local simulations. No real telecom, payment, SMS, backend or cloud service is contacted. User profiles are not authentication or security. Do not use real customer or payment data.
+Reload transactions, payment recording and role switching are local simulations. No real telecom, payment, SMS, backend or cloud service is contacted. Demo profiles apply frontend-only role checks. Do not use real customer or payment data.
 
 ## Project guidance
 
 Start with [AGENTS.md](AGENTS.md), then review relevant files under `docs/`. Current status is in [docs/PROGRESS.md](docs/PROGRESS.md); remaining work is listed in [docs/ROADMAP.md](docs/ROADMAP.md).
+
+The [client customization guide](docs/CLIENT_CUSTOMIZATION.md) covers shop branding, account and product management, receipt settings and display preferences.
+
+## Cloudinary development
+
+Optional image sync is available in protected local development. [Cloudinary setup](docs/CLOUDINARY.md) covers credentials and the Settings workflow. Hosted writes remain disabled while the POS uses demo roles. Use [Backup and Restore](docs/BACKUP_RESTORE.md) to move local records and images.

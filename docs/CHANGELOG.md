@@ -39,3 +39,13 @@
 
 ## 2026-12-05 — Foundation
 - Created React/Vite/TypeScript application, responsive navigation, fictional seed data and LocalStorage repository boundary.
+
+## 2026-12-08 — Client self-management
+
+- Added admin settings for shop profile, branding and invoice appearance, with live previews.
+- Added catalogue editing, category management, employee-linked demo roles and independent icon sizes.
+- Added schema v4 migration, local media storage, image-inclusive backup and invoice branding snapshots.
+
+## 2026-12-08 — Protected Cloudinary sync
+
+Added optional cloud image copies, progress and retry through a loopback development endpoint. Preserved local previews, historical invoice references and image-inclusive JSON backups. Hosted writes and permanent remote deletion remain disabled.

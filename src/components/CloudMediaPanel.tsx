@@ -1,0 +1,104 @@
+import { useEffect, useRef, useState } from 'react';
+import { CloudUpload } from 'lucide-react';
+import { usePreferences } from '../locales/Preferences';
+import { cloudSession, uploadCloudImage } from '../repositories/cloudMedia';
+import { mediaRepository, referencedMedia } from '../repositories/mediaRepository';
+import type { Database, MediaRecord } from '../types/database';
+
+export default function CloudMediaPanel({ db, onSave }: { db: Database; onSave: (db: Database) => void }) {
+  const { t, label } = usePreferences();
+  const [token, setToken] = useState('');
+  const [enabled, setEnabled] = useState(!!cloudSession.token);
+  const [online, setOnline] = useState(navigator.onLine);
+  const [busy, setBusy] = useState(false);
+  const [uploading, setUploading] = useState<string>();
+  const [progress, setProgress] = useState(0);
+  const [message, setMessage] = useState('');
+  const latest = useRef({ db, onSave });
+  const inFlight = useRef(false);
+  useEffect(() => { latest.current = { db, onSave }; }, [db, onSave]);
+  useEffect(() => {
+    const update = () => setOnline(navigator.onLine);
+    window.addEventListener('online', update);
+    window.addEventListener('offline', update);
+    return () => {
+      window.removeEventListener('online', update);
+      window.removeEventListener('offline', update);
+    };
+  }, []);
+
+  const ids = referencedMedia(db);
+  const media = db.media.filter((record) => ids.has(record.id));
+  function saveRecord(record: MediaRecord) {
+    const { db: current, onSave: save } = latest.current;
+    if (!referencedMedia(current).has(record.id)) return;
+    save({ ...current, media: current.media.map((item) => item.id === record.id ? record : item) });
+  }
+
+  useEffect(() => {
+    const next = media.find((record) => record.syncStatus === 'pending');
+    if (!enabled || !online || uploading || !next || inFlight.current) return;
+    inFlight.current = true;
+    setUploading(next.id);
+    setProgress(0);
+    setMessage('');
+    void (async () => {
+      try {
+        const blob = await mediaRepository.get(next.storageKey);
+        if (!blob || !referencedMedia(latest.current.db).has(next.id)) throw new Error('Missing local image.');
+        saveRecord(await uploadCloudImage(next, blob, setProgress));
+      } catch {
+        try {
+          saveRecord({ ...next, syncStatus: navigator.onLine ? 'failed' : 'pending' });
+        } catch {
+          setEnabled(false);
+          setMessage('Could not save cloud sync status. Reload before retrying.');
+        }
+      } finally {
+        inFlight.current = false;
+        setUploading(undefined);
+      }
+    })();
+  }, [enabled, online, uploading, db]); // Only persisted records may be synchronized.
+
+  return <section className="panel settings-panel" aria-labelledby="cloud-media-title">
+    <h2 id="cloud-media-title">{label('Cloud image sync')}</h2>
+    <p>{t('Use approved shop and product images only. Synced images can be viewed by anyone with their link.')}</p>
+    {!import.meta.env.DEV && <p>{t('Cloud uploads are disabled on this deployment.')}</p>}
+    {import.meta.env.DEV && (enabled
+      ? <button className="secondary-button" type="button" disabled={!!uploading} onClick={() => {
+        cloudSession.clear(); setEnabled(false);
+      }}>{label('Disconnect cloud sync')}</button>
+      : <form className="admin-links" onSubmit={async (event) => {
+        event.preventDefault();
+        setBusy(true);
+        setMessage('');
+        try {
+          await cloudSession.authorize(token.trim());
+          setEnabled(true);
+          setToken('');
+        } catch { setMessage('Could not authorize cloud sync.'); }
+        finally { setBusy(false); }
+      }}>
+        <label>{label('Development access token')}<input type="password" required autoComplete="off" value={token}
+          onChange={(event) => setToken(event.target.value)}/></label>
+        <button type="submit" className="primary-button" disabled={busy}><CloudUpload size={24}/>{label('Connect cloud sync')}</button>
+      </form>)}
+    {!online && <p role="status">{t('Offline. Images remain available on this device.')}</p>}
+    {message && <p role="alert">{t(message)}</p>}
+    {media.length > 0 && <ul className="cloud-media-list">{media.map((record) => {
+      const status = record.id === uploading ? 'Uploading image…'
+        : { 'local-only': 'Local only', pending: 'Pending upload', synced: 'Synced', failed: 'Upload failed' }[record.syncStatus ?? 'local-only'];
+      return <li key={record.id}>
+        <span>{record.fileName}</span>
+        <span role="status">{t(status)}</span>
+        {record.id === uploading && <progress aria-label={t('Upload progress')} value={progress} max={1}/>}
+        {enabled && record.syncStatus !== 'synced' && record.syncStatus !== 'pending' && <button type="button" className="secondary-button" disabled={!!uploading}
+          onClick={() => {
+            try { saveRecord({ ...record, syncStatus: 'pending' }); }
+            catch { setMessage('Could not save cloud sync status. Reload before retrying.'); }
+          }}>{label(record.syncStatus === 'failed' ? 'Retry upload' : 'Sync image')}</button>}
+      </li>;
+    })}</ul>}
+  </section>;
+}

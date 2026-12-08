@@ -10,12 +10,13 @@ interface Preferences {
   schemaVersion: 1;
   language: Language;
   displaySize: DisplaySize;
+  iconSize: DisplaySize;
   highContrast: boolean;
   reducedMotion: boolean;
 }
 
 const key = 'mobile-store-pos-preferences-v1';
-const defaults: Preferences = { schemaVersion: 1, language: 'en', displaySize: 'large', highContrast: false, reducedMotion: false };
+const defaults: Preferences = { schemaVersion: 1, language: 'en', displaySize: 'large', iconSize: 'large', highContrast: false, reducedMotion: false };
 const english: Record<string, string> = en;
 const tamil: Record<string, string> = ta;
 const scales: Record<DisplaySize, number> = { normal: 1, large: 1.15, 'extra-large': 1.3 };
@@ -28,6 +29,7 @@ function loadPreferences(): Preferences {
       schemaVersion: 1,
       language: value.language === 'ta' || value.language === 'en' || value.language === 'dual' ? value.language : defaults.language,
       displaySize: value.displaySize === 'normal' || value.displaySize === 'large' || value.displaySize === 'extra-large' ? value.displaySize : defaults.displaySize,
+      iconSize: value.iconSize === 'normal' || value.iconSize === 'large' || value.iconSize === 'extra-large' ? value.iconSize : defaults.iconSize,
       highContrast: value.highContrast === true,
       reducedMotion: value.reducedMotion === true,
     };
@@ -55,15 +57,16 @@ const Context = createContext<{
 
 export function PreferencesProvider({ children }: { children: ReactNode }) {
   const [preferences, setPreferences] = useState(loadPreferences);
-  const { language, displaySize, highContrast, reducedMotion } = preferences;
+  const { language, displaySize, iconSize, highContrast, reducedMotion } = preferences;
 
   useLayoutEffect(() => {
     const root = document.documentElement;
     root.lang = language === 'en' ? 'en-LK' : 'ta-LK';
     root.style.setProperty('--ui-scale', String(scales[displaySize]));
+    root.style.setProperty('--icon-ratio', String(scales[iconSize] / scales[displaySize]));
     root.dataset.contrast = highContrast ? 'high' : 'normal';
     root.dataset.motion = reducedMotion ? 'reduce' : 'system';
-  }, [language, displaySize, highContrast, reducedMotion]);
+  }, [language, displaySize, iconSize, highContrast, reducedMotion]);
 
   useEffect(() => {
     try { localStorage.setItem(key, JSON.stringify(preferences)); } catch { /* Preferences still work in memory. */ }

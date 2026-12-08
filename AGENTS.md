@@ -19,4 +19,10 @@ Read requirements → inspect code → implement the authorized scope → run re
 After each task update `docs/PROGRESS.md`, `docs/TASKS.md`, and `docs/CHANGELOG.md`. Review and update other docs only when relevant; record that review in Progress. Update `docs/TESTING.md` with actual results. Update `src/data/db.json` and `docs/DATABASE.md` together when schema or demo seed changes.
 
 ## Current demo access
-Role switching is a UI demonstration only, not authentication or authorization. Do not store passwords in the seed database. See `docs/SECURITY.md`.
+Demo profiles control navigation and routes in the browser. Production authentication and authorization require a backend. Do not store passwords in the seed database. See `docs/SECURITY.md`.
+
+For customization workflows and storage boundaries, see [Admin Panel](docs/ADMIN_PANEL.md), [Shop Settings](docs/SHOP_SETTINGS.md), and [Media Storage](docs/MEDIA_STORAGE.md).
+
+## Approved image provider
+
+Cloudinary is approved for protected development image uploads alongside IndexedDB. Keep hosted cloud writes disabled until server-side administrator authorization is available. Other external services, including MongoDB Atlas, require separate approval and remain outside this phase.

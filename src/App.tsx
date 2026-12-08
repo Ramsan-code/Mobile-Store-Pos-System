@@ -1,7 +1,7 @@
 import ModalBackdrop from './components/ModalBackdrop';
 import { usePreferences } from './locales/Preferences';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { NavLink, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
+import { Navigate, NavLink, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
 import { Bell, CalendarDays, LayoutDashboard, Menu, Package, PanelLeftClose, PanelLeftOpen, Plus, Search, ShoppingCart, Users, Wrench, X, ClipboardList, Smartphone, Banknote, Pencil, Trash2, RotateCw, Wallet, FileText, UserRound, ChartNoAxesCombined, ShieldCheck, DatabaseBackup, Boxes, Settings2 } from 'lucide-react';
 import StoreBrand from './components/StoreBrand';
 import DemoEntry from './pages/DemoEntry';
@@ -22,6 +22,12 @@ import UsersPage from './pages/UsersPage';
 import Backup from './pages/Backup';
 import CustomerManager from './pages/CustomerManager';
 import './pos.css';
+import './admin.css';
+import { brandPalette, canOpen, tracksUnits } from './repositories/shopSettings';
+import { CatalogControls, categoryLabel } from './pages/CatalogAdmin';
+import { cloudSession } from './repositories/cloudMedia';
+import MediaImage, { MediaCatalog } from './components/MediaImage';
+import type { CSSProperties } from 'react';
 
 const navItems = [
   { label: 'Dashboard', path: '/', icon: LayoutDashboard },
@@ -75,28 +81,32 @@ export default function App() {
       window.removeEventListener('keydown', closeOnEscape);
     };
   }, [sidebarOpen]);
-  const activeUser = db.users.find((user) => user.id === activeUserId && user.active) ?? db.users.find((user) => user.active) ?? db.users[0];
-  const roleLabel = t(activeUser ? activeUser.role === 'admin' ? 'Administrator' : 'Cashier' : 'Demo workspace');
+  const activeUser = db.users.find((user) => user.id === activeUserId && user.active) ?? (!demoEntered ? db.users.find((user) => user.active) : undefined);
+  const roleLabel = t(activeUser ? activeUser.role === 'admin' ? 'Administrator' : activeUser.role === 'manager' ? 'Manager' : 'Cashier' : 'Demo workspace');
+  const allowed = (path: string) => canOpen(activeUser?.role, path);
+  useEffect(() => { document.title = db.settings.shopName; }, [db.settings.shopName]);
+  const palette = brandPalette(db.settings.branding) as CSSProperties;
   const initials = activeUser?.name.split(' ').map((part) => part[0]).slice(0, 2).join('');
   const currentPage = [...navItems, ...manageItems].find((item) => item.path === pathname)?.label ?? (pathname === '/settings' ? 'Settings' : 'Workspace');
   const canSearch = ['/products', '/customers', '/repairs'].includes(pathname);
   const setProfile = (id: string) => {
+    if (id !== activeUserId) cloudSession.clear();
     setActiveUserId(id);
     sessionStorage.setItem('mobile-store-demo-profile', id);
   };
-  const persist = (next: Database) => setDb(saveDatabase(next));
-  const lowStock = db.products.filter((product) => product.stock <= product.lowStockAt);
+  const persist = (next: Database) => setDb(saveDatabase(next, db.revision));
+  const lowStock = db.products.filter((product) => product.active && product.stock <= product.lowStockAt);
 
   if (pathname === '/login' || (pathname === '/' && !demoEntered)) {
-    return <DemoEntry users={db.users.filter((user) => user.active)} currentId={activeUser?.active ? activeUser.id : undefined} onEnter={(id) => {
+    return <MediaCatalog.Provider value={db.media}><DemoEntry settings={db.settings} palette={palette} users={db.users.filter((user) => user.active)} currentId={activeUser?.active ? activeUser.id : undefined} onEnter={(id) => {
       setProfile(id);
       sessionStorage.setItem('mobile-store-demo-entered', 'yes');
       setDemoEntered(true);
       navigate('/', { replace: true });
-    }} />;
+    }} /></MediaCatalog.Provider>;
   }
 
-  const renderLinks = (items: typeof navItems) => items.map(({ label, path, icon: Icon }) =>
+  const renderLinks = (items: typeof navItems) => items.filter(({ path }) => allowed(path)).map(({ label, path, icon: Icon }) =>
     <NavLink key={path} to={path} end={path === '/'} aria-label={t(label)} title={collapsed ? t(label) : undefined}
       onClick={() => { setSearch(''); setSidebarOpen(false); }} className="nav-link">
       <Icon size={19} strokeWidth={1.8} /><LocalizedLabel copy={label} />
@@ -104,9 +114,9 @@ export default function App() {
     </NavLink>
   );
 
-  return <div className={`app-shell${collapsed ? ' rail-collapsed' : ''}`}>
+  return <MediaCatalog.Provider value={db.media}><div style={palette} className={`app-shell${collapsed ? ' rail-collapsed' : ''}`}>
     <aside id="workspace-navigation" className={`sidebar${sidebarOpen ? ' sidebar-open' : ''}`}>
-      <div className="brand"><NavLink to="/" onClick={() => setSidebarOpen(false)} aria-label={t("Gunam Mobile dashboard")}><StoreBrand /></NavLink>
+      <div className="brand"><NavLink to="/" onClick={() => setSidebarOpen(false)} aria-label={db.settings.shopName}><StoreBrand settings={db.settings} /></NavLink>
         <button ref={closeButton} className="icon-button sidebar-close" onClick={closeNavigation} aria-label={t("Close navigation")}><X size={20} /></button>
       </div>
       <div className="sidebar-scroll">
@@ -133,14 +143,14 @@ export default function App() {
           <div className="breadcrumb"><span>{t("Workspace")}</span><b aria-hidden="true">/</b><strong>{t(currentPage)}</strong></div>
         </div>
         <div className="topbar-right">
-          {canSearch && <label className="searchbox"><Search size={16} /><input aria-label={t('Search {page}', { page: t(currentPage) })} value={search} onChange={(event) => setSearch(event.target.value)} placeholder={t('Search {page}', { page: t(currentPage) })} /></label>}
-          <NavLink to="/products" className="icon-button notification" aria-label={t('{count} low stock alerts', { count: lowStock.length })}><Bell size={19} />{lowStock.length > 0 && <i />}</NavLink>
+          {canSearch && allowed(pathname) && <label className="searchbox"><Search size={16} /><input aria-label={t('Search {page}', { page: t(currentPage) })} value={search} onChange={(event) => setSearch(event.target.value)} placeholder={t('Search {page}', { page: t(currentPage) })} /></label>}
+          {allowed("/products") && <NavLink to="/products" className="icon-button notification" aria-label={t('{count} low stock alerts', { count: lowStock.length })}><Bell size={19} />{lowStock.length > 0 && <i />}</NavLink>}
           <NavLink to="/login" className="top-profile" aria-label={t("Switch demo profile")}><div className="profile-avatar">{initials || <UserRound size={16} />}</div><div><strong>{activeUser?.name ?? t('Demo profile')}</strong><span>{roleLabel}</span></div></NavLink>
         </div>
       </header>
-      <Routes><Route path="/" element={<Dashboard db={db} />} /><Route path="/pos" element={<Pos db={db} onSave={persist} />} /><Route path="/products" element={<Products db={db} search={search} onSave={persist} />} /><Route path="/inventory" element={<Inventory db={db} onSave={persist} />} /><Route path="/customers" element={<CustomerManager db={db} search={search} onSave={persist} />} /><Route path="/repairs" element={<Repairs db={db} search={search} onSave={persist} />} /><Route path="/finance" element={<Finance db={db} onSave={persist} />} /><Route path="/reloads" element={<Reloads db={db} onSave={persist} />} /><Route path="/employees" element={<Employees db={db} onSave={persist} />} /><Route path="/reports" element={<Reports db={db} />} /><Route path="/invoices" element={<Invoices db={db} />} /><Route path="/users" element={<UsersPage db={db} onSave={persist} />} /><Route path="/backup" element={<Backup db={db} onSave={persist} />} /><Route path="/settings" element={<Settings />} /><Route path="*" element={<ComingSoon />} /></Routes>
+      {!allowed(pathname) ? <Navigate to={demoEntered ? '/' : '/login'} replace/> : <Routes><Route path="/" element={<Dashboard db={db} canManage={allowed("/products")} />} /><Route path="/pos" element={<Pos db={db} onSave={persist} />} /><Route path="/products" element={<Products db={db} search={search} onSave={persist} />} /><Route path="/inventory" element={<Inventory db={db} onSave={persist} />} /><Route path="/customers" element={<CustomerManager db={db} search={search} onSave={persist} />} /><Route path="/repairs" element={<Repairs db={db} search={search} onSave={persist} />} /><Route path="/finance" element={<Finance db={db} onSave={persist} />} /><Route path="/reloads" element={<Reloads db={db} onSave={persist} />} /><Route path="/employees" element={<Employees db={db} onSave={persist} />} /><Route path="/reports" element={<Reports db={db} />} /><Route path="/invoices" element={<Invoices db={db} />} /><Route path="/users" element={<UsersPage db={db} onSave={persist} />} /><Route path="/backup" element={<Backup db={db} onSave={persist} />} /><Route path="/settings" element={<Settings db={db} onSave={persist} admin={activeUser?.role === "admin"}/>} /><Route path="*" element={<ComingSoon />} /></Routes>}
     </main>
-  </div>;
+  </div></MediaCatalog.Provider>;
 }
 
 function Products({ db, search, onSave }: { db: Database; search: string; onSave: (database: Database) => void }) {
@@ -148,8 +158,14 @@ function Products({ db, search, onSave }: { db: Database; search: string; onSave
 
   const [category, setCategory] = useState('All products');
   const [unitProduct, setUnitProduct] = useState<Database['products'][number] | null>(null);
-  const categories = ['All products', ...new Set(db.products.map((product) => product.category))];
-  const filtered = useMemo(() => db.products.filter((product) => (category === 'All products' || product.category === category) && `${product.name} ${product.sku} ${product.barcode}`.toLowerCase().includes(search.toLowerCase())), [db.products, category, search]);
+  const categories = [...db.categories].sort((a, b) => a.order - b.order);
+  const { preferences } = usePreferences();
+  const categoryName = (id: string) => {
+    const item = categories.find((entry) => entry.id === id);
+    return item ? categoryLabel(item, preferences.language) : id;
+  };
+  const [editing, setEditing] = useState<Database['products'][number] | null>(null);
+  const filtered = useMemo(() => db.products.filter((product) => (category === 'All products' || product.category === category) && `${product.name} ${product.sku} ${product.barcode} ${product.brand ?? ''} ${product.model ?? ''}`.toLowerCase().includes(search.toLowerCase())), [db.products, category, search]);
   const persistUnits = (units: StockUnit[], productId: string) => {
     const inStock = units.filter((unit) => unit.productId === productId && unit.status === 'In stock').length;
     const oldUnits = db.stockUnits.filter((unit) => unit.productId === productId);
@@ -160,7 +176,7 @@ function Products({ db, search, onSave }: { db: Database; search: string; onSave
     const changed = newUnits.flatMap((unit) => { const old = oldUnits.find((item) => item.id === unit.id); return old && old.status !== unit.status ? [{ id: `mov-${Date.now()}-${unit.id}`, productId, unitId: unit.id, quantityChange: (unit.status === 'In stock' ? 1 : 0) - (old.status === 'In stock' ? 1 : 0), type: 'Status changed' as const, occurredAt: now, note: `IMEI ${unit.imei || 'not recorded'}: ${old.status} → ${unit.status}` }] : []; });
     onSave({ ...db, stockUnits: units, stockMovements: [...added, ...removed, ...changed, ...db.stockMovements], products: db.products.map((product) => product.id === productId ? { ...product, stock: inStock } : product) });
   };
-  return <div className="page-content"><div className="page-heading"><div><div className="eyebrow">{t("CATALOGUE")} <span className="live-dot"/> {db.products.length} {t("PRODUCTS")}</div><h1>{label("Products")}</h1><p>{t("Keep your catalogue, individual phone IMEIs and stock levels in one place.")}</p></div></div><section className="panel table-panel"><div className="table-toolbar"><div className="tabs">{categories.map((name) => <button key={name} className={category === name ? 'selected' : ''} onClick={() => setCategory(name)}>{t(name)}</button>)}</div><span className="result-count">{filtered.length} {t("products")}</span></div><div className="table-wrap" tabIndex={0} role="region" aria-label={t("Scrollable table")}><table><thead><tr><th>{t("PRODUCT")}</th><th>{t("SKU / BARCODE")}</th><th>{t("CATEGORY")}</th><th>{t("SELLING PRICE")}</th><th>{t("PURCHASE COST")}</th><th>{t("IN STOCK")}</th><th>{t("IMEI TRACKING")}</th><th>{t("STATUS")}</th></tr></thead><tbody>{filtered.map((product) => { const isPhone = product.category === 'Mobile Phones'; const units = db.stockUnits.filter((unit) => unit.productId === product.id); return <tr key={product.id}><td><div className="table-product"><div className="product-thumb" aria-hidden="true">{isPhone ? <Smartphone size={17}/> : <Package size={17}/>}</div><strong>{product.name}</strong></div></td><td><span className="mono">{product.sku}</span><small className="barcode">{product.barcode}</small></td><td>{t(product.category)}</td><td className="price-cell">{currency(product.unitPrice)}</td><td>{currency(product.costPrice)}</td><td><strong>{product.stock}</strong><span className="muted"> {t("units")}</span></td><td>{isPhone ? <button className="imei-link" onClick={() => setUnitProduct(product)}><Smartphone size={13}/>{units.length} {t("devices")}</button> : <span className="muted">—</span>}</td><td><span className={`status ${product.stock === 0 ? 'status-red' : product.stock <= product.lowStockAt ? 'status-amber' : 'status-green'}`}><i/>{t(product.stock === 0 ? 'Out of stock' : product.stock <= product.lowStockAt ? 'Low stock' : 'In stock')}</span></td></tr>; })}</tbody></table>{filtered.length === 0 && <div className="table-empty">{t("No products match this search.")}</div>}</div></section><div className="repair-note"><span className="simulated-badge">{t("IMEI INVENTORY")}</span><span>{t("Phones are tracked per device. Accessories remain quantity-based.")}</span></div>{unitProduct && <PhoneUnits db={db} product={unitProduct} onClose={() => setUnitProduct(null)} onSave={persistUnits}/>}</div>;
+  return <div className="page-content"><div className="page-heading"><div><div className="eyebrow">{t("CATALOGUE")} <span className="live-dot"/> {db.products.length} {t("PRODUCTS")}</div><h1>{label("Products")}</h1><p>{t("Keep your catalogue, individual phone IMEIs and stock levels in one place.")}</p></div></div><CatalogControls db={db} onSave={onSave} editing={editing} setEditing={setEditing}/><section className="panel table-panel"><div className="table-toolbar"><div className="tabs">{['All products', ...categories.map((item) => item.id)].map((name) => <button key={name} className={category === name ? 'selected' : ''} onClick={() => setCategory(name)}>{name === 'All products' ? t(name) : categoryName(name)}</button>)}</div><span className="result-count">{filtered.length} {t("products")}</span></div><div className="table-wrap" tabIndex={0} role="region" aria-label={t("Scrollable table")}><table><thead><tr><th>{t("PRODUCT")}</th><th>{t("SKU / BARCODE")}</th><th>{t("CATEGORY")}</th><th>{t("SELLING PRICE")}</th><th>{t("PURCHASE COST")}</th><th>{t("IN STOCK")}</th><th>{t("IMEI TRACKING")}</th><th>{t("STATUS")}</th></tr></thead><tbody>{filtered.map((product) => { const isPhone = tracksUnits(product); const units = db.stockUnits.filter((unit) => unit.productId === product.id); return <tr key={product.id}><td><div className="table-product"><div className="product-thumb" aria-hidden="true"><MediaImage id={product.imageId} alt="" className="catalog-thumb" fallback={isPhone ? <Smartphone size={17}/> : <Package size={17}/>}/></div><strong>{product.name}</strong></div><button className="subtle-button" onClick={() => setEditing(product)} aria-label={t("Edit {name}", { name: product.name })}><Pencil size={18}/>{t("Edit")}</button></td><td><span className="mono">{product.sku}</span><small className="barcode">{product.barcode}</small></td><td>{categoryName(product.category)}</td><td className="price-cell">{currency(product.unitPrice)}</td><td>{currency(product.costPrice)}</td><td><strong>{product.stock}</strong><span className="muted"> {t("units")}</span></td><td>{isPhone ? <button className="imei-link" onClick={() => setUnitProduct(product)}><Smartphone size={13}/>{units.length} {t("devices")}</button> : <span className="muted">—</span>}</td><td><span className={`status ${product.stock === 0 ? 'status-red' : product.stock <= product.lowStockAt ? 'status-amber' : 'status-green'}`}><i/>{t(!product.active ? 'Inactive' : product.stock === 0 ? 'Out of stock' : product.stock <= product.lowStockAt ? 'Low stock' : 'In stock')}</span></td></tr>; })}</tbody></table>{filtered.length === 0 && <div className="table-empty">{t("No products match this search.")}</div>}</div></section><div className="repair-note"><span className="simulated-badge">{t("IMEI INVENTORY")}</span><span>{t("Phones are tracked per device. Accessories remain quantity-based.")}</span></div>{unitProduct && <PhoneUnits db={db} product={unitProduct} onClose={() => setUnitProduct(null)} onSave={persistUnits}/>}</div>;
 }
 
 function PhoneUnits({ db, product, onClose, onSave }: { db: Database; product: Database['products'][number]; onClose: () => void; onSave: (units: StockUnit[], productId: string) => void }) {
@@ -185,6 +201,9 @@ function PhoneUnits({ db, product, onClose, onSave }: { db: Database; product: D
   const addUnit = (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (db.stockUnits.some((unit) => unit.imei.trim() === imei.trim())) { setError(t("That IMEI is already recorded in inventory.")); return; }
+    if (serialNumber.trim() && db.stockUnits.some((unit) => unit.serialNumber.trim().toLowerCase() === serialNumber.trim().toLowerCase())) {
+      setError(t('That serial number is already recorded in inventory.')); return;
+    }
     const amount = Number(costPrice);
     if (!Number.isFinite(amount) || amount < 0) { setError(t("Enter a valid non-negative cost.")); return; }
     const unit: StockUnit = { id: `unit-${Date.now()}`, productId: product.id, imei: imei.trim(), serialNumber: serialNumber.trim(), color: color.trim(), condition, status: 'In stock', costPrice: amount, receivedAt: todayInColombo() };
