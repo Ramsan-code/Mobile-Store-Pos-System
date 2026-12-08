@@ -1,0 +1,7 @@
+# System health diagnostics
+
+Run `npm run test:cloud` with Node 24 from the repository root. This developer-only CLI uses the same development environment loading as Vite. It reports the application version, timestamp, status, safe result and elapsed milliseconds. It checks the configured services directly without creating or modifying records. Add `-- --local-port=5173` while a loopback Vite server is running to check its API guards and Cloudinary authorization. No hosted health page or public endpoint is provided.
+
+Statuses are **PASS** for verified results, **FAIL** for rejected or broken checks, **WARNING** for a result needing follow-up, **BLOCKED** when a prerequisite fails, and **NOT TESTED** for checks that a read-only run skips. A failed or blocked check returns a nonzero exit code. A successful pooled ping measures the existing connection, while the first Atlas timing includes connection setup.
+
+Use `npm run test:mongodb`, `npm run test:cloudinary`, or `npm run test:integration` for tests that create temporary records or assets. Use a development/staging/test database and a development Cloudinary configuration. The write modes record and verify cleanup. A Cloudinary cleanup failure reports only the generated test public ID for manual recovery.

@@ -53,3 +53,7 @@ Added optional cloud image copies, progress and retry through a loopback develop
 ## 2026-12-08 — MongoDB Atlas development
 
 Added pooled Atlas access, a protected workspace, Decimal128 persistence, checkout transactions and a controlled migration preview and import. Hosted credentials and production data remain outside development tests.
+
+## 2026-12-08 — Cloud integration diagnostics
+
+Added developer read-only diagnostics and isolated provider test commands. Cloudinary login checks provider credentials, and failed record links can reuse the existing uploaded asset.

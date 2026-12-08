@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { CloudUpload } from 'lucide-react';
 import { usePreferences } from '../locales/Preferences';
-import { cloudSession, uploadCloudImage } from '../repositories/cloudMedia';
+import { cloudSession, forgetCloudUpload, hasUnlinkedCloudUploads, pendingCloudUpload, rememberCloudUpload, uploadCloudImage } from '../repositories/cloudMedia';
 import { mediaRepository, referencedMedia } from '../repositories/mediaRepository';
 import type { Database, MediaRecord } from '../types/database';
 
@@ -31,8 +31,9 @@ export default function CloudMediaPanel({ db, onSave }: { db: Database; onSave: 
   const media = db.media.filter((record) => ids.has(record.id));
   async function saveRecord(record: MediaRecord) {
     const { db: current, onSave: save } = latest.current;
-    if (!referencedMedia(current).has(record.id)) return;
+    if (!referencedMedia(current).has(record.id)) return false;
     await save({ ...current, media: current.media.map((item) => item.id === record.id ? record : item) });
+    return true;
   }
 
   useEffect(() => {
@@ -43,16 +44,26 @@ export default function CloudMediaPanel({ db, onSave }: { db: Database; onSave: 
     setProgress(0);
     setMessage('');
     void (async () => {
+      let uploaded = pendingCloudUpload(next);
       try {
-        const blob = await mediaRepository.get(next.storageKey);
-        if (!blob || !referencedMedia(latest.current.db).has(next.id)) throw new Error('Missing local image.');
-        await saveRecord(await uploadCloudImage(next, blob, setProgress));
+        if (!uploaded) {
+          const blob = await mediaRepository.get(next.storageKey);
+          if (!blob || !referencedMedia(latest.current.db).has(next.id)) throw new Error('Missing local image.');
+          uploaded = await uploadCloudImage(next, blob, setProgress);
+          rememberCloudUpload(uploaded);
+        }
+        if (await saveRecord(uploaded)) forgetCloudUpload(next.id);
+        else setMessage('An uploaded image is waiting for its record to be linked.');
       } catch {
-        try {
-          await saveRecord({ ...next, syncStatus: navigator.onLine ? 'failed' : 'pending' });
-        } catch {
+        if (uploaded) {
           setEnabled(false);
-          setMessage('Could not save cloud sync status. Reload before retrying.');
+          setMessage('Image uploaded, but its record was not saved. Reload records and reconnect to retry.');
+        } else {
+          try { await saveRecord({ ...next, syncStatus: navigator.onLine ? 'failed' : 'pending' }); }
+          catch {
+            setEnabled(false);
+            setMessage('Could not save cloud sync status. Reload before retrying.');
+          }
         }
       } finally {
         inFlight.current = false;
@@ -77,7 +88,10 @@ export default function CloudMediaPanel({ db, onSave }: { db: Database; onSave: 
           await cloudSession.authorize(token.trim());
           setEnabled(true);
           setToken('');
-        } catch { setMessage('Could not authorize cloud sync.'); }
+        } catch (error) {
+          setMessage(error instanceof Error && error.message === 'Cloudinary rejected the configured credentials.'
+            ? error.message : 'Could not authorize cloud sync.');
+        }
         finally { setBusy(false); }
       }}>
         <label>{label('Development access token')}<input type="password" required autoComplete="off" value={token}
@@ -86,6 +100,7 @@ export default function CloudMediaPanel({ db, onSave }: { db: Database; onSave: 
       </form>)}
     {!online && <p role="status">{t('Offline. Images remain available on this device.')}</p>}
     {message && <p role="alert">{t(message)}</p>}
+    {import.meta.env.DEV && hasUnlinkedCloudUploads(ids) && <p role="status">{t('An uploaded image is waiting for its record to be linked.')}</p>}
     {media.length > 0 && <ul className="cloud-media-list">{media.map((record) => {
       const status = record.id === uploading ? 'Uploading image…'
         : { 'local-only': 'Local only', pending: 'Pending upload', synced: 'Synced', failed: 'Upload failed' }[record.syncStatus ?? 'local-only'];

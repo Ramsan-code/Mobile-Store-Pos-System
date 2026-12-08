@@ -15,3 +15,5 @@ The approved Cloudinary development endpoint checks a same-origin loopback conne
 ## Atlas boundary
 
 The server-only Atlas URI and development token must remain out of source, browser storage and exported records. Atlas development requests use loopback and separate owner-level authorization. Hosted service is closed until real authentication and per-role rules are verified.
+
+The audit found no occurrences of the five currently configured credential values tested in eight locally reachable Git commits or built frontend JS/CSS. Hosted API access remains closed. Previously disclosed credentials require rotation.

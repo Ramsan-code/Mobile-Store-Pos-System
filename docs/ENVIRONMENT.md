@@ -8,3 +8,5 @@ Use Node 24. Keep server credentials in an ignored environment file or the host 
 - `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET` and the separate development token remain configured as described in [Cloudinary](CLOUDINARY.md).
 
 Start `npm run dev -- --host 127.0.0.1` with the values loaded in the server environment. Select **Open Atlas workspace** in Settings or open `/?mode=atlas`. Use the development token at the prompt. The token is cleared on refresh and is separate from Atlas database credentials.
+
+Verify the effective values with `npm run test:cloud`. This reports their presence and connectivity without showing values. Run Node 24.

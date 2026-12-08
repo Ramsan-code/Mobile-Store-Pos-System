@@ -24,6 +24,27 @@ function imageFormat(bytes) {
   return null;
 }
 
+export async function cloudinaryAccountStatus(env, send = fetch) {
+  const authorization = 'Basic ' + Buffer.from(env.CLOUDINARY_API_KEY + ':' + env.CLOUDINARY_API_SECRET).toString('base64');
+  const result = await send(`https://api.cloudinary.com/v1_1/${env.CLOUDINARY_CLOUD_NAME}/resources/image/upload?max_results=1`, {
+    headers: { Authorization: authorization }, redirect: 'error', signal: AbortSignal.timeout(8000),
+  });
+  await result.body?.cancel();
+  return result.status;
+}
+
+export function signedCloudinaryForm(env, params, file) {
+  const signingInput = Object.entries(params).sort(([a], [b]) => a.localeCompare(b))
+    .map(([key, value]) => `${key}=${value}`).join('&');
+  const signature = createHash('sha256').update(signingInput + env.CLOUDINARY_API_SECRET).digest('hex');
+  const form = new FormData();
+  for (const [key, value] of Object.entries(params)) form.set(key, value);
+  form.set('api_key', env.CLOUDINARY_API_KEY);
+  form.set('signature', signature);
+  if (file) form.set('file', file.blob, file.name);
+  return form;
+}
+
 export function cloudinaryHandler(env, { local = false, fetchUpload = fetch } = {}) {
   return async function handle(req, res) {
     const cloud = env.CLOUDINARY_CLOUD_NAME;
@@ -49,7 +70,14 @@ export function cloudinaryHandler(env, { local = false, fetchUpload = fetch } = 
     if (!sameSecret(`Bearer ${token}`, req.headers.authorization ?? '')) return reply(res, 401, { error: 'unauthorized' });
 
     const action = req.headers['x-media-action'];
-    if (action === 'authorize') return reply(res, 200, { authorized: true });
+    if (action === 'authorize') {
+      try {
+        const status = await cloudinaryAccountStatus(env, fetchUpload);
+        if (status === 401 || status === 403) return reply(res, 502, { error: 'provider_auth' });
+        if (status !== 200) return reply(res, 502, { error: 'provider' });
+        return reply(res, 200, { authorized: true });
+      } catch { return reply(res, 502, { error: 'provider' }); }
+    }
     // Reference ownership cannot be proven from a browser database.
     if (action === 'delete') return reply(res, 409, { error: 'retention' });
     const folder = folders.get(req.headers['x-media-purpose']);
@@ -75,13 +103,7 @@ export function cloudinaryHandler(env, { local = false, fetchUpload = fetch } = 
         allowed_formats: 'jpg,jpeg,png,webp', asset_folder: `kunam-mobiles/${folder}`,
         overwrite: 'false', public_id: publicId, timestamp: String(Math.floor(now / 1000)),
       };
-      const signingInput = Object.entries(params).map(([key, value]) => `${key}=${value}`).join('&');
-      const signature = createHash('sha256').update(signingInput + env.CLOUDINARY_API_SECRET).digest('hex');
-      const form = new FormData();
-      for (const [key, value] of Object.entries(params)) form.set(key, value);
-      form.set('api_key', env.CLOUDINARY_API_KEY);
-      form.set('signature', signature);
-      form.set('file', new Blob([bytes], { type: mime }), `image.${format}`);
+      const form = signedCloudinaryForm(env, params, { blob: new Blob([bytes], { type: mime }), name: `image.${format}` });
       const result = await fetchUpload(`https://api.cloudinary.com/v1_1/${cloud}/image/upload`, {
         method: 'POST', body: form, signal: AbortSignal.timeout(25_000),
       });

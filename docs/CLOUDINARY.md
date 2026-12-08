@@ -28,3 +28,5 @@ Replacing an image uploads a new immutable asset. Removing it from the POS detac
 ## Atlas workspace
 
 Atlas mode stores Cloudinary metadata through the protected database API. Authorization for Cloudinary remains a separate loopback development session. Hosted Cloudinary production writes and permanent deletion still require server-side identity and reference checks.
+
+Local authorization verifies the provider credentials before enabling sync. The current account check returned HTTP 401 during the audit. Recheck the cloud name and rotate or replace the Cloudinary credentials before attempting a live upload.

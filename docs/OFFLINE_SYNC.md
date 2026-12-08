@@ -9,3 +9,5 @@ Images are displayed from IndexedDB first and may use their validated Cloudinary
 ## Atlas records
 
 The Atlas workspace leaves its last loaded view visible while offline and pauses edits and checkout. It does not queue offline financial changes. Pending checkout confirmation can be checked from the POS. Revision conflicts require refreshing the Atlas records before resubmission.
+
+A failed record save after upload retains the Cloudinary receipt for a retry after records are reloaded and cloud sync reconnects. The retry can link the delivery URL without transferring the image again.

@@ -68,3 +68,7 @@
 - The bundled source passed migration dry-run validation with two sales totaling LKR 26,800, LKR 20,400 outstanding credit and 54 units on hand. These are fictional seed figures. No production data set was selected or imported.
 - Chrome connected to the isolated replica set through the development API. It verified unauthorized entry rejection, saving shop settings, offline checkout blocking, checkout and invoice rendering, persisted settings after refresh, and 360 px layout.
 - The production-build browser demo also passed its existing v3 migration, product and image management, cash checkout, receipt PDF, roles, image-inclusive backups, and bilingual display checks. No Atlas URI or driver code appeared in the frontend bundle. The Vercel endpoint was verified to fail closed in tests. A hosted Vercel deployment and live Atlas CRUD remain outside this test run.
+
+## Cloud integration audit · 2026-12-08
+
+Atlas live CRUD and verified cleanup passed. Cloudinary returned HTTP 401 and blocked live image and combined tests. The production build, 17 tests, mocked Cloudinary Chrome recovery and production POS Chrome regression passed. See [the measured report](CLOUD_INTEGRATION_TEST.md).

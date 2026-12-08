@@ -30,3 +30,5 @@ The existing media repository owns IndexedDB blobs. The Cloudinary client syncs 
 ## Atlas workspace
 
 The Atlas mode is opt-in and isolated from LocalStorage business records. Snapshot mutations are revision-checked and transactional, while checkout uses a separate intent endpoint. See [Backend](BACKEND.md) and [API](API.md).
+
+The diagnostics CLI performs read-only service checks by default. Separate test modes coordinate isolated Atlas and Cloudinary operations and verify cleanup.

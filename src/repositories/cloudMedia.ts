@@ -6,11 +6,14 @@ export const cloudSession = {
   get token() { return token; },
   clear() { token = ''; },
   async authorize(candidate: string) {
+    token = '';
     const response = await fetch('/api/cloudinary', {
       method: 'POST', headers: { Authorization: `Bearer ${candidate}`, 'X-Media-Action': 'authorize' },
       signal: AbortSignal.timeout(10_000),
     });
-    if (!response.ok || !(await response.json()).authorized) throw new Error('Cloud session unavailable.');
+    const result = await response.json();
+    if (!response.ok || !result.authorized) throw new Error(result.error === 'provider_auth'
+      ? 'Cloudinary rejected the configured credentials.' : 'Could not authorize cloud sync.');
     token = candidate;
   },
 };
@@ -50,4 +53,27 @@ export function uploadCloudImage(record: MediaRecord, blob: Blob, onProgress: (v
     request.onerror = request.ontimeout = request.onabort = () => reject(new Error('Cloud upload interrupted.'));
     request.send(blob);
   });
+}
+
+const receiptPrefix = 'pos-cloud-upload-receipt:';
+
+export function rememberCloudUpload(record: MediaRecord) {
+  try { localStorage.setItem(receiptPrefix + record.id, JSON.stringify(record)); } catch { /* Sync can still commit using the in-memory receipt. */ }
+}
+
+export function pendingCloudUpload(record: MediaRecord): MediaRecord | undefined {
+  try {
+    const saved = JSON.parse(localStorage.getItem(receiptPrefix + record.id) ?? 'null') as MediaRecord | null;
+    if (saved?.id === record.id && saved.storageKey === record.storageKey && saved.purpose === record.purpose && cloudImageUrl(saved)) return saved;
+  } catch { /* Invalid local receipts cannot be replayed. */ }
+}
+
+export function forgetCloudUpload(id: string) {
+  try { localStorage.removeItem(receiptPrefix + id); } catch { /* An already-committed receipt is harmless. */ }
+}
+
+export function hasUnlinkedCloudUploads(referenced: Set<string>) {
+  try {
+    return Object.keys(localStorage).some((key) => key.startsWith(receiptPrefix) && !referenced.has(key.slice(receiptPrefix.length)));
+  } catch { return false; }
 }

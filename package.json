@@ -7,7 +7,11 @@
     "dev": "vite",
     "build": "tsc -b && vite build",
     "preview": "vite preview",
-    "test": "vitest"
+    "test": "vitest",
+    "test:mongodb": "node scripts/cloud-diagnostics.mjs mongodb",
+    "test:cloudinary": "node scripts/cloud-diagnostics.mjs cloudinary",
+    "test:integration": "node scripts/cloud-diagnostics.mjs integration",
+    "test:cloud": "node scripts/cloud-diagnostics.mjs health"
   },
   "dependencies": {
     "@vitejs/plugin-react": "latest",

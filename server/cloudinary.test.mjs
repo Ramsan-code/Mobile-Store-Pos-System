@@ -34,8 +34,12 @@ describe('Cloudinary server boundary', () => {
     expect((await request(handler, {}, jpeg, '192.168.0.5')).status).toBe(403);
     expect((await request(handler, { origin: 'https://other.invalid' })).status).toBe(403);
     expect((await request(handler, { authorization: '' })).status).toBe(401);
-    expect((await request(handler, { 'x-media-action': 'authorize' })).status).toBe(200);
     expect(fetchUpload).not.toHaveBeenCalled();
+    fetchUpload.mockResolvedValueOnce(new Response(null, { status: 401 }));
+    const unauthorized = await request(handler, { 'x-media-action': 'authorize' });
+    expect(unauthorized).toMatchObject({ status: 502, data: { error: 'provider_auth' } });
+    fetchUpload.mockResolvedValueOnce(new Response(null, { status: 200 }));
+    expect((await request(handler, { 'x-media-action': 'authorize' })).status).toBe(200);
   });
 
   it('rejects arbitrary folders, invalid bytes and sizes, and protects committed assets from deletion', async () => {

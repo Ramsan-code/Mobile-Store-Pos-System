@@ -32,3 +32,7 @@ Keep IndexedDB as the initial write path. Sign uploads server-side in loopback d
 ## 2026-12-08 — Atlas development
 
 Use an opt-in MongoDB development workspace with a consistent revision fence, exact BSON amounts and server-owned checkout. Keep the existing demo data store separate and hosted reads and writes closed.
+
+## 2026-12-08 — Developer-only integration diagnostics
+
+Expose diagnostics through a local CLI. Keep routine checks read-only and require explicit test commands for temporary writes and deletes. Preserve image upload receipts between provider success and confirmed record persistence.

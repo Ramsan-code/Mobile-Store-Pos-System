@@ -21,3 +21,5 @@ Version 4 media records can use the `hybrid` provider with `cloudinaryPublicId`,
 ## Atlas storage
 
 See [Atlas collections and indexes](MONGODB.md). The database stores an existing v4 record per MongoDB document, with optional customer address and shop-wide display defaults. Existing browser seed and operational records remain valid.
+
+The live audit used `integration_test_records` in the development database. The temporary record was verified absent after cleanup. Business collections were outside the live write test.

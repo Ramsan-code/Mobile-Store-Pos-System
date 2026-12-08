@@ -41,3 +41,7 @@ Use the approved loopback development workflow in [Cloudinary](CLOUDINARY.md). I
 ## Atlas route
 
 The Vercel Atlas endpoint denies writes and reads until trusted production authorization exists. Keep development tokens local. See [Environment](ENVIRONMENT.md) for future server-side Vercel variables.
+
+### Integration audit on 2026-12-08
+
+The prior URL returned HTTP 404 for the homepage, POS, and both APIs. In Vercel, open the intended project and inspect its Domains and Deployments tabs. Confirm the active URL, branch, deployment target, and source SHA. Inspect environment variable names and scopes without revealing values. Use an authorized preview session to test the homepage and direct POS route. Send an unauthenticated POST to each guarded API and verify it is rejected. Run provider checks from an approved staging environment with authorized credentials. Keep production cloud routes closed pending trusted authorization.

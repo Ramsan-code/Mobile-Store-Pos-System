@@ -48,3 +48,8 @@
 - [x] Complete the read-only Atlas connection test.
 - [ ] Approve an exported development data set and verify that import on Atlas.
 - [ ] Implement trusted production identity, role filtering, and verified recovery before hosted rollout.
+
+- [x] Audit configured Atlas with isolated live CRUD and verified cleanup.
+- [x] Verify Cloudinary account authentication and fix its local authorization check.
+- [ ] Replace rejected Cloudinary credentials and rerun the live combined test.
+- [ ] Confirm the active Vercel deployment and verify hosted routing.

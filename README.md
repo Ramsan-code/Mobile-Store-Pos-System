@@ -34,3 +34,5 @@ Optional image sync is available in protected local development. [Cloudinary set
 ## Atlas development workspace
 
 The optional Atlas workspace uses a protected loopback API. See [Atlas setup](docs/MONGODB.md), [Environment](docs/ENVIRONMENT.md), and [Migration](docs/DATABASE_MIGRATION.md). The hosted demo and the browser demo continue to use the separate local data store.
+
+Run `npm run test:cloud` for read-only service diagnostics. See [System Health](docs/SYSTEM_HEALTH.md) and the [cloud audit](docs/CLOUD_INTEGRATION_TEST.md).

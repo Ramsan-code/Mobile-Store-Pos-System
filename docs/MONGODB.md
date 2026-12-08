@@ -7,3 +7,5 @@ The server uses the existing v4 model. One settings document carries the schema 
 The setup utility creates shop settings, users, categories, media, employees, customers, suppliers, products, stock units and movements, sales, payments, returns storage, finance entries, repairs, reloads, salary payments, audit logs, checkout requests and migration records. Partial unique indexes cover nonempty normalized barcode, SKU, IMEI, username and invoice number. Additional indexes cover sale date, customer payment date and per-product movement date. Collection creation and runtime writes are separate.
 
 See [Environment](ENVIRONMENT.md), [Migration](DATABASE_MIGRATION.md), and [Authentication](AUTHENTICATION.md). Only the live Atlas connection ping was performed against the supplied cluster. Collection setup and transactions were exercised on a disposable loopback MongoDB replica set.
+
+The isolated live CRUD probe passed create, read, update, delete and absence verification in the development database. See [Cloud audit](CLOUD_INTEGRATION_TEST.md).

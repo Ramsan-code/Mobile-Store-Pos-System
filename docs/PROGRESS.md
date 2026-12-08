@@ -48,3 +48,7 @@ Verified the production build, 12 Vitest tests, a loopback Chrome session agains
 The supplied Atlas connection passed a read-only ping. Added the driver, collection initialization, migration, protected development API and workspace. Reviewed data integrity, privacy, accessibility, localization and recovery documentation. Production migration and hosted authorization remain pending.
 
 The isolated replica-set and Chrome tests passed, including concurrent checkout, idempotent replay, a database-error rollback, offline operation blocking and persistent shop settings. The production build and 16 automated tests passed.
+
+## 2026-12-08 — Cloud integration audit
+
+Atlas live CRUD and cleanup passed. Cloudinary provider authentication returned 401. The patched route now rejects local sync when provider credentials fail. Added retained upload receipts and documented measured checks. The previously supplied Vercel URL returned 404. Reviewed environment, deployment, security, architecture, database, media and offline docs.
