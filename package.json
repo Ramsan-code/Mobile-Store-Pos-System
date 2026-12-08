@@ -11,10 +11,14 @@
     "test:mongodb": "node scripts/cloud-diagnostics.mjs mongodb",
     "test:cloudinary": "node scripts/cloud-diagnostics.mjs cloudinary",
     "test:integration": "node scripts/cloud-diagnostics.mjs integration",
-    "test:cloud": "node scripts/cloud-diagnostics.mjs health"
+    "test:cloud": "node scripts/cloud-diagnostics.mjs health",
+    "auth:init-owner": "node --env-file=.env scripts/firebase-owner.mjs"
   },
   "dependencies": {
+    "@firebase/app": "0.16.2",
+    "@firebase/auth": "1.13.6",
     "@vitejs/plugin-react": "latest",
+    "firebase-admin": "14.6.0",
     "lucide-react": "latest",
     "mongodb": "6.20.0",
     "react": "latest",

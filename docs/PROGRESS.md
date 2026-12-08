@@ -100,3 +100,7 @@ Verified all four direct Cloudinary Contributor grants. Cloudinary authenticatio
 ## Manual POS image upload verification on 2026-12-09
 
 Confirmed browser upload controls and local persistence in both environments. Fixed the route-bound development sync worker and localized image status messages. Reviewed Cloudinary, Atlas, authentication, media storage, security and deployment docs. See [manual upload verification](CLOUD_INTEGRATION_TEST.md#manual-pos-image-upload-verification-on-2026-12-09).
+
+## 2026-12-09 — Firebase and role enforcement
+
+Implemented the Firebase browser and server boundary, single-shop owner bootstrap, employee lifecycle, route and navigation guards, Atlas role projection and write authorization, audited backup export, and role-based signed Cloudinary uploads. Reviewed and updated authentication, RBAC, user management, security, environment, architecture, database, API, admin, Cloudinary, MongoDB, deployment, offline, testing, backend, roadmap and decision documentation. Business seed, credentials and live data were unchanged. Firebase credentials, Atlas timeout, Cloudinary cleanup, live image lifecycle and authorized hosted operations remain pending.

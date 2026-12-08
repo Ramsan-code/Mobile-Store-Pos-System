@@ -48,3 +48,7 @@ Application uploads use folder-scoped Contributor. The isolated diagnostic key c
 ## Manual POS image upload verification on 2026-12-09
 
 The development upload queue follows the workspace across route changes. Browser storage remains available in hosted mode. Hosted upload and database operations require trusted server authorization and verified shop scope before enablement.
+
+## 2026-12-09 — Firebase identity and Atlas roles
+
+Use Firebase for email/password identity and Atlas for the account-to-role mapping. Keep the existing v4 business schema, verify and filter the shared snapshot on the server, and use the transactional checkout endpoint for sales. Bootstrap the single shop owner from a verified identity using an operator command. Keep hosted API access and restore closed by default. Preserve employee payroll, the explicit demo mode and Cloudinary upload destinations.

@@ -1,5 +1,9 @@
 # Deployment
 
+## Firebase rollout
+
+The production build opens Firebase mode unless `VITE_POS_AUTH_MODE=demo` is explicitly selected. Set the public Firebase values at build time. Keep the Vercel runtime API mode disabled until the exact HTTPS origin, Admin credentials, approved Atlas database and owner are configured and tested in isolation. Then explicitly set `POS_AUTH_MODE=firebase` on the approved target. Development tokens stay out of Vercel. Verify protected raw JSON and binary requests, authorized operations and sanitized failures using the real deployment runtime. No deployment was performed in this task. See [Firebase setup](FIREBASE.md).
+
 The app is a React/Vite SPA with a Vercel function for the disabled-by-default Cloudinary endpoint. GitHub's default branch is `main` in [Ramsan-code/Mobile-Store-Pos-System](https://github.com/Ramsan-code/Mobile-Store-Pos-System). The Vercel production branch and domain assignment need to be confirmed in the project dashboard.
 
 ## Build from the repository root
@@ -16,7 +20,7 @@ npm run build
 npm test -- --run --passWithNoTests
 ```
 
-`npm run build` runs `tsc -b` and then `vite build`. Vite uses the React and Tailwind plugins and writes `dist/index.html` and hashed bundles to `dist/assets/`. The repository's `vercel.json` specifies `npm run build`, output directory `dist`, and a fallback to `/index.html` for SPA routes. The hosted demo operates without Cloudinary credentials. Cloud writes remain disabled until a production authentication provider is integrated. Check project-level overrides in Vercel when diagnosing a failed build.
+`npm run build` runs `tsc -b` and then `vite build`. Vite uses the React and Tailwind plugins and writes `dist/index.html` and hashed bundles to `dist/assets/`. The repository's `vercel.json` specifies `npm run build`, output directory `dist`, and a fallback to `/index.html` for SPA routes. The hosted demo operates without Cloudinary credentials. Cloud writes remain disabled until Firebase API mode is configured and explicitly enabled. Check project-level overrides in Vercel when diagnosing a failed build.
 
 ## Verify the release in Vercel
 
@@ -40,7 +44,7 @@ Use the approved loopback development workflow in [Cloudinary](CLOUDINARY.md). I
 
 ## Atlas route
 
-The Vercel Atlas endpoint denies writes and reads until trusted production authorization exists. Keep development tokens local. See [Environment](ENVIRONMENT.md) for future server-side Vercel variables.
+The Vercel Atlas endpoint denies reads and writes unless Firebase API mode is explicitly enabled. Keep development tokens local. See [Environment](ENVIRONMENT.md) for future server-side Vercel variables.
 
 ### Integration audit on 2026-12-08
 

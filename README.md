@@ -9,13 +9,13 @@ The root opens the Gunam Mobile demo profile picker on a fresh browser session. 
 1. Install Node.js LTS.
 2. Run `npm install`.
 3. Run `npm run dev` and open the local URL printed by Vite.
-4. Run `npm run build` to compile for production.
+4. Run `npm run build` to compile the Firebase sign-in workspace, or set `VITE_POS_AUTH_MODE=demo` for a standalone demo build.
 
 ## Deploy to Vercel
 
-`vercel.json` configures the Vite build output and SPA route fallback. From the project directory, sign in with `vercel login`, link the project with `vercel link` if needed, then deploy with `vercel --prod`. Review the Vercel project's access settings before production deployment. The app uses browser LocalStorage, so data is per browser and is not shared with other users.
+`vercel.json` configures the build output and SPA route fallback. Hosted APIs stay closed until Firebase mode is enabled with trusted runtime credentials. See [Firebase setup](docs/FIREBASE.md), [Roles](docs/RBAC.md), and [Deployment](docs/DEPLOYMENT.md) for owner initialization, access rules and staging verification.
 
-The app persists data in browser LocalStorage; exported JSON is the portable backup. The same-browser backup is not cloud backup. Clearing site data resets the database to the bundled seed. Schema versions 1–3 migrate to version 4 while preserving existing records. Uploaded images are stored in IndexedDB and included in portable JSON backups.
+The demo persists data in browser LocalStorage; exported JSON is the portable backup. The same-browser backup is not cloud backup. Clearing site data resets the database to the bundled seed. Schema versions 1–3 migrate to version 4 while preserving existing records. Uploaded images are stored in IndexedDB and included in portable JSON backups.
 
 ## Demo boundaries
 

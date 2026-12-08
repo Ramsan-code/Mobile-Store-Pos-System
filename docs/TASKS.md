@@ -100,3 +100,11 @@
 - [x] Keep development sync active across routes and clarify image persistence states.
 - [ ] Configure hosted trusted identity and server-managed shop permissions.
 - [ ] Verify isolated Cloudinary cleanup authority and complete live image and cross-device reference acceptance.
+
+## Firebase rollout follow-up
+
+- [x] Implement Firebase sign-in, owner bootstrap, employee lifecycle, server permissions, scoped Atlas views and authorized Cloudinary upload code.
+- [ ] Verify live Firebase password resets, bootstrap and account lifecycle in an approved isolated environment.
+- [ ] Retest the Atlas connection timeout and authenticated business transactions. Production import and hosted restore require separate approval.
+- [ ] Verify Cloudinary diagnostic-folder cleanup authority, then run the live image lifecycle through all four actual POS file controls and verify Atlas references.
+- [ ] Verify authorized hosted operations and runtime settings before enabling the cloud APIs. Review dependency advisories, durable rate limiting and audit retention.

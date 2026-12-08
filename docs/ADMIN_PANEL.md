@@ -1,5 +1,11 @@
 # Admin panel
 
+## Authenticated owner workspace
+
+Use **Users** for Firebase employee login accounts and recent account/shop activity. Use **Employees** for employee details and payroll. Managers can manage products, stock and customers and sync product images. Cashiers can select customers at the counter and register repairs. Role restrictions and media upload authorization are enforced by the server. See [User management](USER_MANAGEMENT.md) and [RBAC](RBAC.md).
+
+The following panel notes describe demo profiles and the protected loopback development mode.
+
 Settings contains Language & Display for every demo role. Administrators also see Business Profile, Branding & Appearance, and Invoice Settings. Links go to Products & Categories, Employees, and Demo Accounts in existing modules.
 
 - **Administrator** can use all modules, including employee salaries, backups, account management and shop customization.

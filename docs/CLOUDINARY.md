@@ -1,11 +1,15 @@
 # Cloudinary image integration
 
+## Firebase-authorized uploads
+
+In explicitly enabled Firebase mode, the API verifies the caller's active Atlas profile and purpose permission. Owners may use all four existing destinations. Managers may use the product destination. Cashiers have no upload permission. Server signatures, formatted byte checks, immutable public IDs, folder allowlist and asset-retention policy still apply. An accepted provider response creates an Atlas receipt and audit event. New or changed hybrid references must match such a receipt. Existing stored references remain readable. The earlier loopback token setup below applies to demo development. Hosted authorization and all four live controls still need verification with approved credentials and verified diagnostic cleanup authority.
+
 The POS saves approved shop logos, background photos, product photos and invoice logos to IndexedDB first. The development server can send a second copy to Cloudinary. Existing business data stays in LocalStorage.
 
 ## Protected local setup
 
 1. Rotate any Cloudinary secret previously shared. Use a development Cloudinary product environment with dynamic folders.
-2. Copy `.env.example` to `.env.local`. Set `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, and `CLOUDINARY_API_SECRET` to the new development credentials. Create `CLOUDINARY_DEV_TOKEN` with a password generator or `node -p "require('node:crypto').randomBytes(32).toString('hex')"`.
+2. Use the existing ignored `.env` and set `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, and `CLOUDINARY_API_SECRET` to the new development credentials. Create `CLOUDINARY_DEV_TOKEN` with a password generator or `node -p "require('node:crypto').randomBytes(32).toString('hex')"`.
 3. Start `npm run dev -- --host 127.0.0.1`. Open the URL from that machine. Avoid tunneling or exposing this development server.
 4. Open **Settings → Cloud image sync**. Enter the development token. This local token is distinct from the Cloudinary API secret. Save an image through the usual editor or click **Sync image** beside a saved image.
 
@@ -19,7 +23,7 @@ The server uses immutable public IDs derived from the image bytes and category. 
 
 ## Hosted deployment and future work
 
-The Vercel entry returns 403 for cloud writes. Adding env values alone leaves it disabled. Keep the development token off Vercel. A future authenticated deployment will use the three Cloudinary variables as server-only Vercel environment variables, verify administrator permissions on the server, enforce durable rate limits, and check references before purging retired assets.
+The Vercel entry returns 403 unless Firebase API mode is explicitly enabled. Keep the development token off Vercel. Use the three Cloudinary variables as server-only Vercel environment variables. Durable rate limiting and an authorized asset cleanup workflow remain follow-up work.
 
 Replacing an image uploads a new immutable asset. Removing it from the POS detaches the current reference. Permanent remote deletion is blocked until a server-side inventory can prove that no invoice, backup, or other client references an asset.
 

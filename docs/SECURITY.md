@@ -1,20 +1,26 @@
 # Security and Privacy
 
-This is an unauthenticated local demo. The role switcher is not an authorization boundary. Do not enter real customer or payment data. LocalStorage is readable by scripts running on the same origin and is not encrypted. The seed uses fictional names, phone numbers and email addresses. No passwords, card data or payment credentials are stored.
+## Firebase security boundary
+
+Hosted cloud API access is disabled by default. When explicitly enabled, the backend verifies Firebase tokens including revocation and checks active Atlas profiles before permissions or data operations. The browser does not supply authoritative roles. Account administration and exports are audited by Firebase UID. Cashier responses remove sensitive cost details, payroll and finance ledgers. Firebase Admin secrets are server-only. Protect the production origin against untrusted client scripts because Firebase browser persistence supports continued login.
+
+Before enabling hosted access, verify Firebase and Atlas configuration, hosted request handling, audit retention, alerting, durable request limits and device procedures. Cloudinary rate limiting is per process. The application requires connectivity for authenticated operations. See [Authentication](AUTHENTICATION.md) and [RBAC](RBAC.md).
+
+The local demo is unauthenticated. The role switcher is not an authorization boundary. Do not enter real customer or payment data. LocalStorage is readable by scripts running on the same origin and is not encrypted. The seed uses fictional names, phone numbers and email addresses. No passwords, card data or payment credentials are stored.
 
 Before production use, add server-enforced authentication and permissions, validated API boundaries, secure backups, privacy retention controls and audit logging. Do not imply that browser-only roles protect business data.
 
 ## Browser demo roles
 
-The route and navigation checks use the selected active demo profile. Treat the picker, profile records, audit records and backups as editable client data. Add session verification and server-side role checks to every operation before hosting real business records. A future approved Firebase Authentication or Supabase Auth identity can map to a server-side account ID. If approved, move transactional records to MongoDB with database-enforced uniqueness and stock/payment transactions before migrating real data. Sign Cloudinary uploads on the backend and authorize asset operations against the same account.
+The route and navigation checks use the selected active demo profile. Treat the picker, profile records, audit records and backups as editable client data. Use the separately verified Firebase workspace for approved connected records. Production data migration requires separate authorization.
 
 ## Cloudinary boundary
 
-The approved Cloudinary development endpoint checks a same-origin loopback connection and a development token independent of demo roles. The hosted Vercel endpoint rejects cloud writes. Uploaded photos use public delivery links. Permanent deletion requires a server-maintained asset reference inventory.
+The approved Cloudinary development endpoint checks a same-origin loopback connection and a development token independent of demo roles. The hosted Vercel endpoint rejects cloud writes by default. Uploaded photos use public delivery links. Permanent deletion requires a server-maintained asset reference inventory.
 
 ## Atlas boundary
 
-The server-only Atlas URI and development token must remain out of source, browser storage and exported records. Atlas development requests use loopback and separate owner-level authorization. Hosted service is closed until real authentication and per-role rules are verified.
+The server-only Atlas URI and development token must remain out of source, browser storage and exported records. Atlas development requests use loopback and separate owner-level authorization. Hosted service is closed by default. Firebase mode requires separate configuration and deployment verification.
 
 The audit found no occurrences of the five currently configured credential values tested in eight locally reachable Git commits or built frontend JS/CSS. Hosted API access remains closed. Previously disclosed credentials require rotation.
 

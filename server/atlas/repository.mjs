@@ -3,6 +3,8 @@ import { createHash, randomUUID } from 'node:crypto';
 import { isDeepStrictEqual } from 'node:util';
 import { AtlasError } from './connection.mjs';
 import { collections, minor, validateSnapshot, validateUpdate } from './schema.mjs';
+import { visibleWorkspace, visibleSale, authorizedUpdate } from '../auth/access.mjs';
+import { recordActivity } from '../auth/accounts.mjs';
 import { checkout } from './checkout.mjs';
 
 const moneyFields = new Set('monthlySalary creditLimit outstanding unitPrice costPrice unitCost lineTotal total subtotal discount amountPaid amount estimatedCost actualCost charge providerCost chargedAmount profit'.split(' '));
@@ -39,6 +41,10 @@ export async function ensureCollections(db) {
   await db.collection('stock_movements').createIndex({ 'record.productId': 1, 'record.occurredAt': 1 });
 }
 
+function checkoutView(database, sale, profile) {
+  return profile ? { database: visibleWorkspace(database, profile.role), sale: visibleSale(sale, profile.role) } : { database, sale };
+}
+
 export function atlasRepository({ client, db }) {
   const settings = db.collection('shop_settings');
   const requests = db.collection('checkout_requests');
@@ -73,48 +79,64 @@ export function atlasRepository({ client, db }) {
     }
   }
 
-  async function store(current, next, session, action) {
+  async function store(current, next, session, actions, actor = 'development-owner') {
     const result = await settings.updateOne({ _id: 'shop', revision: current.revision }, {
       $inc: { revision: 1 }, $set: { settings: transform(next.settings,true), updatedAt: new Date() },
     }, { session });
     if (result.matchedCount !== 1) throw new AtlasError(409,'conflict');
     const saved = { ...next, revision: current.revision + 1,
-      auditLogs: [...next.auditLogs, { id: randomUUID(), action, actor: 'development-owner', at: new Date().toISOString() }] };
+      auditLogs: [...next.auditLogs, ...actions.map((action) => ({ id: randomUUID(), action, actor, at: new Date().toISOString() }))] };
     await writeRecords(saved,current,session);
     return saved;
   }
 
   const transaction = (run) => client.withSession((session) => session.withTransaction(() => run(session), txn));
   return {
-    read: () => transaction(readSnapshot),
-    lookupCheckout: (key) => transaction(async (session) => {
+    read: (profile) => transaction(async (session) => {
+      const database = await readSnapshot(session);
+      return profile ? visibleWorkspace(database, profile.role) : database;
+    }),
+    backup: (profile) => transaction(async (session) => {
+      const database = await readSnapshot(session);
+      await recordActivity(db, profile._id, 'backup_exported', 'shop', session);
+      return database;
+    }),
+    lookupCheckout: (key, profile) => transaction(async (session) => {
       if (typeof key !== 'string' || !/^[a-f\d]{8}(?:-[a-f\d]{4}){3}-[a-f\d]{12}$/.test(key)) throw new AtlasError(422,'checkout');
       const previous = await requests.findOne({ _id: key }, { session });
-      if (!previous) throw new AtlasError(404,'checkout_unconfirmed');
+      if (!previous || (profile && previous.actor !== profile._id)) throw new AtlasError(404,'checkout_unconfirmed');
       const database = await readSnapshot(session);
-      return { database, sale: database.sales.find((sale) => sale.id === previous.saleId) };
+      return checkoutView(database, database.sales.find((sale) => sale.id === previous.saleId), profile);
     }),
-    save: (snapshot) => transaction(async (session) => {
+    save: (snapshot, profile) => transaction(async (session) => {
       const current = await readSnapshot(session);
       if (snapshot?.revision !== current.revision) throw new AtlasError(409,'conflict');
-      validateUpdate(current,snapshot);
-      return store(current,snapshot,session,'workspace_saved');
+      const { next, actions } = profile ? await authorizedUpdate(current, snapshot, profile, async (media) => {
+        const receipt = await db.collection('cloud_upload_receipts').findOne({
+          _id: media.cloudinaryPublicId, shopId: profile.shopId, purpose: media.purpose, secureUrl: media.secureUrl,
+        }, { session });
+        if (!receipt) throw new AtlasError(403,'forbidden');
+      }) : { next: snapshot, actions: ['workspace_saved'] };
+      validateUpdate(current,next);
+      if (profile) for (const action of actions) await recordActivity(db, profile._id, action, 'shop', session);
+      const saved = await store(current,next,session,actions,profile?._id);
+      return profile ? visibleWorkspace(saved, profile.role) : saved;
     }),
-    checkout: (request) => transaction(async (session) => {
+    checkout: (request, profile) => transaction(async (session) => {
       const key = request?.key;
       if (typeof key !== 'string' || !/^[a-f\d-]{36}$/.test(key)) throw new AtlasError(422,'checkout');
       const current = await readSnapshot(session);
       const previous = await requests.findOne({ _id: key }, { session });
       const fingerprint = digest({ lines: request.lines, customerId: request.customerId, method: request.method, discount: request.discount, paid: request.paid });
       if (previous) {
-        if (previous.fingerprint !== fingerprint) throw new AtlasError(409,'idempotency');
-        return { database: current, sale: current.sales.find((sale) => sale.id === previous.saleId) };
+        if ((profile && previous.actor !== profile._id) || previous.fingerprint !== fingerprint) throw new AtlasError(409,'idempotency');
+        return checkoutView(current, current.sales.find((sale) => sale.id === previous.saleId), profile);
       }
       if (request.revision !== current.revision) throw new AtlasError(409,'conflict');
       const { next, sale } = checkout(current,request);
-      const database = await store(current,next,session,'checkout');
-      await requests.insertOne({ _id: key, fingerprint, saleId: sale.id, createdAt: new Date() }, { session });
-      return { database,sale };
+      const database = await store(current,next,session,['checkout'],profile?._id);
+      await requests.insertOne({ _id: key, fingerprint, ...(profile ? { actor: profile._id } : {}), saleId: sale.id, createdAt: new Date() }, { session });
+      return checkoutView(database, sale, profile);
     }),
     migrate: (snapshot) => transaction(async (session) => {
       validateSnapshot(snapshot,{migration:true});

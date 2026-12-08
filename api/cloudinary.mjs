@@ -1,4 +1,4 @@
 import { cloudinaryHandler } from '../server/cloudinary.mjs';
 
-// The POS has no server-side production identity or authorization provider yet.
+export const config = { api: { bodyParser: false } };
 export default cloudinaryHandler(process.env);

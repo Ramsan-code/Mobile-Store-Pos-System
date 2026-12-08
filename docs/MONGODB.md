@@ -1,5 +1,9 @@
 # MongoDB Atlas
 
+## Firebase mode
+
+The server locates the active shop profile by verified Firebase UID and serves a role-filtered workspace from the same Atlas business collections. Configure an explicit `MONGODB_DB`. The one-time owner utility creates Firebase profile indexes and commits the initial owner profile. It leaves business initialization and migration to the existing approved workflow. A connection failure blocks the authenticated workspace or the affected operation. See [Database](DATABASE.md) and [User management](USER_MANAGEMENT.md).
+
 The official MongoDB Node driver runs on the server. A pooled client uses bounded connection selection and operation timeouts. The protected Atlas development workspace reads and writes its own database. The browser demo remains a separate mode. An Atlas error leaves the workspace disconnected.
 
 The server uses the existing v4 model. One settings document carries the schema version, shop settings and revision. Other collections use the existing record ID as MongoDB's string `_id` and retain the v4 record in a validated envelope. Sales lines and invoice branding are embedded in each sale. Credit repayments use payments and customer balances. Prices, costs, discounts and money amounts are written as BSON Decimal128. Checkout computes in integer cents.

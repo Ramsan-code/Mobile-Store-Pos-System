@@ -41,14 +41,14 @@ export function cloudImageUrl(record?: MediaRecord) {
     ? cloudinaryDeliveryUrl(record.cloudinaryPublicId, record.secureUrl) : undefined;
 }
 
-export function uploadCloudImage(record: MediaRecord, blob: Blob, onProgress: (value: number) => void): Promise<MediaRecord> {
+export function uploadCloudImage(record: MediaRecord, blob: Blob, onProgress: (value: number) => void, authorization = token): Promise<MediaRecord> {
   return new Promise((resolve, reject) => {
     if (!navigator.onLine) return reject(new Error(cloudUploadMessages.offline));
-    if (!token) return reject(new Error(cloudUploadMessages.unauthorized));
+    if (!authorization) return reject(new Error(cloudUploadMessages.unauthorized));
     const request = new XMLHttpRequest();
     request.open('POST', '/api/cloudinary');
     request.timeout = 35_000;
-    request.setRequestHeader('Authorization', `Bearer ${token}`);
+    request.setRequestHeader('Authorization', `Bearer ${authorization}`);
     request.setRequestHeader('X-Media-Action', 'upload');
     request.setRequestHeader('X-Media-Purpose', record.purpose);
     request.setRequestHeader('Content-Type', blob.type);

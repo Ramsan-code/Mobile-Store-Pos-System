@@ -282,3 +282,21 @@ html[data-motion='reduce'] *, html[data-motion='reduce'] *::before, html[data-mo
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
 }
+
+.entry-copy input:is([type="email"], [autocomplete="current-password"]) {
+  width: 100%;
+  min-height: var(--target);
+  padding: .5rem .75rem;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--canvas);
+  color: var(--ink);
+  font-size: var(--text-input);
+}
+
+.entry-copy form:has([autocomplete="current-password"]) {
+  display: grid;
+  gap: .75rem;
+}
+
+.entry-copy form:has([autocomplete="current-password"]) > label { margin-bottom: 0; }

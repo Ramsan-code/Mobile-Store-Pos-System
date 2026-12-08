@@ -23,3 +23,7 @@ Version 4 media records can use the `hybrid` provider with `cloudinaryPublicId`,
 See [Atlas collections and indexes](MONGODB.md). The database stores an existing v4 record per MongoDB document, with optional customer address and shop-wide display defaults. Existing browser seed and operational records remain valid.
 
 The live audit used `integration_test_records` in the development database. The temporary record was verified absent after cleanup. Business collections were outside the live write test.
+
+## Firebase account and media collections
+
+`auth_profiles` uses Firebase UID as the string `_id` and stores the shop, normalized email, display name, optional phone and employee ID, role, status, timestamps and latest sign-in. Unique indexes cover shop/email and optional shop/employee. `auth_setup` stores the single-use bootstrap marker. `auth_audit` stores server actions with actor, target, UTC timestamp and shop, indexed by shop and time. `cloud_upload_receipts` records the server-verified Cloudinary public ID, purpose, delivery URL and shop. New `checkout_requests` records also store the verified actor for scoped receipt recovery. The business schema stays at v4 and the demo seed is unchanged.

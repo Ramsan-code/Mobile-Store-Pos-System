@@ -1,6 +1,9 @@
 import { cloudinaryAssetFolders, cloudinaryDeliveryUrl } from '../shared/cloudinary-folders.mjs';
 import { createHash, timingSafeEqual } from 'node:crypto';
 
+import { requestProfile, requirePermission, verifyOrigin } from './auth/identity.mjs';
+import { recordActivity } from './auth/accounts.mjs';
+
 const maxBytes = 4 * 1024 * 1024;
 const folders = new Map(Object.entries(cloudinaryAssetFolders));
 const limits = new Map();
@@ -43,29 +46,45 @@ export function signedCloudinaryForm(env, params, file) {
   return form;
 }
 
-export function cloudinaryHandler(env, { local = false, fetchUpload = fetch } = {}) {
+export function cloudinaryHandler(env, { local = false, identity, fetchUpload = fetch } = {}) {
+  const authenticate = requestProfile(env, identity);
   return async function handle(req, res) {
     const cloud = env.CLOUDINARY_CLOUD_NAME;
     const token = env.CLOUDINARY_DEV_TOKEN;
+    const production = env.POS_AUTH_MODE === 'firebase';
+    let context;
+    if (production) {
+      try {
+        verifyOrigin(req, env, local);
+        if (req.method !== 'POST') return reply(res, 405, { error: 'method' });
+        context = await authenticate(req);
+        const purpose = req.headers['x-media-purpose'];
+        if (req.headers['x-media-action'] !== 'upload' || !folders.has(purpose)) return reply(res, 403, { error: 'forbidden' });
+        requirePermission(context.profile, purpose === 'product' ? 'media:product' : 'media:branding');
+      } catch (error) {
+        return reply(res, error.status ?? 503, { error: error.status ? error.code : 'unavailable' });
+      }
+    }
     const host = req.headers.host ?? '';
     const loopback = ['127.0.0.1', '::1', '::ffff:127.0.0.1'].includes(req.socket?.remoteAddress);
-    if (!local || !loopback || !/^(?:localhost|127\.0\.0\.1|\[::1\])(?::\d+)?$/.test(host)) {
+    if (!production && (!local || !loopback || !/^(?:localhost|127\.0\.0\.1|\[::1\])(?::\d+)?$/.test(host))) {
       return reply(res, 403, { error: 'disabled' });
     }
-    if (!cloud || !/^[a-zA-Z0-9_-]+$/.test(cloud) || !env.CLOUDINARY_API_KEY || !env.CLOUDINARY_API_SECRET || !token || token.length < 32) {
+    if (!cloud || !/^[a-zA-Z0-9_-]+$/.test(cloud) || !env.CLOUDINARY_API_KEY || !env.CLOUDINARY_API_SECRET || (!production && (!token || token.length < 32))) {
       return reply(res, 503, { error: 'unconfigured' });
     }
-    if (req.headers.origin !== `http://${host}`) return reply(res, 403, { error: 'origin' });
+    if (!production && req.headers.origin !== `http://${host}`) return reply(res, 403, { error: 'origin' });
     if (req.method !== 'POST') return reply(res, 405, { error: 'method' });
 
     const now = Date.now();
-    const limitKey = req.socket.remoteAddress;
+    const limitKey = context?.profile._id ?? req.socket.remoteAddress;
+    for (const [key, entry] of limits) if (entry.until <= now) limits.delete(key);
     const previous = limits.get(limitKey);
     const limit = previous && now < previous.until ? previous : { count: 0, until: now + 60_000 };
     limit.count++;
     limits.set(limitKey, limit);
     if (limit.count > 24) return reply(res, 429, { error: 'rate-limit' });
-    if (!sameSecret(`Bearer ${token}`, req.headers.authorization ?? '')) return reply(res, 401, { error: 'unauthorized' });
+    if (!production && !sameSecret(`Bearer ${token}`, req.headers.authorization ?? '')) return reply(res, 401, { error: 'unauthorized' });
 
     const action = req.headers['x-media-action'];
     if (action === 'authorize') {
@@ -113,6 +132,15 @@ export function cloudinaryHandler(env, { local = false, fetchUpload = fetch } = 
       const secureUrl = cloudinaryDeliveryUrl(publicId, asset.secure_url);
       if (asset.public_id !== publicId || !secureUrl ||
           !new URL(secureUrl).pathname.startsWith(`/${cloud}/image/upload/`)) return reply(res, 502, { error: 'provider' });
+      if (context) {
+        const { db, client, profile } = context;
+        await client.withSession((session) => session.withTransaction(async () => {
+          await db.collection('cloud_upload_receipts').updateOne({ _id: publicId }, {
+            $setOnInsert: { shopId: profile.shopId, purpose: req.headers['x-media-purpose'], secureUrl },
+          }, { upsert: true, session });
+          await recordActivity(db, profile._id, 'image_uploaded', publicId, session);
+        }));
+      }
       return reply(res, 200, { cloudinaryPublicId: publicId, secureUrl });
     } catch {
       return reply(res, 502, { error: 'provider' });

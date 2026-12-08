@@ -105,3 +105,7 @@ Added key fingerprint comparison, override safeguards, inherited-role reporting,
 ## Manual POS image upload verification on 2026-12-09
 
 - Fixed development media synchronization after navigating out of Settings. Added Tamil and English upload and persistence feedback, and expanded signing regression coverage to all four media purposes.
+
+## 2026-12-09 — Firebase authentication and permissions
+
+Added the branded bilingual sign-in screen, Firebase Admin token verification, Atlas user profiles, owner initialization and employee account management. Added scoped workspace responses, protected and audited backup export, role-authorized signed Cloudinary uploads, and server-attributed audit records. Production and demo modes use separate access paths.

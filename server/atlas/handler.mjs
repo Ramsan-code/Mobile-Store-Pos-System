@@ -1,6 +1,8 @@
 import { createHash, timingSafeEqual } from 'node:crypto';
 import { AtlasError, connectAtlas } from './connection.mjs';
 import { atlasRepository } from './repository.mjs';
+import { requestProfile, requirePermission, verifyOrigin } from '../auth/identity.mjs';
+import { accountsAction } from '../auth/accounts.mjs';
 
 const limit = 4 * 1024 * 1024;
 function reply(res, status, body) {
@@ -22,10 +24,45 @@ async function payload(req) {
   catch { throw new AtlasError(400,'json'); }
 }
 
-export function atlasHandler(env, { local = false, repository = async () => atlasRepository(await connectAtlas(env)) } = {}) {
+export function atlasHandler(env, { local = false, identity, repository = async () => atlasRepository(await connectAtlas(env)) } = {}) {
+  const authenticate = requestProfile(env, identity);
   let windowEnd = 0;
   let attempts = 0;
   return async (req,res) => {
+    if (env.POS_AUTH_MODE === 'firebase') {
+      if (req.method !== 'POST') return reply(res,405,{error:'method'});
+      try {
+        verifyOrigin(req, env, local);
+        const context = await authenticate(req);
+        const action = req.headers['x-atlas-action'];
+        if (action !== 'account:session' && req.headers['x-pos-expected-role'] &&
+            req.headers['x-pos-expected-role'] !== context.profile.role) throw new AtlasError(409, 'profile_changed');
+        const repo = atlasRepository(context);
+        if (action === 'read') return reply(res,200,await repo.read(context.profile));
+        if (action === 'backup') {
+          requirePermission(context.profile, 'backup');
+          return reply(res,200,await repo.backup(context.profile));
+        }
+        if (action === 'save') return reply(res,200,await repo.save(await payload(req), context.profile));
+        if (action === 'checkout' || action === 'lookup_checkout') {
+          requirePermission(context.profile, 'checkout');
+          const input = await payload(req);
+          const result = action === 'checkout' ? await repo.checkout(input, context.profile) : await repo.lookupCheckout(input?.key, context.profile);
+          return reply(res,200,result);
+        }
+        if (typeof action === 'string' && action.startsWith('account:')) {
+          const operation = action.slice(8);
+          if (operation !== 'session') requirePermission(context.profile, 'accounts');
+          const input = ['session','list'].includes(operation) ? null : await payload(req);
+          return reply(res,200,await accountsAction(operation, input, context, env));
+        }
+        throw new AtlasError(400,'action');
+      } catch (error) {
+        if (error instanceof AtlasError) return reply(res,error.status,{error:error.code});
+        if (error.code === 11000 || error.code === 'auth/email-already-exists') return reply(res,409,{error:'duplicate'});
+        return reply(res,503,{error:'unavailable'});
+      }
+    }
     const host = req.headers.host ?? '';
     if (!local || !['127.0.0.1','::1','::ffff:127.0.0.1'].includes(req.socket?.remoteAddress) ||
         !/^(?:localhost|127\.0\.0\.1|\[::1\])(?::\d+)?$/.test(host)) return reply(res,403,{error:'disabled'});

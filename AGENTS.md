@@ -19,7 +19,7 @@ Read requirements → inspect code → implement the authorized scope → run re
 After each task update `docs/PROGRESS.md`, `docs/TASKS.md`, and `docs/CHANGELOG.md`. Review and update other docs only when relevant; record that review in Progress. Update `docs/TESTING.md` with actual results. Update `src/data/db.json` and `docs/DATABASE.md` together when schema or demo seed changes.
 
 ## Current demo access
-Demo profiles control navigation and routes in the browser. Production authentication and authorization require a backend. Do not store passwords in the seed database. See `docs/SECURITY.md`.
+Demo profiles control navigation and routes in the browser. Authenticated mode uses Firebase identity and server-managed Atlas roles. Keep hosted API access disabled until configured and verified on the approved target. Do not store passwords in the seed database. See [Security](docs/SECURITY.md) and [Firebase](docs/FIREBASE.md).
 
 For customization workflows and storage boundaries, see [Admin Panel](docs/ADMIN_PANEL.md), [Shop Settings](docs/SHOP_SETTINGS.md), and [Media Storage](docs/MEDIA_STORAGE.md).
 

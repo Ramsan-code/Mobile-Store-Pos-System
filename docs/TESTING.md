@@ -114,3 +114,13 @@ All 26 automated tests and the production build passed. Local Chrome rendered th
 ## Manual POS image upload verification on 2026-12-09
 
 29 automated tests and the production build passed. Chrome exercised the four file inputs, browser persistence after reload and the 130% display setting locally and hosted. Atlas CRUD passed. Live Cloudinary upload and cross-device verification were blocked. See [manual upload verification](CLOUD_INTEGRATION_TEST.md#manual-pos-image-upload-verification-on-2026-12-09).
+
+## Firebase and RBAC verification on 2026-12-09
+
+- **PASS** Node 24.19.0, `npm test -- --run`. All 44 tests passed across seven files. New isolated tests cover missing, invalid, expired and revoked tokens, disabled or missing profiles, role-claim rejection, cashier data redaction, denied changes, scoped image requests, owner bootstrap and employee create/disable/reactivate transitions.
+- **PASS** TypeScript and Firebase-mode Vite build, plus standalone demo build. Both Vite builds reported a main JavaScript chunk over 500 kB before gzip. The Firebase build used a synthetic server-only private-key marker. The frontend bundle contained neither that marker nor the Admin credential field or SDK import.
+- **PASS** Headless Chromium with intercepted Firebase and Atlas responses. Verified protected direct URL redirect, invalid sign-in feedback, password visibility, reset request feedback, successful sign-in, session persistence across page navigation, cashier route and navigation filtering, logout, and the Tamil login at 130% display size on a 360 px viewport without horizontal overflow.
+- **PASS** Standalone demo browser smoke test. Completed a cash sale, verified persisted stock and invoice history, and observed zero calls to cloud API routes.
+- **PASS** `npm audit --omit=dev` reported zero known runtime dependency vulnerabilities for the final lockfile. The umbrella Firebase web SDK and older Admin package initially introduced advisories. The final build uses the web Auth/App packages and updated Admin SDK.
+- **BLOCKED** Live Firebase sign-in, password-reset delivery, owner bootstrap, employee lifecycle, authenticated Atlas transactions and authorized hosted requests. Firebase configuration and credentials for an approved target were unavailable. The existing Atlas timeout was not retested.
+- **NOT TESTED** Cloudinary live image lifecycle, Atlas reference persistence from the four file controls, hosted Vercel request handling, and physical invoice printing. The diagnostic-folder cleanup issue remains open. Hosted restore is disabled pending separate import approval.

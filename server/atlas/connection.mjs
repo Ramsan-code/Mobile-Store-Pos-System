@@ -7,7 +7,7 @@ export class AtlasError extends Error {
 export function atlasConfig(env) {
   const uri = env.MONGODB_URI;
   const name = env.MONGODB_DB || 'kunam_mobiles_pos';
-  if (!uri || !/^mongodb(?:\+srv)?:\/\//.test(uri) || !/^[a-zA-Z0-9_-]{1,63}$/.test(name)) {
+  if ((env.POS_AUTH_MODE === 'firebase' && !env.MONGODB_DB) || !uri || !/^mongodb(?:\+srv)?:\/\//.test(uri) || !/^[a-zA-Z0-9_-]{1,63}$/.test(name)) {
     throw new AtlasError(503, 'configuration');
   }
   return { uri, name };

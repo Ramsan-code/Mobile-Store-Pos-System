@@ -1,5 +1,17 @@
 # Atlas development API
 
+## Firebase API
+
+Firebase mode requires an exact allowed origin and Firebase ID bearer token. The development actions listed below accept the same payloads with additional profile-based authorization. `read` returns the role projection, `save` only commits authorized changes, and checkout results and lookup are scoped. The optional `X-POS-Expected-Role` lets the browser detect a changed server role. It confers no permissions.
+
+- `X-Atlas-Action: account:session` returns the caller's public profile and records the verified Firebase sign-in time.
+- `account:list` returns profiles and recent audit events for the owner.
+- `account:create` and `account:edit` accept allowed employee account fields. `account:disable`, `account:activate`, and `account:reset` accept an employee Firebase UID. All require an owner.
+- `backup` returns a full business snapshot to the owner and audits the export. Hosted restore is closed pending an independently authorized import.
+- `POST /api/cloudinary` in Firebase mode accepts only the existing signed-upload flow using `X-Media-Action: upload`, the purpose header, and bounded image bytes. The server authorizes purpose and stores an upload receipt and audit event before returning delivery metadata.
+
+An unsigned, expired or revoked token receives 401. A disabled or unauthorized user, denied operation, or wrong origin receives 403. Invalid operations or configuration failures return sanitized errors. See [RBAC](RBAC.md).
+
 Use `POST /api/atlas` with the same-origin development bearer token and an `X-Atlas-Action` header. Writes accept up to 4 MiB of JSON.
 
 - **read** loads a consistent initialized workspace snapshot.
@@ -7,4 +19,4 @@ Use `POST /api/atlas` with the same-origin development bearer token and an `X-At
 - **checkout** accepts the revision, UUID idempotency key, product/unit IDs and quantities, customer ID, method, discount and payment. It computes and commits a sale and returns the updated workspace and receipt.
 - **lookup_checkout** accepts an idempotency key and returns the recorded receipt for a previously committed checkout.
 
-Errors use a short code with no database connection details. A conflict returns 409 and requires a refresh. A missing workspace returns 404. Invalid changes return 422. Database unavailability returns 503. Hosted requests return 403 before a MongoDB connection is opened.
+Errors use a short code with no database connection details. A conflict returns 409 and requires a refresh. A missing workspace returns 404. Invalid changes return 422. Database unavailability returns 503. With Firebase API mode disabled, hosted requests return 403 before a MongoDB connection is opened.

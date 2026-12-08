@@ -9,7 +9,7 @@ import { calculateProfit } from '../utils/finance';
 import { dayInColombo, money } from '../utils/presentation';
 
 
-export default function Dashboard({ db, canManage }: { db: Database; canManage: boolean }) {
+export default function Dashboard({ db, canManage, excludePayroll }: { db: Database; canManage: boolean; excludePayroll?: boolean }) {
   const { t, label, preferences } = usePreferences();
   const locale = preferences.language === 'en' ? 'en-LK' : 'ta-LK';
 
@@ -37,8 +37,8 @@ export default function Dashboard({ db, canManage }: { db: Database; canManage: 
   const metrics = [
     { label: 'Sales today', value: salesByDay.get(today) ?? 0, icon: ShoppingCart, note: 'Colombo business date', tone: 'primary' },
     { label: 'Total income', value: finance.salesRevenue + finance.repairRevenue + finance.otherIncome + reloads.reduce((sum, reload) => sum + reload.chargedAmount, 0), icon: ArrowUpRight, note: 'Recorded revenue · all time', tone: 'primary' },
-    { label: 'Expenses & costs', value: finance.operatingExpenses + finance.salaryExpenses + finance.repairCost + finance.costOfGoodsSold + reloads.reduce((sum, reload) => sum + reload.providerCost, 0), icon: ArrowDownRight, note: 'Recorded costs · all time', tone: 'warning' },
-    { label: 'Estimated net profit', value: finance.netProfit, icon: CircleDollarSign, note: 'All time', tone: finance.netProfit < 0 ? 'warning' : 'primary' },
+    { label: 'Expenses & costs', value: finance.operatingExpenses + finance.salaryExpenses + finance.repairCost + finance.costOfGoodsSold + reloads.reduce((sum, reload) => sum + reload.providerCost, 0), icon: ArrowDownRight, note: excludePayroll ? 'Costs before payroll · all time' : 'Recorded costs · all time', tone: 'warning' },
+    { label: excludePayroll ? 'Estimated profit before payroll' : 'Estimated net profit', value: finance.netProfit, icon: CircleDollarSign, note: 'All time', tone: finance.netProfit < 0 ? 'warning' : 'primary' },
     { label: 'Customer credit', value: db.customers.reduce((sum, customer) => sum + customer.outstanding, 0), icon: Wallet, note: 'Outstanding balance', tone: 'neutral' },
   ];
 
@@ -77,7 +77,7 @@ export default function Dashboard({ db, canManage }: { db: Database; canManage: 
           <Link to="/pos"><ShoppingCart size={17} /> {t("Open checkout")} <ArrowRight size={15} /></Link>
           <Link to="/inventory"><Boxes size={17} /> {t("Adjust inventory")} <ArrowRight size={15} /></Link>
           <Link to="/reports"><CircleDollarSign size={17} /> {t("See today's profit")} <ArrowRight size={15} /></Link>
-          <Link to="/finance"><Banknote size={17} /> {t("Record income or expense")} <ArrowRight size={15} /></Link>
+          {!excludePayroll && <Link to="/finance"><Banknote size={17} /> {t("Record income or expense")} <ArrowRight size={15} /></Link>}
           <Link to="/invoices"><FileText size={17} /> {t("Find an invoice")} <ArrowRight size={15} /></Link>
         </div>
       </section>

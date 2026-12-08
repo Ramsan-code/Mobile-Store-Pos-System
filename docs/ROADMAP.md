@@ -11,8 +11,8 @@
 | Reloads | Simulated Dialog/Mobitel/Hutch/Airtel recording delivered; provider integration intentionally absent |
 | Employees and salary | Demo employee, salary and advance tracking delivered |
 | Daily/monthly reports and invoices | Delivered with CSV report export and invoice reprint |
-| Backup | Local JSON export/import and same-browser backup delivered; actual online/cloud backup requires a backend |
+| Backup | Demo JSON export/import and same-browser backup delivered. Firebase owner export added and live verification pending. Hosted restore requires approval |
 | Admin self-management | Business, branding, products, categories, employees, invoice and display settings delivered for the local demo |
-| Authentication and authorization | Demo route checks delivered. Production identity and server authorization remain |
+| Authentication and authorization | Demo route checks and Firebase role enforcement implemented. Live Firebase, Atlas and hosted verification remain |
 
 Run the client acceptance session and verify the shop thermal printer. Later operational work includes suppliers, returns/refunds and a normalized repair payment ledger. Real external services require separate authorization and backend design.

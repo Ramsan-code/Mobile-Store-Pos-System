@@ -1,5 +1,11 @@
 # Environment configuration
 
+## Firebase mode
+
+Use the existing ignored `.env`. The web build reads `VITE_POS_AUTH_MODE` and the six public Firebase web config values in `.env.example`. APIs independently require `POS_AUTH_MODE=firebase`, a matching Firebase Admin project, service account identity and private key, and an explicit `MONGODB_DB`. Hosted mode also requires `POS_ALLOWED_ORIGIN` set to the exact HTTPS origin without a trailing slash. Local Firebase testing uses same-origin loopback requests. The server uses the public Firebase web API key for employee reset emails. Keep development tokens local and all existing Atlas and Cloudinary credentials unchanged. See [Firebase setup](FIREBASE.md).
+
+The configuration below describes the earlier loopback development workspace and remains applicable to that mode.
+
 Use Node 24. Keep server credentials in an ignored environment file or the host secret manager. `.env.example` contains placeholders.
 
 - `MONGODB_URI` is the Atlas driver connection string.

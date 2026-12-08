@@ -5,10 +5,10 @@ import { cloudSession, cloudUploadMessages, forgetCloudUpload, hasUnlinkedCloudU
 import { mediaRepository, referencedMedia } from '../repositories/mediaRepository';
 import type { Database, MediaRecord } from '../types/database';
 
-export default function CloudMediaPanel({ db, onSave, atlas, paused }: { db: Database; onSave: (db: Database) => Promise<void>; atlas: boolean; paused: boolean }) {
+export default function CloudMediaPanel({ db, onSave, atlas, paused, getToken, productOnly }: { db: Database; onSave: (db: Database) => Promise<void>; atlas: boolean; paused: boolean; getToken?: () => Promise<string>; productOnly?: boolean }) {
   const { t, label } = usePreferences();
   const [token, setToken] = useState('');
-  const [enabled, setEnabled] = useState(!!cloudSession.token);
+  const [enabled, setEnabled] = useState(!!getToken || !!cloudSession.token);
   const [online, setOnline] = useState(navigator.onLine);
   const [busy, setBusy] = useState(false);
   const [uploading, setUploading] = useState<string>();
@@ -28,7 +28,7 @@ export default function CloudMediaPanel({ db, onSave, atlas, paused }: { db: Dat
   }, []);
 
   const ids = referencedMedia(db);
-  const media = db.media.filter((record) => ids.has(record.id));
+  const media = db.media.filter((record) => ids.has(record.id) && (!productOnly || record.purpose === 'product'));
   async function saveRecord(record: MediaRecord) {
     const { db: current, onSave: save } = latest.current;
     if (!referencedMedia(current).has(record.id)) return false;
@@ -38,7 +38,7 @@ export default function CloudMediaPanel({ db, onSave, atlas, paused }: { db: Dat
 
   useEffect(() => {
     const next = media.find((record) => record.syncStatus === 'pending');
-    if (!enabled || !cloudSession.token || !online || paused || uploading || !next || inFlight.current) return;
+    if (!enabled || (!getToken && !cloudSession.token) || !online || paused || uploading || !next || inFlight.current) return;
     inFlight.current = true;
     setUploading(next.id);
     setProgress(0);
@@ -49,14 +49,14 @@ export default function CloudMediaPanel({ db, onSave, atlas, paused }: { db: Dat
         if (!uploaded) {
           const blob = await mediaRepository.get(next.storageKey);
           if (!blob || !referencedMedia(latest.current.db).has(next.id)) throw new Error('Missing local image.');
-          uploaded = await uploadCloudImage(next, blob, setProgress);
+          uploaded = await uploadCloudImage(next, blob, setProgress, await getToken?.());
           rememberCloudUpload(uploaded);
         }
         if (await saveRecord(uploaded)) forgetCloudUpload(next.id);
         else setMessage('An uploaded image is waiting for its record to be linked.');
       } catch (error) {
         if (uploaded) {
-          cloudSession.clear();
+          if (!getToken) cloudSession.clear();
           setEnabled(false);
           setMessage(atlas ? 'Image uploaded to Cloudinary, but the database save failed. Reload records and reconnect to retry.'
             : 'Image uploaded, but its record was not saved. Reload records and reconnect to retry.');
@@ -64,7 +64,7 @@ export default function CloudMediaPanel({ db, onSave, atlas, paused }: { db: Dat
           try {
             const detail = error instanceof Error ? error.message : '';
             if (detail === cloudUploadMessages.unauthorized) {
-              cloudSession.clear();
+              if (!getToken) cloudSession.clear();
               setEnabled(false);
             } else if (navigator.onLine) {
               await saveRecord({ ...next, syncStatus: 'failed' });
@@ -85,12 +85,13 @@ export default function CloudMediaPanel({ db, onSave, atlas, paused }: { db: Dat
   return <section className="panel settings-panel" aria-labelledby="cloud-media-title">
     <h2 id="cloud-media-title">{label('Cloud image sync')}</h2>
     <p>{t('Use approved shop and product images only. Synced images can be viewed by anyone with their link.')}</p>
-    {!import.meta.env.DEV && <p>{t('Cloud uploads are disabled on this deployment.')}</p>}
-    {import.meta.env.DEV && (enabled
+    {!getToken && !import.meta.env.DEV && <p>{t('Cloud uploads are disabled on this deployment.')}</p>}
+    {(getToken || import.meta.env.DEV) && (enabled
       ? <button className="secondary-button" type="button" disabled={!!uploading} onClick={() => {
-        cloudSession.clear(); setEnabled(false);
+        if (!getToken) cloudSession.clear(); setEnabled(false);
       }}>{label('Disconnect cloud sync')}</button>
-      : <form className="admin-links" onSubmit={async (event) => {
+      : getToken ? <button type="button" className="secondary-button" onClick={() => setEnabled(true)}>{label('Connect cloud sync')}</button>
+      : <form className="admin-links"  onSubmit={async (event) => {
         event.preventDefault();
         setBusy(true);
         setMessage('');
@@ -110,7 +111,7 @@ export default function CloudMediaPanel({ db, onSave, atlas, paused }: { db: Dat
       </form>)}
     {!online && <p role="status">{t('Offline. Images remain available on this device.')}</p>}
     {message && <p role="alert">{t(message)}</p>}
-    {import.meta.env.DEV && hasUnlinkedCloudUploads(ids) && <p role="status">{t('An uploaded image is waiting for its record to be linked.')}</p>}
+    {(getToken || import.meta.env.DEV) && hasUnlinkedCloudUploads(ids) && <p role="status">{t('An uploaded image is waiting for its record to be linked.')}</p>}
     {media.length > 0 && <ul className="cloud-media-list">{media.map((record) => {
       const status = record.id === uploading ? 'Uploading image…'
         : { 'local-only': 'Saved locally', pending: 'Pending upload', synced: atlas ? 'Uploaded to Cloudinary and saved to Atlas' : 'Uploaded to Cloudinary. Reference saved on this device.', failed: 'Upload failed' }[record.syncStatus ?? 'local-only'];

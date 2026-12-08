@@ -8,8 +8,8 @@ export default defineConfig(({ mode }) => ({
   plugins: [react(), tailwindcss(), {
     name: 'local-cloudinary-media',
     configureServer(server) {
-      server.middlewares.use('/api/atlas', atlasHandler(loadEnv(mode, process.cwd(), 'MONGODB_'), { local: true }));
-      const env = loadEnv(mode, process.cwd(), 'CLOUDINARY_');
+      const env = loadEnv(mode, process.cwd(), ['MONGODB_', 'CLOUDINARY_', 'FIREBASE_', 'POS_', 'VITE_FIREBASE_']);
+      server.middlewares.use('/api/atlas', atlasHandler(env, { local: true }));
       server.middlewares.use('/api/cloudinary', cloudinaryHandler(env, { local: true }));
     },
   }],
