@@ -1,5 +1,13 @@
 # Testing
 
+## Firebase Admin key · 2026-12-10
+
+- Matched the service account project to the configured web project, parsed the PEM key with Node, and verified that environment parsing preserves the key. No live Firebase requests were made.
+
+## Firebase web configuration · 2026-12-10
+
+- Vite loaded all seven Firebase web settings for Gunam Mobile from the local environment. TypeScript and the Vite production build passed, with a bundle-size warning. Live sign-in was outside this check.
+
 ## Default language · 2026-12-07
 
 - TypeScript and Vite production build passed on Node 20.20.0.

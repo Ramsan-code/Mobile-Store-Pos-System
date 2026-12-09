@@ -1,5 +1,13 @@
 # Tasks
 
+## Firebase Admin key · 2026-12-10
+
+- [x] Add and validate the Firebase Admin private key in the ignored local environment.
+
+## Firebase web configuration · 2026-12-10
+
+- [x] Add the supplied Firebase web settings to the local environment and verify the production build.
+
 ## Completed
 - [x] Default to English and preserve saved language preferences.
 - [x] Apply display preferences, Tamil and English localization, larger billing controls, and keyboard modal handling.

@@ -1,5 +1,13 @@
 # Progress
 
+## Firebase Admin key · 2026-12-10
+
+Added the local service account key using the format documented in Firebase and Environment. Verified the project match and local key parsing.
+
+## Firebase web configuration · 2026-12-10
+
+Added the Gunam Mobile web settings to the ignored local environment. Reviewed Firebase and Environment documentation against the existing Authentication initializer. The optional measurement ID is stored for reference. Vite loaded the settings and the production build passed.
+
 Last updated: 2026-12-08
 
 ## Current status

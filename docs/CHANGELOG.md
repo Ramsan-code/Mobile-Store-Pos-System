@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-12-10 — Firebase Admin key
+
+- Added the private key to the local Firebase Admin configuration.
+
+## 2026-12-10 — Firebase web configuration
+
+- Configured the local Firebase web app for the Gunam Mobile project.
+
 ## 2026-12-07 — Default language
 - Default to English for new profiles and invalid language settings. Preserve saved Tamil and bilingual preferences.
 
