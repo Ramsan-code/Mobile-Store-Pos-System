@@ -1,5 +1,9 @@
 # Progress
 
+## Owner onboarding · 2026-12-10
+
+Firebase confirmed that the intended Gunam Mobile owner has an enabled email/password account with email verification pending. The lookup used the matching service account email in process memory. Reviewed Firebase, User Management, System Health, Cloudinary, and Cloud Integration Test. Updated the owner runbook and recorded cloud check outcomes. Owner linking and live permissions remain pending.
+
 ## Firebase Admin key · 2026-12-10
 
 Added the local service account key using the format documented in Firebase and Environment. Verified the project match and local key parsing.

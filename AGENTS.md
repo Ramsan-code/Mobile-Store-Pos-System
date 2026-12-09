@@ -44,3 +44,7 @@ The latest [post-grant verification](docs/CLOUD_INTEGRATION_TEST.md#post-grant-v
 ## Manual POS image upload verification on 2026-12-09
 
 Use the four actual POS file controls when verifying image workflows. Record browser storage, provider upload, and Atlas reference persistence as separate outcomes. See the [manual upload verification](docs/CLOUD_INTEGRATION_TEST.md#manual-pos-image-upload-verification-on-2026-12-09).
+
+## First owner onboarding
+
+Before linking the first Owner in development Atlas, use Firebase Admin to confirm the exact identity is enabled, email verified and has the password provider. Verify the service account project and credential pairing and the approved development database target. Keep verification links private. Follow [User Management](docs/USER_MANAGEMENT.md) and record live Owner authorization, Cloudinary upload and Atlas reference readback separately.

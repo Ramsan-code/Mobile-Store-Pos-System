@@ -1,5 +1,11 @@
 # Tasks
 
+## Owner onboarding · 2026-12-10
+
+- [x] Confirm the intended owner account exists and check its Firebase verification status.
+- [ ] Complete email verification and confirm the Atlas development connection and Firebase server configuration before linking the owner.
+- [ ] Verify live Owner authorization and the four image workflows after confirming isolated cleanup authority.
+
 ## Firebase Admin key · 2026-12-10
 
 - [x] Add and validate the Firebase Admin private key in the ignored local environment.

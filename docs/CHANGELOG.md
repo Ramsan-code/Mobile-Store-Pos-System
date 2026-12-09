@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-10 — Owner onboarding verification
+
+- Documented the Firebase email verification procedure and the checks required to finish development owner onboarding.
+
 ## 2026-12-10 — Firebase Admin key
 
 - Added the private key to the local Firebase Admin configuration.

@@ -1,5 +1,11 @@
 # Testing
 
+## Owner onboarding · 2026-12-10
+
+- Firebase Admin readback confirmed the intended account exists, is enabled, has the password provider, and has an unverified email. A process-only service account email override was used because the configured email differs from the key’s service account.
+- On Node 24.19.0, all 44 tests passed, including the server-side owner bootstrap and role guards with test doubles. Live Owner authorization remains unverified.
+- Cloudinary authenticated read passed in 1,268 ms. Atlas server selection timed out in 5,113 ms. Owner linking, live uploads and Atlas image reference readback were not attempted.
+
 ## Firebase Admin key · 2026-12-10
 
 - Matched the service account project to the configured web project, parsed the PEM key with Node, and verified that environment parsing preserves the key. No live Firebase requests were made.

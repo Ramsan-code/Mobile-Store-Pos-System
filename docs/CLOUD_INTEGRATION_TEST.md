@@ -164,3 +164,9 @@ The script now prevents writes when effective Cloudinary values differ from `.en
 - **PASS** Cloudinary authentication in the combined diagnostic. **BLOCKED** Live signed upload, retrieval, replacement and Atlas image reference verification. The cleanup preflight could not verify Manager on `gunam-mobile/integration-tests`, so the runner stopped before creating an asset.
 - **PASS** A local Chrome regression with an intercepted provider response confirmed that a connected product save triggered the upload outside Settings and persisted the returned reference in browser storage.
 - **PASS** All 29 automated tests, including server signing and folder selection for all four application purposes. Production build passed with a large bundle warning. Build output was redirected to a temporary directory to preserve existing workspace artifacts.
+
+## Owner onboarding checks on 2026-12-10
+
+- **PASS** Cloudinary authenticated read (1,268 ms).
+- **FAIL** Atlas server selection timed out (5,113 ms).
+- **BLOCKED** Live Owner authorization, the four POS uploads, and Atlas image reference persistence. The owner email is unverified and no isolated cleanup authority was established in this run. No cloud writes were made.
