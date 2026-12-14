@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-14 — Vercel Firebase Admin startup
+
+- Pinned Node 24 LTS for local installs and Vercel. Enabled Vercel's documented ESM loader option for the current Firebase Admin dependency chain.
+- Verified that the packaged Atlas function starts and rejects unauthenticated requests.
+
 ## 2026-12-14 — Empty Atlas workspace setup
 
 - Added `npm run db:init` with a read-only preview and explicitly approved apply.

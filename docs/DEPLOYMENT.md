@@ -8,12 +8,13 @@ The app is a React/Vite SPA with a Vercel function for the disabled-by-default C
 
 ## Build from the repository root
 
-Use Node 24.19.0, the version verified against the lockfile with strict engine checking. Node 20.20.0 produced a build but npm warned about unsupported engines in the locked test dependencies, including Vitest and jsdom.
+Use Node 24 LTS. The repository pins that major through `.nvmrc` and `package.json`. Compatibility was verified with Node 24.19.0.
 
 ```sh
 git status --short --branch
 git rev-parse HEAD
 git ls-remote --symref origin HEAD refs/heads/main
+nvm use
 node --version
 npm ci --engine-strict
 npm run build
@@ -31,6 +32,21 @@ npm test -- --run --passWithNoTests
 5. If an authenticated browser still looks stale, disable cache in DevTools and reload, then compare the HTML and asset responses. Check saved language and display preferences and inspect existing service-worker registrations for that origin. The current app has no service worker or PWA cache. Avoid clearing site data, which would remove the browser's POS records. Export a JSON backup before moving to a different domain because LocalStorage is scoped to the origin.
 
 Project settings, protection, and production promotion require owner approval before changes. [Vercel Git deployments](https://vercel.com/docs/git) · [Vercel Authentication](https://vercel.com/docs/deployment-protection/methods-to-protect-deployments/vercel-authentication)
+
+## Firebase Admin function startup
+
+Firebase Admin 14.6.0 loads CommonJS `jwks-rsa` 4.1.0, whose `src/utils.js` calls `require('jose')`. JOSE 6.3.1 exposes an ESM-only entry point. With Vercel's default loader restriction, that call fails before `/api/atlas` handles the request. Vercel documents the `NODE_OPTIONS=--experimental-require-module` opt-in. [Upstream issue](https://github.com/auth0/node-jwks-rsa/issues/507) · [Vercel loader documentation](https://vercel.com/docs/functions/runtimes/node-js/advanced-node-configuration#experimental-nodejs-require-of-es-module)
+
+1. In the approved Vercel project, select **24.x** under **Settings → Build and Deployment**. The package engine selects this major for new deployments.
+2. The checked-in `vercel.json` supplies `NODE_OPTIONS=--experimental-require-module` to the functions. Check **Settings → Environment Variables** for overrides. For the Preview and Production scopes in use, keep required existing options and ensure the effective value includes `--experimental-require-module` without the disabling flag.
+3. Deploy the reviewed revision to Preview. In Firebase mode, an origin-matched POST to `/api/atlas` without credentials should return HTTP 401 and `{"error":"unauthorized"}`. Sign in as the verified Owner, refresh the dashboard, and check the function logs for `ERR_REQUIRE_ESM`.
+4. After approval, deploy the verified revision to Production and repeat the guard, Owner browser sign-in and runtime log checks. Review the independent MongoDB driver advisory before promotion. See [Security](SECURITY.md#atlas-boundary).
+
+To smoke-test the entry point locally under Node 24, use the same loader flag.
+
+```sh
+NODE_OPTIONS=--experimental-require-module node --input-type=module -e "await import('./api/atlas.mjs')"
+```
 
 ## Investigation on 2026-12-07
 

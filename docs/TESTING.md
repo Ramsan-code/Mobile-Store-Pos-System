@@ -1,5 +1,13 @@
 # Testing
 
+## Vercel Firebase Admin loader · 2026-12-14
+
+- **PASS** Clean `npm ci --engine-strict` on Node 24.19.0, all 50 automated tests, and the TypeScript/Vite production build. Vite reported its existing chunk-size warning.
+- **PASS** The Vercel Node builder packaged `api/atlas.mjs` as `nodejs24.x` and traced JWKS and JOSE. The packaged cold start reproduced `ERR_REQUIRE_ESM` with `require(ESM)` disabled. With the configured opt-in, the handler returned HTTP 401 `unauthorized` to an origin-matched request without credentials.
+- **PASS** An isolated RSA/JWKS fixture exercised Firebase Admin signature, audience, expiry and revocation checks. A verified signed Owner session succeeded and an unverified email was rejected before Atlas access. A live read-only check initialized Firebase Admin, confirmed the existing verified Owner and recorded session, and pinged Atlas.
+- **OPEN** Online `npm audit --omit=dev` reported a critical finding in the existing MongoDB driver 6.20.0 and proposed 7.10.0. The audit reported no Firebase Admin, JWKS or JOSE advisory.
+- **PENDING** Authorized Vercel deployment, live function logs, and hosted Owner browser sign-in.
+
 ## Empty Atlas workspace initialization · 2026-12-14
 
 - **PASS** The local dry run pinged Atlas and detected the empty workspace. Atlas privilege readback showed find, insert, create collection and create index. Firebase Admin reconfirmed the existing Owner email is verified.

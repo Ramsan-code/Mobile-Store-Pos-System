@@ -6,8 +6,8 @@ A responsive, offline-friendly demo for a Sri Lankan mobile store. It includes P
 
 The root opens the Gunam Mobile demo profile picker on a fresh browser session. Use the profile control to reopen it. Module routes follow the selected demo role.
 
-1. Install Node.js LTS.
-2. Run `npm install`.
+1. Use Node.js 24 LTS. With nvm, run `nvm install` and `nvm use`.
+2. Run `npm ci`.
 3. Run `npm run dev` and open the local URL printed by Vite.
 4. Run `npm run build` to compile the Firebase sign-in workspace, or set `VITE_POS_AUTH_MODE=demo` for a standalone demo build.
 

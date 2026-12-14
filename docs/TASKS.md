@@ -1,5 +1,12 @@
 # Tasks
 
+## Vercel Firebase Admin loader · 2026-12-14
+
+- [x] Reproduce the startup error and verify the Vercel loader fix on Node 24 LTS.
+- [x] Verify clean install, signed-token checks, Owner profile readback, Atlas ping, automated tests and build.
+- [ ] Validate the MongoDB driver upgrade prompted by the dependency audit.
+- [ ] Deploy the reviewed change after approval and verify hosted Owner sign-in and runtime logs.
+
 ## Empty Atlas workspace initialization · 2026-12-14
 
 - [x] Build the read-only preview and approved apply command.

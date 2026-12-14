@@ -2,6 +2,8 @@
 
 ## Firebase security boundary
 
+The Vercel Node 24 loader option lets the locked Firebase Admin stack load JOSE. The SDK still verifies token signatures, revocation and email verification before the application resolves roles.
+
 Hosted cloud API access is disabled by default. When explicitly enabled, the backend checks Firebase token revocation and requires the signed `email_verified` claim before looking up the active Atlas profile or performing Atlas and Cloudinary operations. The browser does not supply authoritative roles. Account administration and exports are audited by Firebase UID. Cashier responses remove sensitive cost details, payroll and finance ledgers. Firebase Admin secrets are server-only. Protect the production origin against untrusted client scripts because Firebase browser persistence supports continued login.
 
 Before enabling hosted access, verify Firebase and Atlas configuration, hosted request handling, audit retention, alerting, durable request limits and device procedures. Cloudinary rate limiting is per process. The application requires connectivity for authenticated operations. See [Authentication](AUTHENTICATION.md) and [RBAC](RBAC.md).
@@ -19,6 +21,8 @@ The route and navigation checks use the selected active demo profile. Treat the 
 The approved Cloudinary development endpoint checks a same-origin loopback connection and a development token independent of demo roles. The hosted Vercel endpoint rejects cloud writes by default. Uploaded photos use public delivery links. Permanent deletion requires a server-maintained asset reference inventory.
 
 ## Atlas boundary
+
+The runtime audit on 2026-12-14 flagged the previously locked MongoDB driver 6.20.0. npm proposes the major upgrade to 7.10.0 for the reported advisories. Track and validate that upgrade separately before production promotion. [MongoDB driver SRV advisory](https://github.com/advisories/GHSA-qmhq-mh7j-xr7c)
 
 Empty workspace writes require the operator-only `db:init -- --apply` path and an explicitly configured development target. Firebase role checks protect runtime writes and remain authoritative even when the legacy users collection is empty. See [Database Initialization](DATABASE_INITIALIZATION.md).
 

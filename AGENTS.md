@@ -13,6 +13,8 @@ Read this file and relevant `docs/` files before changing the app. Keep requirem
 - Keep interfaces responsive, accessible and consistent with `docs/STYLES.md`.
 
 ## Workflow
+Use Node 24 LTS for local installs and Vercel Functions. Recheck a packaged function cold start when changing Firebase Admin or its JWT dependencies. See [Deployment](docs/DEPLOYMENT.md).
+
 Read requirements → inspect code → implement the authorized scope → run relevant checks → fix issues → update affected documentation → report results. Do not claim features or tests that have not been implemented or run. Current implementation status is in `docs/ROADMAP.md` and `docs/PROGRESS.md`; prioritize requirements explicitly supplied by the product owner.
 
 ## Documentation upkeep

@@ -1,5 +1,9 @@
 # Decisions
 
+## Vercel Firebase Admin module loading
+
+Pin Node 24 LTS and use Vercel's documented loader opt-in for the locked Firebase Admin, JWKS and JOSE chain. The npm registry had no newer Firebase Admin or JWKS release when checked. Verify the packaged handler under the selected loader behavior. See [Deployment](DEPLOYMENT.md#firebase-admin-function-startup).
+
 ## Empty Firebase workspace setup
 
 Initialize a new development workspace through the existing Atlas repository and settings root. Keep the Owner in the Firebase profile collection and create business collections without importing the demo seed. A restore from an approved backup uses the separate migration workflow. See [Database Initialization](DATABASE_INITIALIZATION.md).

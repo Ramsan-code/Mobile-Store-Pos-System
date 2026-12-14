@@ -1,5 +1,11 @@
 # Progress
 
+## Vercel Firebase Admin loader · 2026-12-14
+
+Reproduced the production-reported `ERR_REQUIRE_ESM` in a packaged Vercel function. Pinned Node 24 LTS and configured the documented loader opt-in. The Firebase Admin dependency graph stayed at 14.6.0, JWKS 4.1.0 and JOSE 6.3.1. The packaged cold start, signed-token fixture, live read-only Owner lookup and Atlas ping, clean install, tests and build passed. Hosted verification awaits deployment approval.
+
+Updated AGENTS, README, Deployment, Architecture, Firebase, Authentication, Security, Testing, Decisions, Tasks and Changelog. Recorded the discovered MongoDB driver advisory separately. See [Testing](TESTING.md#vercel-firebase-admin-loader--2026-12-14).
+
 ## Empty Atlas workspace initialization · 2026-12-14
 
 Implemented `db:init` with read-only preview and explicit apply. Applied the approved empty setup, verified the settings and infrastructure in Atlas, and reran without changes. The existing verified Owner remained the only active Owner and Atlas recorded a POS session request. The authenticated workspace saves settings without a legacy demo user. No business records were imported.
