@@ -52,7 +52,7 @@ const Context = createContext<{
   preferences: Preferences;
   update: (patch: Partial<Omit<Preferences, 'schemaVersion'>>) => void;
   t: (copy: string, values?: MessageValues) => string;
-  label: (copy: string) => string;
+  label: (copy: string, values?: MessageValues) => string;
 } | null>(null);
 
 export function PreferencesProvider({ children }: { children: ReactNode }) {
@@ -79,9 +79,9 @@ export function PreferencesProvider({ children }: { children: ReactNode }) {
     return format(translated + punctuation, values);
   }
 
-  function label(copy: string) {
-    const primary = t(copy);
-    const secondary = english[messageId(copy)] ?? copy;
+  function label(copy: string, values?: MessageValues) {
+    const primary = t(copy, values);
+    const secondary = format(english[messageId(copy)] ?? copy, values);
     return language === 'dual' && primary !== secondary ? `${primary} · ${secondary}` : primary;
   }
 

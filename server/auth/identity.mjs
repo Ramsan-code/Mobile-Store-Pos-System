@@ -34,8 +34,12 @@ export function requestProfile(env, { getAdmin = () => adminAuth(env), connect =
       if (rejectedTokens.has(error.code)) throw new AtlasError(401, 'unauthorized');
       throw new AtlasError(503, 'identity_unavailable');
     }
+    if (identity.email_verified !== true) throw new AtlasError(403, 'email_unverified');
     const { db, client } = await connect();
     const profile = await db.collection('auth_profiles').findOne({ _id: identity.uid, shopId: 'shop' });
+    if (!profile && req.headers['x-atlas-action'] === 'account:session') {
+      throw new AtlasError(403, 'account_unlinked');
+    }
     if (!profile || !Object.hasOwn(roles, profile.role)) throw new AtlasError(403, 'forbidden');
     if (profile.status !== 'active') throw new AtlasError(403, 'account_disabled');
     return { identity, profile, auth, db, client };

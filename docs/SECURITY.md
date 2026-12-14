@@ -2,7 +2,7 @@
 
 ## Firebase security boundary
 
-Hosted cloud API access is disabled by default. When explicitly enabled, the backend verifies Firebase tokens including revocation and checks active Atlas profiles before permissions or data operations. The browser does not supply authoritative roles. Account administration and exports are audited by Firebase UID. Cashier responses remove sensitive cost details, payroll and finance ledgers. Firebase Admin secrets are server-only. Protect the production origin against untrusted client scripts because Firebase browser persistence supports continued login.
+Hosted cloud API access is disabled by default. When explicitly enabled, the backend checks Firebase token revocation and requires the signed `email_verified` claim before looking up the active Atlas profile or performing Atlas and Cloudinary operations. The browser does not supply authoritative roles. Account administration and exports are audited by Firebase UID. Cashier responses remove sensitive cost details, payroll and finance ledgers. Firebase Admin secrets are server-only. Protect the production origin against untrusted client scripts because Firebase browser persistence supports continued login.
 
 Before enabling hosted access, verify Firebase and Atlas configuration, hosted request handling, audit retention, alerting, durable request limits and device procedures. Cloudinary rate limiting is per process. The application requires connectivity for authenticated operations. See [Authentication](AUTHENTICATION.md) and [RBAC](RBAC.md).
 
@@ -19,6 +19,8 @@ The route and navigation checks use the selected active demo profile. Treat the 
 The approved Cloudinary development endpoint checks a same-origin loopback connection and a development token independent of demo roles. The hosted Vercel endpoint rejects cloud writes by default. Uploaded photos use public delivery links. Permanent deletion requires a server-maintained asset reference inventory.
 
 ## Atlas boundary
+
+Empty workspace writes require the operator-only `db:init -- --apply` path and an explicitly configured development target. Firebase role checks protect runtime writes and remain authoritative even when the legacy users collection is empty. See [Database Initialization](DATABASE_INITIALIZATION.md).
 
 The server-only Atlas URI and development token must remain out of source, browser storage and exported records. Atlas development requests use loopback and separate owner-level authorization. Hosted service is closed by default. Firebase mode requires separate configuration and deployment verification.
 

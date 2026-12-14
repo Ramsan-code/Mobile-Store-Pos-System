@@ -122,7 +122,7 @@ export default function App({ atlas, initialDatabase, account, onLogout, account
     setAtlasStatus('');
     try { return await run(); }
     catch (error) {
-      if (error instanceof AtlasRequestError && ['conflict', 'unavailable'].includes(error.code)) setConflict(true);
+      if (error instanceof AtlasRequestError && ['conflict', 'unavailable', 'atlas_unavailable'].includes(error.code)) setConflict(true);
       setAtlasStatus(atlasMessage(error));
       throw error;
     } finally {

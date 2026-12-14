@@ -49,3 +49,5 @@ The UI saves a versioned preference object under mobile-store-pos-preferences-v1
 Use short Sri Lankan Tamil phrases and confirm terms with the client. Preserve product, carrier and customer names, codes, and user-entered notes. Persist canonical status and payment values and translate their display. CSV headers remain stable. Keep LKR formatting and the Asia/Colombo business date. Include copy for visible labels, validation, dialog messages and accessible names.
 
 Admin settings and editors use these dictionaries. Category records carry separate Tamil and English names. Product, contact and employee values are displayed as entered. The existing versioned preference key now stores icon size with a Large fallback for older values.
+
+The Firebase sign-in settings apply to the email verification screen, including actions, errors and the resend countdown. The POS requests English email for English display and Tamil for Tamil or bilingual display. Firebase applies the configured email template.

@@ -71,7 +71,7 @@ const enumFields = {
   provider: ['Dialog', 'Mobitel', 'Hutch', 'Airtel'], purpose: ['shop-logo', 'background', 'product', 'invoice-logo'],
 };
 const settingsKeys = new Set(['shopName','phone','secondaryPhone','additionalPhones','email','address','currency','timezone','branding','invoice','legacyInvoice','defaultLanguage','defaultDisplaySize']);
-export function validateSnapshot(data, { migration = false } = {}) {
+export function validateSnapshot(data, { migration = false, requireLegacyAdmin = true } = {}) {
   inspect(data);
   if (!isObject(data) || data.schemaVersion !== 4 || !Number.isSafeInteger(data.revision) || data.revision < 0 ||
       Object.keys(data).some((key) => !['settings','schemaVersion','revision',...Object.keys(collections)].includes(key))) fail();
@@ -132,7 +132,7 @@ export function validateSnapshot(data, { migration = false } = {}) {
   unique(data.products,'barcode','barcode'); unique(data.products,'sku','sku'); unique(data.stockUnits,'imei','imei');
   unique(data.sales,'invoiceNumber','invoice'); unique(data.users,'username','username');
   const includes = (key, id) => data[key].some((record) => record.id === id);
-  if (!data.users.some((user) => user.active && user.role === 'admin')) fail('owner');
+  if (requireLegacyAdmin && !data.users.some((user) => user.active && user.role === 'admin')) fail('owner');
   if (data.products.some((row) => !includes('categories',row.category)) ||
       data.stockUnits.some((row) => !includes('products',row.productId)) ||
       data.stockMovements.some((row) => !includes('products',row.productId)) ||
@@ -145,8 +145,8 @@ export function validateSnapshot(data, { migration = false } = {}) {
   return data;
 }
 
-export function validateUpdate(current, next) {
-  validateSnapshot(next);
+export function validateUpdate(current, next, options) {
+  validateSnapshot(next, options);
   const immutable = new Set(['sales','payments','stockMovements','incomes','expenses','reloads','salaryPayments','auditLogs','returns']);
   for (const key of Object.keys(collections)) {
     const old = new Map(current[key].map((row) => [row.id,row]));

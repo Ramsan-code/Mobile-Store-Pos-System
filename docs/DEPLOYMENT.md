@@ -44,6 +44,8 @@ Use the approved loopback development workflow in [Cloudinary](CLOUDINARY.md). I
 
 ## Atlas route
 
+Initialize a new Atlas development workspace through the protected local operator CLI. Verify the approved deployment's database target and function runtime independently before enabling hosted operations. See [Database Initialization](DATABASE_INITIALIZATION.md).
+
 The Vercel Atlas endpoint denies reads and writes unless Firebase API mode is explicitly enabled. Keep development tokens local. See [Environment](ENVIRONMENT.md) for future server-side Vercel variables.
 
 ### Integration audit on 2026-12-08
@@ -67,3 +69,7 @@ Hosted `/pos` passed with HTTP 200. Both hosted cloud API endpoints returned HTT
 ## Manual POS image upload verification on 2026-12-09
 
 The current public Vercel POS loaded and saved disposable images to the isolated browser profile. Both cloud API entry points returned HTTP 403 with `disabled`. Private project settings, function logs and the deployed commit were unavailable from the public route. The local changes were not deployed.
+
+## Hosted function check on 2026-12-14
+
+Public `/pos` returned HTTP 200. POSTs to `/api/atlas` and `/api/cloudinary` returned HTTP 500 with Vercel's `FUNCTION_INVOCATION_FAILED`, before any application JSON was observed. The Vercel account endpoint returned HTTP 403 using the available CLI session. Runtime logs and Atlas reachability from that deployment remain unverified. Use authenticated project logs to determine the function error and verify the deployment's database target and allowed egress separately from the local Atlas connection. [Vercel function error documentation](https://vercel.com/docs/errors/function_invocation_failed)

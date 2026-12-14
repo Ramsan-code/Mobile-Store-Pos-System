@@ -1,5 +1,31 @@
 # Testing
 
+## Empty Atlas workspace initialization · 2026-12-14
+
+- **PASS** The local dry run pinged Atlas and detected the empty workspace. Atlas privilege readback showed find, insert, create collection and create index. Firebase Admin reconfirmed the existing Owner email is verified.
+- **PASS** The approved apply committed and read back Gunam Mobile settings. Atlas inspection found all 25 expected collections, validators on all 18 business collections, 11 additional indexes including seven unique indexes, and no business records or upload receipts. A repeated apply reported that the workspace already existed. The workspace remained at revision 0 and settings matched across independent reads.
+- **PASS** Atlas readback showed exactly one active Owner with the verified UID and a recorded POS session. The repository loaded the Owner workspace, and the role rules grant Owner shop/branding access and deny cashier shop settings. A disposable replica set verified an actual Owner settings edit and reload, a denied manager edit, repeated setup preserving edits, and refusal to initialize over existing business data.
+- **PASS** Node 24.19.0. All 50 Vitest tests passed. TypeScript and the Vite production build passed with a chunk-size warning.
+- **PASS** Isolated Chromium rendered the empty Owner dashboard and reloaded it after a full page refresh with simulated Firebase and Atlas responses. The mobile check also exercised bilingual connection feedback and Retry at 130% display size.
+- **FAIL** Vercel `/pos` returned 200, but both hosted API routes still returned 500 with `FUNCTION_INVOCATION_FAILED`. Hosted Atlas connectivity remains unverified.
+- **PENDING** Direct browser observation of the live Owner dashboard and live Cloudinary file-control tests. Atlas had no image references after setup. The read-only Cloudinary cleanup check could not verify authority on the diagnostic folder, so no live test images were uploaded.
+
+## Atlas Owner session · 2026-12-14
+
+- **PASS** Local `npm run test:mongodb` connected in 2,580 ms. Isolated insert, read, update and cleanup all passed. `npm run test:cloud` connected to Atlas in 837 ms and passed the Cloudinary authenticated read in 1,904 ms. Three SRV targets resolved and passed TCP and TLS 1.2/1.3 probes. URI and explicit development database validation passed without printing values.
+- **PASS** Firebase Admin confirmed the existing Owner was enabled, verified and had the password provider. The trusted link command succeeded. Atlas readback confirmed the active profile uses the exact verified UID and has an initialization audit entry.
+- **PASS** All 48 Vitest tests and the TypeScript/Vite build on Node 24.19.0. Vite reported its bundle-size warning. Chromium with intercepted services verified session `503 atlas_unavailable`, a hosted-style non-JSON HTTP 500, an 18-second check deadline, a single in-flight session check, explicit Retry, localized feedback at 130% on a 360-pixel viewport and an isolated successful workspace entry.
+- **PASS** The live loopback login page returned HTTP 200. Unauthenticated POSTs to both API routes returned HTTP 401 with `unauthorized`.
+- **BLOCKED** The live Atlas repository returned `uninitialized` after the Owner link. The approved target had no shop settings root or business collections. Full live Owner browser login awaits workspace setup. Manual Cloudinary uploads, durable Atlas image references and the combined integration test await an authenticated workspace and verified cleanup prerequisites.
+- **FAIL** Vercel `/pos` returned 200, but both function routes returned 500 with `FUNCTION_INVOCATION_FAILED`. The account API rejected the available session with 403. The hosted function cause and hosted Atlas connectivity require authorized project logs and runtime access.
+
+## Firebase email verification · 2026-12-14
+
+- **PASS** Node 24.19.0. All 47 tests passed across seven files. The authenticated Atlas and Cloudinary handlers rejected missing and false email verification claims before connecting to Atlas. Invalid mode configuration was rejected. The TypeScript and production build passed with a bundle-size warning.
+- **PASS** Chromium against live localhost Vite with intercepted Firebase and Atlas responses. The protected route showed verification, a failed send could be retried, the 60-second resend cooldown survived a page reload, and a 360-pixel viewport fit bilingual controls at 130% display size. Rechecking after verification reloaded the identity and refreshed the token before the first Atlas session request. The unlinked account received the linking message.
+- **PASS** Live read-only Firebase Admin lookup. The original configuration returned `invalid_grant` with an account-not-found reason. The existing downloaded credential matched the configured project and private key but supplied a different service account email. With that email and `POS_AUTH_MODE=firebase`, Admin confirmed the existing Owner is enabled, has the password provider and remains unverified.
+- **BLOCKED** Live browser sign-in and email receipt require the Owner to enter the existing password privately and confirm the link in their inbox. The Atlas development connection timed out in 5,284 ms. A second, ping-only attempt timed out in 12,112 ms and reported a TLS internal-error alert. The Owner linking transaction and authorized workspace access have yet to run.
+
 ## Owner onboarding · 2026-12-10
 
 - Firebase Admin readback confirmed the intended account exists, is enabled, has the password provider, and has an unverified email. A process-only service account email override was used because the configured email differs from the key’s service account.

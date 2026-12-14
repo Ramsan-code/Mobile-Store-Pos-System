@@ -27,3 +27,5 @@ The live audit used `integration_test_records` in the development database. The 
 ## Firebase account and media collections
 
 `auth_profiles` uses Firebase UID as the string `_id` and stores the shop, normalized email, display name, optional phone and employee ID, role, status, timestamps and latest sign-in. Unique indexes cover shop/email and optional shop/employee. `auth_setup` stores the single-use bootstrap marker. `auth_audit` stores server actions with actor, target, UTC timestamp and shop, indexed by shop and time. `cloud_upload_receipts` records the server-verified Cloudinary public ID, purpose, delivery URL and shop. New `checkout_requests` records also store the verified actor for scoped receipt recovery. The business schema stays at v4 and the demo seed is unchanged.
+
+An empty Firebase-managed workspace starts at revision 0 in `shop_settings`. Business collections, including legacy `users` and `media`, start empty. Authenticated settings writes validate business records through the v4 schema and derive privileges from the active Firebase profile. See [Database Initialization](DATABASE_INITIALIZATION.md).

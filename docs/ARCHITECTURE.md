@@ -1,5 +1,7 @@
 # Architecture
 
+The Atlas initializer is an operator-only CLI. It shares collection and index creation with the migration repository and uses the v4 settings root as the workspace marker. Firebase identity bootstrap remains a separate operation. See [Database Initialization](DATABASE_INITIALIZATION.md).
+
 ## Firebase workspace
 
 `FirebaseGate` opens the workspace after verifying identity and loading the scoped Atlas view. `server/auth/` contains the Admin SDK identity adapter, employee operations, server audit and snapshot permissions. `shared/permissions.mjs` connects navigation and route guards to the same permission definitions used by Atlas and Cloudinary. Firebase mode keeps business data in Atlas, staged images in IndexedDB and approved synced assets in Cloudinary. The demo repository still owns browser-local business data in demo mode.

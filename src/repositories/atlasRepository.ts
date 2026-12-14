@@ -16,17 +16,17 @@ export function atlasConnection(credential: string | (() => Promise<string>), ui
   const getToken = async () => typeof credential === 'string' ? credential : await credential();
   let expectedRole: string | undefined;
   const checkoutKey = uid ? pendingKey + ':' + uid : pendingKey;
-  async function send<T>(action: string, input?: unknown): Promise<T> {
+  async function send<T>(action: string, input?: unknown, signal?: AbortSignal): Promise<T> {
     if (!navigator.onLine) throw new AtlasRequestError('offline');
     try {
       const token = await getToken();
       const response = await fetch('/api/atlas', {
         method: 'POST', headers: { Authorization: `Bearer ${token}`, 'X-Atlas-Action': action, 'Content-Type': 'application/json',
           ...(expectedRole && action !== 'account:session' ? { 'X-POS-Expected-Role': expectedRole } : {}) },
-        body: input === undefined ? undefined : JSON.stringify(input), signal: AbortSignal.timeout(25000),
+        body: input === undefined ? undefined : JSON.stringify(input), signal: signal ?? AbortSignal.timeout(25000),
       });
       const parsed = await response.json();
-      if (uid && (response.status === 401 || ['account_disabled', 'profile_changed'].includes(parsed.error))) {
+      if (uid && (response.status === 401 || ['email_unverified', 'account_disabled', 'profile_changed'].includes(parsed.error))) {
         window.dispatchEvent(new Event('pos-session-revalidate'));
       }
       if (!response.ok) throw new AtlasRequestError(parsed.error ?? 'unavailable');
@@ -43,7 +43,7 @@ export function atlasConnection(credential: string | (() => Promise<string>), ui
     expectRole: (role: string) => { expectedRole = role; },
     hasPendingCheckout: () => !!sessionStorage.getItem(checkoutKey),
     backup: () => send<Database>('backup'),
-    read: () => send<Database>('read'),
+    read: (signal?: AbortSignal) => send<Database>('read', undefined, signal),
     save: (database: Database) => send<Database>('save', database),
     recoverCheckout: async () => {
       const pending = JSON.parse(sessionStorage.getItem(checkoutKey) ?? 'null') as { key: string } | null;
@@ -64,7 +64,7 @@ export function atlasConnection(credential: string | (() => Promise<string>), ui
         sessionStorage.removeItem(checkoutKey);
         return result;
       } catch (error) {
-        if (error instanceof AtlasRequestError && !['unavailable', 'offline', 'unauthorized', 'forbidden', 'account_disabled', 'identity_unavailable', 'profile_changed', 'pending_checkout'].includes(error.code)) {
+        if (error instanceof AtlasRequestError && !['unavailable', 'atlas_unavailable', 'offline', 'unauthorized', 'forbidden', 'email_unverified', 'account_disabled', 'identity_unavailable', 'profile_changed', 'pending_checkout'].includes(error.code)) {
           sessionStorage.removeItem(checkoutKey);
         }
         throw error;
@@ -82,8 +82,11 @@ export function atlasMessage(error: unknown) {
     case 'unauthorized': return 'Sign in again to continue.';
     case 'profile_changed': return 'Your permissions changed. Reloading your session.';
     case 'forbidden': return 'You do not have permission to access this workspace or perform this action.';
+    case 'account_unlinked': return 'Your email is verified. Ask your POS administrator to link your account, then select Retry.';
+    case 'email_unverified': return 'Verify your email to continue.';
     case 'account_disabled': return 'This account is disabled. Contact the shop owner.';
     case 'identity_unavailable': return 'Authentication is unavailable. Try again.';
+    case 'atlas_unavailable': return 'Could not connect to the POS database. Select Retry to try again.';
     case 'account_busy': return 'Another account operation is in progress. Try again.';
     case 'configuration': return 'Atlas configuration is missing or invalid.';
     case 'uninitialized': return 'The Atlas database has not been initialized.';

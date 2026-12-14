@@ -1,11 +1,12 @@
 import { useEffect, useState } from 'react';
-import { onIdTokenChanged, sendPasswordResetEmail, signInWithEmailAndPassword, signOut } from '@firebase/auth';
+import { onAuthStateChanged, sendPasswordResetEmail, signInWithEmailAndPassword, signOut } from '@firebase/auth';
 import type { User } from '@firebase/auth';
 import { Eye, EyeOff, LogIn, Settings2 } from 'lucide-react';
 import { Navigate, useLocation, useNavigate } from 'react-router-dom';
 import App from '../App';
 import StoreBrand from './StoreBrand';
 import BrandPhoto from './BrandPhoto';
+import FirebaseEmailVerification from './FirebaseEmailVerification';
 import storefront from '../assets/shop/storefront.webp';
 import seed from '../data/db.json';
 import { usePreferences } from '../locales/Preferences';
@@ -20,6 +21,7 @@ const auth = (() => {
   catch { return undefined; }
 })();
 const branding = seed.settings as ShopSettings;
+const sessionTimeoutMs = 18_000;
 
 interface Session {
   profile: AccountProfile;
@@ -32,6 +34,7 @@ export default function FirebaseGate() {
   const navigate = useNavigate();
   const { pathname } = useLocation();
   const [user, setUser] = useState<User | null>();
+  const [verified, setVerified] = useState(false);
   const [session, setSession] = useState<Session>();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -43,17 +46,16 @@ export default function FirebaseGate() {
   const [message, setMessage] = useState('');
   const [retry, setRetry] = useState(0);
 
-  useEffect(() => auth && onIdTokenChanged(auth, (current) => {
+  useEffect(() => auth && onAuthStateChanged(auth, (current) => {
     setUser(current);
-    if (!current) {
-      setSession(undefined);
-      setChecking(false);
-    }
+    setVerified(current?.emailVerified === true);
+    setSession(undefined);
+    setChecking(current?.emailVerified === true);
   }), []);
 
   useEffect(() => {
-    if (!user) return;
-    let generation = 0;
+    if (!user || !verified) return;
+    let attempt: AbortController | undefined;
     let currentRole: AccountProfile['role'] | undefined;
     const getToken = () => {
       if (auth?.currentUser !== user) throw new AtlasRequestError('unauthorized');
@@ -61,44 +63,77 @@ export default function FirebaseGate() {
     };
     const connection = atlasConnection(getToken, user.uid);
     const validate = async () => {
-      const request = ++generation;
+      if (attempt) return;
+      const request = new AbortController();
+      attempt = request;
+      const { signal } = request;
+      setError('');
       if (!currentRole) setChecking(true);
+      const deadline = window.setTimeout(() => request.abort('timeout'), sessionTimeoutMs);
       try {
-        const profile = await connection.request<AccountProfile>('account:session');
-        if (request !== generation) return;
-        if (profile.role !== currentRole) {
+        const load = async () => {
+          const profile = await connection.request<AccountProfile>('account:session', undefined, signal);
+          signal.throwIfAborted();
+          if (profile.role === currentRole) return;
           setSession(undefined);
           setChecking(true);
           connection.expectRole(profile.role);
-          const database = await connection.read();
-          if (request !== generation) return;
-          currentRole = profile.role;
-          setSession({ profile, connection, database });
+          const database = await connection.read(signal);
+          return { profile, connection, database };
+        };
+        const cancelled = new Promise<never>((_, reject) => {
+          // The deadline also covers a Firebase token refresh that never resolves.
+          signal.addEventListener('abort', () => reject(new AtlasRequestError('session_timeout')), { once: true });
+        });
+        const result = await Promise.race([load(), cancelled]);
+        if (attempt !== request) return;
+        if (result) {
+          currentRole = result.profile.role;
+          setSession(result);
         }
-        setError('');
       } catch (failure) {
-        if (request !== generation) return;
+        if (attempt !== request) return;
         currentRole = undefined;
         setSession(undefined);
-        setError(atlasMessage(failure));
+        if (failure instanceof AtlasRequestError && failure.code === 'email_unverified') {
+          setMessage('');
+          setVerified(false);
+        } else {
+          const code = failure instanceof AtlasRequestError ? failure.code : 'unavailable';
+          setError(signal.aborted ? 'Checking your POS session took too long. Select Retry to try again.'
+            : code === 'unavailable' ? 'The POS session service is unavailable. Select Retry to try again.'
+            : atlasMessage(failure));
+        }
       } finally {
-        if (request === generation) setChecking(false);
+        window.clearTimeout(deadline);
+        if (attempt === request) {
+          attempt = undefined;
+          setChecking(false);
+        }
       }
     };
+    const stopCheck = () => {
+      const previous = attempt;
+      attempt = undefined;
+      previous?.abort();
+    };
     const offline = () => {
-      generation++;
+      stopCheck();
       currentRole = undefined;
       setSession(undefined);
       setChecking(false);
       setError('Offline. Atlas changes and checkout are paused.');
     };
-    const visible = () => { if (document.visibilityState === 'visible') void validate(); };
+    const visible = () => {
+      if (currentRole && document.visibilityState === 'visible') void validate();
+    };
     void validate();
     const timer = window.setInterval(visible, 60_000);
     document.addEventListener('visibilitychange', visible);
     window.addEventListener('offline', offline);
     const revalidate = () => {
       if (!currentRole) return;
+      stopCheck();
       setSession(undefined);
       currentRole = undefined;
       void validate();
@@ -106,14 +141,22 @@ export default function FirebaseGate() {
     window.addEventListener('online', validate);
     window.addEventListener('pos-session-revalidate', revalidate);
     return () => {
-      generation++;
+      stopCheck();
       window.clearInterval(timer);
       document.removeEventListener('visibilitychange', visible);
       window.removeEventListener('offline', offline);
       window.removeEventListener('online', validate);
       window.removeEventListener('pos-session-revalidate', revalidate);
     };
-  }, [user, retry]);
+  }, [user, verified, retry]);
+
+  const completeVerification = (current: User) => {
+    if (auth?.currentUser !== current) return;
+    setError('');
+    setMessage('Your email is verified.');
+    setChecking(true);
+    setVerified(true);
+  };
 
   const logout = async () => {
     if (!auth) return;
@@ -123,7 +166,7 @@ export default function FirebaseGate() {
     catch { setError('Could not sign out. Try again.'); }
   };
 
-  if (session && session.profile.firebaseUid === user?.uid) {
+  if (verified && session && session.profile.firebaseUid === user?.uid) {
     if (pathname === '/login') return <Navigate to={session.profile.role === 'cashier' ? '/pos' : '/'} replace/>;
     return <App key={session.profile.firebaseUid + session.profile.role} atlas={session.connection}
       initialDatabase={session.database} account={session.profile} onLogout={logout} accountError={error}/>;
@@ -174,13 +217,18 @@ export default function FirebaseGate() {
         </select></label>
       </div>}
       <div className="entry-copy">
-        <h1>{label('Sign in')}</h1>
-        {!auth ? <p role="alert">{t('Firebase sign-in is not configured.')}</p>
-          : checking ? <p role="status">{t('Checking your session…')}</p>
-          : user ? <div className="admin-links">
-            <button type="button" className="primary-button" onClick={() => setRetry((value) => value + 1)}>{label('Retry')}</button>
-            <button type="button" className="secondary-button" onClick={() => void logout()}>{label('Sign out')}</button>
-          </div> : <form onSubmit={(event) => { event.preventDefault(); void submit(false); }}>
+        {auth && user && !verified ? <FirebaseEmailVerification key={user.uid} auth={auth} user={user}
+          onVerified={completeVerification} onLogout={logout}/> : <>
+          <h1>{label('Sign in')}</h1>
+          {!auth ? <p role="alert">{t('Firebase sign-in is not configured.')}</p> : user ? <>
+            {checking && <p role="status">{label('Checking your session…')}</p>}
+            <div className="admin-links">
+              <button type="button" className="primary-button" disabled={checking}
+                onClick={() => setRetry((value) => value + 1)}>{label('Retry')}</button>
+              <button type="button" className="secondary-button" onClick={() => void logout()}>{label('Sign out')}</button>
+            </div>
+          </> : checking ? <p role="status">{label('Checking your session…')}</p>
+            : <form onSubmit={(event) => { event.preventDefault(); void submit(false); }}>
             <label>{t('Email')}<input required type="email" autoComplete="username" value={email} onChange={(event) => setEmail(event.target.value)}/></label>
             <label>{t('Password')}<input required type={showPassword ? 'text' : 'password'} autoComplete="current-password"
               value={password} onChange={(event) => setPassword(event.target.value)}/></label>
@@ -191,8 +239,9 @@ export default function FirebaseGate() {
             <button type="submit" className="primary-button" disabled={busy}><LogIn size={24}/>{label(busy ? 'Please wait…' : 'Sign in')}</button>
             <button type="button" className="secondary-button" disabled={busy} onClick={() => void submit(true)}>{label('Forgot password?')}</button>
           </form>}
-        {error && <p role="alert" className="form-error">{t(error)}</p>}
-        {message && <p role="status">{t(message)}</p>}
+        </>}
+        {error && <p role="alert" className="form-error">{label(error)}</p>}
+        {message && <p role="status">{label(message)}</p>}
       </div>
     </section>
     <figure className="entry-photo"><BrandPhoto branding={branding.branding} defaultSrc={storefront}/><figcaption>{branding.shopName}</figcaption></figure>

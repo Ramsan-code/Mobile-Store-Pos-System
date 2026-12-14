@@ -1,5 +1,9 @@
 # Decisions
 
+## Empty Firebase workspace setup
+
+Initialize a new development workspace through the existing Atlas repository and settings root. Keep the Owner in the Firebase profile collection and create business collections without importing the demo seed. A restore from an approved backup uses the separate migration workflow. See [Database Initialization](DATABASE_INITIALIZATION.md).
+
 ## 2026-12-07 — Language and display
 - The client reported small text and icons and difficult English wording. Larger rem-based controls and Tamil localization respond to that feedback. English is the default language and Large (115%) is the default display size.
 - UI preferences are independent of the business repository. Printed bills use the primary language. CSV headers remain stable.

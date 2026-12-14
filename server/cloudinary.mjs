@@ -52,6 +52,9 @@ export function cloudinaryHandler(env, { local = false, identity, fetchUpload = 
     const cloud = env.CLOUDINARY_CLOUD_NAME;
     const token = env.CLOUDINARY_DEV_TOKEN;
     const production = env.POS_AUTH_MODE === 'firebase';
+    if (!production && env.POS_AUTH_MODE && env.POS_AUTH_MODE !== 'demo') {
+      return reply(res, 503, { error: 'unconfigured' });
+    }
     let context;
     if (production) {
       try {

@@ -1,5 +1,20 @@
 # Changelog
 
+## 2026-12-14 — Empty Atlas workspace setup
+
+- Added `npm run db:init` with a read-only preview and explicitly approved apply.
+- Initialized the Gunam Mobile development workspace with empty business collections and existing Firebase roles. Authenticated settings saves no longer require a legacy demo administrator.
+
+## 2026-12-14 — Atlas Owner session recovery
+
+- Bounded POS session checks to 18 seconds and kept failed sessions on the sign-in screen with localized errors and Retry.
+- Returned a sanitized Atlas connectivity error from the API and verified the first Owner link in the approved development database.
+
+## 2026-12-14 — Firebase email verification
+
+- Added an English and Tamil verification screen with Firebase email sending, a 60-second resend cooldown and explicit verification refresh.
+- Enforced verified Firebase tokens on authenticated Atlas and Cloudinary operations. Added an Owner identity preflight and an account-linking status for verified users.
+
 ## 2026-12-10 — Owner onboarding verification
 
 - Documented the Firebase email verification procedure and the checks required to finish development owner onboarding.

@@ -1,5 +1,30 @@
 # Tasks
 
+## Empty Atlas workspace initialization · 2026-12-14
+
+- [x] Build the read-only preview and approved apply command.
+- [x] Initialize the existing development database and verify collection validation, indexes, repeat safety and empty business data.
+- [x] Verify the linked Firebase Owner, POS session record and repository workspace read.
+- [ ] Confirm the Owner dashboard in the browser and test Cloudinary file controls with verified cleanup access.
+- [ ] Resolve the Vercel runtime failure before verifying hosted Atlas connectivity.
+
+## Atlas Owner session · 2026-12-14
+
+- [x] Verify Firebase Owner email and local Atlas connectivity. Link the exact verified Firebase UID and read back the Owner profile and audit.
+- [x] Bound session checks, prevent overlapping validation, and return localized database errors with Retry.
+- [x] Initialize the approved empty workspace and confirm a live Owner session record.
+- [ ] Confirm the Owner dashboard in the browser.
+- [ ] Obtain Vercel project log access, diagnose function startup, and verify Atlas from the approved deployment.
+- [ ] With an authenticated workspace and approved cleanup, verify the four POS upload controls and durable Atlas references.
+
+## Firebase email verification · 2026-12-14
+
+- [x] Implement verification delivery and refresh controls in the POS and require verified tokens for authenticated API access.
+- [x] Correct the local server auth mode and Admin email/key pairing, and confirm the existing Firebase identity with a read-only check.
+- [ ] Confirm live Owner browser sign-in, email receipt and verification from the owner's inbox.
+- [x] Restore Atlas development connectivity and link the exact verified Owner UID.
+- [ ] Confirm authorized browser sign-in once the workspace is initialized.
+
 ## Owner onboarding · 2026-12-10
 
 - [x] Confirm the intended owner account exists and check its Firebase verification status.

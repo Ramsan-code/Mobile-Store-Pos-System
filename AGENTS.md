@@ -47,4 +47,10 @@ Use the four actual POS file controls when verifying image workflows. Record bro
 
 ## First owner onboarding
 
-Before linking the first Owner in development Atlas, use Firebase Admin to confirm the exact identity is enabled, email verified and has the password provider. Verify the service account project and credential pairing and the approved development database target. Keep verification links private. Follow [User Management](docs/USER_MANAGEMENT.md) and record live Owner authorization, Cloudinary upload and Atlas reference readback separately.
+Use the existing Firebase identity and the POS verification screen for first Owner onboarding. The owner signs in, requests the email, opens the private Firebase link, then refreshes verification from the POS. The Firebase APIs require a verified email and an active Atlas profile.
+
+Before linking the first Owner in development Atlas, use `npm run auth:init-owner -- --check <email>` to confirm the exact identity is enabled, email verified and has the password provider. Verify the service account project and credential pairing, `POS_AUTH_MODE=firebase`, and the approved development database target. Only a trusted operator runs the Owner link command. Keep verification links private. Follow [User Management](docs/USER_MANAGEMENT.md) and record live email delivery, Owner authorization, Cloudinary upload and Atlas reference readback separately.
+
+After linking, verify the Owner profile and the Atlas workspace separately. A linked Owner still requires the `shop_settings` root and an approved business dataset or explicit empty-workspace setup. Treat a hosted function error and a local Atlas connection error as separate findings. Use sanitized API results and read-only network and workspace checks before changing Atlas or Vercel settings.
+
+Use `npm run db:init` to preview an empty Atlas development workspace. Run `npm run db:init -- --apply` only after explicit approval for the checked target. Follow [Database Initialization](docs/DATABASE_INITIALIZATION.md) for a new workspace and [Database Migration](docs/DATABASE_MIGRATION.md) for an approved backup.

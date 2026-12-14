@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { Readable } from 'node:stream';
+import { MongoServerSelectionError } from 'mongodb';
 import { atlasHandler } from '../atlas/handler.mjs';
 import { cloudinaryHandler } from '../cloudinary.mjs';
 import { canVisit } from '../../shared/permissions.mjs';
@@ -15,7 +16,9 @@ const cashier = { _id: 'staff', shopId: 'shop', role: 'cashier', status: 'active
 function identityFor(profile = cashier) {
   const users = { findOne: vi.fn(async () => profile) };
   const db = { collection: vi.fn(() => users) };
-  const verifyIdToken = vi.fn(async () => ({ uid: profile?._id ?? 'unknown', role: 'admin', auth_time: 1700000000 }));
+  const verifyIdToken = vi.fn(async () => ({
+    uid: profile?._id ?? 'unknown', role: 'admin', auth_time: 1700000000, email_verified: true,
+  }));
   return { getAdmin: () => ({ verifyIdToken }), connect: vi.fn(async () => ({ db })), verifyIdToken, users };
 }
 
@@ -30,6 +33,14 @@ async function call(handler, headers, body = Buffer.alloc(0)) {
 }
 
 describe('Hosted Firebase boundary', () => {
+  it('returns a sanitized Atlas connection error during verified session initialization', async () => {
+    const identity = identityFor();
+    identity.connect.mockRejectedValue(new MongoServerSelectionError('private cluster details', {}));
+    const result = await call(atlasHandler(env, { identity }), { 'x-atlas-action': 'account:session' });
+    expect(result.status).toBe(503);
+    expect(result.json).toEqual({ error: 'atlas_unavailable' });
+  });
+
   it('rejects cross-origin and missing tokens before calling Firebase or MongoDB', async () => {
     const identity = identityFor();
     const handler = atlasHandler(env, { identity });
@@ -58,7 +69,33 @@ describe('Hosted Firebase boundary', () => {
     expect((await call(handler, { 'x-atlas-action': 'read', 'x-pos-expected-role': 'manager' })).json.error).toBe('profile_changed');
     expect(identity.users.findOne).toHaveBeenCalledWith({ _id: cashier._id, shopId: 'shop' });
     expect((await call(atlasHandler(env, { identity: identityFor(null) }), {})).status).toBe(403);
+    expect((await call(atlasHandler(env, { identity: identityFor(null) }), { 'x-atlas-action': 'account:session' })).json.error).toBe('account_unlinked');
     expect((await call(atlasHandler(env, { identity: identityFor({ ...cashier, status: 'disabled' }) }), {})).json.error).toBe('account_disabled');
+  });
+
+  it.each([false, undefined])('denies Atlas and Cloudinary when email_verified is %s', async (email_verified) => {
+    const identity = identityFor({ ...cashier, role: 'admin' });
+    identity.verifyIdToken.mockResolvedValue({ uid: cashier._id, email_verified });
+    const fetchUpload = vi.fn();
+    const atlas = atlasHandler(env, { identity });
+    for (const action of ['account:session', 'read', 'save', 'checkout']) {
+      const result = await call(atlas, { 'x-atlas-action': action });
+      expect(result.status).toBe(403);
+      expect(result.json.error).toBe('email_unverified');
+    }
+    const cloud = await call(cloudinaryHandler(env, { identity, fetchUpload }), {
+      'x-media-action': 'upload', 'x-media-purpose': 'product',
+    });
+    expect(cloud.status).toBe(403);
+    expect(cloud.json.error).toBe('email_unverified');
+    expect(identity.connect).not.toHaveBeenCalled();
+    expect(fetchUpload).not.toHaveBeenCalled();
+  });
+
+  it('fails closed on an invalid server authentication mode', async () => {
+    const invalid = { POS_AUTH_MODE: 'enabled' };
+    expect((await call(atlasHandler(invalid, { local: true }), {})).status).toBe(503);
+    expect((await call(cloudinaryHandler(invalid, { local: true }), {})).status).toBe(503);
   });
 
   it('rejects cashier uploads and allows only product uploads for managers', async () => {

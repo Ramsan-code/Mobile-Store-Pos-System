@@ -12,6 +12,7 @@
     "test:cloudinary": "node scripts/cloud-diagnostics.mjs cloudinary",
     "test:integration": "node scripts/cloud-diagnostics.mjs integration",
     "test:cloud": "node scripts/cloud-diagnostics.mjs health",
+    "db:init": "node --env-file=.env scripts/atlas-init.mjs",
     "auth:init-owner": "node --env-file=.env scripts/firebase-owner.mjs"
   },
   "dependencies": {

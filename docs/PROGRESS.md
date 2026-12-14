@@ -1,5 +1,25 @@
 # Progress
 
+## Empty Atlas workspace initialization · 2026-12-14
+
+Implemented `db:init` with read-only preview and explicit apply. Applied the approved empty setup, verified the settings and infrastructure in Atlas, and reran without changes. The existing verified Owner remained the only active Owner and Atlas recorded a POS session request. The authenticated workspace saves settings without a legacy demo user. No business records were imported.
+
+Reviewed and updated AGENTS, README, Database, MongoDB, Database Migration, Authentication, User Management, Architecture, Security, Decisions, Testing, Tasks, Changelog and Deployment. See [Database Initialization](DATABASE_INITIALIZATION.md) and [verification results](TESTING.md#empty-atlas-workspace-initialization--2026-12-14).
+
+## Atlas Owner session · 2026-12-14
+
+Atlas network and authentication checks passed locally without credential or network configuration changes. Firebase Admin confirmed email verification. The approved Owner was linked by Firebase UID and read back with the correct role and audit entry. The development database still needs workspace provisioning or an approved restore. Vercel function invocation failures require runtime logs.
+
+Session checks now finish or time out, preserve the Retry control and distinguish Atlas failure from a general session-service failure in Tamil and English. Reviewed accessibility, localization, branding, styles, Firebase, Atlas, deployment and health guidance. Updated AGENTS, Authentication, User Management, MongoDB, Deployment, Database Migration, Tasks, Changelog and Testing. See [measured results](TESTING.md#atlas-owner-session--2026-12-14).
+
+## Firebase email verification · 2026-12-14
+
+Implemented the localized Firebase verification screen, resend cooldown, and refreshed ID token check. Atlas and Cloudinary require the verified email claim and an active Atlas profile. The Owner CLI now offers a read-only identity check before linking.
+
+Corrected the local server mode and the Admin service account email using the existing credential that matched the configured key. Live Firebase readback confirmed the Owner account is enabled with email verification pending. The isolated browser flow, 47 tests and build passed. Owner mailbox verification and Atlas connectivity remain pending. The Atlas ping timed out.
+
+Reviewed the accessibility, brand, asset, localization, style, security, and Owner onboarding guidance. Updated AGENTS, Authentication, Firebase, User Management, Environment, Security, Localization, Roadmap and Testing. See [Testing](TESTING.md#firebase-email-verification--2026-12-14).
+
 ## Owner onboarding · 2026-12-10
 
 Firebase confirmed that the intended Gunam Mobile owner has an enabled email/password account with email verification pending. The lookup used the matching service account email in process memory. Reviewed Firebase, User Management, System Health, Cloudinary, and Cloud Integration Test. Updated the owner runbook and recorded cloud check outcomes. Owner linking and live permissions remain pending.

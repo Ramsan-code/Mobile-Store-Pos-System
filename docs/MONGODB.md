@@ -10,6 +10,8 @@ The server uses the existing v4 model. One settings document carries the schema 
 
 The setup utility creates shop settings, users, categories, media, employees, customers, suppliers, products, stock units and movements, sales, payments, returns storage, finance entries, repairs, reloads, salary payments, audit logs, checkout requests and migration records. Partial unique indexes cover nonempty normalized barcode, SKU, IMEI, username and invoice number. Additional indexes cover sale date, customer payment date and per-product movement date. Collection creation and runtime writes are separate.
 
+For a new Firebase-managed development workspace, use the read-only `npm run db:init` preview. With explicit approval, `npm run db:init -- --apply` adds the auth and media receipt infrastructure and writes the shop settings root in a transaction. Existing business data without a root blocks apply. See [Database Initialization](DATABASE_INITIALIZATION.md).
+
 See [Environment](ENVIRONMENT.md), [Migration](DATABASE_MIGRATION.md), and [Authentication](AUTHENTICATION.md). Only the live Atlas connection ping was performed against the supplied cluster. Collection setup and transactions were exercised on a disposable loopback MongoDB replica set.
 
 The isolated live CRUD probe passed create, read, update, delete and absence verification in the development database. See [Cloud audit](CLOUD_INTEGRATION_TEST.md).
@@ -25,3 +27,7 @@ Atlas server selection timed out in the health, integration and standalone Mongo
 ## Manual POS image upload verification on 2026-12-09
 
 The previous timeout did not reproduce. Three SRV targets resolved and accepted TLS. The standalone diagnostic verified isolated CRUD and cleanup. The combined run reached Atlas and stopped at the Cloudinary cleanup preflight before linking images. See [manual upload verification](CLOUD_INTEGRATION_TEST.md#manual-pos-image-upload-verification-on-2026-12-09).
+
+## Owner connectivity check on 2026-12-14
+
+The local Atlas URI and explicit development database were accepted. DNS, TCP, TLS 1.2 and TLS 1.3 passed for all three nodes. Authenticated ping and isolated CRUD passed. The earlier server selection timeout did not recur, and the previous network failure could not be attributed to a specific Atlas access-list change. The verified Owner profile was linked and read back. The workspace read returned `uninitialized`. Atlas had none of the 18 business collections, no shop settings root, and no migration record in this target.

@@ -4,7 +4,7 @@ import { isDeepStrictEqual } from 'node:util';
 import { AtlasError } from './connection.mjs';
 import { collections, minor, validateSnapshot, validateUpdate } from './schema.mjs';
 import { visibleWorkspace, visibleSale, authorizedUpdate } from '../auth/access.mjs';
-import { recordActivity } from '../auth/accounts.mjs';
+import { ensureAuthIndexes, recordActivity } from '../auth/accounts.mjs';
 import { checkout } from './checkout.mjs';
 
 const moneyFields = new Set('monthlySalary creditLimit outstanding unitPrice costPrice unitCost lineTotal total subtotal discount amountPaid amount estimatedCost actualCost charge providerCost chargedAmount profit'.split(' '));
@@ -20,8 +20,20 @@ const selectors = { products: ['barcode','sku'], stockUnits: ['imei'], users: ['
 const txn = { readConcern: { level: 'snapshot' }, writeConcern: { w: 'majority' }, readPreference: 'primary', timeoutMS: 12000 };
 const digest = (value) => createHash('sha256').update(JSON.stringify(value)).digest('hex');
 
-export async function ensureCollections(db) {
-  const names = ['shop_settings','migration_records','checkout_requests',...Object.values(collections)];
+const workspaceCollections = ['shop_settings', 'migration_records', 'checkout_requests', ...Object.values(collections)];
+const firebaseCollections = ['auth_profiles', 'auth_setup', 'auth_audit', 'cloud_upload_receipts'];
+
+export async function workspaceInitializationState(db, session) {
+  const options = { session, projection: { _id: 1 } };
+  if (await db.collection('shop_settings').findOne({ _id: 'shop' }, options)) return 'initialized';
+  for (const name of [...workspaceCollections, 'cloud_upload_receipts']) {
+    if (await db.collection(name).findOne({}, options)) return 'existing_data';
+  }
+  return 'empty';
+}
+
+export async function ensureCollections(db, { firebase = false } = {}) {
+  const names = firebase ? [...workspaceCollections, ...firebaseCollections] : workspaceCollections;
   for (const name of names) {
     const isRecord = Object.values(collections).includes(name);
     try {
@@ -39,6 +51,7 @@ export async function ensureCollections(db) {
   await db.collection('sales').createIndex({ 'record.soldAt': 1 });
   await db.collection('payments').createIndex({ 'record.customerId': 1, 'record.receivedAt': 1 });
   await db.collection('stock_movements').createIndex({ 'record.productId': 1, 'record.occurredAt': 1 });
+  if (firebase) await ensureAuthIndexes(db);
 }
 
 function checkoutView(database, sale, profile) {
@@ -117,7 +130,7 @@ export function atlasRepository({ client, db }) {
         }, { session });
         if (!receipt) throw new AtlasError(403,'forbidden');
       }) : { next: snapshot, actions: ['workspace_saved'] };
-      validateUpdate(current,next);
+      validateUpdate(current,next,{requireLegacyAdmin: !profile});
       if (profile) for (const action of actions) await recordActivity(db, profile._id, action, 'shop', session);
       const saved = await store(current,next,session,actions,profile?._id);
       return profile ? visibleWorkspace(saved, profile.role) : saved;
@@ -137,6 +150,26 @@ export function atlasRepository({ client, db }) {
       const database = await store(current,next,session,['checkout'],profile?._id);
       await requests.insertOne({ _id: key, fingerprint, ...(profile ? { actor: profile._id } : {}), saleId: sale.id, createdAt: new Date() }, { session });
       return checkoutView(database, sale, profile);
+    }),
+    initializeEmpty: (shopSettings) => transaction(async (session) => {
+      const state = await workspaceInitializationState(db, session);
+      if (state === 'initialized') return { applied: false };
+      if (state !== 'empty') throw new AtlasError(409, 'existing_data');
+      const snapshot = {
+        schemaVersion: 4,
+        revision: 0,
+        settings: shopSettings,
+        ...Object.fromEntries(Object.keys(collections).map((key) => [key, []])),
+      };
+      validateSnapshot(snapshot, { requireLegacyAdmin: false });
+      await settings.insertOne({
+        _id: 'shop', schemaVersion: snapshot.schemaVersion, revision: snapshot.revision,
+        settings: transform(shopSettings, true), updatedAt: new Date(),
+      }, { session });
+      if (!isDeepStrictEqual(await readSnapshot(session), snapshot)) {
+        throw new AtlasError(500, 'initialization_verification');
+      }
+      return { applied: true };
     }),
     migrate: (snapshot) => transaction(async (session) => {
       validateSnapshot(snapshot,{migration:true});

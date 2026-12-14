@@ -1,10 +1,20 @@
 import { createHash, timingSafeEqual } from 'node:crypto';
+import { MongoNetworkError, MongoOperationTimeoutError, MongoServerSelectionError } from 'mongodb';
 import { AtlasError, connectAtlas } from './connection.mjs';
 import { atlasRepository } from './repository.mjs';
 import { requestProfile, requirePermission, verifyOrigin } from '../auth/identity.mjs';
 import { accountsAction } from '../auth/accounts.mjs';
 
 const limit = 4 * 1024 * 1024;
+function atlasFailure(res, error) {
+  if (error instanceof AtlasError) return reply(res,error.status,{error:error.code});
+  if (error.code === 11000 || error.code === 'auth/email-already-exists') return reply(res,409,{error:'duplicate'});
+  if (error instanceof MongoServerSelectionError || error instanceof MongoNetworkError || error instanceof MongoOperationTimeoutError) {
+    return reply(res,503,{error:'atlas_unavailable'});
+  }
+  return reply(res,503,{error:'unavailable'});
+}
+
 function reply(res, status, body) {
   res.writeHead(status, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' });
   res.end(JSON.stringify(body));
@@ -58,11 +68,10 @@ export function atlasHandler(env, { local = false, identity, repository = async 
         }
         throw new AtlasError(400,'action');
       } catch (error) {
-        if (error instanceof AtlasError) return reply(res,error.status,{error:error.code});
-        if (error.code === 11000 || error.code === 'auth/email-already-exists') return reply(res,409,{error:'duplicate'});
-        return reply(res,503,{error:'unavailable'});
+        return atlasFailure(res, error);
       }
     }
+    if (env.POS_AUTH_MODE && env.POS_AUTH_MODE !== 'demo') return reply(res,503,{error:'configuration'});
     const host = req.headers.host ?? '';
     if (!local || !['127.0.0.1','::1','::ffff:127.0.0.1'].includes(req.socket?.remoteAddress) ||
         !/^(?:localhost|127\.0\.0\.1|\[::1\])(?::\d+)?$/.test(host)) return reply(res,403,{error:'disabled'});
@@ -85,9 +94,7 @@ export function atlasHandler(env, { local = false, identity, repository = async 
       const data = action === 'read' ? await repo.read() : action === 'save' ? await repo.save(input) : action === 'checkout' ? await repo.checkout(input) : await repo.lookupCheckout(input?.key);
       return reply(res,200,data);
     } catch (error) {
-      if (error instanceof AtlasError) return reply(res,error.status,{error:error.code});
-      if (error.code === 11000) return reply(res,409,{error:'duplicate'});
-      return reply(res,503,{error:'unavailable'});
+      return atlasFailure(res, error);
     }
   };
 }

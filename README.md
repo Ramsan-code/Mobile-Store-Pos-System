@@ -35,4 +35,6 @@ Optional image sync is available in protected local development. [Cloudinary set
 
 The optional Atlas workspace uses a protected loopback API. See [Atlas setup](docs/MONGODB.md), [Environment](docs/ENVIRONMENT.md), and [Migration](docs/DATABASE_MIGRATION.md). The hosted demo and the browser demo continue to use the separate local data store.
 
+For a new Firebase-managed Atlas development workspace, preview with `npm run db:init` and follow [Database Initialization](docs/DATABASE_INITIALIZATION.md) before applying.
+
 Run `npm run test:cloud` for read-only service diagnostics. See [System Health](docs/SYSTEM_HEALTH.md) and the [cloud audit](docs/CLOUD_INTEGRATION_TEST.md).

@@ -1,18 +1,28 @@
 # Employee accounts and owner setup
 
-A trusted operator creates the first enabled Firebase email/password identity in the approved project and verifies ownership of the email address before linking it as owner. Use the existing ignored `.env` with Firebase Admin settings, `POS_AUTH_MODE=firebase` and the explicit Atlas database name. Run locally with Node 24.
-
-```sh
-npm run auth:init-owner -- owner@example.com "Owner Name"
-```
-
-Use the intended account's address and name. The script accepts an existing verified Firebase identity, sets up profile indexes and commits a single-use shop marker, profile and audit event in one transaction. There is no bootstrap API or public app signup. The employee endpoints cannot create, demote, disable or remove an owner profile. Protect the Firebase console and MongoDB operator privileges separately.
+A trusted operator links an existing, enabled Firebase email/password identity after the owner verifies the mailbox. Use the existing ignored `.env` with Firebase Admin settings, `POS_AUTH_MODE=firebase` and the explicit approved development Atlas database name. Run locally with Node 24.
 
 ## Verify the first owner email
 
-Ask a trusted operator for a Firebase email verification message. From a trusted local Firebase client, the owner signs in and the client calls `sendEmailVerification` for the signed-in user. Alternatively, a trusted Firebase administrator can generate a verification link with `generateEmailVerificationLink` and deliver it exclusively to the intended mailbox through an approved private mail channel. The Admin SDK returns the link and mail delivery is a separate step. Treat the link as a credential and omit it from logs, tickets and chat. [Firebase Web user management](https://firebase.google.com/docs/auth/web/manage-users#send_a_user_a_verification_email) · [Firebase Admin email action links](https://firebase.google.com/docs/auth/admin/email-action-links#generate_email_verification_link)
+1. In the ignored local `.env`, set `VITE_POS_AUTH_MODE=firebase` and `POS_AUTH_MODE=firebase`. Run `npm run dev` and open the local URL printed by Vite.
+2. Enter the existing Firebase account email and password directly into the POS and select **Sign in**. If needed, enter the account email and select **Forgot password?** to begin the Firebase reset flow.
+3. On **Verify your email**, select **Send Verification Email**. Check the inbox and spam folder for the Firebase message. **Resend Verification Email** becomes available after 60 seconds. Keep the link private.
+4. Open the link, return to the same POS tab, and select **I Have Verified My Email**. The POS reloads the Firebase identity and forces a fresh token. A verified identity awaiting a POS profile stays outside the workspace until the operator links it.
 
-Open the link from the inbox. A trusted operator then checks the exact account with Firebase Admin and confirms it is enabled, email verified and has the password provider. Before running the owner command, confirm that the service account email, private key and project match, the server runs in Firebase mode and the intended development database is reachable.
+## Link the verified identity
+
+Confirm the service-account email and private key come from the same credential for the approved Firebase project and confirm the intended Atlas development target is reachable. The read-only check verifies the intended identity without connecting to Atlas.
+
+```sh
+npm run auth:init-owner -- --check owner@example.com
+npm run auth:init-owner -- owner@example.com "Owner Name"
+```
+
+Run the second command only after the first reports verified and the operator has confirmed the Atlas target. The command sets up profile indexes and commits the single-use shop marker, Owner profile keyed by the exact Firebase UID, and audit event in one transaction. Select **Retry** in the POS when the command succeeds. Employee endpoints are restricted to manager and cashier accounts. Protect Firebase console and MongoDB operator privileges separately.
+
+A linked Owner also needs an initialized workspace in the same database. If the POS reports that the Atlas database has not been initialized, check for the shop settings document and business data before restoring an approved backup or explicitly provisioning an empty development workspace. See [Database Initialization](DATABASE_INITIALIZATION.md) and [Database Migration](DATABASE_MIGRATION.md).
+
+## Employee sign-in and management
 
 Open **Users** as the owner to create a manager or cashier. Enter name, email, optional phone and optional existing employee link. Activate the new account and select **Send password reset** so the employee can set their own password. The server generates an initial random password, uses it only with Firebase, and never returns it. The owner's browser session remains active. Disable an account to block both API and Firebase access. Use Activate to restore access, and use Edit to update name, phone, employee link and role. Email is the stable login identifier in this editor. Review last sign-in and the latest 50 recorded actions from Users. Employee links never change existing employee records or salary payments.
 

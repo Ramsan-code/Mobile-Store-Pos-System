@@ -4,6 +4,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { atlasConfig } from './connection.mjs';
 import { atlasHandler } from './handler.mjs';
 import { checkout } from './checkout.mjs';
+import { workspaceInitializationState } from './repository.mjs';
 import { validateSnapshot, validateUpdate } from './schema.mjs';
 
 const seed = JSON.parse(readFileSync(new URL('../../src/data/db.json',import.meta.url),'utf8'));
@@ -16,6 +17,28 @@ async function call(handler, patch = {}) {
   return res;
 }
 describe('Atlas data boundary', () => {
+  it('allows first settings save for a Firebase workspace without inserting a legacy demo administrator', () => {
+    const empty = Object.fromEntries(Object.entries(seed).map(([key,value]) => [key,Array.isArray(value) ? [] : value]));
+    const updated = { ...empty, settings: { ...empty.settings, phone: '' } };
+    expect(() => validateUpdate(empty, updated, { requireLegacyAdmin: false })).not.toThrow();
+    expect(() => validateUpdate(empty, updated)).toThrow('owner');
+  });
+
+  it('treats linked Firebase identities separately from existing workspace data', async () => {
+    const rows = new Map([['auth_profiles', { _id: 'firebase-owner' }]]);
+    const db = { collection: (name) => ({
+      findOne: async (query) => {
+        const row = rows.get(name);
+        return query._id && row?._id !== query._id ? null : row ?? null;
+      },
+    }) };
+    await expect(workspaceInitializationState(db)).resolves.toBe('empty');
+    rows.set('sales', { _id: 'existing-sale' });
+    await expect(workspaceInitializationState(db)).resolves.toBe('existing_data');
+    rows.set('shop_settings', { _id: 'shop' });
+    await expect(workspaceInitializationState(db)).resolves.toBe('initialized');
+  });
+
   it('validates driver configuration and blocks hosted, missing-config and unauthorized requests', async () => {
     expect(()=>atlasConfig({})).toThrow('configuration');
     expect(()=>atlasConfig({MONGODB_URI:'https://example.invalid'})).toThrow('configuration');

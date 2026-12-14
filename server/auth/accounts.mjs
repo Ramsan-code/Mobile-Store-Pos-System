@@ -17,11 +17,18 @@ export function recordActivity(db, actor, action, target, session) {
   return db.collection('auth_audit').insertOne({ shopId: 'shop', actor, action, target, at: new Date() }, { session });
 }
 
-export async function initializeOwner({ db, client, auth }, email, fullName) {
+export async function lookupOwnerIdentity(auth, email) {
   const user = await auth.getUserByEmail(email);
-  if (user.disabled || !user.emailVerified || !user.providerData.some((provider) => provider.providerId === 'password')) {
+  if (user.email?.toLowerCase() !== email.toLowerCase() || user.disabled ||
+      !user.providerData.some((provider) => provider.providerId === 'password')) {
     throw new AtlasError(422, 'owner_identity');
   }
+  return user;
+}
+
+export async function initializeOwner({ db, client, auth }, email, fullName) {
+  const user = await lookupOwnerIdentity(auth, email);
+  if (!user.emailVerified) throw new AtlasError(422, 'owner_identity');
   await ensureAuthIndexes(db);
   const now = new Date();
   await client.withSession((session) => session.withTransaction(async () => {
