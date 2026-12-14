@@ -40,13 +40,19 @@ Firebase Admin 14.6.0 loads CommonJS `jwks-rsa` 4.1.0, whose `src/utils.js` call
 1. In the approved Vercel project, select **24.x** under **Settings → Build and Deployment**. The package engine selects this major for new deployments.
 2. The checked-in `vercel.json` supplies `NODE_OPTIONS=--experimental-require-module` to the functions. Check **Settings → Environment Variables** for overrides. For the Preview and Production scopes in use, keep required existing options and ensure the effective value includes `--experimental-require-module` without the disabling flag.
 3. Deploy the reviewed revision to Preview. In Firebase mode, an origin-matched POST to `/api/atlas` without credentials should return HTTP 401 and `{"error":"unauthorized"}`. Sign in as the verified Owner, refresh the dashboard, and check the function logs for `ERR_REQUIRE_ESM`.
-4. After approval, deploy the verified revision to Production and repeat the guard, Owner browser sign-in and runtime log checks. Review the independent MongoDB driver advisory before promotion. See [Security](SECURITY.md#atlas-boundary).
+4. After approval, promote the verified release and repeat the guard, Owner browser sign-in and runtime log checks. See [Security](SECURITY.md#atlas-boundary) for the patched driver and audit result.
 
 To smoke-test the entry point locally under Node 24, use the same loader flag.
 
 ```sh
 NODE_OPTIONS=--experimental-require-module node --input-type=module -e "await import('./api/atlas.mjs')"
 ```
+
+### Preview release checks
+
+Use the existing POS project and the Preview target. A Vercel CLI release from a linked checkout uses `vercel deploy --target=preview`. Confirm the Preview Firebase authorized domain, exact HTTPS `POS_ALLOWED_ORIGIN`, and approved isolated Atlas and Cloudinary targets before write tests. Keep credentials in their server-side Vercel scopes. Verify the protected deployment and Owner session after a page refresh, then record the actual runtime logs and isolated file-control results before requesting promotion.
+
+On 2026-12-14, the patched driver and Node 24 function passed local packaging and Atlas checks. Preview deployment was blocked because the Vercel account and deployment lookups returned HTTP 403, the CLI rejected its saved credential, and the Vercel integration was disconnected. A Preview URL and runtime logs are pending authenticated access to the existing project.
 
 ## Investigation on 2026-12-07
 

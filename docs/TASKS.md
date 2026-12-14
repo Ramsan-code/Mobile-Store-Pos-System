@@ -1,10 +1,17 @@
 # Tasks
 
+## Patched MongoDB driver Preview readiness · 2026-12-14
+
+- [x] Upgrade the MongoDB driver, run a clean install and audit, and verify repository and packaged function compatibility.
+- [ ] Restore Vercel access and deploy the reviewed revision to Preview.
+- [ ] Record Preview Owner refresh, Atlas connectivity and runtime logs, then verify authorized isolated Cloudinary uploads.
+- [ ] Report Preview outcomes before requesting production promotion.
+
 ## Vercel Firebase Admin loader · 2026-12-14
 
 - [x] Reproduce the startup error and verify the Vercel loader fix on Node 24 LTS.
 - [x] Verify clean install, signed-token checks, Owner profile readback, Atlas ping, automated tests and build.
-- [ ] Validate the MongoDB driver upgrade prompted by the dependency audit.
+- [x] Validate the MongoDB driver upgrade prompted by the dependency audit.
 - [ ] Deploy the reviewed change after approval and verify hosted Owner sign-in and runtime logs.
 
 ## Empty Atlas workspace initialization · 2026-12-14

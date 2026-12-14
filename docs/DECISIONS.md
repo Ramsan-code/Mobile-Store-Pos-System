@@ -1,5 +1,9 @@
 # Decisions
 
+## Patched MongoDB driver for Preview
+
+Use the npm-audited MongoDB driver release 7.10.0 on Node 24. Verify the driver with the existing Atlas repository and Vercel-packaged handler before using the release in Preview. Keep verification writes in a disposable database. See [Testing](TESTING.md#patched-mongodb-driver-preview-readiness--2026-12-14).
+
 ## Vercel Firebase Admin module loading
 
 Pin Node 24 LTS and use Vercel's documented loader opt-in for the locked Firebase Admin, JWKS and JOSE chain. The npm registry had no newer Firebase Admin or JWKS release when checked. Verify the packaged handler under the selected loader behavior. See [Deployment](DEPLOYMENT.md#firebase-admin-function-startup).

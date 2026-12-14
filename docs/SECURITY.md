@@ -22,7 +22,7 @@ The approved Cloudinary development endpoint checks a same-origin loopback conne
 
 ## Atlas boundary
 
-The runtime audit on 2026-12-14 flagged the previously locked MongoDB driver 6.20.0. npm proposes the major upgrade to 7.10.0 for the reported advisories. Track and validate that upgrade separately before production promotion. [MongoDB driver SRV advisory](https://github.com/advisories/GHSA-qmhq-mh7j-xr7c)
+The runtime audit on 2026-12-14 flagged the previously locked MongoDB driver 6.20.0. The release candidate locks driver 7.10.0 and `npm audit --omit=dev` reports zero vulnerabilities. Verify the patched driver in Preview before production promotion. [MongoDB driver SRV advisory](https://github.com/advisories/GHSA-qmhq-mh7j-xr7c)
 
 Empty workspace writes require the operator-only `db:init -- --apply` path and an explicitly configured development target. Firebase role checks protect runtime writes and remain authoritative even when the legacy users collection is empty. See [Database Initialization](DATABASE_INITIALIZATION.md).
 

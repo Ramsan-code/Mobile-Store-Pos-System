@@ -1,5 +1,11 @@
 # Progress
 
+## Patched MongoDB driver Preview readiness · 2026-12-14
+
+Upgraded MongoDB to 7.10.0 and confirmed the runtime audit is clear. Rechecked the approved Node 24 and loader settings, packaged the Atlas handler, and validated the live workspace read and disposable settings transactions without changing existing business records. Preview awaits authenticated Vercel access and manual uploads await verified cleanup authority.
+
+Reviewed the release configuration and updated AGENTS, Architecture, Deployment, MongoDB, Security, Decisions, Testing, Tasks and Changelog. See [Testing](TESTING.md#patched-mongodb-driver-preview-readiness--2026-12-14).
+
 ## Vercel Firebase Admin loader · 2026-12-14
 
 Reproduced the production-reported `ERR_REQUIRE_ESM` in a packaged Vercel function. Pinned Node 24 LTS and configured the documented loader opt-in. The Firebase Admin dependency graph stayed at 14.6.0, JWKS 4.1.0 and JOSE 6.3.1. The packaged cold start, signed-token fixture, live read-only Owner lookup and Atlas ping, clean install, tests and build passed. Hosted verification awaits deployment approval.

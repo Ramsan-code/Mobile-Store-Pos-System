@@ -6,6 +6,8 @@ The server locates the active shop profile by verified Firebase UID and serves a
 
 The official MongoDB Node driver runs on the server. A pooled client uses bounded connection selection and operation timeouts. The protected Atlas development workspace reads and writes its own database. The browser demo remains a separate mode. An Atlas error leaves the workspace disconnected.
 
+The release candidate uses patched driver 7.10.0 on Node 24. The upgrade passed an authenticated Atlas ping and Owner workspace read, plus real repository settings transactions on a disposable replica set. See [Testing](TESTING.md#patched-mongodb-driver-preview-readiness--2026-12-14).
+
 The server uses the existing v4 model. One settings document carries the schema version, shop settings and revision. Other collections use the existing record ID as MongoDB's string `_id` and retain the v4 record in a validated envelope. Sales lines and invoice branding are embedded in each sale. Credit repayments use payments and customer balances. Prices, costs, discounts and money amounts are written as BSON Decimal128. Checkout computes in integer cents.
 
 The setup utility creates shop settings, users, categories, media, employees, customers, suppliers, products, stock units and movements, sales, payments, returns storage, finance entries, repairs, reloads, salary payments, audit logs, checkout requests and migration records. Partial unique indexes cover nonempty normalized barcode, SKU, IMEI, username and invoice number. Additional indexes cover sale date, customer payment date and per-product movement date. Collection creation and runtime writes are separate.

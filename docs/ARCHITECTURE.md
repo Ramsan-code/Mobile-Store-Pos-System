@@ -2,6 +2,8 @@
 
 Vite builds the browser SPA, and Vercel traces the standalone `api/*.mjs` handlers separately. Firebase Admin loads a CommonJS JWKS client that requires ESM JOSE. Vercel Functions use Node 24 and the documented module loader opt-in. See [Deployment](DEPLOYMENT.md#firebase-admin-function-startup).
 
+The traced Atlas function uses MongoDB driver 7.10.0. The v4 workspace shape and the server authorization boundary remain the same.
+
 The Atlas initializer is an operator-only CLI. It shares collection and index creation with the migration repository and uses the v4 settings root as the workspace marker. Firebase identity bootstrap remains a separate operation. See [Database Initialization](DATABASE_INITIALIZATION.md).
 
 ## Firebase workspace

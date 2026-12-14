@@ -1,5 +1,15 @@
 # Testing
 
+## Patched MongoDB driver Preview readiness · 2026-12-14
+
+- **PASS** Reviewed `package.json`, `package-lock.json`, `.nvmrc` and `vercel.json`. Clean `npm ci --engine-strict` installed MongoDB 7.10.0 on Node 24.19.0. Online `npm audit --omit=dev` found zero vulnerabilities. The Firebase Admin chain and Vercel loader setting stayed pinned.
+- **PASS** All 50 automated tests and the TypeScript/Vite build passed. Vite reported its existing bundle-size warning.
+- **PASS** The Vercel builder produced a `nodejs24.x` Atlas function with MongoDB 7.10.0. It rejected a missing bearer token with HTTP 401 and a mismatched origin with HTTP 403. The disabled-loader negative control reproduced `ERR_REQUIRE_ESM`. The signed RSA/JWKS authentication fixture passed.
+- **PASS** Using the patched driver, the read-only live check reached Atlas, found the active verified Firebase Owner and prior session, and loaded the v4 workspace. A disposable replica set verified settings save and reload, denied a Manager write, and preserved existing data on repeated initialization.
+- **PASS** Isolated Chromium on the patched checkout rendered the Owner dashboard after signing in and after a full page refresh with simulated Firebase and Atlas responses.
+- **BLOCKED** The available Vercel credential returned HTTP 403 and the CLI rejected it as invalid. No Preview deployment, hosted Owner session, hosted database check or runtime log inspection was possible.
+- **BLOCKED** The Cloudinary diagnostic folder cleanup check did not verify authority. No live uploads or image-reference writes were attempted.
+
 ## Vercel Firebase Admin loader · 2026-12-14
 
 - **PASS** Clean `npm ci --engine-strict` on Node 24.19.0, all 50 automated tests, and the TypeScript/Vite production build. Vite reported its existing chunk-size warning.

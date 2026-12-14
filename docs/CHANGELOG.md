@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-14 — Patched MongoDB driver
+
+- Upgraded the Atlas driver from 6.20.0 to 7.10.0. The runtime audit reports zero vulnerabilities.
+- Verified the patched driver with local Atlas reads and the Node 24 Vercel function package.
+
 ## 2026-12-14 — Vercel Firebase Admin startup
 
 - Pinned Node 24 LTS for local installs and Vercel. Enabled Vercel's documented ESM loader option for the current Firebase Admin dependency chain.
