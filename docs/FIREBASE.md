@@ -2,6 +2,8 @@
 
 Use Node 24 LTS for the Admin SDK. The Vercel runtime opts in to `require(ESM)` for the SDK's transitive JOSE dependency. See [Deployment](DEPLOYMENT.md#firebase-admin-function-startup).
 
+A hosted approval that repairs the Admin private-key binding should use the existing verified credential and the matching Admin project and service account email. Store the canonical PEM in the sensitive Production variable and redeploy the approved revision. Verify that an invalid bearer reaches the Firebase rejection path. See [Production Owner sign-in incident](DEPLOYMENT.md#production-owner-sign-in-incident-on-2026-12-14).
+
 1. Use a Firebase project approved for the POS environment. Register a Web app, enable **Authentication → Sign-in method → Email/Password**, and add the intended POS hostname to **Authorized domains**. Add localhost only to an approved development project when needed. Configure the verification and password reset templates and enable email enumeration protection where available.
 2. Copy the web app's Firebase configuration into the six `VITE_FIREBASE_` entries in the existing ignored `.env` or the host build environment. The storage bucket value is web app metadata. The POS uses Firebase Authentication only.
 3. Configure a service account with the Firebase Authentication permissions needed to verify sessions and manage identities. Set `FIREBASE_PROJECT_ID`, `FIREBASE_CLIENT_EMAIL`, and `FIREBASE_PRIVATE_KEY` on the server. Keep the web project and Admin project the same. Use an escaped multiline private key or a value with literal newlines.

@@ -1,5 +1,11 @@
 # Tasks
 
+## Production Firebase credential repair · 2026-12-14
+
+- [x] Verify active Vercel revision, repository link, Node runtime, and Firebase initialization failure.
+- [x] Repair the approved production-only private-key binding and verify the redeployed token rejection path.
+- [ ] Verify hosted Owner sign-in, Atlas workspace load and dashboard refresh.
+
 ## Patched MongoDB driver Preview readiness · 2026-12-14
 
 - [x] Upgrade the MongoDB driver, run a clean install and audit, and verify repository and packaged function compatibility.

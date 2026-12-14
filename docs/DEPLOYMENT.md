@@ -54,6 +54,14 @@ Use the existing POS project and the Preview target. A Vercel CLI release from a
 
 On 2026-12-14, the patched driver and Node 24 function passed local packaging and Atlas checks. Preview deployment was blocked because the Vercel account and deployment lookups returned HTTP 403, the CLI rejected its saved credential, and the Vercel integration was disconnected. A Preview URL and runtime logs are pending authenticated access to the existing project.
 
+### Production Owner sign-in incident on 2026-12-14
+
+The live POS domain resolved to `7685873`, which includes MongoDB 7.10.0 and the loader setting from `2e45c41`. The Vercel CLI session was valid, the existing repository link matched the deployed project, and invocation records confirmed `nodejs24.x`. The production `NODE_OPTIONS` configuration included the documented loader opt-in.
+
+An origin-matched Atlas session request without a bearer token returned 401. The same request with a fixed invalid bearer token returned JSON 503 with `unavailable`. This isolated the failure to Firebase Admin initialization before token validation or Atlas. The existing runtime did not log a Firebase exception. A local malformed-key fixture reproduced the response with Firebase Admin `app/invalid-credential`. The old sensitive value was write-only.
+
+After owner approval, the existing working Firebase PEM was placed in the production-only sensitive binding and the same revision was redeployed. Vercel reported Ready and moved the production domain to the repaired deployment. The invalid-bearer request then returned 401 on both cloud routes, and the wrong-origin Atlas request returned 403. [Repaired production deployment](https://mobilestorepossystem-kicwzsoer-hello-93307407.vercel.app)
+
 ## Investigation on 2026-12-07
 
 - GitHub `main`, the local `main` and the local remote-tracking branch matched at `e439db2be1d4e158b86de983f800c538c3b340b5`. The public GitHub API returned zero deployments, zero statuses or checks on that commit, and zero GitHub Actions runs. The Vercel Git integration and production branch are unverified.

@@ -1,5 +1,12 @@
 # Testing
 
+## Production Firebase credential repair · 2026-12-14
+
+- **PASS** Vercel account access and repository link matched the active production project. The deployed commit was `7685873`, with the MongoDB 7.10.0 lockfile and Node 24 loader fix. Vercel function invocation logs reported `nodejs24.x`; production `NODE_OPTIONS` included the ESM option.
+- **REPRODUCED** The live login page returned 200 and the Atlas session route returned 401 without a token, then 503 `unavailable` with a fixed invalid bearer. The runtime-log query returned no application exception for the path in the available window. A local malformed-PEM fixture reproduced the 503 and Firebase Admin `app/invalid-credential`.
+- **PASS** The approved production-only sensitive Firebase binding was repaired using the existing verified key and the same revision redeployed. The production alias switched to the Ready deployment. The same invalid bearer then returned 401 on Atlas and Cloudinary. Atlas rejected a wrong origin with 403.
+- **PENDING** Hosted Owner sign-in and dashboard refresh. The linked Owner was active in the read-only Atlas check and the configured production database name matched. The post-repair audit check did not yet show a newer Owner sign-in. Browser access was unavailable, so the current Owner was asked to sign in privately and refresh.
+
 ## Patched MongoDB driver Preview readiness · 2026-12-14
 
 - **PASS** Reviewed `package.json`, `package-lock.json`, `.nvmrc` and `vercel.json`. Clean `npm ci --engine-strict` installed MongoDB 7.10.0 on Node 24.19.0. Online `npm audit --omit=dev` found zero vulnerabilities. The Firebase Admin chain and Vercel loader setting stayed pinned.

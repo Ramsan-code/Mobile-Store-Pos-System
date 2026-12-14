@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-14 — Production Firebase binding repair
+
+- Repaired the sensitive production Firebase Admin private-key binding using the existing verified key and redeployed the same revision.
+- Verified that the production function again returns 401 for an invalid bearer and enforces the configured origin.
+
 ## 2026-12-14 — Patched MongoDB driver
 
 - Upgraded the Atlas driver from 6.20.0 to 7.10.0. The runtime audit reports zero vulnerabilities.

@@ -17,6 +17,8 @@ Use Node 24 LTS for local installs and Vercel Functions. Recheck a packaged func
 
 For a Preview-only release, verify the deployment target and protect existing business records. Record the Preview URL, runtime logs, Owner reload behavior, Atlas connectivity and isolated upload results before requesting production promotion.
 
+For a hosted sign-in incident, resolve the live domain to its actual deployment. Compare an origin-matched session POST without credentials to one with a fixed invalid bearer token. A JSON 503 on the invalid-token request needs investigation before testing Atlas. Record the deployed revision, function invocations and Owner browser result independently.
+
 Read requirements → inspect code → implement the authorized scope → run relevant checks → fix issues → update affected documentation → report results. Do not claim features or tests that have not been implemented or run. Current implementation status is in `docs/ROADMAP.md` and `docs/PROGRESS.md`; prioritize requirements explicitly supplied by the product owner.
 
 ## Documentation upkeep

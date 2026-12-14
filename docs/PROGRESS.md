@@ -1,5 +1,11 @@
 # Progress
 
+## Production Firebase credential repair · 2026-12-14
+
+Verified the active production revision and Node 24 runtime through Vercel, then isolated a 503 to Firebase Admin initialization using a fixed invalid bearer. Applied the approved production-only private-key binding repair and redeployed the same revision. The repaired production endpoint returned 401 for the invalid bearer.
+
+Updated AGENTS, Deployment, Firebase, Authentication, Testing, Tasks and Changelog. See [production verification](TESTING.md#production-firebase-credential-repair--2026-12-14).
+
 ## Patched MongoDB driver Preview readiness · 2026-12-14
 
 Upgraded MongoDB to 7.10.0 and confirmed the runtime audit is clear. Rechecked the approved Node 24 and loader settings, packaged the Atlas handler, and validated the live workspace read and disposable settings transactions without changing existing business records. Preview awaits authenticated Vercel access and manual uploads await verified cleanup authority.
