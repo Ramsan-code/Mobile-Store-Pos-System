@@ -1,5 +1,13 @@
 # Tasks
 
+## Simplified final development phase · 2026-12-15
+
+- [x] Classify the 20 existing workflows and run local counter, customer, finance, stock, repairs, staff, reports, simulated media, offline and recovery tests.
+- [x] Correct misleading media status and visible repair save failure behavior. Run the full automated suite and production build.
+- [ ] Use a disposable real browser profile to complete visual Tamil/English, display scale, navigation, keyboard, loading and error checks. Confirm counter speed with the actual scanner and print a thermal receipt.
+- [ ] Obtain exact test target and cleanup readback before approving any connected writes. Test all four file controls, Cloudinary delivery, Atlas records, roles, cold browser recovery and restore with synthetic data.
+- [ ] Obtain the commercial hosting decision for the existing Vercel project and record the approved network exposure review and final client checklist. [Feature review](FEATURE_REVIEW.md) · [Client checklist](TESTING.md#client-acceptance-checklist)
+
 ## Single-shop priorities · 2026-12-15
 
 - [x] Keep the existing Vercel and GitHub stack. Document the one-seat commercial plan and defer paid Static IPs, migration and additional hosted infrastructure.

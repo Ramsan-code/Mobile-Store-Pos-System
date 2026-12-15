@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-15 — Final single-shop feature review
+
+- Added the 20-workflow evidence register and expanded isolated regressions for payment, stock, customers, Colombo reports, repairs, payroll, media and offline behavior.
+- Removed a false deployment-wide upload notice and surfaced rejected local repair status saves. Cloud billing, credentials and deployment settings were untouched.
+
 ## 2026-12-15 — Single-shop acceptance plan
 
 - Retained the existing Vercel stack and prioritized localhost feature testing, scoped connected image checks, recovery and client acceptance.

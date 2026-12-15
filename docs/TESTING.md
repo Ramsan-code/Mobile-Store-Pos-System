@@ -1,11 +1,20 @@
 # Testing
 
+## Final local acceptance · 2026-12-15
+
+**PASS:** 91 automated tests in nine files using Node 24.19.0. Eighteen POS workflow tests cover seeded cash/card/credit billing, keyboard barcode entry, IMEI sale and quantity adjustment, customer create and repayment, income/expenses, profit by Colombo day and month, invoice print invocation, repairs and save-error feedback, salary, demo role navigation, reload records, profile/display controls, all four mocked media staging controls and replacement, offline behavior, and demo JSON backup/restore. Provider calls were blocked in the demo fixtures.
+
+**PASS:** Clean production build, with a 663 kB main-chunk warning. The updated credential-free demo at `http://127.0.0.1:4188` returned HTTP 200 for Dashboard, POS and Backup. Empty localhost provider probes returned the expected Atlas 503 `configuration` and Cloudinary 503 `unconfigured`.
+
+**BLOCKED:** Actual visual browser, physical scanner and thermal printer checks. Cloudinary upload and Atlas persistence, isolated Firebase role acceptance, clean-device cloud backup and Atlas restore remain pending approved targets and cleanup. The new local tests do not change the hosted acceptance matrix. [20-feature and UI review](FEATURE_REVIEW.md)
+
 ## Localhost-first testing
 
 Use a clean checkout of the approved candidate in a separate directory with Node 24 and a disposable browser profile. Do not copy ignored environment files, Vercel project files or provider tokens from the working production-linked checkout. Use the bundled fictional shop and explicit demo mode.
 
 ```sh
-env -i PATH="$PATH" VITE_POS_AUTH_MODE=demo POS_AUTH_MODE=demo   npm run dev -- --host 127.0.0.1 --port 4187 --strictPort
+env -i PATH="$PATH" VITE_POS_AUTH_MODE=demo POS_AUTH_MODE=demo \
+  npm run dev -- --host 127.0.0.1 --port 4188 --strictPort
 ```
 
 Open localhost in the disposable profile and choose a demo administrator or cashier. Demo roles simulate the interface. Use that profile for billing, reports, local image staging and the browser backup rehearsal. Preserve the actual shop's devices and browser storage. Local demo writes affect only the isolated fixture.
@@ -19,7 +28,7 @@ Record PASS, FAIL, BLOCKED or NOT TESTED beside each line with the device or env
 - [ ] **Sign-in and access.** Owner opens the correct workspace and reload preserves the session. Verify logout and re-login on the isolated Firebase project, and confirm Manager and Cashier see only the modules they need. Confirm direct unauthorized requests are refused.
 - [ ] **Counter.** Scan an accessory, sell one serialized phone, and complete simulated cash, card and credit checkouts. Compare the payment, credit balance, stock movement and invoice. Reprint a receipt on the shop's thermal printer and check totals, text fit and logo.
 - [ ] **Shop operations.** Edit the shop contact details, add a product and category, record and repay customer credit, update a repair, record a simulated reload, and check income, expense, salary and daily/monthly reports. Compare the tested totals rather than relying on screens opening.
-- [ ] **Display.** Verify Tamil and English and check readable controls at 100%, 115% and 130%. Confirm preferences remain after reloading.
+- [ ] **Display.** Verify Tamil and English at 100%, 115% and 130%, on phone and desktop widths. Check icon sizes, menu and cart navigation, checkout speed, loading and messages after an error. Confirm preferences remain after reloading.
 - [ ] **Images**, after connected write approval. Use all four actual controls for shop logo, background, product image and invoice logo. Replace a test image, check the Cloudinary asset and Atlas record together, reload, and verify the image in a second profile. Record cleanup of the exact assets, receipts and references.
 - [ ] **Recovery.** Export and open a portable JSON file. Restore it in a fresh demo profile and compare totals, products and invoice history. In the approved connected environment, test Owner export with an empty image cache, a missing/offline image failure, and the separate Atlas restore drill. Confirm recovery results before handover.
 - [ ] **Handover.** The shop owner records the commercial hosting decision, reviews the remaining Atlas exposure, and signs off on the expected counter, staff, image and recovery workflows.

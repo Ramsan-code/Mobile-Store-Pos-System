@@ -48,6 +48,8 @@ The 18-workflow production count remains **3 PASS, 15 BLOCKED**. The `d040072` l
 
 The localhost-first follow-up added nine demo workflow tests and reran all 82 tests. Loopback served dashboard, POS and backup routes without provider settings. Demo cash/credit checkout, IMEI, settings, catalog, expense, reload and JSON backup/restore tests passed. No connected browser, manual Cloudinary upload, Atlas persistence or restore test ran. The production count remains **3 PASS, 15 BLOCKED**. [Localhost evidence and client checklist](TESTING.md#localhost-first-testing)
 
+The final single-shop follow-up passed 91 automated tests and a clean production build. The four local image controls and invoice logo replacement were exercised with simulated media storage. No real Cloudinary upload, Atlas reference save, authenticated device test or restore was run. The 18-workflow production count remains unchanged. [Feature review](FEATURE_REVIEW.md)
+
 ### Production acceptance prerequisites
 
 The authenticated deployment uses a single shop workspace and writes shop settings to the shared root. The POS archives catalog records and retains Cloudinary assets. Normal image upload also stores an Atlas upload receipt and an audit event, which can exist even if the later workspace save fails. A rollback that only restores form values or archives test products does not remove those artifacts.

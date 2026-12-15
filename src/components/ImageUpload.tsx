@@ -39,7 +39,6 @@ export default function ImageUpload({ title, purpose, replacing, onUpload, onBus
         onBusy(false);
       }
     }} />
-    {!import.meta.env.DEV && <span>{t('Cloud uploads are disabled on this deployment.')}</span>}
     {busy && <span role="status">{t('Preparing image preview…')}</span>}
     {!busy && staged && (replacing === undefined || replacing === staged) && <span role="status">{t('Preview ready. Save your changes to keep the image.')}</span>}
     {error && <span className="form-error" role="alert">{error}</span>}

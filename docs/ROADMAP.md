@@ -11,6 +11,10 @@ The shop keeps Vercel, GitHub, React, Vite, Node 24, Atlas, Firebase Auth and Cl
 
 Supplier workflows, returns/refunds, split tender and a deeper repair ledger remain later work unless the client identifies them as essential to operating the shop. [Acceptance checklist](TESTING.md#client-acceptance-checklist) · [Deployment plan](DEPLOYMENT.md#single-shop-deployment-plan)
 
+## Final local review checkpoint
+
+The [20-feature review](FEATURE_REVIEW.md) records tested behavior separately from connected or device acceptance. The expanded suite covers local counter, stock, customer, reports, repairs, payroll, settings, backups and simulated images. Prioritize the physical receipt and scanner, real bilingual layout, isolated role and four-file-control checks, and a clean-browser backup plus Atlas restore. No replacement hosting or paid network features are planned.
+
 | Area | Status |
 |---|---|
 | App foundation, responsive navigation, seed data and LocalStorage | Complete |

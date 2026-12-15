@@ -8,6 +8,17 @@ The owner retained Vercel and deferred migration, extra paid hosting and Static 
 
 Use one isolated Atlas test project where possible, with the two existing proposed database names for test records and restore. Use the proposed three Firebase test identities for connected RBAC and the four exact folders in a dedicated acceptance Cloudinary environment. Verify each folder grant and cleanup identity with administrator readback first. The operator's temporary public /32 on the test Atlas project is enough for localhost access if the connection and TLS are verified. Leave production bindings and access rules alone. The client checklist and demo launch command are in [Testing](TESTING.md#localhost-first-testing).
 
+## Minimum connected acceptance setup
+
+Use the existing Vite app on localhost in a clean checkout and a disposable browser profile. A hosted QA project is unnecessary for the manual cloud file and recovery checks. Keep the production project and secrets out of this checkout.
+
+1. In Atlas, use one separate test project with an eligible Free cluster if available. Confirm `gunam_pos_acceptance_test` for the synthetic workspace and `gunam_pos_acceptance_restore_test` for recovery on that cluster. Scope the application user to the first database; use a separate restore operator for the second. Add only the test machine's current public IPv4 /32 with an expiry in the test project. Keep the production access list untouched. Confirm emptiness read-only before authorizing fixture or initialization writes.
+2. For role checks, use the separate proposed Firebase test project in Email/Password mode and controlled Owner, Manager and Cashier identities. Authorize localhost for the test Firebase web app, keep the Admin credential server-side and scope the Atlas profiles to the test database. Confirm project IDs before binding. Use the isolated identities only.
+3. In a dedicated eligible Cloudinary test environment, confirm the exact four paths below and record their folder IDs. Scope the application principal to Contributor on those paths and verify a separate operator can read and delete the exact test asset IDs. Record the authorized cleanup scope for Cloudinary assets and Atlas test records, media references and upload receipts. An isolated setup is blocked until these readbacks and the exact write targets are approved.
+4. After write approval, create only synthetic records and use each of the four actual POS file controls. Record the test cloud and public ID, provider delivery, Atlas receipt plus workspace ID/reference, and revision after refresh. Test replacement with a second unique fixture, confirm a clean profile can recover media for backup and check restoration in the separate target. Verify cleanup by exact inventory and preserve agreed audit records.
+
+Published starting estimate is $0 for localhost, Atlas Free, eligible Firebase Spark identity usage, and an eligible dedicated Cloudinary Free environment within its quotas. Account eligibility and scoped folder grants require administrator verification. If the exact isolated setup incurs a charge, pause for approval. The existing Vercel production cost decision is separate. [Atlas Free limits](https://www.mongodb.com/docs/atlas/reference/free-shared-limitations/) · [Firebase pricing](https://firebase.google.com/pricing) · [Cloudinary pricing](https://cloudinary.com/pricing)
+
 ## Resources prepared and gates
 
 | Resource | Actual result | Next operator action |

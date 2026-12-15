@@ -1,10 +1,10 @@
 # Product Requirements — Mobile Store POS
 
 ## Goal
-Build a simple, responsive management and point-of-sale demo for a Sri Lankan mobile store. Use shared fictional data, LKR and `Asia/Colombo`. This is not production accounting, authentication, telecom or payment software.
+Build a simple, responsive management and point-of-sale demo for a Sri Lankan mobile store. Use shared fictional data, LKR and `Asia/Colombo`. The connected mode uses Firebase Authentication and server-managed roles. Financial reports are estimates. Telecom and external payment processing remain simulated or outside the app.
 
 ## Users
-- **Administrator**, **Manager** and **Cashier** are demonstration roles with browser route and navigation checks.
+- **Administrator**, **Manager** and **Cashier** are available as demo roles. Connected roles are enforced by the server. Live Owner sign-in is developer-confirmed; connected acceptance remains open.
 
 ## Product owner requirements and delivery
 - **Client usability feedback:** use readable type, clear labels, larger targets and familiar Tamil. Provide Tamil, English and bilingual modes plus display, contrast and motion preferences. English and Large (115%) are the initial defaults.
@@ -16,7 +16,7 @@ Build a simple, responsive management and point-of-sale demo for a Sri Lankan mo
 - **Invoice printing:** browser print layout and invoice history/reprint page.
 - **Daily and monthly reports:** sales, expenses, repair receipts and reload results with CSV export, using Colombo calendar dates.
 - **Repair management:** log/edit/search jobs, status lifecycle, dates, estimated/actual costs, customer charge and received amount.
-- **Offline/online backup:** JSON export/import works locally; a same-browser demo backup is available. Actual online/cloud backup is not implemented and requires a backend.
+- **Offline/online backup:** JSON export/import works locally; a same-browser demo backup is available. Connected Owner export can recover missing synced media from the authorized Cloudinary environment. A live restore drill remains pending in the isolated Atlas target. Scheduled cloud backup and offline connected checkout are not implemented.
 - **Admin/user:** manage demo roles, employee links, shop details, branding, invoice settings and media through the interface.
 - **Employee salary:** employee profiles, salary/advance/payment records and balance tracking.
 - **Dialog, Mobitel, Hutch, Airtel reload:** simulated reload recording with customer number, face value, provider cost, charged amount, profit and settlement mode. No carrier API or airtime transfer is called.
@@ -33,3 +33,5 @@ See [Admin Panel](ADMIN_PANEL.md) for the client self-management workflows.
 ## Atlas phase
 
 An opt-in development workspace uses MongoDB for settings, media metadata, inventory, customer records, billing, repairs, reloads, finance and staff modules. Hosted access and production migration require authentication and migration approval.
+
+See the [20-workflow acceptance review](FEATURE_REVIEW.md) for current evidence and manual checks.

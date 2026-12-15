@@ -1,5 +1,12 @@
 # Progress
 
+## Simplified final development review · 2026-12-15
+
+- Classified all 20 workflows against actual local or simulated evidence and the outstanding browser, printer and cloud checks. Added nine local regressions, bringing the suite to 91 tests on Node 24.19.0. The clean production build passed with a main-chunk warning. The updated demo served dashboard, POS and Backup on loopback with provider handlers unconfigured.
+- Corrected the misleading deployment-wide image upload notice and made failed local repair status saves visible. Preserved the design theme and existing authorization and data model.
+- Confirmed the localhost-first, no-purchase plan. The minimum connected setup keeps one isolated Atlas test project, its separate acceptance and restore databases, separate test Firebase identities and a dedicated Cloudinary environment with four approved folders. No cloud writes or provider changes were performed. Production stays three PASS and 15 BLOCKED.
+- Reviewed project requirements, stack, business rules, accessibility, localization, UI styles, media and backup, and updated the feature review, testing, roadmap, deployment, acceptance plan and handover records.
+
 ## Single-shop development plan · 2026-12-15
 
 - The owner chose to retain Vercel, GitHub, React/Vite and Node 24, Atlas, Firebase Auth and Cloudinary. Documented one-seat Pro as the simplest commercial option, with no plan purchase or Static IP change. Migration and extra infrastructure are deferred.

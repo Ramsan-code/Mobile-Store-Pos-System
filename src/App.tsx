@@ -291,6 +291,7 @@ function Repairs({ db, search, onSave, preserveRecords, hideCosts }: { db: Datab
   const { t, label } = usePreferences();
 
   const [statusFilter, setStatusFilter] = useState('All jobs');
+  const [statusError, setStatusError] = useState('');
   const [showForm, setShowForm] = useState(false);
   const [editing, setEditing] = useState<RepairJob | null>(null);
   const [selectedJob, setSelectedJob] = useState<RepairJob | null>(null);
@@ -298,7 +299,14 @@ function Repairs({ db, search, onSave, preserveRecords, hideCosts }: { db: Datab
   const activeJobs = db.repairs.filter((job) => job.status !== 'Collected').length;
   const readyJobs = db.repairs.filter((job) => job.status === 'Ready for pickup').length;
   const dueToday = db.repairs.filter((job) => job.dueDate <= todayInColombo() && job.status !== 'Collected').length;
-  const updateStatus = (job: RepairJob, status: RepairStatus) => { void onSave({ ...db, repairs: db.repairs.map((item) => item.id === job.id ? { ...item, status } : item) }).catch(() => {}); };
+  const updateStatus = async (job: RepairJob, status: RepairStatus) => {
+    setStatusError('');
+    try {
+      await onSave({ ...db, repairs: db.repairs.map((item) => item.id === job.id ? { ...item, status } : item) });
+    } catch {
+      if (!preserveRecords) setStatusError(t('Could not save changes in this browser.'));
+    }
+  };
   const removeJob = (job: RepairJob) => {
     if (window.confirm(t('Delete repair ticket {ticket}?', { ticket: job.ticketNumber }))) void onSave({ ...db, repairs: db.repairs.filter((item) => item.id !== job.id) }).catch(() => {});
   };
@@ -315,6 +323,7 @@ function Repairs({ db, search, onSave, preserveRecords, hideCosts }: { db: Datab
     <div className="page-heading"><div><div className="eyebrow">{t("SERVICE DESK")} <span className="live-dot"/> {activeJobs} {t("OPEN JOBS")}</div><h1>{label("Repairs")}</h1><p>{t("Track repair jobs from device drop-off through customer collection.")}</p></div><button className="primary-button" onClick={openNew}><Plus size={17}/> {label("New repair job")}</button></div>
     <div className="repair-stats"><div className="repair-stat"><span className="repair-stat-icon blue"><ClipboardList size={17}/></span><div><small>{t("Active jobs")}</small><strong>{activeJobs}</strong></div></div><div className="repair-stat"><span className="repair-stat-icon green"><Smartphone size={17}/></span><div><small>{t("Ready for pickup")}</small><strong>{readyJobs}</strong></div></div><div className="repair-stat"><span className="repair-stat-icon amber"><CalendarDays size={17}/></span><div><small>{t("Due today / overdue")}</small><strong>{dueToday}</strong></div></div><div className="repair-stat"><span className="repair-stat-icon violet"><Banknote size={17}/></span><div><small>{t("Potential charges")}</small><strong>{money(db.repairs.filter((job) => job.status !== 'Collected').reduce((sum, job) => sum + job.charge, 0))}</strong></div></div></div>
     <section className="panel repair-panel"><div className="repair-toolbar"><div className="repair-filters">{['All jobs', ...repairStatuses].map((status) => <button key={status} className={statusFilter === status ? 'selected' : ''} onClick={() => setStatusFilter(status)}>{t(status)}<span>{status === 'All jobs' ? db.repairs.length : db.repairs.filter((job) => job.status === status).length}</span></button>)}</div><span className="result-count">{jobs.length} {t(jobs.length === 1 ? 'job' : 'jobs')}</span></div>
+      {statusError && <p className="form-error" role="alert">{statusError}</p>}
       {jobs.length ? <div className="repair-list">{jobs.map((job) => <article className="repair-card" key={job.id}>
         <div className="repair-card-main"><div className="repair-device-icon"><Smartphone size={21}/></div><div className="repair-primary"><div className="repair-ticket-line"><button className="ticket-link" onClick={() => setSelectedJob(job)}>{job.ticketNumber}</button><span className={`repair-status status-${job.status.toLowerCase().replaceAll(' ', '-')}`}><i/>{t(job.status)}</span></div><h3>{job.device}</h3><p>{job.issue}</p></div><div className="repair-customer"><span>{t("CUSTOMER")}</span><strong>{job.customerName}</strong><small>{job.customerPhone}</small></div><div className="repair-due"><span>{t("DUE DATE")}</span><strong className={job.dueDate <= todayInColombo() && job.status !== 'Collected' ? 'overdue' : ''}>{new Date(`${job.dueDate}T12:00:00`).toLocaleDateString('en-LK',{day:'2-digit',month:'short',year:'numeric'})}</strong></div><div className="repair-charge"><span>{t("EST. CHARGE")}</span><strong>{money(job.charge)}</strong></div><div className="repair-actions">{!hideCosts && <><select aria-label={t('Update {ticket} status', { ticket: job.ticketNumber })} value={job.status} onChange={(event) => updateStatus(job, event.target.value as RepairStatus)}>{repairStatuses.map((status) => <option key={status} value={status}>{t(status)}</option>)}</select><button className="icon-button" aria-label={t('Edit {ticket}', { ticket: job.ticketNumber })} onClick={() => openEdit(job)}><Pencil size={24}/>{t("Edit")}</button></>}{!preserveRecords && <button className="icon-button delete-repair" aria-label={t('Delete {ticket}', { ticket: job.ticketNumber })} onClick={() => removeJob(job)}><Trash2 size={24}/>{t("Delete")}</button>}</div></div>
         <div className="repair-card-meta"><span><CalendarDays size={13}/> {t("Received")} {new Date(`${job.receivedAt}T12:00:00`).toLocaleDateString('en-LK',{day:'2-digit',month:'short'})}</span>{job.imei && <span><Smartphone size={13}/> {t("IMEI")} {job.imei}</span>}{job.estimatedCost > 0 && <span>{t("Est. cost")} {money(job.estimatedCost)}</span>}</div>

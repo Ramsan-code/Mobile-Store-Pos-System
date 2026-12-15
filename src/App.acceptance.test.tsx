@@ -8,6 +8,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import App from './App';
 import { PreferencesProvider } from './locales/Preferences';
 import { loadDatabase, saveDatabase } from './repositories/databaseRepository';
+import { atlasConnection } from './repositories/atlasRepository';
+import { mediaRepository } from './repositories/mediaRepository';
+import { money } from './utils/presentation';
 
 let root: Root | undefined;
 const network = vi.fn(() => Promise.reject(new Error('The demo must stay local.')));
@@ -32,6 +35,7 @@ afterEach(async () => {
   try { expect(network).not.toHaveBeenCalled(); }
   finally {
     network.mockClear();
+    vi.useRealTimers();
     vi.restoreAllMocks();
     vi.unstubAllGlobals();
   }
@@ -78,6 +82,19 @@ async function scanBarcode(barcode: string) {
 
 async function openCheckout() {
   await act(() => element<HTMLButtonElement>('.checkout-button').click());
+}
+
+function rowContaining(text: string) {
+  const row = [...document.querySelectorAll('tbody tr')].find((item) => item.textContent?.includes(text));
+  if (!row) throw new Error('Missing row ' + text);
+  return row;
+}
+
+async function selectImage(label: string) {
+  const input = field(label);
+  const file = new File(['local media fixture'], 'fixture.png', { type: 'image/png' });
+  Object.defineProperty(input, 'files', { value: [file], configurable: true });
+  await act(() => input.dispatchEvent(new Event('change', { bubbles: true })));
 }
 
 describe('localhost demo acceptance', () => {
@@ -176,14 +193,25 @@ describe('localhost demo acceptance', () => {
   it('saves shop settings and Tamil display preferences across a remount', async () => {
     await open('/settings');
     await fill(field('Shop name'), 'QA Mobile Shop');
+    await fill(field('Primary phone'), '0770000000');
+    await fill(field('Email'), 'qa-shop@example.invalid');
+    await fill(field('Shop address'), 'QA fixture address');
     await act(() => button('Save changes').click());
-    expect(loadDatabase().settings.shopName).toBe('QA Mobile Shop');
+    expect(loadDatabase().settings).toMatchObject({
+      shopName: 'QA Mobile Shop', phone: '0770000000', email: 'qa-shop@example.invalid', address: 'QA fixture address',
+    });
     await fill(field('Display size'), 'extra-large');
+    await fill(field('Icon size'), 'normal');
     await fill(field('Language'), 'ta');
     await open('/settings');
     expect(document.title).toBe('QA Mobile Shop');
     expect(document.documentElement.lang).toBe('ta-LK');
+    expect(element('h1').textContent).toBe('அமைப்புகள்');
     expect(document.documentElement.style.getPropertyValue('--ui-scale')).toBe('1.3');
+    expect(Number(document.documentElement.style.getPropertyValue('--icon-ratio'))).toBeCloseTo(1 / 1.3);
+    await fill(element<HTMLSelectElement>('.settings-grid select'), 'en');
+    expect(document.documentElement.lang).toBe('en-LK');
+    expect(element('h1').textContent).toBe('Settings');
   });
 
   it('records a simulated reload without connecting to a carrier', async () => {
@@ -250,5 +278,199 @@ describe('localhost demo acceptance', () => {
       expect(title, path).toBeTruthy();
       expect(title, path).toContain(heading);
     }
+  });
+
+  it('records card settlement and sends the invoice reprint to the browser print entry point', async () => {
+    const product = loadDatabase().products.find(({ id }) => id === 'prd-004')!;
+    const print = vi.spyOn(window, 'print').mockImplementation(() => {});
+    await open('/pos');
+    await scanBarcode(product.barcode);
+    await openCheckout();
+    await act(() => button('Card').click());
+    await act(() => button('Complete sale').click());
+    const saved = loadDatabase();
+    const sale = saved.sales.at(-1)!;
+    expect(sale).toMatchObject({ paymentMethod: 'Card', amountPaid: product.unitPrice });
+    expect(saved.payments.at(-1)).toMatchObject({ method: 'Card', saleId: sale.id });
+    await open('/invoices');
+    await act(() => button('Reprint', rowContaining(sale.invoiceNumber)).click());
+    expect(element('.print-invoice').textContent).toContain(sale.invoiceNumber);
+    await act(() => button('Print invoice', element('[role="dialog"]')).click());
+    expect(print).toHaveBeenCalledOnce();
+  });
+
+  it('rejects negative resulting stock, then records an accessory adjustment and its reason', async () => {
+    const product = loadDatabase().products.find(({ id }) => id === 'prd-004')!;
+    await open('/inventory');
+    await fill(field('Product'), product.id);
+    await fill(field('Unit change'), String(-product.stock - 1));
+    await act(() => button('Save stock movement').click());
+    expect(element('[role="alert"]').textContent).toContain('Cannot remove more');
+    expect(loadDatabase().products.find(({ id }) => id === product.id)?.stock).toBe(product.stock);
+    await fill(field('Unit change'), '2');
+    await fill(field('Reason'), 'QA counted stock');
+    await act(() => button('Save stock movement').click());
+    const saved = loadDatabase();
+    expect(saved.products.find(({ id }) => id === product.id)?.stock).toBe(product.stock + 2);
+    expect(saved.stockMovements[0]).toMatchObject({ productId: product.id, quantityChange: 2, note: 'QA counted stock' });
+  });
+
+  it('creates a customer and records a separate repayment against existing credit', async () => {
+    const before = loadDatabase();
+    const customer = before.customers.find(({ outstanding }) => outstanding > 0)!;
+    await open('/customers');
+    await act(() => button('Add customer').click());
+    await fill(field('Name'), 'QA customer');
+    await fill(field('Phone'), '0770000000');
+    await fill(field('Credit limit (LKR)'), '3000');
+    await act(() => button('Save customer').click());
+    expect(loadDatabase().customers).toContainEqual(expect.objectContaining({ name: 'QA customer', creditLimit: 3000, outstanding: 0 }));
+
+    await act(() => button('Repay', rowContaining(customer.name)).click());
+    await fill(field('Amount (LKR)'), '500');
+    await act(() => button('Record repayment').click());
+    const saved = loadDatabase();
+    expect(saved.customers.find(({ id }) => id === customer.id)?.outstanding).toBe(customer.outstanding - 500);
+    expect(saved.payments).toContainEqual(expect.objectContaining({ customerId: customer.id, kind: 'Credit repayment', amount: 500 }));
+    expect(saved.sales).toEqual(before.sales);
+  });
+
+  it('reports income and estimated profit by Colombo day and month', async () => {
+    const fixture = loadDatabase();
+    fixture.sales = [];
+    fixture.payments = [];
+    fixture.repairs = [];
+    fixture.reloads = [];
+    fixture.incomes = [];
+    fixture.expenses = [];
+    fixture.salaryPayments = [];
+    saveDatabase(fixture);
+    vi.setSystemTime(new Date('2026-12-14T19:00:00Z'));
+    await open('/finance');
+    await act(() => button('Add income').click());
+    await fill(field('Description'), 'QA service income');
+    await fill(field('Amount (LKR)'), '1000');
+    await act(() => button('Save', element('[role="dialog"]')).click());
+    const saved = loadDatabase();
+    expect(saved.incomes[0]).toMatchObject({ date: '2026-12-15', amount: 1000 });
+    saved.expenses.push({ id: 'qa-prior-day', date: '2026-12-14', category: 'Supplies', description: 'QA expense', amount: 300, paymentMethod: 'Cash' });
+    saveDatabase(saved);
+
+    await open('/reports');
+    const metrics = () => element('.report-metrics').textContent;
+    expect(metrics()).toContain(money(1000));
+    expect(metrics()).not.toContain(money(700));
+    await act(() => button('Monthly report').click());
+    expect(metrics()).toContain(money(700));
+    expect(element('.report-panel h2').textContent).toBe('Monthly summary');
+    await act(() => button('Daily report').click());
+    expect(element('.report-panel h2').textContent).toBe('Daily summary');
+  });
+
+  it('creates a repair ticket, validates the receipt cap and advances its status', async () => {
+    await open('/repairs');
+    await act(() => button('New repair job').click());
+    await fill(field('Device model'), 'QA handset');
+    await fill(field('Reported issue'), 'Intermittent charge');
+    await fill(field('Customer charge (LKR)'), '1500');
+    await fill(field('Amount received (LKR)'), '1800');
+    await act(() => button('Create repair ticket').click());
+    expect(element('[role="alert"]').textContent).toContain('cannot exceed');
+    await fill(field('Amount received (LKR)'), '500');
+    await act(() => button('Create repair ticket').click());
+    const ticket = loadDatabase().repairs.find(({ device }) => device === 'QA handset')!;
+    expect(ticket).toMatchObject({ charge: 1500, amountPaid: 500, status: 'Received' });
+    await fill(element<HTMLSelectElement>(`select[aria-label="Update ${ticket.ticketNumber} status"]`), 'Ready for pickup');
+    expect(loadDatabase().repairs.find(({ id }) => id === ticket.id)?.status).toBe('Ready for pickup');
+  });
+
+  it('reports a rejected repair status save and preserves the persisted ticket', async () => {
+    const before = loadDatabase();
+    const ticket = before.repairs.find(({ status }) => status !== 'Ready for pickup')!;
+    await open('/repairs');
+    saveDatabase(before);
+    await fill(element<HTMLSelectElement>(`select[aria-label="Update ${ticket.ticketNumber} status"]`), 'Ready for pickup');
+    expect(element('[role="alert"]').textContent).toContain('Could not save changes');
+    expect(loadDatabase().repairs).toEqual(before.repairs);
+  });
+
+  it('records a staff salary and checks the cashier demo route boundary', async () => {
+    const before = loadDatabase();
+    const employee = before.employees.find(({ active }) => active)!;
+    await open('/employees');
+    await act(() => button('Pay', rowContaining(employee.name)).click());
+    await fill(field('Amount (LKR)'), '2500');
+    await act(() => button('Save payment').click());
+    expect(loadDatabase().salaryPayments).toContainEqual(expect.objectContaining({ employeeId: employee.id, type: 'Salary', amount: 2500 }));
+    await open('/users');
+    expect(element('h1').textContent).toBe('Demo accounts');
+    sessionStorage.setItem('mobile-store-demo-profile', 'usr-cashier');
+    await open('/users');
+    expect(window.location.pathname).toBe('/');
+    expect(document.querySelector('nav a[href="/users"]')).toBeNull();
+    await open('/pos');
+    expect(element('h1').textContent).toBe('Point of Sale');
+  });
+
+  it('stages all four image controls and preserves historical references when a logo is replaced', async () => {
+    let sequence = 0;
+    vi.spyOn(mediaRepository, 'get').mockResolvedValue(undefined);
+    const upload = vi.spyOn(mediaRepository, 'upload').mockImplementation(async (file, purpose) => {
+      const id = `qa-image-${++sequence}`;
+      return { id, storageKey: id, storageProvider: 'local', fileName: file.name, mimeType: file.type, size: file.size,
+        purpose, createdAt: '2026-12-15', updatedAt: '2026-12-15' };
+    });
+    const replace = vi.spyOn(mediaRepository, 'replace').mockImplementation((_id, file, purpose) => upload(file, purpose));
+    await open('/settings');
+    await selectImage('Upload shop logo');
+    await selectImage('Add background photo');
+    const useShopLogo = document.querySelectorAll<HTMLInputElement>('.admin-editor input[type="checkbox"]');
+    const invoiceToggle = [...useShopLogo].find((element) => element.parentElement?.textContent?.trim() === 'Use shop logo')!;
+    if (invoiceToggle.checked) await act(() => invoiceToggle.click());
+    await selectImage('Upload invoice logo');
+    await act(() => button('Save changes').click());
+
+    let saved = loadDatabase();
+    const firstLogo = saved.settings.branding.logoId;
+    expect(firstLogo).toBe('qa-image-1');
+    expect(saved.settings.branding.activeBackground).toBe('qa-image-2');
+    expect(saved.settings.invoice.logoId).toBe('qa-image-3');
+    await open('/pos');
+    await scanBarcode(saved.products.find(({ id }) => id === 'prd-004')!.barcode);
+    await openCheckout();
+    await act(() => button('Complete sale').click());
+    saved = loadDatabase();
+    const historical = saved.sales;
+    expect(historical.at(-1)?.invoiceBrand?.logoId).toBe('qa-image-3');
+    await open('/settings');
+    await selectImage('Upload invoice logo');
+    await act(() => button('Save changes').click());
+    expect(replace).toHaveBeenCalledWith('qa-image-3', expect.any(File), 'invoice-logo');
+    expect(loadDatabase().settings.invoice.logoId).toBe('qa-image-4');
+    expect(loadDatabase().media).toContainEqual(expect.objectContaining({ id: 'qa-image-3', purpose: 'invoice-logo' }));
+    expect(loadDatabase().sales).toEqual(historical);
+
+    await open('/products');
+    await act(() => button('Add product').click());
+    await fill(field('Name'), 'QA image product');
+    await fill(field('SKU'), 'QA-IMAGE-SKU');
+    await selectImage('Upload product image');
+    await act(() => button('Save', element('[role="dialog"]')).click());
+    saved = loadDatabase();
+    expect(saved.products.find(({ sku }) => sku === 'QA-IMAGE-SKU')?.imageId).toBe('qa-image-5');
+    expect(saved.media).toContainEqual(expect.objectContaining({ id: 'qa-image-5', purpose: 'product', storageProvider: 'local' }));
+  });
+
+  it('allows a local demo checkout offline and rejects an offline Atlas save before sending a request', async () => {
+    vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(false);
+    const before = loadDatabase();
+    await open('/pos');
+    await scanBarcode(before.products.find(({ id }) => id === 'prd-004')!.barcode);
+    await openCheckout();
+    await act(() => button('Complete sale').click());
+    expect(loadDatabase().sales).toHaveLength(before.sales.length + 1);
+    const getToken = vi.fn(async () => 'fixture-token');
+    await expect(atlasConnection(getToken).save(before)).rejects.toMatchObject({ code: 'offline' });
+    expect(getToken).not.toHaveBeenCalled();
   });
 });

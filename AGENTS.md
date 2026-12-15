@@ -1,5 +1,9 @@
 # Mobile Store POS — Development Instructions
 
+## Final single-shop acceptance scope
+
+Keep React, Vite, TypeScript and Node 24 on the existing Vercel/GitHub path with Atlas, Firebase Auth, Cloudinary and IndexedDB. Finish existing shop workflows before adding features. Use credential-free localhost fixtures first, report local and simulated evidence separately from hosted browser and device evidence, and maintain the [feature review](docs/FEATURE_REVIEW.md) and [client checklist](docs/TESTING.md#client-acceptance-checklist). Use only approved isolated test credentials and exact scoped cleanup before connected writes. No purchases, production changes, credential rotation, migration or automatic deployment are approved.
+
 ## Backup recovery follow-up on 2026-12-15
 
 Local backup fixes and simulated-provider regression tests are approved. Limit cloud recovery to the Owner-authorized workspace snapshot and configured Cloudinary environment. Validate all referenced media before download and verify restore rollback against an isolated browser storage fixture. Live provisioning, subscriptions, deployment, credential changes and acceptance writes require separate explicit authorization. See [Backup and Restore](docs/BACKUP_RESTORE.md) and [Acceptance Environment](docs/ACCEPTANCE_ENVIRONMENT.md).
