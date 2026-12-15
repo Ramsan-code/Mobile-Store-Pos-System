@@ -1,5 +1,11 @@
 # Mobile Store POS — Development Instructions
 
+## Production verification on 2026-12-15
+
+The developer confirmed live Owner sign-in and reported the repaired release on `7685873`. The verification run resolved the production alias to `cee70fd` on `main` and confirmed that both deployed Node 24 endpoints reject unauthorized requests. Record Owner dashboard reload and production workspace readback as separate checks.
+
+Before testing live write workflows, identify the isolated workspace, disposable records and exact asset IDs, and verify cleanup of test assets, database records and image references. The current single-shop settings root is shared and catalog archive is reversible but leaves records. Keep existing business records intact. See the [production verification matrix](docs/CLOUD_INTEGRATION_TEST.md#production-cloud-verification-on-2026-12-15) for the open browser checks and [Atlas network access](docs/SECURITY.md#production-atlas-network-access) for the staged allowlist change.
+
 ## Source of truth
 Read [Accessibility](docs/ACCESSIBILITY.md) and [Localization](docs/LOCALIZATION.md) for UI changes. Add Tamil and English copy for new controls and validate display scaling.
 For design and image provenance, read [Brand Guidelines](docs/BRAND_GUIDELINES.md) and [Asset Inventory](docs/ASSETS.md) alongside [UI Style Guide](docs/STYLES.md).

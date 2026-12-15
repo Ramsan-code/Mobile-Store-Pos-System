@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-15 — Production cloud verification
+
+- Recorded developer-confirmed Owner sign-in, verified the active Vercel revision, and documented production API guards, runtime evidence and read-only provider results.
+- Added production acceptance prerequisites and a staged Atlas network allowlist recommendation. Application code and cloud configuration were untouched.
+
 ## 2026-12-14 — Production Firebase binding repair
 
 - Repaired the sensitive production Firebase Admin private-key binding using the existing verified key and redeployed the same revision.

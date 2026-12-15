@@ -1,5 +1,18 @@
 # Testing
 
+## Production cloud verification · 2026-12-15
+
+| Evidence type | Result |
+|---|---|
+| Automated suite | `npm test -- --run` passed 50 tests in seven files on Node 24.19.0. Firebase and Atlas permission fixtures and Cloudinary fetch stubs test application behavior with mocks. |
+| Production build | `npm run build` passed TypeScript and Vite. The 658 kB minified main chunk exceeded the default 500 kB warning threshold. |
+| Production dependency audit | `npm audit --omit=dev` reported zero vulnerabilities. |
+| Live provider read-only tests | `npm run test:cloud` passed authenticated Cloudinary access and Atlas ping with the local provider configuration. A direct read found the development shop root at schema v4. Cleanup authority for the diagnostic folder was unverified. |
+| Production HTTP and Vercel telemetry | Homepage 200. Both API routes returned 401 for missing and invalid credentials. Wrong-origin Atlas POST returned 403. Runtime and Node 24 function invocation records were inspected. |
+| Actual production browser tests | Initial Owner sign-in developer-confirmed. The browser host was unavailable for independent refresh, device, sync or permissions checks. Production write tests were deferred pending isolated cleanup. |
+
+See the [production workflow matrix](CLOUD_INTEGRATION_TEST.md#production-cloud-verification-on-2026-12-15) for coverage of all requested workflows.
+
 ## Production Firebase credential repair · 2026-12-14
 
 - **PASS** Vercel account access and repository link matched the active production project. The deployed commit was `7685873`, with the MongoDB 7.10.0 lockfile and Node 24 loader fix. Vercel function invocation logs reported `nodejs24.x`; production `NODE_OPTIONS` included the ESM option.

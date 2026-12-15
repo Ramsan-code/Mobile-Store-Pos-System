@@ -12,7 +12,7 @@
 | Employees and salary | Demo employee, salary and advance tracking delivered |
 | Daily/monthly reports and invoices | Delivered with CSV report export and invoice reprint |
 | Backup | Demo JSON export/import and same-browser backup delivered. Firebase owner export added and live verification pending. Hosted restore requires approval |
-| Admin self-management | Business, branding, products, categories, employees, invoice and display settings delivered for the local demo |
-| Authentication and authorization | Demo route checks, Firebase email verification and role enforcement implemented. Live Owner email delivery, Atlas authorization and hosted verification remain |
+| Admin self-management | Business, branding, products, categories, employees, invoice and display settings implemented. Connected browser write acceptance and cleanup remain pending. |
+| Authentication and authorization | Demo route checks, Firebase email verification and server roles implemented. Live Owner sign-in is developer-confirmed and public API rejection is verified. Owner reload, explicit workspace readback and live employee authorization remain pending. |
 
 Run the client acceptance session and verify the shop thermal printer. Later operational work includes suppliers, returns/refunds and a normalized repair payment ledger. Real external services require separate authorization and backend design.

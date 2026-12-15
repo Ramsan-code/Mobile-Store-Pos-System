@@ -106,6 +106,10 @@ Run the hidden-prompt administrator preview without `--apply`. Compare `Project 
 
 Application-key readback returned HTTP 200 and confirmed all four direct Contributor grants. The test folder resolved with no visible grant for the application key. The isolated diagnostic stopped before upload. See [post-grant verification](CLOUD_INTEGRATION_TEST.md#post-grant-verification-on-2026-12-08) for the folder-scoped cleanup grant and retest commands.
 
+## Production verification on 2026-12-15
+
+The live POS rejects cloud upload requests with missing or invalid credentials. A direct authenticated Cloudinary resource read also passed with the local application configuration. Cleanup authority for the diagnostic folder remained unverified. The four production file controls use their regular application folders. Establish exact test-asset cleanup and Atlas receipt and reference cleanup before using those controls in a live write test. [Production workflow evidence](CLOUD_INTEGRATION_TEST.md#production-cloud-verification-on-2026-12-15)
+
 ## Manual POS image upload verification on 2026-12-09
 
 The file picker prepares an IndexedDB preview. A connected development session queues cloud upload after the record is saved and processes pending work across route changes. The server signs immutable asset IDs in the mapped folders. Live upload verification remains blocked by missing isolated cleanup authority. See [manual upload verification](CLOUD_INTEGRATION_TEST.md#manual-pos-image-upload-verification-on-2026-12-09).

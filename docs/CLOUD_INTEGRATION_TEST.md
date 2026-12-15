@@ -1,5 +1,35 @@
 # MongoDB Atlas and Cloudinary audit
 
+## Production cloud verification on 2026-12-15
+
+The developer confirmed successful Owner sign-in on the live POS and supplied revision `7685873` for the repaired release. Vercel metadata later resolved the public alias to Ready Production deployment `dpl_ADnZa68Fq432BRDGQYt9pMsTGHhk` from `main` at `cee70fd`. The current Git revision follows the repaired redeployment of `7685873`. Both deployed functions report `nodejs24.x`. Times in this section are Asia/Colombo. [Live POS](https://mobilestorepossystem.vercel.app/) · [Active deployment](https://mobilestorepossystem-9wgjermi8-hello-93307407.vercel.app)
+
+| Required workflow | Evidence on 2026-12-15 |
+|---|---|
+| 1. Owner session after dashboard refresh | Initial sign-in developer-confirmed. Browser refresh unverified because the browser access host was unavailable. |
+| 2. Authorized Atlas workspace access | Production Vercel telemetry showed six HTTP 200 Atlas invocations in a recent 29-minute window. The records did not identify the action, account or payload. A separate direct read confirmed the schema v4 shop root in the locally configured development database. Owner dashboard and production workspace readback still need browser evidence. |
+| 3–6. Shop logo, background, product photo and invoice logo | Four manual production file controls pending. The earlier manual browser run used browser-local saves. |
+| 7. Cloudinary image storage | Authenticated, read-only resource request passed with local provider settings. Asset upload and delivery in production remain unverified. |
+| 8. Atlas image references | Live receipt and record readback pending for all four purposes. |
+| 9. Shop name, phone, email and address | Settings controls exist. Production write and restoration pending an isolated workspace and cleanup. |
+| 10. Products and categories | Create, edit and archive are implemented. Production test records and cleanup pending. |
+| 11. Image replacement | Production reference switch, new delivery and cleanup pending. The local retry path has automated coverage. |
+| 12. Cross-device consistency | A second device or isolated profile has yet to verify cloud readback. |
+| 13. IndexedDB | Local image staging is implemented. Production blob persistence after reload remains unverified. |
+| 14. Offline and online status | Authenticated edits and checkout pause offline. Browser reconnect and image status still need a production check. |
+| 15. Employee permissions | Owner, Manager and Cashier backend rules have automated coverage with test identities and repositories. An authenticated production comparison with approved employee accounts is pending. |
+| 16. Unauthorized API rejection | Same-origin POST without a bearer and with a fixed invalid bearer returned HTTP 401 `unauthorized` on both routes. Wrong-origin Atlas POST returned HTTP 403 `origin`. No data or image body was sent. |
+| 17. Vercel runtime logs | Queried runtime logs and function invocations for the active deployment. The reviewed 29-minute runtime slice had two Atlas warnings and no error entries or known Firebase Admin startup signatures. The warning causes were not established. A separate 29-minute invocation view showed six Atlas HTTP 200 responses on Node 24 with no invocation error codes. The 45-minute invocation query hit the Observability Plus retention limit. |
+| 18. Automated tests and production build | Node 24.19.0. All 50 tests across seven files passed, TypeScript and the Vite production build passed, and the production dependency audit reported zero vulnerabilities. Vite warned about the 658 kB main chunk. |
+
+The live homepage returned HTTP 200. Direct provider health checks used the local project environment. Atlas initial connect and ping took 1,104 ms and the pooled ping took 73 ms. Cloudinary's authenticated resource check took 2,053 ms. These checks did not use the production Vercel bindings. The 2026-12-08 Contributor readback remains the application-folder grant evidence. The 2026-12-15 read-only preflight could not verify Manager cleanup on `gunam-mobile/integration-tests` for the locally configured key. The production file controls also target the four application folders, so authority on the integration-test folder alone cannot cover their cleanup.
+
+### Production acceptance prerequisites
+
+The authenticated deployment uses a single shop workspace and writes shop settings to the shared root. The POS archives catalog records and retains Cloudinary assets. Normal image upload also stores an Atlas upload receipt and an audit event, which can exist even if the later workspace save fails. A rollback that only restores form values or archives test products does not remove those artifacts.
+
+Use an approved isolated workspace running the same release and production-equivalent bindings for the write acceptance run. For writes on the live production alias, first establish an isolated test workspace on that target and prove authorized cleanup for the exact Cloudinary public IDs, Atlas test records, receipts and references. Agree on how to retain audit events under the applicable policy. Confirm use of approved test-only identities and maintain a scoped settings restoration plan. The browser host and Owner session must be available for the interactive checks. Capture sanitized HTTP status and revision, the Cloudinary resource and delivery checks, Atlas readback, and cleanup verification. Use unique disposable images so a content-derived public ID cannot collide with a legitimate asset. No live write, provider permission change or customer or financial record change was made during this verification.
+
 Audit date: 2026-12-08, Asia/Colombo. Live cloud timings are individual measurements from the development host. Browser fixture tests used an isolated profile. Hosted verification used the previously supplied Vercel URL.
 
 <table>

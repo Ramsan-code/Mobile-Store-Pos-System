@@ -1,5 +1,12 @@
 # Progress
 
+## Production cloud verification · 2026-12-15
+
+- The developer confirmed live Owner sign-in for the repaired release and reported `7685873`. Vercel identified active Production as `cee70fd` on `main`, with both functions on Node 24. The public app and unauthorized API checks passed. Runtime records showed six Atlas HTTP 200 invocations with no invocation error codes in the sampled window.
+- All 50 automated tests and the production build passed under Node 24.19.0. The production dependency audit reported zero vulnerabilities. Vite reported its large-chunk warning.
+- Locally configured live provider reads passed for Cloudinary and Atlas, including the development shop root. The browser host was unavailable and exact Cloudinary and Atlas cleanup for live write tests was unverified. Production Owner refresh, workspace readback and interactive acceptance remain open.
+- Reviewed Deployment, Cloudinary, Cloud Integration Test, Security, Testing, Roadmap, Client Customization, Shop Settings, Media Storage, Offline Sync and RBAC. Updated the rollout, current verification and security records. See the [production evidence matrix](CLOUD_INTEGRATION_TEST.md#production-cloud-verification-on-2026-12-15).
+
 ## Production Firebase credential repair · 2026-12-14
 
 Verified the active production revision and Node 24 runtime through Vercel, then isolated a 503 to Firebase Admin initialization using a fixed invalid bearer. Applied the approved production-only private-key binding repair and redeployed the same revision. The repaired production endpoint returned 401 for the invalid bearer.

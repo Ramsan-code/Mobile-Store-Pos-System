@@ -48,6 +48,14 @@ The post-apply audit used read-only provider calls. Empty application-key listin
 
 Cloudinary role diagnostics report hashed API-key fingerprints, field names, role names, and HTTP status. They omit credentials and provider response bodies. Apply refuses effective application configuration that differs from the project environment.
 
+## Production Atlas network access
+
+The temporary production project rule reported for this review, `0.0.0.0/0`, allows connection attempts from any IPv4 address. Atlas database authentication still applies. The live Atlas project access list and rule expiry were unavailable for direct inspection. The rule and working provider credentials were left in place. [Atlas IP access lists](https://www.mongodb.com/docs/atlas/security/ip-access-list/)
+
+Use Vercel Static IPs on an eligible Pro or Enterprise project as the practical allowlist option. Confirm the function regions and plan, then add all assigned outbound IP addresses for those regions as Atlas access-list entries. Redeploy on the configured regions and verify DNS, TLS and an authorized workspace read from a Vercel function. Prove access with only the candidate entries on an isolated Atlas project or equivalent target, and verify observed production source egress before removing the broad rule. Keep the current rule until those checks pass, then coordinate a rollback window and repeat the production browser read and error monitoring after removal. Static IPs are shared, so keep TLS and least-privilege database authentication in place. [Vercel Static IPs](https://vercel.com/docs/networking/static-ips)
+
+For dedicated egress, evaluate Vercel Secure Compute on Enterprise. If private routing is required, verify the Atlas tier, provider, regions and supported PrivateLink setup before committing to it. Atlas private endpoints require a dedicated cluster of M10 or higher. Rehearse DNS, failover and the endpoint-specific connection path in isolation before switching production. [Vercel Secure Compute](https://vercel.com/docs/networking/secure-compute) · [Atlas private endpoints](https://www.mongodb.com/docs/atlas/security-private-endpoint/)
+
 ## Post-grant verification on 2026-12-08
 
 Unauthenticated POSTs to both cloud APIs returned HTTP 401 locally and HTTP 403 on Vercel. Verified Contributor grants are limited to the four application destinations observed in the audit. The isolated Cloudinary probe stopped before upload when it could not verify the test-folder Manager grant.

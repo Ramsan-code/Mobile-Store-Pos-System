@@ -1,5 +1,14 @@
 # Tasks
 
+## Production cloud verification · 2026-12-15
+
+- [x] Record developer-confirmed Owner sign-in and verify the current Vercel production revision independently.
+- [x] Recheck production API guards, inspect Vercel runtime logs and invocations, and rerun automated tests, build and dependency audit.
+- [x] Run read-only provider diagnostics and document the Atlas network recommendation.
+- [ ] Verify Owner dashboard refresh and explicit production workspace readback in a trusted browser.
+- [ ] Confirm isolated test workspace, approved test identities and cleanup for the exact files, records and references.
+- [ ] Verify the four file controls, Cloudinary delivery, Atlas references, replacement, settings and catalog edits, IndexedDB, offline/reconnect status, second-device readback and live employee permissions. Record findings and cleanup. [Production evidence matrix](CLOUD_INTEGRATION_TEST.md#production-cloud-verification-on-2026-12-15)
+
 ## Production Firebase credential repair · 2026-12-14
 
 - [x] Verify active Vercel revision, repository link, Node runtime, and Firebase initialization failure.
