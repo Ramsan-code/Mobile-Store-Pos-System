@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-16 · Checkpoint QA continuation
+
+- Added 16 headed Playwright checkpoint cases and preserved the earlier audit runs. Recorded two new defects in payroll balance and the narrow development connection form.
+
 ## Headed browser follow-up · 2026-12-16
 
 - Added a headed, serial individual-control audit and executed it across the credential-free demo. Recorded browser console, relevant network responses and failure traces.

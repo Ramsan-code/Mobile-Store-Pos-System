@@ -5,7 +5,8 @@ import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
 const { chromium, firefox, webkit } = require(process.env.POS_QA_PLAYWRIGHT || 'playwright');
-const origin = 'http://127.0.0.1:4188';
+const origin = process.env.POS_QA_ORIGIN || 'http://127.0.0.1:4188';
+assert.ok(['http://127.0.0.1:4188', 'http://127.0.0.1:4190'].includes(origin));
 const report = process.env.POS_QA_REPORT || 'QA_REPORTS';
 const suite = process.argv[2] || 'workflows';
 const fixtures = new URL('../docs/fixtures/practical-qa.json', import.meta.url);
@@ -30,7 +31,7 @@ const browser = await engines[engine].launch({
 });
 const results = { engine, version: browser.version(), suite, headed: process.env.POS_QA_HEADED === '1', workers: 1,
   cases: [], actions: [], inventory: [], layout: [], console: [], network: [], perf: [] };
-const resultPath = path.join(report, 'test-results', `${engine}-${suite}.json`);
+const resultPath = path.join(report, 'test-results', `${engine}-${suite}${origin.endsWith(':4190') ? '-preview' : ''}.json`);
 let page;
 const b = (name, scope = page) => scope.getByRole('button', { name, exact: true });
 const dialog = () => page.getByRole('dialog');
@@ -89,6 +90,7 @@ async function run(id, description, callback, options = {}) {
   activeCase = id;
   const context = await browser.newContext({
     viewport: options.viewport || { width: 1440, height: 900 },
+    hasTouch: options.hasTouch || false,
     reducedMotion: 'reduce', acceptDownloads: true, timezoneId: 'Asia/Colombo',
   });
   if (options.seed !== false) await resetFixture(context);
@@ -236,6 +238,172 @@ try {
       }));
       assert.ok(bounds.tableRight <= bounds.cardRight, `Invoice preview bounds ${JSON.stringify(bounds)}`);
     });
+  } else if (suite === 'resume-edge') {
+    await run('D14', 'Show salary payments only in the selected month', async () => {
+      await enter();
+      await navigate('Employees','/employees');
+      const employee = row('QA Staff').first();
+      for (const [date,amount] of [['2026-11-30','1234'],['2026-12-01','2345']]) {
+        await click(b('Pay',employee),'Record salary on '+date);
+        await fill('Date',date,dialog());
+        await fill('Amount (LKR)',amount,dialog());
+        await click(b('Save payment',dialog()),'Save salary for '+date);
+        await dialog().waitFor({state:'hidden'});
+      }
+      const metric = () => page.locator('.finance-metric').filter({hasText:'Salary paid this month'});
+      await fill('Select a month','2026-11');
+      await includes(metric(),'1,234');
+      await fill('Select a month','2026-12');
+      await includes(metric(),'2,345');
+    });
+    await run('D15', 'Reject backup with corrupt image bytes and preserve the current image and records', async () => {
+      await enter();
+      await navigate('Settings','/settings');
+      await page.getByLabel(/^Upload shop logo/).setInputFiles({name:'qa-original.png',mimeType:'image/png',buffer:png});
+      await includes(page.getByRole('status'),'Preview ready');
+      await click(b('Save changes'),'Save original logo');
+      await includes(page.getByRole('status'),'Settings saved');
+      const before = await db();
+      await navigate('Backup','/backup');
+      const [download] = await Promise.all([page.waitForEvent('download'),click(b('Download backup'),'Download image backup')]);
+      const backup = JSON.parse(await readFile(await download.path(),'utf8'));
+      backup.mediaBackup[before.settings.branding.logoId] = 'data:image/png;base64,AAAA';
+      page.once('dialog',(prompt) => prompt.accept());
+      await page.locator('input[type=file]').setInputFiles({
+        name:'qa-invalid-image-backup.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(backup)),
+      });
+      await page.getByRole('alert').waitFor();
+      assert.deepEqual(await db(),before);
+      await page.reload();
+      const stored = await page.evaluate((id) => new Promise((resolve, reject) => {
+        const open = indexedDB.open('mobile-store-pos-media');
+        open.onerror = () => reject(open.error);
+        open.onsuccess = () => {
+          const connection = open.result;
+          const request = connection.transaction('images').objectStore('images').get(id);
+          request.onerror = () => reject(request.error);
+          request.onsuccess = () => { connection.close(); resolve(request.result?.size); };
+        };
+      }),before.settings.branding.logoId);
+      assert.equal(stored,png.byteLength);
+    });
+    await run('D16', 'Guard a dirty Settings form when using browser Back after a skip link', async () => {
+      await enter();
+      await navigate('Settings','/settings');
+      const originals = (await db()).settings;
+      await page.locator('a[href="#main-content"]').focus();
+      await press(page.locator('a[href="#main-content"]'),'Enter','Settings skip link');
+      await page.waitForURL(origin + '/settings#main-content');
+      const name = 'QA unsaved browser back';
+      await fill('Shop name',name);
+      page.once('dialog',(prompt) => prompt.accept());
+      await page.evaluate(() => history.back());
+      await page.waitForURL(origin + '/settings');
+      assert.equal(await field('Shop name').inputValue(),name);
+      page.removeAllListeners('dialog');
+      const confirmation = page.waitForEvent('dialog',{timeout:4500});
+      page.once('dialog',(prompt) => prompt.dismiss());
+      await page.evaluate(() => history.back());
+      assert.match((await confirmation).message(),/Discard unsaved changes/);
+      await page.waitForURL(origin + '/settings');
+      assert.equal(await field('Shop name').inputValue(),name);
+      assert.deepEqual((await db()).settings,originals);
+    });
+  } else if (suite === 'resume-ui') {
+    await run('D09', 'Use touch navigation, cart jump and rotation in an emulated mobile viewport', async () => {
+      await enter();
+      const menu = b('Open navigation');
+      await menu.tap();
+      assert.equal(await menu.getAttribute('aria-expanded'), 'true');
+      await page.locator('#workspace-navigation a[href="/pos"]').tap();
+      await page.waitForURL(origin + '/pos');
+      await page.getByRole('button', {name:/QA USB-C cable/}).tap();
+      const jump = page.getByRole('link', {name:/Current sale/});
+      await jump.tap();
+      assert.equal(new URL(page.url()).hash, '#pos-cart');
+      await includes(page.locator('.cart-line'),'QA-CAB-01');
+      await page.setViewportSize({width:844,height:390});
+      await includes(page.locator('.cart-line'),'QA-CAB-01');
+      await shot('D09-touch-rotation');
+    }, { viewport:{width:390,height:844}, hasTouch:true });
+    await run('D10', 'Keep Tab and Shift+Tab within product modal and restore focus on Escape', async () => {
+      await enter();
+      await navigate('Products','/products');
+      const opener = b('Add product');
+      await opener.focus();
+      await press(opener,'Enter','Open product editor');
+      await dialog().waitFor();
+      const last = b('Save',dialog());
+      await page.keyboard.press('Shift+Tab');
+      assert.equal(await last.evaluate((node) => document.activeElement === node),true);
+      await page.keyboard.press('Tab');
+      assert.equal(await field('Name',dialog()).evaluate((node) => document.activeElement === node),true);
+      await page.keyboard.press('Escape');
+      await dialog().waitFor({state:'hidden'});
+      assert.equal(await opener.evaluate((node) => document.activeElement === node),true);
+    });
+    await run('D11', 'Identify the off-screen Settings control at 320 px and check visible form controls', async () => {
+      await enter();
+      await open('/settings');
+      const bounds = await page.evaluate(() => [...document.querySelectorAll('main input,main select,main textarea,main button')].flatMap((el) => {
+        const box = el.getBoundingClientRect();
+        const style = getComputedStyle(el);
+        return box.width && box.right > innerWidth + 2 && style.visibility === 'visible' ? [{
+          type: el.type, label: el.getAttribute('aria-label') || el.labels?.[0]?.innerText || el.textContent,
+          width: box.width, right: box.right, visuallyHidden: box.width <= 1 || style.opacity === '0' || style.clipPath !== 'none',
+        }] : [];
+      }));
+      results.layout.push({ case: 'D11', viewport: 320, offscreen: bounds });
+      if (bounds.some((item) => item.label === 'Development access token')) {
+        await page.getByRole('heading', {name:'Cloud image sync'}).evaluate((heading) => heading.scrollIntoView({block:'start',inline:'nearest'}));
+        await shot('D11-token-field');
+      }
+      assert.deepEqual(bounds.filter((item) => !item.visuallyHidden),[]);
+    }, { viewport:{width:320,height:844} });
+    await run('D12', 'Read browser accessibility roles for checkout and Settings and toggle high contrast', async () => {
+      await enter();
+      await navigate('Point of Sale','/pos');
+      const counter = await page.locator('main').ariaSnapshot();
+      assert.match(counter,/textbox "Scan barcode or search products"/);
+      assert.match(counter,/heading "Point of Sale"/);
+      await navigate('Settings','/settings');
+      const settings = await page.locator('main').ariaSnapshot();
+      assert.match(settings,/checkbox "High contrast"/);
+      assert.match(settings,/combobox "Language"/);
+      await click(page.getByRole('checkbox',{ name: 'High contrast' }), 'High contrast');
+      assert.equal(await page.getByRole('checkbox',{ name: 'High contrast' }).isChecked(),true);
+      await page.reload();
+      assert.equal(await page.getByRole('checkbox',{ name: 'High contrast' }).isChecked(),true);
+      results.inventory.push({ case:'D12', counter, settings });
+      await shot('D12-high-contrast');
+    });
+    await run('D13', 'Measure one cold throttled POS navigation against the local production build', async (context) => {
+      assert.equal(origin,'http://127.0.0.1:4190','Use the credential-free build preview for performance');
+      await enter();
+      const cdp = await context.newCDPSession(page);
+      await cdp.send('Network.enable');
+      await cdp.send('Network.setCacheDisabled',{cacheDisabled:true});
+      await cdp.send('Network.emulateNetworkConditions',{offline:false,latency:100,downloadThroughput:200000,uploadThroughput:95000});
+      await context.addInitScript(() => {
+        window.qaPerf = {lcp:null,cls:0};
+        new PerformanceObserver((list) => {
+          const entry = list.getEntries().at(-1);
+          if (entry) window.qaPerf.lcp = entry.startTime;
+        }).observe({type:'largest-contentful-paint',buffered:true});
+        new PerformanceObserver((list) => {
+          for (const entry of list.getEntries()) if (!entry.hadRecentInput) window.qaPerf.cls += entry.value;
+        }).observe({type:'layout-shift',buffered:true});
+      });
+      await page.goto(origin + '/pos',{waitUntil:'load'});
+      await ready();
+      await page.waitForFunction(() => window.qaPerf.lcp > 0);
+      const metrics = await page.evaluate(() => ({
+        ...window.qaPerf, fcp:performance.getEntriesByName('first-contentful-paint')[0]?.startTime ?? null,
+        ttfb:performance.getEntriesByType('navigation')[0].responseStart,
+      }));
+      results.perf.push({ case:'D13',latencyMs:100,downloadBytesPerSec:200000,...metrics });
+      assert.ok(metrics.fcp > 0 && metrics.ttfb > 0);
+    });
   } else if (suite === 'resume') {
     await run('D01', 'Verify full demo navigation allowlist and denied direct routes by role', async () => {
       const counter = ['/', '/pos', '/customers', '/repairs', '/reloads', '/invoices', '/settings'];
@@ -244,6 +412,7 @@ try {
         ['cashier', counter], ['manager', [...counter, ...management]], ['admin', routes.map(([route]) => route)],
       ]) {
         await enter(role);
+        await page.locator('#workspace-navigation a[href="/"]').first().waitFor({state:'attached'});
         for (const [route] of routes) {
           assert.equal(await page.locator(`#workspace-navigation a[href="${route}"]`).count() > 0, allowed.includes(route), role + ' menu ' + route);
           await open(route);
@@ -334,11 +503,11 @@ try {
         await click(b('Save payment', dialog()), 'Save ' + kind);
         await dialog().waitFor({state:'hidden'});
       }
-      await includes(employee, '1,750');
       const after = await db();
       assert.ok(after.salaryPayments.some(({type,amount}) => type === 'Advance' && amount === 2500));
       assert.ok(after.salaryPayments.some(({type,amount}) => type === 'Advance repayment' && amount === 750));
       assert.equal(after.salaryPayments.filter(({type}) => type === 'Salary').length, 0);
+      assert.match(await employee.getByRole('cell').nth(5).innerText(), /1,750/, 'Advance balance after same-day repayment');
     });
     await run('D06', 'Edit customer details and inspect linked invoice history after reload', async () => {
       await enter();

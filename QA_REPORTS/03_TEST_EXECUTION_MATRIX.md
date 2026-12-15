@@ -1,5 +1,7 @@
 # Test execution matrix
 
+The [resumed execution matrix](resume/EXECUTION_SUMMARY.md) adds 16 browser cases and records the current dispositions for the remaining areas below. The original audit and headed evidence are preserved.
+
 The [headed execution](headed/EXECUTION_SUMMARY.md) records 49 scripted and local API cases, with 47 PASS and two FAIL. The [individual control matrix](headed/CONTROL_MATRIX.md) records 722 captured states, with 715 PASS and seven BLOCKED by the control’s disabled state. The earlier audit is retained below.
 
 59 audit rows, 57 applicable. 34 PASS, 2 FAIL, 9 BLOCKED, 12 NOT TESTED and 2 NOT APPLICABLE. Pass rate 94.4%. Case execution coverage 63.2%. The 92 existing Vitest tests and the 140 measurements inside R01 are tracked separately to avoid double-counting.

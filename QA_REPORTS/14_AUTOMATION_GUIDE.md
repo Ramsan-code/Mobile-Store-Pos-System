@@ -49,3 +49,7 @@ node qa/write-control-matrix.mjs
 The individual runner records the action result, browser console and relevant network events per control, with screenshots and route traces on failure. Browser storage is seeded from the disposable fixture on page loads. The runner uses the same origin for page navigation and blocks API and off-origin requests. Developer connection forms are covered separately on the clean local server by a scripted case that asserts the unconfigured API responses.
 
 Use `POS_QA_ROUTES=/products,/settings` for selected routes. To resume a stopped interaction run after its last complete page, set `POS_QA_RESUME=1` and reuse the evidence directory. Review the last page for interrupted rows before resuming. The individual runner also accepts `POS_QA_ORIGIN=http://127.0.0.1:4190` or port 4191 for a credential-free build served by Vite Preview.
+
+## Resume suites
+
+Use a fresh evidence directory for each batch. Run `node qa/browser-audit.mjs resume` with the credential-free 4188 demo. Run `node qa/browser-audit.mjs resume-ui` at the same origin with `POS_QA_CASES=D09,D10,D11,D12`. D13 uses the credential-free build preview on port 4190. Run it with `POS_QA_ORIGIN=http://127.0.0.1:4190 POS_QA_CASES=D13 node qa/browser-audit.mjs resume-ui`. The separate `resume-edge` suite runs against that preview with the same origin setting. Preview results include a `-preview` filename suffix. Set `POS_QA_HEADED=1` to match the recorded run. [Case disposition and evidence](resume/EXECUTION_SUMMARY.md)

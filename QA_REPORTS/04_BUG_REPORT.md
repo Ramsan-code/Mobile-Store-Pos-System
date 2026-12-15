@@ -37,3 +37,30 @@
 | Status | Open. Reproduced by Playwright R06. Awaiting approval for an application change. |
 
 [Failure screenshot](screenshots/chromium-R06-failure.png) · [Playwright trace](traces/chromium-R06.zip) · [Assertion](test-results/chromium-layout.json)
+
+## QA-03 · Repayment recorded without reducing the displayed employee advance balance
+
+| Field | Result |
+|---|---|
+| Severity and priority | P2 medium. The displayed employee advance balance is incorrect after repayment. |
+| Page and scope | Employees in the credential-free local demo. Reproduced in Vite development and build preview. |
+| Reproduction | For the synthetic QA Staff employee, record LKR 2,500 as an advance and LKR 750 as an advance repayment on the same day. |
+| Expected | The advance balance reads LKR 1,750. Salary paid stays LKR 0. |
+| Actual | Both ledger entries are saved and salary paid stays LKR 0. The displayed advance balance stays LKR 2,500. |
+| Cause in the tested sequence | New payments are prepended. The balance reduction then evaluates the latest repayment before the earlier advance and clamps it to zero before adding the advance. |
+| Status | Open. D05 reproduced the failure twice. |
+
+[Calculation and insertion order](../src/pages/Employees.tsx#L14) · [Screenshot](resume/followup/screenshots/chromium-D05-failure.png) · [Trace](resume/followup/traces/chromium-D05.zip)
+
+## QA-04 · Development token input extends beyond the 320 px viewport
+
+| Field | Result |
+|---|---|
+| Severity and priority | P3 low. The narrow development-only Cloud image sync form clips the token input. |
+| Page and scope | Settings in the credential-free Vite development demo at 320 CSS px. The preview build hides the field. |
+| Reproduction | Open Settings as demo Owner, use a 320 px viewport, and scroll to Cloud image sync. |
+| Expected | The token field fits within the viewport. |
+| Actual | The 335 px input extends to x=366.39, about 46 px beyond the right edge. |
+| Status | Open. D11 identified the control and reproduced the overflow in the focused rerun. |
+
+[Cloud form](../src/components/CloudMediaPanel.tsx) · [Screenshot](resume/visual/screenshots/chromium-D11-token-field.png) · [Trace](resume/visual/traces/chromium-D11.zip)

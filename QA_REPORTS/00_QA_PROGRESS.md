@@ -25,3 +25,12 @@ Audit baseline `41718af`. The working tree was clean. Started a credential-free 
 - Current raw evidence and report are linked from the [headed control matrix](headed/CONTROL_MATRIX.md).
 
 - Completed the headed execution, including definitive retests for the interrupted Products batch and early mobile visibility timing. The current evidence includes 722 individual checks and 49 scripted workflow and loopback API cases. [Execution summary](headed/EXECUTION_SUMMARY.md)
+
+## Resumed from C15 · 2026-12-16
+
+- Read the original reports, grouped and headed control matrices, and browser checkpoint. The final prior browser case was C15 PASS. All 15 local pages and the fallback had been visited. Both localhost API endpoints and all three demo roles had baseline evidence.
+- Started new Playwright cases for role-route coverage, repeated checkout, stale-tab checkout, IMEI lifecycle, advances, customer history, catalog reactivation, and a fresh-profile image backup restore. New evidence is written under `QA_REPORTS/resume`. The original browser runs and screenshots are preserved.
+
+- First resumed batch verified repeated Enter records one sale, the stale second tab preserves the committed sale, serialized IMEI lifecycle, customer history after edit, catalog reactivation, and byte-for-byte image restore into a fresh profile. The same-day payroll test showed two saved records with an incorrect displayed balance. A focused follow-up records the persisted entries and displayed value. The role-route case is also being rechecked after waiting for the shell to mount.
+
+- Completed the resumed checkpoint with 14 PASS and two FAIL across 16 new headed cases. D16 was the last new case. The final action was a focused D11 failure capture. QA-03 and QA-04 are documented with screenshots and traces. Provider, physical-device and broader compatibility blockers are recorded with their prerequisites. [Resumed execution matrix](resume/EXECUTION_SUMMARY.md)

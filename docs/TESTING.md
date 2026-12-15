@@ -1,5 +1,9 @@
 # Testing
 
+## Checkpoint QA continuation · 2026-12-16
+
+The resumed headed pass recorded 14 PASS and two FAIL across 16 new browser cases. See the [continuation matrix](../QA_REPORTS/resume/EXECUTION_SUMMARY.md) for local evidence and remaining provider, browser engine, device and accessibility dependencies.
+
 ## Headed browser follow-up · 2026-12-16
 
 The headed serial follow-up covered 722 individual control states and 49 scripted workflow/API cases. Existing payroll and Tamil invoice preview failures reproduced. [Execution summary](../QA_REPORTS/headed/EXECUTION_SUMMARY.md).

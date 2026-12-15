@@ -1,0 +1,14 @@
+{
+  "artifact": "credential-free demo build",
+  "assetsChecked": [
+    "assets/index-B2NSzJfI.js",
+    "index.html"
+  ],
+  "manifestIndicators": {
+    "private_key_pem": [],
+    "credential_bearing_mongodb_uri": [],
+    "credential_bearing_cloudinary_uri": []
+  },
+  "specificSecretPathsInReachableHistory": [],
+  "scope": "Selected credential formats in demo JavaScript and HTML plus specified path names in reachable Git history. No deployed asset or full historical content inspection."
+}

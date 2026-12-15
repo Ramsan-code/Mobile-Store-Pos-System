@@ -1,5 +1,10 @@
 # Tasks
 
+## Resumed QA follow-up · 2026-12-16
+
+- [x] Resolve the documented localhost coverage gaps and record dependent tests as blocked. [Continuation matrix](../QA_REPORTS/resume/EXECUTION_SUMMARY.md)
+- [ ] Approve and correct QA-03, then regression-test advance balances with repayment records. Review QA-04 separately as a development-form issue. [Defects](../QA_REPORTS/04_BUG_REPORT.md)
+
 ## Headed browser follow-up · 2026-12-16
 
 - [x] Execute the headed browser pass serially and attach the [individual control matrix and failure evidence](../QA_REPORTS/headed/EXECUTION_SUMMARY.md).

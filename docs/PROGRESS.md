@@ -1,5 +1,10 @@
 # Progress
 
+## Resumed Playwright QA · 2026-12-16
+
+- Continued from C15 with 16 new headed Chromium cases. Fourteen passed and two failed. Confirmed local role boundaries, duplicate and stale checkout prevention, IMEI lifecycle, customer history, salary month selection, and fresh-profile image restore and corrupt-image rejection.
+- Logged QA-03 for the incorrect salary advance balance and QA-04 for the clipped development token field. Hosted and hardware blockers retain their existing approvals. [Resumed execution and evidence](../QA_REPORTS/resume/EXECUTION_SUMMARY.md)
+
 ## Headed browser follow-up · 2026-12-16
 
 - Completed the requested single-worker headed run. Opened all 15 local routes and the fallback. The [individual matrix](../QA_REPORTS/headed/CONTROL_MATRIX.md) records 722 controls with 715 PASS and seven disabled-state BLOCKED. Separate workflows and API checks recorded 47 PASS and two known layout failures. See [headed evidence](../QA_REPORTS/headed/EXECUTION_SUMMARY.md).

@@ -1,0 +1,49 @@
+{
+  "engine": "chromium",
+  "version": "149.0.7827.55",
+  "suite": "resume-ui",
+  "headed": true,
+  "workers": 1,
+  "cases": [
+    {
+      "id": "D11",
+      "description": "Identify the off-screen Settings control at 320 px and check visible form controls",
+      "status": "FAIL",
+      "message": "Expected values to be strictly deep-equal: + actual - expected  + [",
+      "durationMs": 1715
+    }
+  ],
+  "actions": [
+    {
+      "case": "D11",
+      "page": "/login",
+      "control": "Demo profile",
+      "interaction": "select"
+    },
+    {
+      "case": "D11",
+      "page": "/",
+      "control": "Enter workspace",
+      "interaction": "click"
+    }
+  ],
+  "inventory": [],
+  "layout": [
+    {
+      "case": "D11",
+      "viewport": 320,
+      "offscreen": [
+        {
+          "type": "password",
+          "label": "Development access token",
+          "width": 335,
+          "right": 366.390625,
+          "visuallyHidden": false
+        }
+      ]
+    }
+  ],
+  "console": [],
+  "network": [],
+  "perf": []
+}
