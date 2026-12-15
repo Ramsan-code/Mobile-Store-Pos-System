@@ -1,5 +1,12 @@
 # Progress
 
+## Final production acceptance follow-up · 2026-12-15
+
+- The live Vercel alias serves `d01e4f0`, a documentation-only successor to `cee70fd`. Five guarded calls matched expected live HTTP statuses and invocation telemetry. The two historical Atlas log warnings came from the Firebase Admin dependency's Google Auth `fromJSON` deprecation. A disposable local credential reproduced the warning without requesting an access token.
+- The owner confirmed no approved acceptance workspace and unverified cleanup authority, and excluded production writes. Browser access was unavailable. The [isolated acceptance proposal](ACCEPTANCE_ENVIRONMENT.md) records proposed resources, permissions, cleanup and staged approvals.
+- All 50 automated tests passed. The production build and zero-vulnerability dependency audit passed. Live provider reads used local bindings. A local backup fixture reproduced failure on synced media when the local blob was missing. Seed migration validation ran in dry-run mode. Mock browser-storage restore verified reference remapping and rollback after invalid media.
+- Updated the 18-workflow matrix and reviewed Business Rules, RBAC, Offline Sync, Environment, Database Initialization, Database Migration, Cloudinary, Deployment, Security and Backup and Restore. Updated the deployment, security and recovery records that changed. [Acceptance matrix](CLOUD_INTEGRATION_TEST.md#production-cloud-verification-on-2026-12-15)
+
 ## Production cloud verification · 2026-12-15
 
 - The developer confirmed live Owner sign-in for the repaired release and reported `7685873`. Vercel identified active Production as `cee70fd` on `main`, with both functions on Node 24. The public app and unauthorized API checks passed. Runtime records showed six Atlas HTTP 200 invocations with no invocation error codes in the sampled window.

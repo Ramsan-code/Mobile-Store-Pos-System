@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-15 — Final acceptance follow-up
+
+- Identified the Google Auth source of the two historical Atlas runtime warnings and rechecked production authorization on `d01e4f0`.
+- Recorded all 18 production workflow statuses and the fresh-browser backup limitation. Proposed a dedicated acceptance deployment with isolated provider resources and cleanup approvals.
+
 ## 2026-12-15 — Production cloud verification
 
 - Recorded developer-confirmed Owner sign-in, verified the active Vercel revision, and documented production API guards, runtime evidence and read-only provider results.

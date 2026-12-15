@@ -2,33 +2,53 @@
 
 ## Production cloud verification on 2026-12-15
 
-The developer confirmed successful Owner sign-in on the live POS and supplied revision `7685873` for the repaired release. Vercel metadata later resolved the public alias to Ready Production deployment `dpl_ADnZa68Fq432BRDGQYt9pMsTGHhk` from `main` at `cee70fd`. The current Git revision follows the repaired redeployment of `7685873`. Both deployed functions report `nodejs24.x`. Times in this section are Asia/Colombo. [Live POS](https://mobilestorepossystem.vercel.app/) · [Active deployment](https://mobilestorepossystem-9wgjermi8-hello-93307407.vercel.app)
+The developer confirmed initial Owner sign-in following the repair to `7685873`. The previous verification independently resolved `cee70fd`. Final acceptance follow-up resolved the live alias to Ready Production deployment `dpl_CVr9MoaiXdxZ7qyhvaQ1wMw1uTuL` from `main` at `d01e4f0`. The Git diff from `cee70fd` contains documentation only. Both functions use `nodejs24.x`. [Live POS](https://mobilestorepossystem.vercel.app/) · [Active deployment](https://mobilestorepossystem-oc6amhvvf-hello-93307407.vercel.app)
 
-| Required workflow | Evidence on 2026-12-15 |
-|---|---|
-| 1. Owner session after dashboard refresh | Initial sign-in developer-confirmed. Browser refresh unverified because the browser access host was unavailable. |
-| 2. Authorized Atlas workspace access | Production Vercel telemetry showed six HTTP 200 Atlas invocations in a recent 29-minute window. The records did not identify the action, account or payload. A separate direct read confirmed the schema v4 shop root in the locally configured development database. Owner dashboard and production workspace readback still need browser evidence. |
-| 3–6. Shop logo, background, product photo and invoice logo | Four manual production file controls pending. The earlier manual browser run used browser-local saves. |
-| 7. Cloudinary image storage | Authenticated, read-only resource request passed with local provider settings. Asset upload and delivery in production remain unverified. |
-| 8. Atlas image references | Live receipt and record readback pending for all four purposes. |
-| 9. Shop name, phone, email and address | Settings controls exist. Production write and restoration pending an isolated workspace and cleanup. |
-| 10. Products and categories | Create, edit and archive are implemented. Production test records and cleanup pending. |
-| 11. Image replacement | Production reference switch, new delivery and cleanup pending. The local retry path has automated coverage. |
-| 12. Cross-device consistency | A second device or isolated profile has yet to verify cloud readback. |
-| 13. IndexedDB | Local image staging is implemented. Production blob persistence after reload remains unverified. |
-| 14. Offline and online status | Authenticated edits and checkout pause offline. Browser reconnect and image status still need a production check. |
-| 15. Employee permissions | Owner, Manager and Cashier backend rules have automated coverage with test identities and repositories. An authenticated production comparison with approved employee accounts is pending. |
-| 16. Unauthorized API rejection | Same-origin POST without a bearer and with a fixed invalid bearer returned HTTP 401 `unauthorized` on both routes. Wrong-origin Atlas POST returned HTTP 403 `origin`. No data or image body was sent. |
-| 17. Vercel runtime logs | Queried runtime logs and function invocations for the active deployment. The reviewed 29-minute runtime slice had two Atlas warnings and no error entries or known Firebase Admin startup signatures. The warning causes were not established. A separate 29-minute invocation view showed six Atlas HTTP 200 responses on Node 24 with no invocation error codes. The 45-minute invocation query hit the Observability Plus retention limit. |
-| 18. Automated tests and production build | Node 24.19.0. All 50 tests across seven files passed, TypeScript and the Vite production build passed, and the production dependency audit reported zero vulnerabilities. Vite warned about the 658 kB main chunk. |
+**Production acceptance remains incomplete.** PASS means the stated workflow met its expected result at the evidence level shown. FAIL means a check ran and missed its expected result. BLOCKED identifies a required prerequisite that prevented the check. NOT TESTED identifies a scenario without a result in this run. The 18 rows below contain three PASS and 15 BLOCKED.
 
-The live homepage returned HTTP 200. Direct provider health checks used the local project environment. Atlas initial connect and ping took 1,104 ms and the pooled ping took 73 ms. Cloudinary's authenticated resource check took 2,053 ms. These checks did not use the production Vercel bindings. The 2026-12-08 Contributor readback remains the application-folder grant evidence. The 2026-12-15 read-only preflight could not verify Manager cleanup on `gunam-mobile/integration-tests` for the locally configured key. The production file controls also target the four application folders, so authority on the integration-test folder alone cannot cover their cleanup.
+| Required workflow | Status | Evidence and remaining check |
+|---|---|---|
+| 1. Owner session after dashboard refresh | BLOCKED | Initial login is developer-confirmed. The browser host was unavailable. Verify fresh login, dashboard refresh, session persistence, logout and subsequent login in the live browser. |
+| 2. Authorized Atlas workspace access | BLOCKED | The earlier `cee70fd` sample included six Atlas 200 responses with no action or role in the captured metadata. The locally configured development database previously returned the schema v4 shop root. Verify the live Owner session UID matches the trusted Firebase identity, the server returns an active Owner profile (`admin`), and the authenticated workspace loads. |
+| 3. Shop logo upload | BLOCKED | Production file control, save and Cloudinary readback require browser access and verified isolation and cleanup. |
+| 4. Shop background upload | BLOCKED | Same prerequisites. Verify the chosen background after a fresh authorized read. |
+| 5. Product image upload | BLOCKED | Same prerequisites. Verify the product image on the saved disposable SKU. |
+| 6. Invoice logo upload | BLOCKED | Same prerequisites. Verify the logo on an isolated new invoice and preserve historical invoice snapshots. |
+| 7. Cloudinary image storage | BLOCKED | A live authenticated resource read passed with local provider settings. Production upload, exact destination and valid delivery URL remain unverified for all four controls. |
+| 8. Atlas image references | BLOCKED | Production receipt, record reference and revision readback remain pending. |
+| 9. Shop name, phone, email and address | BLOCKED | Exercise name, all phone fields, email and address with an isolated settings root and approved restoration. |
+| 10. Products and categories | BLOCKED | Verify create, edit, price changes and archive on approved fixtures, including category reassignment before archive. |
+| 11. Image replacement | BLOCKED | Verify the old and new references, refresh persistence and cleanup. Automated retry coverage uses fixtures. |
+| 12. Cross-device consistency | BLOCKED | Verify cloud readback on an independent browser profile or device with no cached image blobs after an approved write. |
+| 13. IndexedDB | BLOCKED | Verify staged image bytes survive reload and can be served locally during a supported offline flow. |
+| 14. Offline and online status | BLOCKED | Verify pending state, failed transfer, reconnect, retry and duplicate prevention. Authenticated checkout pauses offline. Mocked retry evidence is available. |
+| 15. Employee access and permissions | BLOCKED | Automated tests cover trusted profile roles and mock account lifecycle. Exercise disposable employee accounts and compare Owner, Manager and Cashier access in production. |
+| 16. Unauthorized API rejection | PASS | Live HTTP on `d01e4f0`. Missing and invalid bearer returned 401 `unauthorized` on both APIs. Wrong-origin Atlas POST returned 403 `origin`. Vercel invocation telemetry confirmed all five statuses. |
+| 17. Vercel runtime logs | PASS | The two previous `cee70fd` Atlas warnings were recovered and identified as Google Auth's `fromJSON` deprecation. The active deployment's sampled window returned zero runtime entries and five guarded invocations without runtime error codes. This sample did not include an authenticated request. |
+| 18. Automated tests and production build | PASS | All 50 tests in seven files passed on Node 24.19.0. TypeScript and Vite built successfully. The production dependency audit reported zero vulnerabilities. Vite warned about the 658 kB main chunk. |
+
+The final follow-up also passed live read-only checks with the local project environment. Atlas initial ping took 1,056 ms and pooled ping took 74 ms. Cloudinary authenticated resource access took 1,689 ms. These use local provider bindings. The 2026-12-08 Contributor readback remains the application-folder grant evidence. The diagnostic-folder cleanup lookup again returned unverified. No new production asset, delivery, receipt or Atlas record persistence was established.
+
+### Additional handover acceptance checks
+
+| Area | Status | Evidence and acceptance check |
+|---|---|---|
+| Invoice footer, brand colors, language, font and icon sizes | BLOCKED | The browser was unavailable. Verify footer and brand save against isolated settings. Verify English and Tamil and each size on a disposable browser profile, including persistence after reload. |
+| Sales, billing, barcode and stock | BLOCKED | Automated fixtures check authoritative totals, historical snapshots and stock validation. On an isolated workspace, scan a known SKU, submit one simulated sale, compare invoice, payment and stock movement, and retry the same checkout to confirm it is recorded once. |
+| Customer credit | BLOCKED | Automated checks cover credit arithmetic and protections. Verify partial payment, receivable and repayment in isolation, including rejection above the credit limit. |
+| Income, expenses and profit | BLOCKED | Profit calculation passed with automated fixtures. Compare approved isolated income and expense entries and the reported expected margin in the browser. |
+| Invoice printing | NOT TESTED | Verify print preview, contact details, logo and footer with an isolated receipt. Physical printer output is a separate check. |
+| Repairs, simulated reloads and employee salaries | BLOCKED | Verify repair payment and margin, simulated reload records, and salary versus advance treatment in isolation. |
+| Daily and monthly reports | BLOCKED | Compare isolated records with daily and monthly totals across an Asia/Colombo date boundary. |
+| Backup with synced media and an empty local image cache | FAIL | A local fixture reproduced `Missing image.` for a synced image with well-formed Cloudinary metadata and no local blob. The packer made zero network requests. With local bytes supplied, it embedded them and preserved the Cloudinary reference through JSON validation. This was not a production browser or provider test. |
+| Authorized JSON backup and restore | BLOCKED | A bundled seed migration dry run passed offline validation. A mock browser-storage restore remapped the image ID, retained Cloudinary metadata and rolled back staged blobs after invalid media. Production export requires an authenticated Owner and records a backup audit event. The hosted connected interface has no restore action. Rehearse restore into an approved empty development target, including media and recovery checks, before acceptance. |
+| Error recovery and duplicate prevention | BLOCKED | The automated suite covers a failed save after a provider receipt and the retry path. Production offline/reconnect, same-image repeat handling and checkout confirmation after a lost response remain pending. |
 
 ### Production acceptance prerequisites
 
 The authenticated deployment uses a single shop workspace and writes shop settings to the shared root. The POS archives catalog records and retains Cloudinary assets. Normal image upload also stores an Atlas upload receipt and an audit event, which can exist even if the later workspace save fails. A rollback that only restores form values or archives test products does not remove those artifacts.
 
-Use an approved isolated workspace running the same release and production-equivalent bindings for the write acceptance run. For writes on the live production alias, first establish an isolated test workspace on that target and prove authorized cleanup for the exact Cloudinary public IDs, Atlas test records, receipts and references. Agree on how to retain audit events under the applicable policy. Confirm use of approved test-only identities and maintain a scoped settings restoration plan. The browser host and Owner session must be available for the interactive checks. Capture sanitized HTTP status and revision, the Cloudinary resource and delivery checks, Atlas readback, and cleanup verification. Use unique disposable images so a content-derived public ID cannot collide with a legitimate asset. No live write, provider permission change or customer or financial record change was made during this verification.
+The owner confirmed that no isolated workspace is approved and directed that production acceptance write tests must not run. The [isolated acceptance deployment proposal](ACCEPTANCE_ENVIRONMENT.md) specifies separate resources and approval gates. For an isolated write run, prove authorized cleanup for the exact Cloudinary public IDs, Atlas test records, receipts and references. Agree on how to retain audit events under the applicable policy. Confirm use of approved test-only identities and maintain a scoped settings restoration plan. The browser host and Owner session must be available for the interactive checks. Capture sanitized HTTP status and revision, the Cloudinary resource and delivery checks, Atlas readback, and cleanup verification. Use unique disposable images so a content-derived public ID cannot collide with a legitimate asset. No live write, provider permission change or customer or financial record change was made during this verification.
 
 Audit date: 2026-12-08, Asia/Colombo. Live cloud timings are individual measurements from the development host. Browser fixture tests used an isolated profile. Hosted verification used the previously supplied Vercel URL.
 

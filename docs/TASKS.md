@@ -1,5 +1,14 @@
 # Tasks
 
+## Final production acceptance follow-up · 2026-12-15
+
+- [x] Verify live revision and unauthorized rejection and identify the two historical credential warnings.
+- [x] Rerun automated tests, build, dependency audit and read-only provider diagnostics.
+- [x] Reproduce the synced-media backup limitation locally and validate a seed restoration in dry-run mode.
+- [x] Propose isolated Vercel, Atlas, Firebase and Cloudinary resources, with permissions and cleanup approval gates.
+- [ ] Obtain authorization to provision the named isolation resources and verify access, exact cleanup and the approved testers.
+- [ ] Run browser acceptance and restore rehearsal on the approved target, then record cleanup and handover blockers. [Isolated acceptance proposal](ACCEPTANCE_ENVIRONMENT.md)
+
 ## Production cloud verification · 2026-12-15
 
 - [x] Record developer-confirmed Owner sign-in and verify the current Vercel production revision independently.

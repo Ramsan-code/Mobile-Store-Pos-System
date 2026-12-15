@@ -1,5 +1,9 @@
 # Mobile Store POS — Development Instructions
 
+## Final acceptance scope on 2026-12-15
+
+The owner confirmed that no isolated acceptance workspace is approved and that Atlas and exact Cloudinary folder cleanup are unverified. Limit current work to safe read-only checks and simulated-provider tests. Do not run live acceptance writes on production. Treat session login and backup export as actions that record metadata or audit events. Follow the [isolated acceptance proposal](docs/ACCEPTANCE_ENVIRONMENT.md) for proposed resource IDs, access, cleanup and approvals before provisioning. Preserve the [18-workflow matrix](docs/CLOUD_INTEGRATION_TEST.md#production-cloud-verification-on-2026-12-15) and record evidence by test environment.
+
 ## Production verification on 2026-12-15
 
 The developer confirmed live Owner sign-in and reported the repaired release on `7685873`. The verification run resolved the production alias to `cee70fd` on `main` and confirmed that both deployed Node 24 endpoints reject unauthorized requests. Record Owner dashboard reload and production workspace readback as separate checks.

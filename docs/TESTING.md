@@ -1,5 +1,18 @@
 # Testing
 
+## Final production acceptance follow-up · 2026-12-15
+
+| Evidence type | Result |
+|---|---|
+| Automated suite, build and audit | PASS. Node 24.19.0, 50 tests across seven files, production build succeeded with a 658 kB chunk warning, zero production dependency vulnerabilities reported. |
+| Simulated-provider and local fixtures | PASS for Firebase and Atlas authorization fixtures, Cloudinary upload signing and receipt retry, and profit and checkout rules covered by the suite. Reproduced the historical Firebase credential warning with a generated local key. |
+| Backup and restore fixtures | PASS for seed migration dry run, with no writes. PASS for JSON packaging and mock browser-storage restore, including reference remapping, Cloudinary metadata retention and rollback for invalid media. FAIL for portable export with only the synced reference and no cached image bytes. No live app backup file was created. |
+| Live provider reads | PASS for local Atlas connect/ping at 1,056 ms, pooled ping at 74 ms, and Cloudinary authenticated read at 1,689 ms. Cleanup readback did not establish authority for an upload. |
+| Live production HTTP and telemetry | PASS for five guard checks on Ready production deployment `d01e4f0`. Both paths ran Node 24. Recovered both warnings on `cee70fd` and traced them to the same Google Auth deprecation. |
+| Actual production browser | Initial Owner sign-in remains developer-confirmed. Independent authenticated browser checks were BLOCKED by unavailable browser access. The owner explicitly excluded production writes. |
+
+The [18-workflow matrix](CLOUD_INTEGRATION_TEST.md#production-cloud-verification-on-2026-12-15) retains the business and recovery acceptance checks.
+
 ## Production cloud verification · 2026-12-15
 
 | Evidence type | Result |
