@@ -7,6 +7,10 @@ const STORAGE_KEY = 'mobile-store-pos-db-v1';
 const seedDatabase = seed as Database;
 const collections = ['users', 'employees', 'customers', 'suppliers', 'products', 'stockUnits', 'stockMovements', 'sales', 'payments', 'returns', 'expenses', 'incomes', 'repairs', 'reloads', 'salaryPayments', 'auditLogs'] as const;
 const legacyOptional = new Set(['stockUnits', 'stockMovements', 'payments', 'returns', 'expenses', 'incomes', 'reloads', 'salaryPayments', 'auditLogs']);
+const credentialFields = new Set([
+  'authorization', 'credentials', 'password', 'passwordhash', 'passphrase', 'apikey', 'apisecret', 'clientsecret',
+  'privatekey', 'accesstoken', 'refreshtoken', 'idtoken', 'authtoken', 'firebasetoken', 'devtoken', 'mongodburi', 'cloudinaryurl',
+]);
 
 function validCustomization(db: Partial<Database>) {
   const settings = db.settings;
@@ -104,8 +108,13 @@ export function saveDatabase(database: Database, expectedRevision = database.rev
   return next;
 }
 
-export async function exportDatabase(database: Database): Promise<void> {
-  const blob = new Blob([JSON.stringify(await packMedia(database), null, 2)], { type: 'application/json' });
+export async function exportDatabase(database: Database, cloudName?: string): Promise<void> {
+  const { schemaVersion, revision, settings, categories, media, mediaBackup } = await packMedia(database, cloudName);
+  const records = Object.fromEntries(collections.map((key) => [key, database[key]]));
+  const users = database.users.map(({ id, name, username, employeeId, role, active }) => ({ id, name, username, employeeId, role, active }));
+  const backup = { schemaVersion, revision, settings, categories, ...records, users, media, mediaBackup };
+  const blob = new Blob([JSON.stringify(backup, (key, value: unknown) =>
+    credentialFields.has(key.replace(/[_-]/g, '').toLowerCase()) ? undefined : value, 2)], { type: 'application/json' });
   const url = URL.createObjectURL(blob);
   const anchor = document.createElement('a');
   anchor.href = url;

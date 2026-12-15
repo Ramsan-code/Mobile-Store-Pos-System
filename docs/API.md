@@ -7,7 +7,7 @@ Firebase mode requires an exact allowed origin and Firebase ID bearer token. The
 - `X-Atlas-Action: account:session` returns the caller's public profile and records the verified Firebase sign-in time.
 - `account:list` returns profiles and recent audit events for the owner.
 - `account:create` and `account:edit` accept allowed employee account fields. `account:disable`, `account:activate`, and `account:reset` accept an employee Firebase UID. All require an owner.
-- `backup` returns a full business snapshot to the owner and audits the export. Hosted restore is closed pending an independently authorized import.
+- `backup` returns a full business snapshot to the Owner with the configured non-secret `backupMediaCloud` when present. The API audits `backup_snapshot_issued`. The browser uses the cloud name to scope media recovery and omits it from the JSON download. Hosted restore is closed pending an independently authorized import.
 - `POST /api/cloudinary` in Firebase mode accepts only the existing signed-upload flow using `X-Media-Action: upload`, the purpose header, and bounded image bytes. The server authorizes purpose and stores an upload receipt and audit event before returning delivery metadata.
 
 An unsigned, expired or revoked token receives 401. A disabled or unauthorized user, denied operation, or wrong origin receives 403. Invalid operations or configuration failures return sanitized errors. See [RBAC](RBAC.md).

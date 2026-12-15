@@ -25,7 +25,7 @@ The developer confirmed initial Owner sign-in following the repair to `7685873`.
 | 15. Employee access and permissions | BLOCKED | Automated tests cover trusted profile roles and mock account lifecycle. Exercise disposable employee accounts and compare Owner, Manager and Cashier access in production. |
 | 16. Unauthorized API rejection | PASS | Live HTTP on `d01e4f0`. Missing and invalid bearer returned 401 `unauthorized` on both APIs. Wrong-origin Atlas POST returned 403 `origin`. Vercel invocation telemetry confirmed all five statuses. |
 | 17. Vercel runtime logs | PASS | The two previous `cee70fd` Atlas warnings were recovered and identified as Google Auth's `fromJSON` deprecation. The active deployment's sampled window returned zero runtime entries and five guarded invocations without runtime error codes. This sample did not include an authenticated request. |
-| 18. Automated tests and production build | PASS | All 50 tests in seven files passed on Node 24.19.0. TypeScript and Vite built successfully. The production dependency audit reported zero vulnerabilities. Vite warned about the 658 kB main chunk. |
+| 18. Automated tests and production build | PASS | All 50 tests in seven files passed on Node 24.19.0. TypeScript and Vite built successfully. The production dependency audit reported zero vulnerabilities. Vite warned about the 658 kB main chunk. The subsequent local backup patch passed 73 automated tests and a separate build. |
 
 The final follow-up also passed live read-only checks with the local project environment. Atlas initial ping took 1,056 ms and pooled ping took 74 ms. Cloudinary authenticated resource access took 1,689 ms. These use local provider bindings. The 2026-12-08 Contributor readback remains the application-folder grant evidence. The diagnostic-folder cleanup lookup again returned unverified. No new production asset, delivery, receipt or Atlas record persistence was established.
 
@@ -40,9 +40,11 @@ The final follow-up also passed live read-only checks with the local project env
 | Invoice printing | NOT TESTED | Verify print preview, contact details, logo and footer with an isolated receipt. Physical printer output is a separate check. |
 | Repairs, simulated reloads and employee salaries | BLOCKED | Verify repair payment and margin, simulated reload records, and salary versus advance treatment in isolation. |
 | Daily and monthly reports | BLOCKED | Compare isolated records with daily and monthly totals across an Asia/Colombo date boundary. |
-| Backup with synced media and an empty local image cache | FAIL | A local fixture reproduced `Missing image.` for a synced image with well-formed Cloudinary metadata and no local blob. The packer made zero network requests. With local bytes supplied, it embedded them and preserved the Cloudinary reference through JSON validation. This was not a production browser or provider test. |
+| Backup with synced media and an empty local image cache | BLOCKED | The original local failure is fixed and the simulated-provider regression now passes. A fresh authorized browser still needs to verify recovery and delivery on an approved deployment. |
 | Authorized JSON backup and restore | BLOCKED | A bundled seed migration dry run passed offline validation. A mock browser-storage restore remapped the image ID, retained Cloudinary metadata and rolled back staged blobs after invalid media. Production export requires an authenticated Owner and records a backup audit event. The hosted connected interface has no restore action. Rehearse restore into an approved empty development target, including media and recovery checks, before acceptance. |
 | Error recovery and duplicate prevention | BLOCKED | The automated suite covers a failed save after a provider receipt and the retry path. Production offline/reconnect, same-image repeat handling and checkout confirmation after a lost response remain pending. |
+
+The 18-workflow production count remains **3 PASS, 15 BLOCKED** after the local backup fix. The 73 automated tests and build did not call live providers or deploy code. No acceptance writes were authorized.
 
 ### Production acceptance prerequisites
 

@@ -1,5 +1,11 @@
 # Progress
 
+## Backup recovery and acceptance proposal review · 2026-12-15
+
+- Implemented scoped retrieval for synced images missing from IndexedDB, including historical invoice logos. Portable export validates all images before download and retains media references. Restore validates before storing images, remaps IDs and rolls back new blobs on a failed save.
+- The authorization and Cloudinary regression tests use isolated storage, Firebase/Atlas and provider fixtures. The build and 73 automated tests passed with Node 24.19.0. The local browser host was unavailable, so display scaling and live clean-device recovery remain unverified.
+- Reviewed Acceptance Environment, Cloud Integration Test, Backup and Restore, Deployment, Security, Testing, Accessibility, Localization, UI Style Guide, Brand Guidelines, Asset Inventory, API and Media Storage. Updated affected acceptance, recovery, API, media, rollout and security records. The proposal now has exact resource and role names, manual procedures and official pricing. No live provider probes, writes, deployment or purchases were made in this follow-up.
+
 ## Final production acceptance follow-up · 2026-12-15
 
 - The live Vercel alias serves `d01e4f0`, a documentation-only successor to `cee70fd`. Five guarded calls matched expected live HTTP statuses and invocation telemetry. The two historical Atlas log warnings came from the Firebase Admin dependency's Google Auth `fromJSON` deprecation. A disposable local credential reproduced the warning without requesting an access token.

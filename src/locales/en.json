@@ -822,5 +822,11 @@
   "verify your email to continue.": "Verify your email to continue.",
   "could not connect to the pos database. select retry to try again.": "Could not connect to the POS database. Select Retry to try again.",
   "checking your pos session took too long. select retry to try again.": "Checking your POS session took too long. Select Retry to try again.",
-  "the pos session service is unavailable. select retry to try again.": "The POS session service is unavailable. Select Retry to try again."
+  "the pos session service is unavailable. select retry to try again.": "The POS session service is unavailable. Select Retry to try again.",
+  "a required image is unavailable. no backup was downloaded.": "A required image is unavailable. No backup was downloaded.",
+  "a required image is invalid. no backup was downloaded.": "A required image is invalid. No backup was downloaded.",
+  "go online and try the backup again.": "Go online and try the backup again.",
+  "portable json backup": "Portable JSON backup",
+  "preparing backup…": "Preparing backup…",
+  "backup snapshot issued": "Backup snapshot issued"
 }

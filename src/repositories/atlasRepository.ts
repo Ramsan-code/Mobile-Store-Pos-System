@@ -42,7 +42,10 @@ export function atlasConnection(credential: string | (() => Promise<string>), ui
     getToken,
     expectRole: (role: string) => { expectedRole = role; },
     hasPendingCheckout: () => !!sessionStorage.getItem(checkoutKey),
-    backup: () => send<Database>('backup'),
+    backup: async () => {
+      const { backupMediaCloud, ...database } = await send<Database & { backupMediaCloud?: string }>('backup');
+      return { database, cloudName: backupMediaCloud };
+    },
     read: (signal?: AbortSignal) => send<Database>('read', undefined, signal),
     save: (database: Database) => send<Database>('save', database),
     recoverCheckout: async () => {

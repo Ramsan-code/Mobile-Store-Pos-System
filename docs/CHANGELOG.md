@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-15 — Portable backup media recovery
+
+- Owner backup now recovers missing synced image bytes from the configured Cloudinary environment and fails the download when any required image is unavailable or invalid.
+- Browser restore validates embedded bytes before committing new media and rolls back new blobs on a save failure. Backup audit events identify issuance of the data snapshot.
+- Added regression fixtures and documented isolated acceptance resources and current published provider prices.
+
 ## 2026-12-15 — Final acceptance follow-up
 
 - Identified the Google Auth source of the two historical Atlas runtime warnings and rechecked production authorization on `d01e4f0`.

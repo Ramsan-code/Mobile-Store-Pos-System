@@ -48,6 +48,12 @@ The post-apply audit used read-only provider calls. Empty application-key listin
 
 Cloudinary role diagnostics report hashed API-key fingerprints, field names, role names, and HTTP status. They omit credentials and provider response bodies. Apply refuses effective application configuration that differs from the project environment.
 
+## Backup media recovery boundary
+
+The local implementation supplies the configured cloud name only through the existing Owner-authorized Atlas backup response. The browser accepts the snapshot's matching original Cloudinary image upload URL and sends a bounded, credential-free request with redirects disabled. Arbitrary local or imported records cannot activate recovery on the normal backup workflow. The application exposes no new media proxy or authenticated delivery access. Unavailable, opaque or invalid responses stop the entire download. [Backup and Restore](BACKUP_RESTORE.md)
+
+Vercel Hobby is limited to personal, non-commercial use. For commercial POS hosting, price an eligible paid plan and any fixed-egress add-on separately. Keep the existing Atlas access until the approved restricted path is proven. [Vercel Hobby terms](https://vercel.com/docs/plans/hobby) · [Acceptance infrastructure cost review](ACCEPTANCE_ENVIRONMENT.md#infrastructure-price-review-on-2026-12-15)
+
 ## Production runtime warning investigation
 
 The two Atlas-route warnings on `cee70fd` were emitted at 18:07:23 and 18:31:53 Asia/Colombo on 2026-12-15. Firebase Admin 14.6.0 calls `GoogleAuth.fromJSON` while populating the service-account credential. Google Auth Library 11.4.0 emits a deprecation warning recommending its JWT constructor. A synthetic credential reproduced the warning before any provider request. This locates the warning in Firebase credential construction. Review the upstream dependency path when updating Firebase Admin, and retest an authenticated cold start in the isolated Preview. [Firebase Admin credential implementation](https://github.com/firebase/firebase-admin-node/blob/main/src/app/credential-internal.ts) · [Google Auth credential source](https://github.com/googleapis/google-auth-library-nodejs/blob/main/src/auth/googleauth.ts)

@@ -1,5 +1,9 @@
 # Mobile Store POS — Development Instructions
 
+## Backup recovery follow-up on 2026-12-15
+
+Local backup fixes and simulated-provider regression tests are approved. Limit cloud recovery to the Owner-authorized workspace snapshot and configured Cloudinary environment. Validate all referenced media before download and verify restore rollback against an isolated browser storage fixture. Live provisioning, subscriptions, deployment, credential changes and acceptance writes require separate explicit authorization. See [Backup and Restore](docs/BACKUP_RESTORE.md) and [Acceptance Environment](docs/ACCEPTANCE_ENVIRONMENT.md).
+
 ## Final acceptance scope on 2026-12-15
 
 The owner confirmed that no isolated acceptance workspace is approved and that Atlas and exact Cloudinary folder cleanup are unverified. Limit current work to safe read-only checks and simulated-provider tests. Do not run live acceptance writes on production. Treat session login and backup export as actions that record metadata or audit events. Follow the [isolated acceptance proposal](docs/ACCEPTANCE_ENVIRONMENT.md) for proposed resource IDs, access, cleanup and approvals before provisioning. Preserve the [18-workflow matrix](docs/CLOUD_INTEGRATION_TEST.md#production-cloud-verification-on-2026-12-15) and record evidence by test environment.

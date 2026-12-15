@@ -73,6 +73,26 @@ describe('Hosted Firebase boundary', () => {
     expect((await call(atlasHandler(env, { identity: identityFor({ ...cashier, status: 'disabled' }) }), {})).json.error).toBe('account_disabled');
   });
 
+  it('returns a cloud scope only with an Owner backup snapshot and audits snapshot issuance', async () => {
+    const owner = { ...cashier, role: 'admin' };
+    const identity = identityFor(owner);
+    const audit = vi.fn();
+    const settings = { findOne: async () => ({ schemaVersion: seed.schemaVersion, revision: seed.revision, settings: seed.settings }) };
+    const empty = { find: () => ({ sort: () => ({ toArray: async () => [] }) }) };
+    const db = { collection: (name) => ({
+      auth_profiles: identity.users, shop_settings: settings, auth_audit: { insertOne: audit },
+    }[name] ?? empty) };
+    const session = { withTransaction: (fn) => fn() };
+    identity.connect.mockResolvedValue({ db, client: { withSession: (fn) => fn(session) } });
+    const handler = atlasHandler({ ...env, CLOUDINARY_CLOUD_NAME: 'qa-pos', CLOUDINARY_API_SECRET: 'secret-fixture' }, { identity });
+    const result = await call(handler, { 'x-atlas-action': 'backup' });
+    expect(result.status).toBe(200);
+    expect(result.json).toMatchObject({ schemaVersion: seed.schemaVersion, backupMediaCloud: 'qa-pos' });
+    expect(JSON.stringify(result.json)).not.toContain('secret-fixture');
+    expect(audit).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ action: 'backup_snapshot_issued', actor: owner._id }), { session });
+    expect((await call(handler, { 'x-atlas-action': 'read' })).json).not.toHaveProperty('backupMediaCloud');
+  });
+
   it.each([false, undefined])('denies Atlas and Cloudinary when email_verified is %s', async (email_verified) => {
     const identity = identityFor({ ...cashier, role: 'admin' });
     identity.verifyIdToken.mockResolvedValue({ uid: cashier._id, email_verified });

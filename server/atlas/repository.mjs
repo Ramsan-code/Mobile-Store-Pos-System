@@ -111,7 +111,7 @@ export function atlasRepository({ client, db }) {
     }),
     backup: (profile) => transaction(async (session) => {
       const database = await readSnapshot(session);
-      await recordActivity(db, profile._id, 'backup_exported', 'shop', session);
+      await recordActivity(db, profile._id, 'backup_snapshot_issued', 'shop', session);
       return database;
     }),
     lookupCheckout: (key, profile) => transaction(async (session) => {

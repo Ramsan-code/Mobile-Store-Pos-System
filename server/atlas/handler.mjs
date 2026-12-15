@@ -51,7 +51,8 @@ export function atlasHandler(env, { local = false, identity, repository = async 
         if (action === 'read') return reply(res,200,await repo.read(context.profile));
         if (action === 'backup') {
           requirePermission(context.profile, 'backup');
-          return reply(res,200,await repo.backup(context.profile));
+          const database = await repo.backup(context.profile);
+          return reply(res,200,{ ...database, backupMediaCloud: env.CLOUDINARY_CLOUD_NAME });
         }
         if (action === 'save') return reply(res,200,await repo.save(await payload(req), context.profile));
         if (action === 'checkout' || action === 'lookup_checkout') {

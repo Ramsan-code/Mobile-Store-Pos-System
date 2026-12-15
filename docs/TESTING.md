@@ -1,5 +1,14 @@
 # Testing
 
+## Backup recovery regression · 2026-12-15
+
+| Evidence type | Result |
+|---|---|
+| Automated suite | PASS. Node 24.19.0, 73 tests across eight files. Twenty-two portable media tests exercise local, offline and missing bytes, simulated provider success and failure, URL scope, invalid and oversized media, deduplication, credential-field exclusion, successful restore, rollback and historical record preservation. A server fixture verifies Owner snapshot scope and audit issuance. |
+| Production build | PASS. TypeScript and Vite build to an isolated temporary directory. Vite reported its large-main-chunk warning. |
+| Local and production browser | BLOCKED. Browser host unavailable. Visual display scaling and provider delivery from a clean browser remain unverified. |
+| Live read-only and live writes | NOT TESTED in this follow-up. Application behavior was tested with local and simulated provider fixtures. Earlier live read-only results remain in the production matrix. |
+
 ## Final production acceptance follow-up · 2026-12-15
 
 | Evidence type | Result |

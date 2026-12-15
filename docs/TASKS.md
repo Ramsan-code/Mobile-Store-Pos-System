@@ -1,5 +1,13 @@
 # Tasks
 
+## Backup recovery and acceptance proposal review · 2026-12-15
+
+- [x] Fix connected portable backup when synced media is missing locally, with bounded Cloudinary delivery and safe restore rollback.
+- [x] Run simulated-provider regression tests, all automated tests and production build.
+- [x] Document the proposed resource names, manual setup, provider costs and permission scopes.
+- [ ] Obtain approval to provision the named isolated resources. Verify actual IDs, plan entitlements, Preview origin, and restricted network and cleanup access.
+- [ ] Obtain separate authorization for isolated writes. Verify the clean-device Owner download, localized display scaling, browser restore and Atlas restore drill on the approved target before handover.
+
 ## Final production acceptance follow-up · 2026-12-15
 
 - [x] Verify live revision and unauthorized rejection and identify the two historical credential warnings.

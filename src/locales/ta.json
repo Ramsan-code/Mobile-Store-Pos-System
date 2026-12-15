@@ -822,5 +822,11 @@
   "verify your email to continue.": "தொடர உங்கள் மின்னஞ்சலை உறுதிப்படுத்துங்கள்.",
   "could not connect to the pos database. select retry to try again.": "POS தரவுத்தளத்துடன் இணைக்க முடியவில்லை. மீண்டும் முயலும் பொத்தானைத் தெரிவுசெய்யுங்கள்.",
   "checking your pos session took too long. select retry to try again.": "உங்கள் POS அமர்வைச் சரிபார்க்க அதிக நேரம் எடுத்தது. மீண்டும் முயலும் பொத்தானைத் தெரிவுசெய்யுங்கள்.",
-  "the pos session service is unavailable. select retry to try again.": "POS அமர்வு சேவை கிடைக்கவில்லை. மீண்டும் முயலும் பொத்தானைத் தெரிவுசெய்யுங்கள்."
+  "the pos session service is unavailable. select retry to try again.": "POS அமர்வு சேவை கிடைக்கவில்லை. மீண்டும் முயலும் பொத்தானைத் தெரிவுசெய்யுங்கள்.",
+  "a required image is unavailable. no backup was downloaded.": "தேவையான படம் கிடைக்கவில்லை. காப்புப்பிரதி பதிவிறக்கப்படவில்லை.",
+  "a required image is invalid. no backup was downloaded.": "தேவையான படம் செல்லுபடியாகவில்லை. காப்புப்பிரதி பதிவிறக்கப்படவில்லை.",
+  "go online and try the backup again.": "இணையத்துடன் இணைந்து மீண்டும் காப்புப்பிரதி எடுக்கவும்.",
+  "portable json backup": "எடுத்துச் செல்லக்கூடிய JSON காப்புப்பிரதி",
+  "preparing backup…": "காப்புப்பிரதி தயாராகிறது…",
+  "backup snapshot issued": "காப்புப்பிரதிக்கான தரவு வழங்கப்பட்டது"
 }

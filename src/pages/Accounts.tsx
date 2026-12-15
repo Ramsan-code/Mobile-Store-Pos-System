@@ -13,7 +13,7 @@ const activityLabels: Record<string, string> = {
   account_created: 'Account created', account_activated: 'Account activated', account_disabled: 'Account disabled',
   password_reset_requested: 'Password reset requested', shop_profile_changed: 'Shop profile updated',
   media_reference_changed: 'Image reference updated', image_uploaded: 'Image uploaded', product_price_changed: 'Product price changed',
-  stock_adjusted: 'Stock adjusted', backup_exported: 'Backup exported', workspace_saved: 'Workspace saved',
+  stock_adjusted: 'Stock adjusted', backup_exported: 'Backup exported', backup_snapshot_issued: 'Backup snapshot issued', workspace_saved: 'Workspace saved',
 };
 
 export default function Accounts({ connection, employees }: { connection: AtlasConnection; employees: Employee[] }) {

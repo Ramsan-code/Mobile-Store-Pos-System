@@ -54,6 +54,10 @@ Use the existing POS project and the Preview target. A Vercel CLI release from a
 
 On 2026-12-14, the patched driver and Node 24 function passed local packaging and Atlas checks. Preview deployment was blocked because the Vercel account and deployment lookups returned HTTP 403, the CLI rejected its saved credential, and the Vercel integration was disconnected. A Preview URL and runtime logs are pending authenticated access to the existing project.
 
+### Backup recovery rollout status
+
+The portable backup fix has a passing local production build. Deploy its approved commit only to the isolated Preview after authorization. Verify the Owner backup action's configured test cloud scope and try recovery from a clean test browser. Keep production on its existing deployment until an approved release decision. [Acceptance proposal and costs](ACCEPTANCE_ENVIRONMENT.md)
+
 ### Final acceptance follow-up on 2026-12-15
 
 The current production alias resolves to Ready deployment `dpl_CVr9MoaiXdxZ7qyhvaQ1wMw1uTuL` at `d01e4f0`. It follows `cee70fd` with documentation-only changes. Both live functions use Node 24. The follow-up guard probes passed, and the two previous Atlas warnings were traced to the Firebase Admin credential path. The owner directed that production acceptance writes remain off limits. Use the [isolated acceptance deployment proposal](ACCEPTANCE_ENVIRONMENT.md) for the Preview scope.
