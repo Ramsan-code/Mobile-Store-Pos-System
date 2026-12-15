@@ -828,5 +828,6 @@
   "go online and try the backup again.": "Go online and try the backup again.",
   "portable json backup": "Portable JSON backup",
   "preparing backup…": "Preparing backup…",
-  "backup snapshot issued": "Backup snapshot issued"
+  "backup snapshot issued": "Backup snapshot issued",
+  "receipt quantity": "Qty"
 }

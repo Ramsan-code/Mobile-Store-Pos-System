@@ -1,0 +1,352 @@
+{
+  "schemaVersion": 4,
+  "revision": 0,
+  "settings": {
+    "shopName": "Gunam Mobile QA ONLY",
+    "address": "QA training counter, Sri Lanka",
+    "phone": "",
+    "secondaryPhone": "",
+    "additionalPhones": [],
+    "email": "qa-receipt-contact-abcdefghijklmnop@example.invalid",
+    "branding": {
+      "logoId": null,
+      "backgrounds": [],
+      "activeBackground": null,
+      "enabled": true,
+      "opacity": 0.65,
+      "blur": 0,
+      "position": "center",
+      "overlay": 0.25,
+      "primary": "#126348",
+      "secondary": "#102e25",
+      "accent": "#f2c54b"
+    },
+    "invoice": {
+      "useShopLogo": true,
+      "logoId": null,
+      "footer": "QA ONLY - synthetic receipt",
+      "thanks": "Test data for training only.",
+      "showPhone": true,
+      "showEmail": true,
+      "showAddress": true
+    },
+    "currency": "LKR",
+    "timezone": "Asia/Colombo",
+    "defaultLanguage": "en",
+    "defaultDisplaySize": "large"
+  },
+  "media": [],
+  "categories": [
+    {
+      "id": "qa-accessories",
+      "en": "QA Accessories",
+      "ta": "சோதனை உபகரணங்கள்",
+      "order": 0,
+      "active": true
+    },
+    {
+      "id": "qa-phones",
+      "en": "QA Phones",
+      "ta": "சோதனை கைப்பேசிகள்",
+      "order": 1,
+      "active": true
+    }
+  ],
+  "users": [
+    {
+      "id": "usr-admin",
+      "name": "QA Owner",
+      "username": "qa-owner",
+      "role": "admin",
+      "active": true
+    },
+    {
+      "id": "usr-manager",
+      "name": "QA Manager",
+      "username": "qa-manager",
+      "role": "manager",
+      "active": true
+    },
+    {
+      "id": "usr-cashier",
+      "name": "QA Cashier",
+      "username": "qa-cashier",
+      "role": "cashier",
+      "active": true
+    }
+  ],
+  "employees": [
+    {
+      "id": "qa-employee",
+      "name": "QA Staff",
+      "phone": "0700000002",
+      "email": "qa-staff@example.invalid",
+      "position": "QA Counter",
+      "monthlySalary": 20000,
+      "startDate": "2026-12-01",
+      "active": true
+    }
+  ],
+  "customers": [
+    {
+      "id": "qa-customer-cash",
+      "name": "QA Cash Customer",
+      "phone": "0700000000",
+      "email": "qa-cash@example.invalid",
+      "creditLimit": 0,
+      "outstanding": 0
+    },
+    {
+      "id": "qa-customer-credit",
+      "name": "QA Credit Customer",
+      "phone": "0700000001",
+      "email": "qa-credit@example.invalid",
+      "creditLimit": 20000,
+      "outstanding": 1000
+    }
+  ],
+  "suppliers": [],
+  "products": [
+    {
+      "id": "qa-cable",
+      "name": "QA USB-C cable – நீளமான உபகரணப் பெயர்",
+      "sku": "QA-CAB-01",
+      "barcode": "2026121500012",
+      "category": "qa-accessories",
+      "serialized": false,
+      "unitPrice": 1500,
+      "costPrice": 900,
+      "stock": 8,
+      "lowStockAt": 2,
+      "active": true
+    },
+    {
+      "id": "qa-phone",
+      "name": "QA Android handset",
+      "sku": "QA-PHN-01",
+      "barcode": "2026121500029",
+      "category": "qa-phones",
+      "serialized": true,
+      "unitPrice": 25000,
+      "costPrice": 18250,
+      "stock": 2,
+      "lowStockAt": 1,
+      "active": true
+    },
+    {
+      "id": "qa-zero",
+      "name": "QA Out-of-stock adapter",
+      "sku": "QA-ZERO-01",
+      "barcode": "2026121500036",
+      "category": "qa-accessories",
+      "serialized": false,
+      "unitPrice": 1000,
+      "costPrice": 650,
+      "stock": 0,
+      "lowStockAt": 1,
+      "active": true
+    }
+  ],
+  "stockUnits": [
+    {
+      "id": "qa-unit-1",
+      "productId": "qa-phone",
+      "imei": "990000000000001",
+      "serialNumber": "QA-PHN-UNIT-1",
+      "color": "Black",
+      "condition": "New",
+      "status": "In stock",
+      "costPrice": 18250,
+      "receivedAt": "2026-12-14"
+    },
+    {
+      "id": "qa-unit-2",
+      "productId": "qa-phone",
+      "imei": "990000000000002",
+      "serialNumber": "QA-PHN-UNIT-2",
+      "color": "Black",
+      "condition": "New",
+      "status": "In stock",
+      "costPrice": 18250,
+      "receivedAt": "2026-12-14"
+    },
+    {
+      "id": "qa-unit-3",
+      "productId": "qa-phone",
+      "imei": "990000000000003",
+      "serialNumber": "QA-PHN-UNIT-3",
+      "color": "Black",
+      "condition": "New",
+      "status": "Sold",
+      "costPrice": 18250,
+      "receivedAt": "2026-12-14"
+    }
+  ],
+  "stockMovements": [
+    {
+      "id": "qa-move-1-1",
+      "productId": "qa-cable",
+      "type": "Sold",
+      "quantityChange": -2,
+      "occurredAt": "2026-12-15T09:00:00+05:30",
+      "note": "QA ONLY invoice 1"
+    },
+    {
+      "id": "qa-move-2-1",
+      "productId": "qa-cable",
+      "type": "Sold",
+      "quantityChange": -1,
+      "occurredAt": "2026-12-15T10:00:00+05:30",
+      "note": "QA ONLY invoice 2"
+    },
+    {
+      "id": "qa-move-2-2",
+      "productId": "qa-phone",
+      "type": "Sold",
+      "quantityChange": -1,
+      "occurredAt": "2026-12-15T10:00:00+05:30",
+      "note": "QA ONLY invoice 2",
+      "unitId": "qa-unit-3"
+    }
+  ],
+  "sales": [
+    {
+      "id": "qa-sale-cash",
+      "invoiceNumber": "INV-20261215-001",
+      "soldAt": "2026-12-15T09:00:00+05:30",
+      "invoiceBrand": {
+        "shopName": "Gunam Mobile QA ONLY",
+        "address": "QA training counter, Sri Lanka",
+        "phones": [],
+        "email": "qa-receipt-contact-abcdefghijklmnop@example.invalid",
+        "logoId": null,
+        "footer": "QA ONLY - synthetic receipt",
+        "thanks": "சோதனை ரசீது — பயிற்சிக்கு மட்டும்"
+      },
+      "customerId": "qa-customer-cash",
+      "customerName": "QA Cash Customer",
+      "paymentMethod": "Cash",
+      "items": [
+        {
+          "productId": "qa-cable",
+          "productName": "QA USB-C cable – நீளமான உபகரணப் பெயர்",
+          "sku": "QA-CAB-01",
+          "quantity": 2,
+          "unitPrice": 1500,
+          "unitCost": 900,
+          "lineTotal": 3000
+        }
+      ],
+      "subtotal": 3000,
+      "discount": 100,
+      "total": 2900,
+      "amountPaid": 2900
+    },
+    {
+      "id": "qa-sale-credit",
+      "invoiceNumber": "INV-20261215-002",
+      "soldAt": "2026-12-15T10:00:00+05:30",
+      "invoiceBrand": {
+        "shopName": "Gunam Mobile QA ONLY",
+        "address": "QA training counter, Sri Lanka",
+        "phones": [],
+        "email": "qa-receipt-contact-abcdefghijklmnop@example.invalid",
+        "logoId": null,
+        "footer": "QA ONLY - synthetic receipt",
+        "thanks": "சோதனை ரசீது — பயிற்சிக்கு மட்டும்"
+      },
+      "customerId": "qa-customer-credit",
+      "customerName": "QA Credit Customer",
+      "paymentMethod": "Credit",
+      "items": [
+        {
+          "productId": "qa-cable",
+          "productName": "QA USB-C cable – நீளமான உபகரணப் பெயர்",
+          "sku": "QA-CAB-01",
+          "quantity": 1,
+          "unitPrice": 1500,
+          "unitCost": 900,
+          "lineTotal": 1500
+        },
+        {
+          "productId": "qa-phone",
+          "productName": "QA Android handset",
+          "sku": "QA-PHN-01",
+          "quantity": 1,
+          "unitPrice": 25000,
+          "unitCost": 18250,
+          "lineTotal": 25000,
+          "unitId": "qa-unit-3",
+          "imei": "990000000000003"
+        }
+      ],
+      "subtotal": 26500,
+      "discount": 500,
+      "total": 26000,
+      "amountPaid": 25000
+    }
+  ],
+  "payments": [
+    {
+      "id": "qa-payment-cash",
+      "saleId": "qa-sale-cash",
+      "customerId": "qa-customer-cash",
+      "amount": 2900,
+      "method": "Cash",
+      "kind": "Sale payment",
+      "receivedAt": "2026-12-15T09:00:00+05:30"
+    },
+    {
+      "id": "qa-payment-credit",
+      "saleId": "qa-sale-credit",
+      "customerId": "qa-customer-credit",
+      "amount": 25000,
+      "method": "Cash",
+      "kind": "Sale payment",
+      "receivedAt": "2026-12-15T10:00:00+05:30"
+    }
+  ],
+  "returns": [],
+  "expenses": [
+    {
+      "id": "qa-expense",
+      "date": "2026-12-15",
+      "category": "Supplies",
+      "description": "QA fixture supplies",
+      "amount": 300,
+      "paymentMethod": "Cash"
+    }
+  ],
+  "incomes": [
+    {
+      "id": "qa-income",
+      "date": "2026-12-15",
+      "category": "Other",
+      "description": "QA fixture service income",
+      "amount": 500,
+      "paymentMethod": "Cash"
+    }
+  ],
+  "repairs": [
+    {
+      "id": "qa-repair",
+      "ticketNumber": "QA-REP-001",
+      "customerId": "qa-customer-credit",
+      "customerName": "QA Credit Customer",
+      "customerPhone": "0700000001",
+      "device": "QA training handset",
+      "issue": "QA charging check",
+      "status": "Diagnosing",
+      "receivedAt": "2026-12-15",
+      "dueDate": "2026-12-18",
+      "estimatedCost": 500,
+      "actualCost": 0,
+      "charge": 1000,
+      "amountPaid": 0,
+      "notes": "QA ONLY"
+    }
+  ],
+  "reloads": [],
+  "salaryPayments": [],
+  "auditLogs": []
+}

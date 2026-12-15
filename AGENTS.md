@@ -4,6 +4,10 @@
 
 Keep React, Vite, TypeScript and Node 24 on the existing Vercel/GitHub path with Atlas, Firebase Auth, Cloudinary and IndexedDB. Finish existing shop workflows before adding features. Use credential-free localhost fixtures first, report local and simulated evidence separately from hosted browser and device evidence, and maintain the [feature review](docs/FEATURE_REVIEW.md) and [client checklist](docs/TESTING.md#client-acceptance-checklist). Use only approved isolated test credentials and exact scoped cleanup before connected writes. No purchases, production changes, credential rotation, migration or automatic deployment are approved.
 
+## Practical QA fixtures and receipt checks
+
+Use the [standalone synthetic backup](docs/fixtures/practical-qa.json) only in a disposable localhost demo profile. Keep the bundled seed and production records outside manual acceptance changes. Record application-level scan tests, receipt PDF rendering and actual scanner and printer runs separately. Keep new return, refund and supplier receiving workflows behind owner approval. The [hardware checklist](docs/HARDWARE_QA.md) and [connected setup run card](docs/ACCEPTANCE_ENVIRONMENT.md#operator-run-card-for-localhost) define the remaining steps and gates.
+
 ## Backup recovery follow-up on 2026-12-15
 
 Local backup fixes and simulated-provider regression tests are approved. Limit cloud recovery to the Owner-authorized workspace snapshot and configured Cloudinary environment. Validate all referenced media before download and verify restore rollback against an isolated browser storage fixture. Live provisioning, subscriptions, deployment, credential changes and acceptance writes require separate explicit authorization. See [Backup and Restore](docs/BACKUP_RESTORE.md) and [Acceptance Environment](docs/ACCEPTANCE_ENVIRONMENT.md).

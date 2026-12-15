@@ -828,5 +828,6 @@
   "go online and try the backup again.": "இணையத்துடன் இணைந்து மீண்டும் காப்புப்பிரதி எடுக்கவும்.",
   "portable json backup": "எடுத்துச் செல்லக்கூடிய JSON காப்புப்பிரதி",
   "preparing backup…": "காப்புப்பிரதி தயாராகிறது…",
-  "backup snapshot issued": "காப்புப்பிரதிக்கான தரவு வழங்கப்பட்டது"
+  "backup snapshot issued": "காப்புப்பிரதிக்கான தரவு வழங்கப்பட்டது",
+  "receipt quantity": "அளவு"
 }

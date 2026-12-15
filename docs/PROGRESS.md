@@ -1,5 +1,13 @@
 # Progress
 
+## Final practical QA · 2026-12-15
+
+- Kept the credential-free localhost demo available and verified it serves a standalone labelled acceptance backup. The fixture has three products, two customers, three demo roles, two synthetic invoices with consistent settlement records and additional test records. Bundled seed and deployment were untouched.
+- Local import, historical receipt readback, digit-by-digit barcode input and unknown-code handling passed. Reviewed existing requirements and recorded returns, refunds and supplier receiving as separate approval decisions.
+- Reproduced wrapped line amounts in print, then corrected the receipt layout. English and Tamil 58 mm and 80 mm Chromium PDF fixtures passed visual review using bundled fonts. Physical thermal printing, scanner and visual screen review remain pending.
+- Measured a throwaway six-route splitting candidate. Retained current runtime behavior because the entry still exceeded the warning threshold and device performance was unmeasured. Full tests and production build passed. No connected or live verification ran.
+- Updated AGENTS.md, hardware checklist, Testing, Feature Review, Backup and Restore, Roadmap, Deployment and the isolated setup run card. Kept local, simulated and production evidence separate.
+
 ## Simplified final development review · 2026-12-15
 
 - Classified all 20 workflows against actual local or simulated evidence and the outstanding browser, printer and cloud checks. Added nine local regressions, bringing the suite to 91 tests on Node 24.19.0. The clean production build passed with a main-chunk warning. The updated demo served dashboard, POS and Backup on loopback with provider handlers unconfigured.

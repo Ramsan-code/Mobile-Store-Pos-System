@@ -1,5 +1,24 @@
 # Testing
 
+## Practical QA fixtures and hardware · 2026-12-15
+
+**Local demo:** [http://127.0.0.1:4188/](http://127.0.0.1:4188/). Open a disposable browser profile, choose **QA Owner** after restoring the backup, and keep the live site closed for these exercises.
+
+1. Save [practical-qa.json](fixtures/practical-qa.json) locally. In the localhost demo, enter with the demo administrator, open **Backup & restore → Restore from JSON**, and choose the file. Import replaces records only in that demo origin and browser profile. Confirm the shop title is **Gunam Mobile QA ONLY**. Re-import the same fixture to reset tests.
+2. Use **QA-CAB-01** (barcode `2026121500012`, eight in stock), **QA-PHN-01** (`2026121500029`, two available IMEIs), and **QA-ZERO-01** (`2026121500036`, zero in stock). Use **QA Cash Customer** and **QA Credit Customer**. For the credit customer, the fixture starts at LKR 1,000 outstanding.
+3. The disposable cash invoice `INV-20261215-001` is LKR 2,900 paid. The credit invoice `INV-20261215-002` has LKR 26,000 total, LKR 25,000 received and LKR 1,000 outstanding. Use it for English and Tamil print tests. Select 2026-12-15 in reports for the seeded transactions. A QA repair, operating expense, income entry, and training staff profiles are also included.
+4. Export a local backup after a test sale. Restore it in another disposable profile and compare customer credit, invoices, payments and stock. Use the starting fixture to repeat the same checks. Record the connected recovery case separately after approval.
+
+| Scope | Result |
+|---|---|
+| Local automated | PASS. Node 24.19.0, 92 tests across nine files. New UI regression imports the disposable fixture, checks receipt dates and grouped numeric line amounts, adds one item via digit-by-digit barcode input and Enter, and rejects an unknown scan without changing the cart. |
+| Local PDF | PASS after correction. English and Tamil at 58 mm and 80 mm were rendered from the real invoice component, production print CSS and bundled fonts. Verified the widths, receipt number, IMEI, complete amounts, footer and removal of app chrome. Each sample fit one 160 mm test page. Physical printer, driver and cutter remain unverified. |
+| Local builds | PASS for the clean default production build and demo build on Node 24. The default entry was 663.11 kB minified and retained the Vite chunk warning. The isolated splitting prototype moved six management pages into lazy chunks and remains outside the app. [Bundle investigation](DEPLOYMENT.md#practical-qa-bundle-investigation) |
+| Simulated providers and backup | Existing passing tests cover media validation, owner-scoped recovery, failure and rollback. The new fixture restores through the actual Backup controls. |
+| Live production and connected QA | No new live verification or writes. The production acceptance matrix remains three PASS and 15 BLOCKED. |
+
+Use the [hardware checklist](HARDWARE_QA.md) and [feature review](FEATURE_REVIEW.md) to record actual device and live connected results separately.
+
 ## Final local acceptance · 2026-12-15
 
 **PASS:** 91 automated tests in nine files using Node 24.19.0. Eighteen POS workflow tests cover seeded cash/card/credit billing, keyboard barcode entry, IMEI sale and quantity adjustment, customer create and repayment, income/expenses, profit by Colombo day and month, invoice print invocation, repairs and save-error feedback, salary, demo role navigation, reload records, profile/display controls, all four mocked media staging controls and replacement, offline behavior, and demo JSON backup/restore. Provider calls were blocked in the demo fixtures.

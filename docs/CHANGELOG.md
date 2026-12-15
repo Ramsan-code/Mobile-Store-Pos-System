@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-15 — Practical receipt and hardware QA
+
+- Added a standalone synthetic QA backup with disposable products, customers, invoices and settlement records.
+- Corrected broken line amounts and compacted the localized quantity heading in narrow receipt printing. Verified English and Tamil PDFs at 58 mm and 80 mm. Physical device testing remains open.
+- Documented the barcode/scanner checks, connected setup gates, deferred feature decisions and isolated code-splitting measurement.
+
 ## 2026-12-15 — Final single-shop feature review
 
 - Added the 20-workflow evidence register and expanded isolated regressions for payment, stock, customers, Colombo reports, repairs, payroll, media and offline behavior.

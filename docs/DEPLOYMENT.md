@@ -58,6 +58,12 @@ npm test -- --run --passWithNoTests
 
 `npm run build` runs `tsc -b` and then `vite build`. Vite uses the React and Tailwind plugins and writes `dist/index.html` and hashed bundles to `dist/assets/`. The repository's `vercel.json` specifies `npm run build`, output directory `dist`, and a fallback to `/index.html` for SPA routes. The hosted demo operates without Cloudinary credentials. Cloud writes remain disabled until Firebase API mode is configured and explicitly enabled. Check project-level overrides in Vercel when diagnosing a failed build.
 
+## Practical QA bundle investigation
+
+Measured clean Node 24/Vite 8 production builds with manifests. The baseline entry was **662.95 kB minified, 185.03 kB gzip**. A throwaway prototype lazy-loaded Inventory, Finance, Employees, Reports, Accounts and Backup while leaving the existing POS path eager. The entry became **614.70 kB minified, 175.58 kB gzip**, a reduction of 48.25 kB minified and 9.45 kB gzip. Six route chunks and a small shared download helper were emitted. The entry still exceeded Vite's chunk warning threshold. This isolated build did not establish runtime equivalence or shop-device performance.
+
+Keep the current application loading behavior. The final narrow-print fix produces a 663.11 kB minified entry and no new route splits. If measurements on shop devices justify another pass, test loading, direct links, role enforcement, cashier cold start, recovery from a missing old chunk, and payment submission during route navigation before adopting lazy routes. Leave the warning visible, and avoid grouping vendors merely to suppress it. [Vite production builds](https://vite.dev/guide/build.html#chunking-strategy) · [Vite 8 build options](https://v8.vite.dev/config/build-options)
+
 ## Verify the release in Vercel
 
 1. In the project dashboard, find the domain the users open and identify the deployment it points to. Compare that deployment's source SHA and target environment with the expected GitHub SHA and Production.

@@ -50,6 +50,8 @@ The localhost-first follow-up added nine demo workflow tests and reran all 82 te
 
 The final single-shop follow-up passed 91 automated tests and a clean production build. The four local image controls and invoice logo replacement were exercised with simulated media storage. No real Cloudinary upload, Atlas reference save, authenticated device test or restore was run. The 18-workflow production count remains unchanged. [Feature review](FEATURE_REVIEW.md)
 
+Practical QA added a synthetic demo import, keyboard barcode verification, and bilingual 58 mm and 80 mm local PDF evidence. None of those checks used live providers. The production matrix still contains three PASS and 15 BLOCKED. [Local, simulated and production evidence](TESTING.md#practical-qa-fixtures-and-hardware--2026-12-15)
+
 ### Production acceptance prerequisites
 
 The authenticated deployment uses a single shop workspace and writes shop settings to the shared root. The POS archives catalog records and retains Cloudinary assets. Normal image upload also stores an Atlas upload receipt and an audit event, which can exist even if the later workspace save fails. A rollback that only restores form values or archives test products does not remove those artifacts.

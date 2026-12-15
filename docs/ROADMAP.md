@@ -11,6 +11,16 @@ The shop keeps Vercel, GitHub, React, Vite, Node 24, Atlas, Firebase Auth and Cl
 
 Supplier workflows, returns/refunds, split tender and a deeper repair ledger remain later work unless the client identifies them as essential to operating the shop. [Acceptance checklist](TESTING.md#client-acceptance-checklist) · [Deployment plan](DEPLOYMENT.md#single-shop-deployment-plan)
 
+## Owner decisions before extending stock or billing
+
+| Requested area | Existing behavior | Smallest proposed addition and approval needed |
+|---|---|---|
+| Returns | Invoice history reprints sales. The returns collection is reserved. The generic Atlas save rejects adding or removing returns, and there is no return transaction. | Start from the original invoice. Approve whether one or all lines may be returned, who may authorize it, required reason, and which condition restores stock. Limit returnable quantity to the original quantity less earlier returns. Match serialized returns to the sold IMEI. Keep the original invoice and record the return and stock movement together. |
+| Refunds and credit adjustment | Cash, card and credit sales are recorded. Customer repayment records receipts. There is no refund settlement or external processor. | Approve whether cash refunds, manual card refund recording and credit adjustment are needed now, and which role can use them. Specify how original discounts are allocated and how a partly paid or since-repaid credit sale is settled. Cap payouts by eligible collections net of previous refunds and record receivable adjustment separately. Preserve the original sale and payment history. |
+| Stock receiving | Inventory can add accessory quantity with a reason, and Products can add individual IMEI stock. Neither issues a supplier receipt. | Decide whether these existing screens suffice. If a receipt is needed, approve a small linked receipt containing supplier/reference, date, quantities or IMEIs and costs. Decide if new received cost updates the current catalog cost. Purchase orders, supplier payables and bulk imports can follow only if required. |
+
+These are pending decisions. No new return, refund or supplier receiving workflow was implemented.
+
 ## Final local review checkpoint
 
 The [20-feature review](FEATURE_REVIEW.md) records tested behavior separately from connected or device acceptance. The expanded suite covers local counter, stock, customer, reports, repairs, payroll, settings, backups and simulated images. Prioritize the physical receipt and scanner, real bilingual layout, isolated role and four-file-control checks, and a clean-browser backup plus Atlas restore. No replacement hosting or paid network features are planned.

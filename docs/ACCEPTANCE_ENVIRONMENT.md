@@ -19,6 +19,17 @@ Use the existing Vite app on localhost in a clean checkout and a disposable brow
 
 Published starting estimate is $0 for localhost, Atlas Free, eligible Firebase Spark identity usage, and an eligible dedicated Cloudinary Free environment within its quotas. Account eligibility and scoped folder grants require administrator verification. If the exact isolated setup incurs a charge, pause for approval. The existing Vercel production cost decision is separate. [Atlas Free limits](https://www.mongodb.com/docs/atlas/reference/free-shared-limitations/) · [Firebase pricing](https://firebase.google.com/pricing) · [Cloudinary pricing](https://cloudinary.com/pricing)
 
+### Operator run card for localhost
+
+1. Create or identify the separate Atlas project and Free cluster in the provider console. Record the project and cluster IDs. In **Network Access** add a temporary entry for the operator's current public IPv4 /32 in the test project only. Create the app database user for `gunam_pos_acceptance_test` and a separate restore operator for `gunam_pos_acceptance_restore_test`. Use the exact scoped roles below. Keep the restore database empty until rehearsal.
+2. In `gunam-pos-acceptance-20261215`, enable Email/Password, register the test web app, and allow the chosen local hostname where required. Use only the test project's web configuration and service account. Verify an operator-controlled Owner mailbox, and register separate Manager and Cashier test accounts in the approved write window. Keep verification emails, credential files and tokens private.
+3. In the dedicated Cloudinary acceptance environment, verify the four production-relative folder paths below. Have the administrator record the environment ID and all four folder IDs. Give the test app key Contributor on the exact folders. Record a separate operator's read/delete or equivalent Manager grant and verify Atlas cleanup authority for inventoried records and media receipts. The diagnostic folder is optional and its grant alone does not cover the four upload controls.
+4. Use a separate clean checkout, separate browser profile, and an **ignored** local `.env`. From `.env.example` set `VITE_POS_AUTH_MODE=firebase`, `POS_AUTH_MODE=firebase`, the test `MONGODB_URI` and explicit `MONGODB_DB=gunam_pos_acceptance_test`. Fill the test `VITE_FIREBASE_*` fields and matching `FIREBASE_PROJECT_ID`, `FIREBASE_CLIENT_EMAIL` and `FIREBASE_PRIVATE_KEY`. Set `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY` and `CLOUDINARY_API_SECRET` to the test environment's application credential. Keep Admin and Cloudinary secret values server-side. The two demo development tokens are unused in Firebase mode. Node 24 serves this test origin with `npm run dev -- --host 127.0.0.1 --port 4189 --strictPort`. Local API origin checks use the actual loopback request origin.
+5. With the test targets independently confirmed, an authorized operator can run `npm run db:init -- --dry-run` and `npm run auth:init-owner -- --check <test-owner-email>` as scoped preflight checks. Hold `db:init -- --apply`, Owner linking, employee activation, upload canaries, and restore/import until the exact targets, cleanup permissions and writes are approved. Use an empty baseline or an explicitly approved synthetic dataset. The portable demo fixture is for browser-only import and carries demo profiles.
+6. Record approval, then exercise the four controls with distinct test images, record the provider IDs and Atlas references and receipt rows, verify readback from a fresh browser profile and check the separate recovery target. Before ending the test, verify exact artifact removal with the authorized operator. Leave the hosted production environment and Atlas network rule intact.
+
+There is no connected execution from this task. If a provider cannot confirm the Free entitlement, isolation or deletion scope, hold the connected tests. [Environment configuration](ENVIRONMENT.md) · [Owner onboarding](USER_MANAGEMENT.md) · [Database initialization](DATABASE_INITIALIZATION.md) · [Cloudinary folder audit](CLOUDINARY.md#upload-permission-audit)
+
 ## Resources prepared and gates
 
 | Resource | Actual result | Next operator action |
@@ -85,7 +96,7 @@ The same folder paths exist in application logic. Isolation comes from the dedic
 
 ## Infrastructure price review on 2026-12-15
 
-See the [current host comparison](DEPLOYMENT.md#hosting-cost-and-fit-for-one-shop--2026-12-15) for monthly and annual amounts and the lower-cost Node hosting path. Hobby plan has not been approved for this shop-related QA deployment.
+See the [single-shop deployment plan](DEPLOYMENT.md#single-shop-deployment-plan) for the retained Vercel decision and commercial plan estimate. Hobby plan has not been approved for this shop-related QA deployment.
 
 Prices below are published US-dollar estimates before tax, regional transfer, extra seats and usage. Confirm current entitlements and the quote for the selected region and account before authorizing spends.
 

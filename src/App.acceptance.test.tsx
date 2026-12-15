@@ -11,6 +11,7 @@ import { loadDatabase, saveDatabase } from './repositories/databaseRepository';
 import { atlasConnection } from './repositories/atlasRepository';
 import { mediaRepository } from './repositories/mediaRepository';
 import { money } from './utils/presentation';
+import practicalFixture from '../docs/fixtures/practical-qa.json';
 
 let root: Root | undefined;
 const network = vi.fn(() => Promise.reject(new Error('The demo must stay local.')));
@@ -94,6 +95,14 @@ async function selectImage(label: string) {
   const input = field(label);
   const file = new File(['local media fixture'], 'fixture.png', { type: 'image/png' });
   Object.defineProperty(input, 'files', { value: [file], configurable: true });
+  await act(() => input.dispatchEvent(new Event('change', { bubbles: true })));
+}
+
+async function importDemoBackup(content: string, name: string) {
+  const input = element<HTMLInputElement>('input[type="file"]');
+  const file = new File([content], name, { type: 'application/json' });
+  Object.defineProperty(file, 'text', { value: async () => content });
+  Object.defineProperty(input, 'files', { value: [file] });
   await act(() => input.dispatchEvent(new Event('change', { bubbles: true })));
 }
 
@@ -248,17 +257,47 @@ describe('localhost demo acceptance', () => {
       expect(JSON.parse(serialized)).toMatchObject({ sales: original.sales, payments: original.payments });
       saveDatabase({ ...original, settings: { ...original.settings, shopName: 'Temporary QA name' } });
       await open('/backup');
-      const input = element<HTMLInputElement>('input[type="file"]');
-      const file = new File([serialized], 'qa-backup.json', { type: 'application/json' });
-      Object.defineProperty(file, 'text', { value: async () => serialized });
-      Object.defineProperty(input, 'files', { value: [file] });
-      await act(() => input.dispatchEvent(new Event('change', { bubbles: true })));
+      await importDemoBackup(serialized, 'qa-backup.json');
       expect(element('[role="status"]').textContent).toContain('qa-backup.json');
       expect(loadDatabase()).toMatchObject({ settings: original.settings, sales: original.sales, payments: original.payments });
     } finally {
       Reflect.deleteProperty(URL, 'createObjectURL');
       Reflect.deleteProperty(URL, 'revokeObjectURL');
     }
+  });
+
+  it('imports the practical QA fixture and adds one item from keyboard barcode input', async () => {
+    vi.spyOn(window, 'confirm').mockReturnValue(true);
+    await open('/backup');
+    await importDemoBackup(JSON.stringify(practicalFixture), 'practical-qa.json');
+    expect(element('[role="status"]').textContent).toContain('practical-qa.json');
+    const restored = loadDatabase();
+    expect(restored.settings.shopName).toContain('QA ONLY');
+    expect(restored.sales.every(({ soldAt }) => Number.isFinite(Date.parse(soldAt)))).toBe(true);
+    expect(restored.sales).toEqual(practicalFixture.sales);
+    expect(restored.payments).toEqual(practicalFixture.payments);
+    const cable = restored.products.find(({ sku }) => sku === 'QA-CAB-01')!;
+
+    await open('/invoices');
+    await act(() => button('Reprint', rowContaining('INV-20261215-002')).click());
+    const receipt = element('.print-invoice');
+    expect(receipt.textContent).toContain(money(26_000));
+    expect(receipt.textContent).not.toContain('Invalid Date');
+    expect([...receipt.querySelectorAll('tbody tr:last-child td')].slice(1).map((cell) => cell.textContent))
+      .toEqual(['1', '25,000', '25,000']);
+
+    await open('/pos');
+    const scan = element<HTMLInputElement>('input[aria-label="Scan barcode or search products"]');
+    for (const digit of cable.barcode) await fill(scan, scan.value + digit);
+    await act(() => scan.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true })));
+    await act(() => scan.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true })));
+    expect(scan.value).toBe('');
+    expect(document.querySelectorAll('.cart-line')).toHaveLength(1);
+    expect(element('.cart-total').textContent).toContain(money(cable.unitPrice));
+    await scanBarcode('0000000000000');
+    expect(element('[role="alert"]').textContent).toContain('No product found');
+    expect(document.querySelectorAll('.cart-line')).toHaveLength(1);
+    expect(loadDatabase().sales).toEqual(restored.sales);
   });
 
   it('opens the remaining Owner demo modules through their normal routes', async () => {

@@ -12,7 +12,7 @@ Reviewed 2026-12-15 using isolated seed data, browser component tests with jsdom
 | 6. Customer credit and payments | Working | Credit required a customer and recorded only the received payment. A repayment reduced outstanding credit and left completed sales intact. Settlement is POS recordkeeping. |
 | 7. Daily income and expenses | Working | Both forms saved entries. Tests verify a Colombo income date and preservation of sales and payments when recording expenses. |
 | 8. Profit calculation | Working | Automated checks cover historical selling and cost cents and separate repayments and salary advances. Report fixtures compare an expected estimated profit for the selected period. Tax and formal accounting are outside this feature. |
-| 9. Invoice printing | Needs manual testing | Saved invoice reprint rendered the expected invoice and invoked browser print in jsdom. Verify thermal width, logo, totals and the driver on installed hardware. |
+| 9. Invoice printing | Needs manual testing | Saved invoice reprint invoked browser print in jsdom. The corrected English and Tamil PDFs rendered at 58 mm and 80 mm. Verify logo, totals, feed and cutter on installed hardware. |
 | 10. Daily and monthly reports | Working | Toggled both periods and checked totals around a Colombo date change. Verify CSV opens correctly and dates remain readable on the shop machine. |
 | 11. Repair management | Working | Created a ticket, rejected a receipt above the charge, and moved the ticket to Ready for pickup. A rejected local status save now shows an error and leaves the stored ticket unchanged. |
 | 12. Employee salary management | Working | Recorded a salary through the UI. Finance fixtures cover the advance distinction. Confirm advance and repayment with the client. |
@@ -28,6 +28,14 @@ Reviewed 2026-12-15 using isolated seed data, browser component tests with jsdom
 Dashboard, navigation, inventory summaries, reports, settings, accounts and Backup render in the demo. Loading and alert behavior was reviewed in the sign-in, checkout, upload and backup paths. No open local failure was established in the executed scope. Two observed UI defects were corrected. Hosted file inputs stop claiming all cloud uploading is disabled, and rejected local repair status changes now give visible feedback.
 
 **Not implemented.** Returns/refunds, split-tender settlement, full supplier purchasing and receiving, a repair parts and payment ledger, real payment or telecom integrations, and offline cloud checkout. These remain outside the immediate handover scope unless the owner identifies a requirement.
+
+## Practical QA reconciliation
+
+The original [PRD](PRD.md) and [business rules](BUSINESS_RULES.md) were reviewed against the 20 rows above. Existing counter transactions, manual stock movements, recordkeeping, localized controls, reports and backup remain the working demo scope. Returns, refunds and supplier receipt workflow are expressly pending owner decisions. [Proposed minimum scope](ROADMAP.md#owner-decisions-before-extending-stock-or-billing)
+
+- **Barcode and fixture:** Imported the standalone QA backup through the actual local Backup UI, sent the accessory code one digit at a time plus Enter, and verified that a second Enter did not duplicate the item. Unknown barcode input preserved the cart.
+- **Receipts:** The first PDF pass found numeric amounts splitting across lines. The corrected print layout keeps line amounts whole, retains LKR on totals, and uses a short Tamil quantity heading. English and Tamil PDFs passed the synthetic 58 mm and 80 mm render. Actual printer/driver and physical scanner are still manual.
+- **UI and recovery:** Kept the theme, screen layout and billing logic. Inspected the bundled print fonts and retained the earlier isolated screen preference and backup evidence. Real-device 100/115/130% readability, cloud recovery and Atlas restore are unverified. [Hardware checklist](HARDWARE_QA.md)
 
 ## UI review and manual pass
 

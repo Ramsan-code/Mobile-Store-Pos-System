@@ -1,5 +1,14 @@
 # Tasks
 
+## Practical client QA · 2026-12-15
+
+- [x] Keep the localhost demo available and publish a clearly labelled disposable backup fixture.
+- [x] Review original requirements, test starter backup import and keyboard barcode input, and correct and render the bilingual receipt at 58 mm and 80 mm.
+- [x] Compare a code-splitting build in isolation and keep existing application loading behavior.
+- [ ] Use the [hardware checklist](HARDWARE_QA.md) on the shop scanner, thermal printer and screen. Record actual 58 mm/80 mm support and test only widths supported by that device.
+- [ ] Owner to approve or defer [returns, refunds and supplier receiving](ROADMAP.md#owner-decisions-before-extending-stock-or-billing) independently.
+- [ ] Confirm minimum connected resource IDs, roles and exact cleanup. After authorization, run image persistence and live recovery checks. Obtain separate commercial Vercel plan approval before handover.
+
 ## Simplified final development phase · 2026-12-15
 
 - [x] Classify the 20 existing workflows and run local counter, customer, finance, stock, repairs, staff, reports, simulated media, offline and recovery tests.

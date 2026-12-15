@@ -228,11 +228,15 @@ html[data-motion='reduce'] *, html[data-motion='reduce'] *::before, html[data-mo
   :is(.repair-actions, .action-group) .icon-button { padding-inline: .5rem; }
 }
 @media print {
+  html:has(body > .print-invoice) { background: white; }
   .print-invoice { font-size: 10px; line-height: 1.4; }
   .print-invoice h1 { font-size: 15px; }
   .print-invoice h2 { font-size: 12px; }
   .print-invoice :is(th, td, td small) { font-size: 9px; }
-  .print-invoice :is(header p, .print-totals p, footer) { font-size: 10px; }
+  .print-invoice :is(header p, .print-totals p, footer) { font-size: 10px; overflow-wrap: anywhere; }
+  .print-invoice :is(th, td):not(:first-child) { width: 1%; text-align: right; }
+  .print-invoice th:not(:first-child) { overflow-wrap: normal; }
+  .print-invoice td:not(:first-child) { white-space: nowrap; font-variant-numeric: tabular-nums; }
 }
 
 @media screen {
