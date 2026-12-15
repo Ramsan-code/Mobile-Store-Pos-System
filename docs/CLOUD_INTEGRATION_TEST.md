@@ -2,7 +2,7 @@
 
 ## Production cloud verification on 2026-12-15
 
-The developer confirmed initial Owner sign-in following the repair to `7685873`. The previous verification independently resolved `cee70fd`. Final acceptance follow-up resolved the live alias to Ready Production deployment `dpl_CVr9MoaiXdxZ7qyhvaQ1wMw1uTuL` from `main` at `d01e4f0`. The Git diff from `cee70fd` contains documentation only. Both functions use `nodejs24.x`. [Live POS](https://mobilestorepossystem.vercel.app/) · [Active deployment](https://mobilestorepossystem-oc6amhvvf-hello-93307407.vercel.app)
+The developer confirmed initial Owner sign-in following the repair to `7685873`. The previous verification independently resolved `cee70fd`. The earlier acceptance follow-up resolved the live alias to Ready Production deployment `dpl_CVr9MoaiXdxZ7qyhvaQ1wMw1uTuL` from `main` at `d01e4f0`. The Git diff from `cee70fd` contains documentation only. Both functions use `nodejs24.x`. [Live POS](https://mobilestorepossystem.vercel.app/) · [Earlier deployment](https://mobilestorepossystem-oc6amhvvf-hello-93307407.vercel.app)
 
 **Production acceptance remains incomplete.** PASS means the stated workflow met its expected result at the evidence level shown. FAIL means a check ran and missed its expected result. BLOCKED identifies a required prerequisite that prevented the check. NOT TESTED identifies a scenario without a result in this run. The 18 rows below contain three PASS and 15 BLOCKED.
 
@@ -44,7 +44,9 @@ The final follow-up also passed live read-only checks with the local project env
 | Authorized JSON backup and restore | BLOCKED | A bundled seed migration dry run passed offline validation. A mock browser-storage restore remapped the image ID, retained Cloudinary metadata and rolled back staged blobs after invalid media. Production export requires an authenticated Owner and records a backup audit event. The hosted connected interface has no restore action. Rehearse restore into an approved empty development target, including media and recovery checks, before acceptance. |
 | Error recovery and duplicate prevention | BLOCKED | The automated suite covers a failed save after a provider receipt and the retry path. Production offline/reconnect, same-image repeat handling and checkout confirmation after a lost response remain pending. |
 
-The 18-workflow production count remains **3 PASS, 15 BLOCKED** after the local backup fix. The 73 automated tests and build did not call live providers or deploy code. No acceptance writes were authorized.
+The 18-workflow production count remains **3 PASS, 15 BLOCKED**. The `d040072` local acceptance branch passed 73 automated tests and the build. Vercel metadata independently showed Ready Production at the same SHA, deployment `dpl_B2HK2Mo5hHsX3fDq6qtJk7aKFzdb`. The three previous PASS entries retain their stated evidence levels. This follow-up checked provider metadata only and did not repeat live API guard tests, use production credentials for acceptance, deploy code or perform acceptance writes. The protected acceptance deployment, cross-environment checks and exact cleanup grants remain blocked. [Acceptance environment](ACCEPTANCE_ENVIRONMENT.md)
+
+The localhost-first follow-up added nine demo workflow tests and reran all 82 tests. Loopback served dashboard, POS and backup routes without provider settings. Demo cash/credit checkout, IMEI, settings, catalog, expense, reload and JSON backup/restore tests passed. No connected browser, manual Cloudinary upload, Atlas persistence or restore test ran. The production count remains **3 PASS, 15 BLOCKED**. [Localhost evidence and client checklist](TESTING.md#localhost-first-testing)
 
 ### Production acceptance prerequisites
 

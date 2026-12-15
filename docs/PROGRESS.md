@@ -1,5 +1,19 @@
 # Progress
 
+## Single-shop development plan · 2026-12-15
+
+- The owner chose to retain Vercel, GitHub, React/Vite and Node 24, Atlas, Firebase Auth and Cloudinary. Documented one-seat Pro as the simplest commercial option, with no plan purchase or Static IP change. Migration and extra infrastructure are deferred.
+- Started a credential-free localhost demo from the clean acceptance archive. Dashboard, POS and Backup returned 200. Cloud APIs returned their expected local configuration errors without provider bindings.
+- Added nine isolated jsdom workflow tests for checkout, IMEI, product/category, shop and language settings, expense, simulated reload, portable backup/restore and remaining module entry routes. The full suite passed 82 tests. Build passed with the usual large-chunk warning. The browser host was unavailable so layout, physical printing and cloud acceptance remain open. The production matrix stays three PASS and 15 BLOCKED.
+- Reviewed and updated Roadmap, Deployment, Security, Testing, Tasks, Cloud Integration Test, Acceptance Environment and Decisions. The test checklist now ties remaining work to small-shop operations, access, images and recovery. No production setting, record, credential or deployment was changed.
+
+## Cost-optimized acceptance preparation · 2026-12-15
+
+- Created and verified local `qa-acceptance` at `d040072`. The remote branch query found no matching branch. The archived local source contained no ignored environment files or Vercel project link. Node 24.19.0 passed 73 tests and the build.
+- Read-only Vercel checks showed Hobby and a 404 for the named QA project. The production alias was already on `d040072` before this run concluded. No build or promotion was triggered by this verification.
+- Reviewed official commercial terms, pricing, egress, quotas and backup options. A small DigitalOcean VM is the low-cost single-IP option to validate, with Render and Railway as managed alternatives. No migration or paid purchase was authorized.
+- Updated Acceptance Environment, Deployment, Security, Backup and Restore, Cloud Integration Test, Testing, Tasks, Decisions and Changelog. No cloud provisioning or writes were performed. Browser and administrator access, Preview eligibility, and exact test resource grants remain open.
+
 ## Backup recovery and acceptance proposal review · 2026-12-15
 
 - Implemented scoped retrieval for synced images missing from IndexedDB, including historical invoice logos. Portable export validates all images before download and retains media references. Restore validates before storing images, remaps IDs and rolls back new blobs on a failed save.

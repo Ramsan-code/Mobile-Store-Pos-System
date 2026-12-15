@@ -12,6 +12,12 @@ If an image is unavailable, inaccessible, invalid, or needs a connection while o
 
 The connected API records `backup_snapshot_issued` in Atlas when it produces the workspace snapshot. This audit event records issuance of data, before browser image recovery or file download. Older audit records remain available as `backup_exported`.
 
+## Acceptance verification status
+
+The verified local `qa-acceptance` branch at `d040072` contains these changes and passed the 73-test suite and build. Vercel independently reported the same Git revision on its existing production alias. This task performed no production backup export, media recovery request, restore, deployment or acceptance write. The clean-device exercise and separate empty Atlas restore database remain pending provider setup, cleanup readback and write approval. [Acceptance environment](ACCEPTANCE_ENVIRONMENT.md)
+
+The localhost-first test opened the demo Backup page, generated a JSON download, changed the local fixture shop name, and restored the file through the same page in jsdom. It verified the original settings, sales and payments after restore. This covers the seeded demo and mocked download surface. The image-byte and rollback tests remain repository fixtures. Still run a real-browser portable backup on a disposable profile and the approved connected clean-cache and Atlas recovery drills before handover. [Client acceptance checklist](TESTING.md#client-acceptance-checklist)
+
 ## Restore and rollback
 
 Demo restore accepts older supported backup schemas. It validates embedded data URLs and decodes them locally with no provider request. Once all media is valid, it stores the image bytes in one IndexedDB transaction, remaps image IDs throughout settings, products and historical invoice snapshots, and retains existing cloud metadata. Historical business values and payment records are preserved. If the subsequent database save fails, it removes only the new local blobs in one rollback transaction.

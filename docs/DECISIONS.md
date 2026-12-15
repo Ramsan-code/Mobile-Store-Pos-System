@@ -1,5 +1,13 @@
 # Decisions
 
+## Retain Vercel for the single shop
+
+The owner retained the existing Vercel/GitHub deployment and React/Vite, Node 24, Atlas, Firebase Auth and Cloudinary. One-seat Pro is the proposed commercial tier, subject to separate approval. Static IPs, private networking, alternate hosting and a dedicated hosted QA deployment are deferred. Use a clean localhost demo for feature checks and the same localhost app with approved test-only bindings for connected image, authorization and recovery checks. This supersedes the prior recommendation to evaluate a new production host.
+
+## Cost-optimized hosting and isolated acceptance
+
+Keep the current React/Vite, Node 24, Firebase, Atlas and Cloudinary boundaries. A Bangalore or Singapore DigitalOcean VM is the low-cost fixed-IPv4 production candidate when an operator can maintain it. Render paid compute with approved shared ranges and Railway Pro with static egress are managed alternatives. Vercel Pro with Static IPs is the least-change commercial path. Keep Hobby out of this commercial acceptance workflow. The comparative decision does not authorize migration, purchase or removal of Atlas access. Prepare the acceptance branch locally, and hold cloud test writes until isolated access and cleanup are verified and the owner explicitly approves them. [Hosting comparison](DEPLOYMENT.md#hosting-cost-and-fit-for-one-shop--2026-12-15)
+
 ## Patched MongoDB driver for Preview
 
 Use the npm-audited MongoDB driver release 7.10.0 on Node 24. Verify the driver with the existing Atlas repository and Vercel-packaged handler before using the release in Preview. Keep verification writes in a disposable database. See [Testing](TESTING.md#patched-mongodb-driver-preview-readiness--2026-12-14).

@@ -1,5 +1,25 @@
 # Tasks
 
+## Single-shop priorities · 2026-12-15
+
+- [x] Keep the existing Vercel and GitHub stack. Document the one-seat commercial plan and defer paid Static IPs, migration and additional hosted infrastructure.
+- [x] Start a credential-free localhost demo, smoke-test routes and provider guards, and add repeatable POS and backup workflow tests.
+- [ ] Finish the [client acceptance checklist](TESTING.md#client-acceptance-checklist) in a disposable browser profile. Cover the remaining manual edits and records, real display scaling and the thermal receipt.
+- [ ] Review the existing Atlas project's runtime role and network rule read-only. Record the owner and follow-up for existing public-network exposure. Obtain approval before any access changes.
+- [ ] Confirm an isolated Atlas project, Firebase test users, separate Cloudinary folders and scoped cleanup with the operator. After authorization, manually test all four image inputs, replacement, delivery, workspace persistence, role permissions and restore.
+- [ ] Record the approved commercial Vercel plan, backup recovery evidence, client acceptance and a rollback point before handover. Production changes and purchases remain approval-gated.
+
+The earlier provider comparison is historical. The localhost-first path replaces the earlier proposed alternate-host evaluation and makes a hosted Preview optional.
+
+## Cost-optimized acceptance preparation · 2026-12-15
+
+- [x] Prepare local `qa-acceptance` with the backup fix and rerun the 73 automated tests and build.
+- [x] Verify existing production metadata, current plan and the proposed Vercel project lookup read-only.
+- [x] Compare hosting eligibility, egress, backup and published monthly and annual prices.
+- [ ] Operator to choose an eligible protected Preview host and authenticate to the separate provider administrator consoles. Confirm no-cost entitlements or seek separate budget approval.
+- [ ] Provision and read back isolated Atlas, Firebase and Cloudinary targets without acceptance writes. Verify two-way binding isolation, tester access and exact cleanup scope.
+- [ ] After separate acceptance-write approval, verify the cleanup canary, Owner backup recovery in a clean browser, image lifecycle and separate Atlas restore drill.
+
 ## Backup recovery and acceptance proposal review · 2026-12-15
 
 - [x] Fix connected portable backup when synced media is missing locally, with bounded Cloudinary delivery and safe restore rollback.

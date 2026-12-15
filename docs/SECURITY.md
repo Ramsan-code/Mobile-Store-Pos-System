@@ -10,7 +10,7 @@ Before enabling hosted access, verify Firebase and Atlas configuration, hosted r
 
 The local demo is unauthenticated. The role switcher is not an authorization boundary. Do not enter real customer or payment data. LocalStorage is readable by scripts running on the same origin and is not encrypted. The seed uses fictional names, phone numbers and email addresses. No passwords, card data or payment credentials are stored.
 
-Before production use, add server-enforced authentication and permissions, validated API boundaries, secure backups, privacy retention controls and audit logging. Do not imply that browser-only roles protect business data.
+Use the Firebase and Atlas server checks for business data. Before client handover, verify the deployed permission boundary, recovery process and audit evidence. Keep browser demo roles limited to fictional data.
 
 ## Browser demo roles
 
@@ -48,6 +48,10 @@ The post-apply audit used read-only provider calls. Empty application-key listin
 
 Cloudinary role diagnostics report hashed API-key fingerprints, field names, role names, and HTTP status. They omit credentials and provider response bodies. Apply refuses effective application configuration that differs from the project environment.
 
+## Isolated acceptance security gate · 2026-12-15
+
+The clean local acceptance source archive excluded the ignored environment and Vercel link files. A local asset scan found no credentials among 12 checked configured values. The public project slug also appears in four hardcoded Cloudinary folder paths. The build contained no standalone Firebase project ID literal. No cloud bindings or provider grants were created. This does not establish mutual isolation between deployed systems. Verify production and acceptance provider targets separately, Preview authentication, and least-privilege Atlas and Cloudinary readback before authorization for the first cleanup canary. The reported production Atlas `0.0.0.0/0` entry was left in place. A candidate host must prove its exact outbound IP or approved CIDRs before narrowing access. [Isolation evidence gates](ACCEPTANCE_ENVIRONMENT.md#isolation-evidence-required-before-write-approval)
+
 ## Backup media recovery boundary
 
 The local implementation supplies the configured cloud name only through the existing Owner-authorized Atlas backup response. The browser accepts the snapshot's matching original Cloudinary image upload URL and sends a bounded, credential-free request with redirects disabled. Arbitrary local or imported records cannot activate recovery on the normal backup workflow. The application exposes no new media proxy or authenticated delivery access. Unavailable, opaque or invalid responses stop the entire download. [Backup and Restore](BACKUP_RESTORE.md)
@@ -58,13 +62,24 @@ Vercel Hobby is limited to personal, non-commercial use. For commercial POS host
 
 The two Atlas-route warnings on `cee70fd` were emitted at 18:07:23 and 18:31:53 Asia/Colombo on 2026-12-15. Firebase Admin 14.6.0 calls `GoogleAuth.fromJSON` while populating the service-account credential. Google Auth Library 11.4.0 emits a deprecation warning recommending its JWT constructor. A synthetic credential reproduced the warning before any provider request. This locates the warning in Firebase credential construction. Review the upstream dependency path when updating Firebase Admin, and retest an authenticated cold start in the isolated Preview. [Firebase Admin credential implementation](https://github.com/firebase/firebase-admin-node/blob/main/src/app/credential-internal.ts) · [Google Auth credential source](https://github.com/googleapis/google-auth-library-nodejs/blob/main/src/auth/googleauth.ts)
 
+## Minimum security for this shop
+
+| Required before handover | Improvements to defer unless justified |
+|---|---|
+| Keep Firebase verified-email and revocation checks, active server-managed roles, exact-origin checks, and TLS. Prove missing/invalid token rejection and cashier/manager restrictions against the authorized hosted target. | Dedicated egress, private endpoints, enterprise networking and a separate hosted QA app. Revisit after a compliance requirement, verified abuse or measured availability problem. |
+| Keep provider credentials server-side. Verify the Atlas application user is scoped to the shop database and Cloudinary permissions cover only the needed application folders. Confirm the currently working credentials and grants with read-only administrator metadata. | Additional observability services or broad provider administrator privileges for routine operations. |
+| Record the current production Atlas exposure, why it is retained, who owns the decision and when it will be reviewed. Require a verified alternative and rollback before changing working network access. | Paid Static IPs remain a future restricted-egress option if the owner later approves the recurring cost. |
+| Test portable and Atlas recovery, preserve historical business records, and verify exact fixture cleanup authority before connected acceptance writes. | Larger tiers, separate managed backup services or multi-region deployments without a measured need. |
+
+An affordable test network is a separate Atlas project with a temporary allowlist entry for the operator's current public IPv4 as a /32. Atlas temporary entries can expire within seven days. Confirm the actual source from the test machine, keep TLS and a database-scoped test user, and remove the entry when approved test work ends. This does not cover deployed Vercel function traffic. [Atlas IP access lists](https://www.mongodb.com/docs/atlas/security/ip-access-list/) · [Atlas database users](https://www.mongodb.com/docs/atlas/security-add-mongodb-users/)
+
 ## Production Atlas network access
 
 The temporary production project rule reported for this review, `0.0.0.0/0`, allows connection attempts from any IPv4 address. Atlas database authentication still applies. The live Atlas project access list and rule expiry were unavailable for direct inspection. The rule and working provider credentials were left in place. [Atlas IP access lists](https://www.mongodb.com/docs/atlas/security/ip-access-list/)
 
-Authenticated Vercel team metadata reported Hobby on 2026-12-15. Vercel Static IPs require Pro or Enterprise, so the practical fixed-egress option requires separate plan approval. Confirm the function regions and plan, then add all assigned outbound IP addresses for those regions as Atlas access-list entries. Redeploy on the configured regions and verify DNS, TLS and an authorized workspace read from a Vercel function. Prove access with only the candidate entries on an isolated Atlas project or equivalent target, and verify observed production source egress before removing the broad rule. Keep the current rule until those checks pass, then coordinate a rollback window and repeat the production browser read and error monitoring after removal. Static IPs are shared, so keep TLS and least-privilege database authentication in place. [Vercel Static IPs](https://vercel.com/docs/networking/static-ips)
+Authenticated Vercel metadata previously reported Hobby. Standard Vercel function egress uses dynamic addresses. The shop IP, domain IP, and an IP observed in one function invocation cannot establish a stable production allowlist. Atlas documents broad IPv4 access for the native Vercel integration and documents that the native setup may create a user with access across databases. Keep the existing manual, server-side application connection and verify a database-scoped runtime account rather than adopting that additional integration. [Atlas and Vercel network behavior](https://www.mongodb.com/docs/atlas/reference/partner-integrations/vercel/)
 
-For dedicated egress, evaluate Vercel Secure Compute on Enterprise. If private routing is required, verify the Atlas tier, provider, regions and supported PrivateLink setup before committing to it. Atlas private endpoints require a dedicated cluster of M10 or higher. Rehearse DNS, failover and the endpoint-specific connection path in isolation before switching production. [Vercel Secure Compute](https://vercel.com/docs/networking/secure-compute) · [Atlas private endpoints](https://www.mongodb.com/docs/atlas/security-private-endpoint/)
+Keep the reported existing rule in place. Broad IPv4 access permits connection attempts from the internet, so verify database scope, TLS, credential storage and provider activity, and record the owner's review of the remaining exposure before handover. This task did not directly inspect or modify the live Atlas list, its expiry, or effective roles. If the owner later approves fixed egress, add only verified outbound addresses and prove the restricted path through the existing Vercel functions before removing broad access. Static IPs and Enterprise Secure Compute are deferred. [Vercel egress](https://vercel.com/docs/networking/static-ips)
 
 ## Post-grant verification on 2026-12-08
 

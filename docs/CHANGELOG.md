@@ -1,5 +1,14 @@
 # Changelog
 
+## 2026-12-15 — Single-shop acceptance plan
+
+- Retained the existing Vercel stack and prioritized localhost feature testing, scoped connected image checks, recovery and client acceptance.
+- Added nine local POS workflow tests and a handover checklist. No application behavior or cloud configuration changed.
+
+## 2026-12-15 — Cost-optimized acceptance preparation
+
+- Prepared local `qa-acceptance` with the verified backup fix, documented read-only Vercel metadata and no-cost provisioning gates, and recorded current hosting cost alternatives. Cloud resources and live acceptance writes remain pending.
+
 ## 2026-12-15 — Portable backup media recovery
 
 - Owner backup now recovers missing synced image bytes from the configured Cloudinary environment and fails the download when any required image is unavailable or invalid.

@@ -1,5 +1,37 @@
 # Testing
 
+## Localhost-first testing
+
+Use a clean checkout of the approved candidate in a separate directory with Node 24 and a disposable browser profile. Do not copy ignored environment files, Vercel project files or provider tokens from the working production-linked checkout. Use the bundled fictional shop and explicit demo mode.
+
+```sh
+env -i PATH="$PATH" VITE_POS_AUTH_MODE=demo POS_AUTH_MODE=demo   npm run dev -- --host 127.0.0.1 --port 4187 --strictPort
+```
+
+Open localhost in the disposable profile and choose a demo administrator or cashier. Demo roles simulate the interface. Use that profile for billing, reports, local image staging and the browser backup rehearsal. Preserve the actual shop's devices and browser storage. Local demo writes affect only the isolated fixture.
+
+**Evidence on 2026-12-15.** A clean archive of `qa-acceptance` at `d040072` ran on loopback without local environment files, a Vercel link or inherited provider credentials. Dashboard, POS and Backup returned HTTP 200. Atlas returned HTTP 503 `configuration` and Cloudinary returned HTTP 503 `unconfigured` for empty localhost API probes. The browser host was unavailable. Nine new jsdom tests exercised cash and credit checkout, selected IMEI sale, product and category setup, shop and language settings, expense entry, simulated reload, portable JSON download/restore and rendering of the remaining management routes. Tests rejected any attempted fetch. All 82 tests passed. Both the demo build and the clean default production build passed. Vite reported a large main chunk of about 663 kB in the production build. The previous mock-media tests cover cloud recovery, rejection and restore rollback. This evidence does not exercise a real browser, physical printer, Firebase, Atlas or Cloudinary.
+
+### Client acceptance checklist
+
+Record PASS, FAIL, BLOCKED or NOT TESTED beside each line with the device or environment and one piece of evidence. Run the steps with a disposable product, customer, repair, employee and images. Use actual business data only for previously authorized read-only checks.
+
+- [ ] **Sign-in and access.** Owner opens the correct workspace and reload preserves the session. Verify logout and re-login on the isolated Firebase project, and confirm Manager and Cashier see only the modules they need. Confirm direct unauthorized requests are refused.
+- [ ] **Counter.** Scan an accessory, sell one serialized phone, and complete simulated cash, card and credit checkouts. Compare the payment, credit balance, stock movement and invoice. Reprint a receipt on the shop's thermal printer and check totals, text fit and logo.
+- [ ] **Shop operations.** Edit the shop contact details, add a product and category, record and repay customer credit, update a repair, record a simulated reload, and check income, expense, salary and daily/monthly reports. Compare the tested totals rather than relying on screens opening.
+- [ ] **Display.** Verify Tamil and English and check readable controls at 100%, 115% and 130%. Confirm preferences remain after reloading.
+- [ ] **Images**, after connected write approval. Use all four actual controls for shop logo, background, product image and invoice logo. Replace a test image, check the Cloudinary asset and Atlas record together, reload, and verify the image in a second profile. Record cleanup of the exact assets, receipts and references.
+- [ ] **Recovery.** Export and open a portable JSON file. Restore it in a fresh demo profile and compare totals, products and invoice history. In the approved connected environment, test Owner export with an empty image cache, a missing/offline image failure, and the separate Atlas restore drill. Confirm recovery results before handover.
+- [ ] **Handover.** The shop owner records the commercial hosting decision, reviews the remaining Atlas exposure, and signs off on the expected counter, staff, image and recovery workflows.
+
+Connected tests use localhost with test-only Firebase, Atlas and Cloudinary bindings once approved. A production sign-in or Owner backup can record an audit event. Confirm scope before attempting either. [Exact fixture resources and cleanup](ACCEPTANCE_ENVIRONMENT.md)
+
+## Cost-optimized acceptance preparation · 2026-12-15
+
+- **PASS** Node 24.19.0. All 73 automated tests in eight files and the production build passed on the clean local `qa-acceptance` source. The backup regressions used local storage and simulated provider fixtures. Vite reported a main chunk of about 663 kB. The clean source excluded local environment files and the Vercel project link. The local asset scan found no credential matches among 12 checked configured values. The public project slug matched only as part of four known folder paths.
+- **PASS** Read-only Vercel metadata confirmed Hobby, absence of the named acceptance project in scope, and the currently assigned production deployment at `d040072`. This checked metadata only.
+- **BLOCKED** Hosted acceptance, provider cleanup readback, clean-browser backup recovery, and real restore. The browser host and isolated provider management access were unavailable. No acceptance write was attempted. [Acceptance environment](ACCEPTANCE_ENVIRONMENT.md)
+
 ## Backup recovery regression · 2026-12-15
 
 | Evidence type | Result |

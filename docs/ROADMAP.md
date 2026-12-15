@@ -1,5 +1,16 @@
 # Roadmap
 
+## Single-shop priorities
+
+The shop keeps Vercel, GitHub, React, Vite, Node 24, Atlas, Firebase Auth and Cloudinary. Existing modules are the handover scope. The Owner's successful sign-in is developer-confirmed. The production matrix remains three PASS and 15 BLOCKED because the remaining checks need a usable browser, controlled connected targets and cleanup evidence.
+
+1. Finish the routine counter and Owner flows on localhost with synthetic data. Verify actual edits, cash/card/credit billing, stock and IMEI movement, repairs, simulated reloads, staff and finance records, reports, and a readable real thermal receipt.
+2. Rehearse a portable JSON export and browser restore. Then verify cloud-image recovery from a second clean profile and an Atlas recovery drill with isolated data.
+3. Approve only the connected test resources and cleanup needed for Firebase roles, the four manual image controls and Atlas readback. Run the client session on the verified scope.
+4. Close commercial hosting and security review before client handover. Keep the working Vercel deployment and consider one-seat Pro for commercial use only after cost approval. Defer Static IPs and infrastructure upgrades unless a demonstrated requirement changes the decision.
+
+Supplier workflows, returns/refunds, split tender and a deeper repair ledger remain later work unless the client identifies them as essential to operating the shop. [Acceptance checklist](TESTING.md#client-acceptance-checklist) · [Deployment plan](DEPLOYMENT.md#single-shop-deployment-plan)
+
 | Area | Status |
 |---|---|
 | App foundation, responsive navigation, seed data and LocalStorage | Complete |
@@ -15,4 +26,4 @@
 | Admin self-management | Business, branding, products, categories, employees, invoice and display settings implemented. Connected browser write acceptance and cleanup remain pending. |
 | Authentication and authorization | Demo route checks, Firebase email verification and server roles implemented. Live Owner sign-in is developer-confirmed and public API rejection is verified. Owner reload, explicit workspace readback and live employee authorization remain pending. |
 
-Run the client acceptance session and verify the shop thermal printer. Later operational work includes suppliers, returns/refunds and a normalized repair payment ledger. Real external services require separate authorization and backend design.
+Reload and payment records remain simulated where applicable. Real external services require separate authorization.
