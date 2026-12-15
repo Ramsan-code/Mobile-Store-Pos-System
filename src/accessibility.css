@@ -278,10 +278,19 @@ html[data-motion='reduce'] *, html[data-motion='reduce'] *::before, html[data-mo
 }
 
 @media screen {
+  .employee-stat-grid .finance-metric strong {
+    white-space: normal;
+    overflow: visible;
+    overflow-wrap: anywhere;
+    text-overflow: clip;
+  }
   .repair-stat > div { min-width: 0; }
   .repair-stat > div > :is(small, strong), .repair-ticket-line .repair-status { white-space: normal; overflow-wrap: anywhere; }
   .repair-stat strong { font-size: var(--text-value); line-height: 1.2; }
   .repair-ticket-line { flex-wrap: wrap; }
+}
+@media screen and (max-width: 400px) {
+  .employee-stat-grid { grid-template-columns: minmax(0, 1fr); }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }

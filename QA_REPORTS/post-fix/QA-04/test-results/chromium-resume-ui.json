@@ -1,0 +1,136 @@
+{
+  "engine": "chromium",
+  "version": "149.0.7827.55",
+  "suite": "resume-ui",
+  "headed": true,
+  "workers": 1,
+  "cases": [
+    {
+      "id": "D11",
+      "description": "Identify the off-screen Settings control at 320 px and check visible form controls",
+      "status": "PASS",
+      "durationMs": 3180
+    },
+    {
+      "id": "D18",
+      "description": "Keep focused cloud authorization input within its card and receive the safe local response",
+      "status": "PASS",
+      "durationMs": 4347
+    }
+  ],
+  "actions": [
+    {
+      "case": "D11",
+      "page": "/login",
+      "control": "Demo profile",
+      "interaction": "select"
+    },
+    {
+      "case": "D11",
+      "page": "/",
+      "control": "Enter workspace",
+      "interaction": "click"
+    },
+    {
+      "case": "D18",
+      "page": "/login",
+      "control": "Demo profile",
+      "interaction": "select"
+    },
+    {
+      "case": "D18",
+      "page": "/",
+      "control": "Enter workspace",
+      "interaction": "click"
+    },
+    {
+      "case": "D18",
+      "page": "/settings",
+      "control": "Submit the synthetic token to the local guard",
+      "interaction": "click"
+    }
+  ],
+  "inventory": [],
+  "layout": [
+    {
+      "case": "D11",
+      "viewport": 320,
+      "offscreen": []
+    },
+    {
+      "case": "D18",
+      "width": 320,
+      "language": "en",
+      "left": 33.796875,
+      "right": 271.203125,
+      "viewport": 320,
+      "cardRight": 293,
+      "focused": true
+    },
+    {
+      "case": "D18",
+      "width": 320,
+      "language": "ta",
+      "left": 33.796875,
+      "right": 271.203125,
+      "viewport": 320,
+      "cardRight": 293,
+      "focused": true
+    },
+    {
+      "case": "D18",
+      "width": 375,
+      "language": "en",
+      "left": 33.796875,
+      "right": 326.203125,
+      "viewport": 375,
+      "cardRight": 348,
+      "focused": true
+    },
+    {
+      "case": "D18",
+      "width": 375,
+      "language": "ta",
+      "left": 33.796875,
+      "right": 326.203125,
+      "viewport": 375,
+      "cardRight": 348,
+      "focused": true
+    },
+    {
+      "case": "D18",
+      "width": 1440,
+      "language": "en",
+      "left": 362.59375,
+      "right": 731.59375,
+      "viewport": 1440,
+      "cardRight": 1339.1875,
+      "focused": true
+    },
+    {
+      "case": "D18",
+      "width": 1440,
+      "language": "ta",
+      "left": 362.59375,
+      "right": 831.59375,
+      "viewport": 1440,
+      "cardRight": 1339.1875,
+      "focused": true
+    }
+  ],
+  "console": [
+    {
+      "case": "D18",
+      "type": "error",
+      "text": "Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
+    }
+  ],
+  "network": [
+    {
+      "case": "D18",
+      "path": "/api/cloudinary",
+      "status": 503
+    }
+  ],
+  "perf": []
+}

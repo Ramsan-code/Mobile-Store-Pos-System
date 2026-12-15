@@ -1,5 +1,9 @@
 # Testing
 
+## Approved defect fixes · 2026-12-16
+
+Reproduced and verified all four fixes in Playwright. The 93-test Vitest suite, forced TypeScript check and production build passed. The project has no npm lint script. Cached Biome reported the baseline 138 errors and 83 warnings with no added diagnostics. [Post-fix evidence](../QA_REPORTS/post-fix/QUALITY_ASSESSMENT.md)
+
 ## Checkpoint QA continuation · 2026-12-16
 
 The resumed headed pass recorded 14 PASS and two FAIL across 16 new browser cases. See the [continuation matrix](../QA_REPORTS/resume/EXECUTION_SUMMARY.md) for local evidence and remaining provider, browser engine, device and accessibility dependencies.

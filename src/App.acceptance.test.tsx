@@ -86,7 +86,7 @@ async function openCheckout() {
 }
 
 function rowContaining(text: string) {
-  const row = [...document.querySelectorAll('tbody tr')].find((item) => item.textContent?.includes(text));
+  const row = [...document.querySelectorAll<HTMLTableRowElement>('tbody tr')].find((item) => item.textContent?.includes(text));
   if (!row) throw new Error('Missing row ' + text);
   return row;
 }
@@ -449,6 +449,28 @@ describe('localhost demo acceptance', () => {
     expect(document.querySelector('nav a[href="/users"]')).toBeNull();
     await open('/pos');
     expect(element('h1').textContent).toBe('Point of Sale');
+  });
+
+  it('deducts same-day advance repayments from the displayed employee balance', async () => {
+    const before = loadDatabase();
+    const employee = before.employees.find(({ active }) => active);
+    if (!employee) throw new Error('The payroll fixture requires an active employee.');
+    saveDatabase({ ...before, salaryPayments: [] });
+    await open('/employees');
+
+    for (const [type, amount] of [['Advance', '2500'], ['Advance repayment', '750']]) {
+      await act(() => button('Pay', rowContaining(employee.name)).click());
+      await fill(field('Payment type'), type);
+      await fill(field('Amount (LKR)'), amount);
+      await act(() => button('Save payment').click());
+    }
+
+    const payments = loadDatabase().salaryPayments;
+    expect(payments.map(({ type, amount }) => ({ type, amount }))).toEqual([
+      { type: 'Advance repayment', amount: 750 },
+      { type: 'Advance', amount: 2500 },
+    ]);
+    expect(rowContaining(employee.name).cells[5].textContent).toBe(money(1750));
   });
 
   it('stages all four image controls and preserves historical references when a logo is replaced', async () => {

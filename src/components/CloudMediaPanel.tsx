@@ -91,7 +91,7 @@ export default function CloudMediaPanel({ db, onSave, atlas, paused, getToken, p
         if (!getToken) cloudSession.clear(); setEnabled(false);
       }}>{label('Disconnect cloud sync')}</button>
       : getToken ? <button type="button" className="secondary-button" onClick={() => setEnabled(true)}>{label('Connect cloud sync')}</button>
-      : <form className="admin-links"  onSubmit={async (event) => {
+      : <form className="admin-links cloud-media-auth" onSubmit={async (event) => {
         event.preventDefault();
         setBusy(true);
         setMessage('');

@@ -1,0 +1,64 @@
+{
+  "engine": "chromium",
+  "version": "149.0.7827.55",
+  "suite": "controls",
+  "headed": true,
+  "workers": 1,
+  "cases": [
+    {
+      "id": "C15",
+      "description": "Check draft protection after activating the Settings skip link",
+      "status": "PASS",
+      "durationMs": 2267
+    }
+  ],
+  "actions": [
+    {
+      "case": "C15",
+      "page": "/login",
+      "control": "Demo profile",
+      "interaction": "select"
+    },
+    {
+      "case": "C15",
+      "page": "/",
+      "control": "Enter workspace",
+      "interaction": "click"
+    },
+    {
+      "case": "C15",
+      "page": "/settings",
+      "control": "Settings",
+      "interaction": "click"
+    },
+    {
+      "case": "C15",
+      "page": "/settings",
+      "control": "Skip to main content",
+      "interaction": "Enter"
+    },
+    {
+      "case": "C15",
+      "page": "/settings",
+      "control": "Shop name",
+      "interaction": "fill"
+    },
+    {
+      "case": "C15",
+      "page": "/settings",
+      "control": "Point of Sale with unsaved draft",
+      "interaction": "click"
+    }
+  ],
+  "inventory": [],
+  "layout": [],
+  "console": [
+    {
+      "case": "C15",
+      "type": "warning",
+      "text": "You are trying to use a blocker on a POP navigation to a location that was not created by @remix-run/router. This will fail silently in production. This can happen if you are navigating outside the router via `window.history.pushState`/`window.location.hash` instead of using router navigation APIs.  This can also happen if you are using createHashR"
+    }
+  ],
+  "network": [],
+  "perf": []
+}

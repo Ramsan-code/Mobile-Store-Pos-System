@@ -7,11 +7,26 @@ import type { Database, Employee, SalaryPayment } from '../types/database';
 
 const dateToday=()=>new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Colombo'}).format(new Date());
 const money=(n:number)=>new Intl.NumberFormat('en-LK',{style:'currency',currency:'LKR',maximumFractionDigits:0}).format(n);
+
+function advanceBalances(payments: SalaryPayment[]) {
+  // New records are prepended. Process same-date entries in their original entry order.
+  const chronological = [...payments].reverse().sort((a, b) => a.date.localeCompare(b.date));
+  const balances = new Map<string, number>();
+  for (const payment of chronological) {
+    if (payment.type === 'Salary') continue;
+    const outstanding = balances.get(payment.employeeId) ?? 0;
+    const change = payment.type === 'Advance' ? payment.amount : -payment.amount;
+    balances.set(payment.employeeId, Math.max(0, outstanding + change));
+  }
+  return balances;
+}
+
 export default function Employees({db,onSave}:{db:Database;onSave:(database:Database)=>Promise<void>}){
   const { t, label } = usePreferences();
 
  const [employeeModal,setEmployeeModal]=useState<Employee|null|undefined>(undefined);const [paymentEmployee,setPaymentEmployee]=useState<Employee|null>(null);const [month,setMonth]=useState(dateToday().slice(0,7));
- const active=db.employees.filter(e=>e.active);const payroll=active.reduce((sum,e)=>sum+e.monthlySalary,0);const paidThisMonth=db.salaryPayments.filter(p=>p.type==='Salary'&&p.date.slice(0,7)===month).reduce((sum,p)=>sum+p.amount,0);const advances=db.salaryPayments.reduce((map,p)=>{if(p.type==='Advance')map.set(p.employeeId,(map.get(p.employeeId)??0)+p.amount);if(p.type==='Advance repayment')map.set(p.employeeId,Math.max(0,(map.get(p.employeeId)??0)-p.amount));return map;},new Map<string,number>());
+ const active=db.employees.filter(e=>e.active);const payroll=active.reduce((sum,e)=>sum+e.monthlySalary,0);const paidThisMonth=db.salaryPayments.filter(p=>p.type==='Salary'&&p.date.slice(0,7)===month).reduce((sum,p)=>sum+p.amount,0);
+ const advances = advanceBalances(db.salaryPayments);
  const saveEmployee=async(employee:Employee)=>{await onSave(audited({...db,employees:db.employees.some(e=>e.id===employee.id)?db.employees.map(e=>e.id===employee.id?employee:e):[employee,...db.employees]}, "Employee saved", employee.id));setEmployeeModal(undefined);};
  const pay=async(payment:SalaryPayment)=>{await onSave({...db,salaryPayments:[payment,...db.salaryPayments]});setPaymentEmployee(null);};
  return <div className="page-content module-page"><div className="page-heading"><div><div className="eyebrow">{t("TEAM & PAYROLL")} <span className="live-dot"/></div><h1>{label("Employees")}</h1><p>{t("Manage staff profiles, monthly salaries and salary advances.")}</p></div><button className="primary-button" onClick={()=>setEmployeeModal(null)}><Plus size={16}/> {label("Add employee")}</button></div>

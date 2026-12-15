@@ -4,6 +4,7 @@
 - Sales revenue, cash received, receivables and profit are distinct. Credit repayments settle receivables and are not new sales.
 - Sale gross margin is sale value less recorded cost of goods sold. Existing historical sales without line costs may not contribute to cost-based margin.
 - Estimated net profit = product gross margin + paid repair margin + completed reload profit + other income − operating expenses − paid salary. Salary advances are cash outflows but are not salary expense until salary is paid. This demo estimate is not audited accounting.
+- Employee advance balances apply advances and repayments by business date and entry order within a date. A repayment reduces the current balance to a minimum of zero. Salary payments are tracked separately.
 - A repair's estimate, actual cost, charge and amount received are separate. Repair receipt is capped at the customer charge. Outstanding repair charges are not income received.
 - A reload is simulated. Profit is customer charged amount less provider cost; credit reloads do not count as received cash and increase the selected customer's outstanding balance subject to credit limit.
 - Credit sale requires a customer, and due balance cannot exceed remaining credit limit. Checkout payment records contain only amounts actually received.

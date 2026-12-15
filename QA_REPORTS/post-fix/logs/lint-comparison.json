@@ -1,0 +1,14 @@
+{
+  "tool": "Biome 2.2.0 recommended lint, no project configuration",
+  "baseline": {
+    "errors": 138,
+    "warnings": 83,
+    "files": 86
+  },
+  "current": {
+    "errors": 138,
+    "warnings": 83,
+    "files": 86
+  },
+  "newDiagnostics": []
+}

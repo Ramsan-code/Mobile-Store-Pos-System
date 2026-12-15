@@ -15,9 +15,9 @@
 | Source | [Monthly payroll component](../src/pages/Employees.tsx#L18) · [Metric and mobile grid CSS](../src/modules.css#L1) |
 | Verified cause | The card uses a narrow mobile grid column and the shared metric CSS forces one line with hidden overflow and ellipsis. |
 | Proposed correction | Allow the financial value to wrap or give it a wider card at narrow widths, then verify Tamil, English and the three display sizes. |
-| Status | Open. Reproduced by Playwright R05. Awaiting approval for an application change. |
+| Status | Fixed locally. R05 passed at 320 px and R07 passed 27 locale, display size, and viewport combinations. |
 
-[Failure screenshot](screenshots/chromium-R05-failure.png) · [Playwright trace](traces/chromium-R05.zip) · [Assertion and measurement](test-results/chromium-layout.json)
+[After screenshot](post-fix/QA-01/verified/screenshots/chromium-R05-payroll-320-fixed.png) · [Playwright regression](post-fix/QA-01/verified/test-results/chromium-layout.json) · [Failure screenshot](screenshots/chromium-R05-failure.png) · [Playwright trace](traces/chromium-R05.zip) · [Assertion and measurement](test-results/chromium-layout.json)
 
 ## QA-02 · Tamil invoice preview table overflows its card at 130%
 
@@ -34,9 +34,9 @@
 | Source | [Invoice preview styles](../src/admin.css#L42) · [Shared receipt and preview](../src/pages/Pos.tsx#L167) |
 | Cause | The table’s minimum content width with enlarged Tamil headings exceeds the independently capped preview card. |
 | Proposed correction | Let the preview table reflow inside its card, then verify both languages and all display sizes. Recheck printed output after the presentation change. |
-| Status | Open. Reproduced by Playwright R06. Awaiting approval for an application change. |
+| Status | Fixed locally. R06 passed at 1440 px and 130% Tamil. R08 verified the preview at narrow and desktop widths with keyboard scrolling where needed. R09 passed four one-page receipt renders. |
 
-[Failure screenshot](screenshots/chromium-R06-failure.png) · [Playwright trace](traces/chromium-R06.zip) · [Assertion](test-results/chromium-layout.json)
+[After screenshot](post-fix/QA-02/completed/screenshots/chromium-R06-tamil-preview-fixed.png) · [Playwright regression](post-fix/QA-02/completed/test-results/chromium-layout.json) · [Failure screenshot](screenshots/chromium-R06-failure.png) · [Playwright trace](traces/chromium-R06.zip) · [Assertion](test-results/chromium-layout.json)
 
 ## QA-03 · Repayment recorded without reducing the displayed employee advance balance
 
@@ -48,9 +48,9 @@
 | Expected | The advance balance reads LKR 1,750. Salary paid stays LKR 0. |
 | Actual | Both ledger entries are saved and salary paid stays LKR 0. The displayed advance balance stays LKR 2,500. |
 | Cause in the tested sequence | New payments are prepended. The balance reduction then evaluates the latest repayment before the earlier advance and clamps it to zero before adding the advance. |
-| Status | Open. D05 reproduced the failure twice. |
+| Status | Fixed locally. D05 now displays LKR 1,750, and the backdated and monthly payroll checks passed. |
 
-[Calculation and insertion order](../src/pages/Employees.tsx#L14) · [Screenshot](resume/followup/screenshots/chromium-D05-failure.png) · [Trace](resume/followup/traces/chromium-D05.zip)
+[After screenshot](post-fix/QA-03/screenshots/chromium-D05-payroll-advance-fixed.png) · [Playwright regression](post-fix/QA-03/test-results/chromium-resume.json) · [Calculation and insertion order](../src/pages/Employees.tsx#L14) · [Screenshot](resume/followup/screenshots/chromium-D05-failure.png) · [Trace](resume/followup/traces/chromium-D05.zip)
 
 ## QA-04 · Development token input extends beyond the 320 px viewport
 
@@ -61,6 +61,6 @@
 | Reproduction | Open Settings as demo Owner, use a 320 px viewport, and scroll to Cloud image sync. |
 | Expected | The token field fits within the viewport. |
 | Actual | The 335 px input extends to x=366.39, about 46 px beyond the right edge. |
-| Status | Open. D11 identified the control and reproduced the overflow in the focused rerun. |
+| Status | Fixed locally. D11 passed at 320 px. D18 verified focus and containment in English and Tamil and the expected unconfigured localhost response. |
 
-[Cloud form](../src/components/CloudMediaPanel.tsx) · [Screenshot](resume/visual/screenshots/chromium-D11-token-field.png) · [Trace](resume/visual/traces/chromium-D11.zip)
+[After screenshot](post-fix/QA-04/screenshots/chromium-D11-token-field-fixed.png) · [Playwright regression](post-fix/QA-04/test-results/chromium-resume-ui.json) · [Cloud form](../src/components/CloudMediaPanel.tsx) · [Screenshot](resume/visual/screenshots/chromium-D11-token-field.png) · [Trace](resume/visual/traces/chromium-D11.zip)

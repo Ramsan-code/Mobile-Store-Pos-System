@@ -1,5 +1,9 @@
 # Changelog
 
+## Approved defect fixes · 2026-12-16
+
+- Corrected employee advance repayment balances and responsive payroll totals. Kept the Tamil invoice preview within its card and constrained the development token control on narrow screens.
+
 ## 2026-12-16 · Checkpoint QA continuation
 
 - Added 16 headed Playwright checkpoint cases and preserved the earlier audit runs. Recorded two new defects in payroll balance and the narrow development connection form.

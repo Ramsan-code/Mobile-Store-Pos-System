@@ -1,5 +1,9 @@
 # Progress
 
+## Approved defect fixes · 2026-12-16
+
+Verified all four approved defects in the local demo. Captured screenshots, rerendered the four receipt samples, and passed 93 automated tests and the production build. Reviewed the business rules, accessibility, localization and design references. Hosted acceptance remains 3 PASS and 15 BLOCKED. [Post-fix quality assessment](../QA_REPORTS/post-fix/QUALITY_ASSESSMENT.md)
+
 ## Resumed Playwright QA · 2026-12-16
 
 - Continued from C15 with 16 new headed Chromium cases. Fourteen passed and two failed. Confirmed local role boundaries, duplicate and stale checkout prevention, IMEI lifecycle, customer history, salary month selection, and fresh-profile image restore and corrupt-image rejection.

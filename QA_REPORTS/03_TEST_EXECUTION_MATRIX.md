@@ -1,5 +1,7 @@
 # Test execution matrix
 
+The [post-fix assessment and execution evidence](post-fix/QUALITY_ASSESSMENT.md) record the latest results for the four corrected defects. This matrix retains the original reproduction outcomes.
+
 The [resumed execution matrix](resume/EXECUTION_SUMMARY.md) adds 16 browser cases and records the current dispositions for the remaining areas below. The original audit and headed evidence are preserved.
 
 The [headed execution](headed/EXECUTION_SUMMARY.md) records 49 scripted and local API cases, with 47 PASS and two FAIL. The [individual control matrix](headed/CONTROL_MATRIX.md) records 722 captured states, with 715 PASS and seven BLOCKED by the control’s disabled state. The earlier audit is retained below.

@@ -6,7 +6,7 @@ import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
 const { chromium, firefox, webkit } = require(process.env.POS_QA_PLAYWRIGHT || 'playwright');
 const origin = process.env.POS_QA_ORIGIN || 'http://127.0.0.1:4188';
-assert.ok(['http://127.0.0.1:4188', 'http://127.0.0.1:4190'].includes(origin));
+assert.ok(['http://127.0.0.1:4188', 'http://127.0.0.1:4190', 'http://127.0.0.1:4192'].includes(origin));
 const report = process.env.POS_QA_REPORT || 'QA_REPORTS';
 const suite = process.argv[2] || 'workflows';
 const fixtures = new URL('../docs/fixtures/practical-qa.json', import.meta.url);
@@ -223,6 +223,9 @@ try {
       await inspect('320 px payroll');
       assert.ok(metrics.contentWidth <= metrics.visibleWidth,
         `Monthly payroll ${JSON.stringify(metrics)} is clipped`);
+      assert.match(metrics.text, /20,000/);
+      assert.notEqual(metrics.overflow, 'ellipsis');
+      await shot('R05-payroll-320-fixed');
     }, { viewport: { width: 320, height: 844 } });
     await run('R06', 'Keep the invoice preview table inside its card at 130% Tamil display size', async () => {
       await enter();
@@ -237,6 +240,101 @@ try {
         tableRight: Math.round(card.querySelector('table').getBoundingClientRect().right),
       }));
       assert.ok(bounds.tableRight <= bounds.cardRight, `Invoice preview bounds ${JSON.stringify(bounds)}`);
+      await page.setViewportSize({width:1440,height:1100});
+      await preview.evaluate((card) => card.scrollIntoView({block:'center'}));
+      await preview.screenshot({ path: path.join(report, 'screenshots', `${engine}-R06-tamil-preview-fixed.png`), animations:'disabled' });
+    });
+    await run('R07', 'Preserve all employee summary values in English, Tamil and bilingual display sizes', async () => {
+      await enter();
+      for (const language of ['en', 'ta', 'dual']) {
+        for (const size of ['normal', 'large', 'extra-large']) {
+          await open('/settings');
+          const preferences = page.locator('.settings-panel[aria-labelledby="display-heading"] select');
+          await preferences.nth(0).selectOption(language);
+          await preferences.nth(1).selectOption(size);
+          await open('/employees');
+          for (const width of [320, 430, 1440]) {
+            await page.setViewportSize({ width, height: 900 });
+            const values = await page.locator('.employee-stat-grid strong').evaluateAll((nodes) =>
+              nodes.map((node) => ({
+                text: node.textContent, width: node.clientWidth, contentWidth: node.scrollWidth,
+                overflow: getComputedStyle(node).textOverflow,
+              })));
+            results.layout.push({ case:'R07', width, language, size, values });
+            assert.match(values[1].text, /20,000/);
+            assert.ok(values.every((value) => value.contentWidth <= value.width + 1 && value.overflow !== 'ellipsis'));
+            if (size === 'extra-large' && ((width === 320 && language === 'ta') || (width === 1440 && language === 'en')))
+              await shot(`R07-payroll-${language}-${width}`);
+          }
+        }
+      }
+    });
+    await run('R08', 'Contain invoice preview text across languages and display sizes', async () => {
+      await enter();
+      await navigate('Settings', '/settings');
+      const preferences = page.locator('.settings-panel[aria-labelledby="display-heading"] select');
+      const preview = page.locator('.invoice-settings-preview');
+      for (const language of ['en','ta','dual']) {
+        for (const size of ['normal','large','extra-large']) {
+          await preferences.nth(0).selectOption(language);
+          await preferences.nth(1).selectOption(size);
+          await ready();
+          for (const width of [320,1440]) {
+            await page.setViewportSize({width,height:900});
+            const metrics = await preview.evaluate((card) => {
+              const region = card.querySelector('.table-wrap');
+              const table = card.querySelector('table');
+              const right = region.getBoundingClientRect().right - card.getBoundingClientRect().right;
+              const clipped = [...table.querySelectorAll('th,td')].filter((cell) => cell.scrollWidth > cell.clientWidth + 1);
+              return { right, clipped: clipped.map((cell) => cell.textContent), rows:table.tBodies[0].rows.length,
+                scrollable:region.scrollWidth > region.clientWidth };
+            });
+            results.layout.push({case:'R08',language,size,width,...metrics});
+            assert.ok(metrics.right <= 1 && metrics.clipped.length === 0 && metrics.rows === 1, JSON.stringify(metrics));
+            if (width === 1440) assert.equal(metrics.scrollable,false,JSON.stringify(metrics));
+            if (metrics.scrollable) {
+              const region = preview.getByRole('region');
+              await region.focus();
+              await region.press('ArrowRight');
+              await page.waitForFunction((node) => node.scrollLeft > 0, await region.elementHandle());
+            }
+            if (language === 'ta' && size === 'extra-large' && width === 320) {
+              const region = preview.getByRole('region');
+              await region.evaluate((node) => {
+                node.scrollLeft = 0;
+                node.scrollIntoView({block:'center',inline:'nearest'});
+              });
+              await shot('R08-tamil-preview-320');
+              await region.evaluate((node) => { node.scrollLeft = node.scrollWidth; });
+              await shot('R08-tamil-preview-320-right');
+            }
+          }
+        }
+      }
+    });
+  } else if (suite === 'print-regression') {
+    await run('R09', 'Render historical invoice in English and Tamil at 58 mm and 80 mm', async () => {
+      assert.ok(process.env.POS_QA_PRINT_TEMP?.startsWith('/tmp/'));
+      await enter();
+      for (const language of ['en','ta']) {
+        await open('/settings');
+        await page.locator('.settings-panel[aria-labelledby="display-heading"] select').first().selectOption(language);
+        await open('/invoices');
+        await row('INV-20261215-002').getByRole('button').click();
+        const receipt = page.locator('.print-invoice');
+        await receipt.waitFor({state:'attached'});
+        assert.match(await receipt.textContent(), /INV-20261215-002/);
+        assert.match(await receipt.locator('.print-totals').textContent(), /26,000/);
+        await page.emulateMedia({media:'print'});
+        await page.evaluate(() => document.fonts.ready);
+        for (const width of [58,80]) {
+          await page.pdf({
+            path:path.join(process.env.POS_QA_PRINT_TEMP,`receipt-${language}-${width}.pdf`),
+            width:`${width}mm`,height:'160mm',printBackground:true,
+          });
+        }
+        await page.emulateMedia({media:'screen'});
+      }
     });
   } else if (suite === 'resume-edge') {
     await run('D14', 'Show salary payments only in the selected month', async () => {
@@ -359,6 +457,10 @@ try {
         await shot('D11-token-field');
       }
       assert.deepEqual(bounds.filter((item) => !item.visuallyHidden),[]);
+      const token = page.getByLabel('Development access token', {exact:true});
+      await token.focus();
+      await token.scrollIntoViewIfNeeded();
+      await shot('D11-token-field-fixed');
     }, { viewport:{width:320,height:844} });
     await run('D12', 'Read browser accessibility roles for checkout and Settings and toggle high contrast', async () => {
       await enter();
@@ -403,6 +505,39 @@ try {
       }));
       results.perf.push({ case:'D13',latencyMs:100,downloadBytesPerSec:200000,...metrics });
       assert.ok(metrics.fcp > 0 && metrics.ttfb > 0);
+    });
+    await run('D18', 'Keep focused cloud authorization input within its card and receive the safe local response', async () => {
+      await enter();
+      await open('/settings');
+      const preferences = page.locator('.settings-panel[aria-labelledby="display-heading"] select');
+      const token = page.locator('.cloud-media-auth input');
+      for (const width of [320,375,1440]) {
+        for (const language of ['en','ta']) {
+          await page.setViewportSize({width,height:900});
+          await preferences.nth(0).selectOption(language);
+          await preferences.nth(1).selectOption('extra-large');
+          await token.focus();
+          const bounds = await token.evaluate((input) => {
+            const rect = input.getBoundingClientRect();
+            return { left:rect.left,right:rect.right,viewport:innerWidth,
+              cardRight:input.closest('.settings-panel').getBoundingClientRect().right,
+              focused:input === document.activeElement };
+          });
+          results.layout.push({case:'D18',width,language,...bounds});
+          assert.ok(bounds.focused && bounds.left >= 0 && bounds.right <= Math.min(bounds.viewport,bounds.cardRight));
+        }
+      }
+      await preferences.nth(0).selectOption('en');
+      await page.setViewportSize({width:320,height:900});
+      await token.fill('qa-only-placeholder-with-no-provider-access');
+      const [reply] = await Promise.all([
+        page.waitForResponse((response) => new URL(response.url()).pathname === '/api/cloudinary'),
+        click(b('Connect cloud sync'),'Submit the synthetic token to the local guard'),
+      ]);
+      assert.equal(reply.status(),503);
+      assert.equal((await reply.json()).error,'unconfigured');
+      await page.getByRole('alert').filter({hasText:/cloud/i}).waitFor();
+      await shot('D18-cloud-guard-320');
     });
   } else if (suite === 'resume') {
     await run('D01', 'Verify full demo navigation allowlist and denied direct routes by role', async () => {
@@ -508,6 +643,27 @@ try {
       assert.ok(after.salaryPayments.some(({type,amount}) => type === 'Advance repayment' && amount === 750));
       assert.equal(after.salaryPayments.filter(({type}) => type === 'Salary').length, 0);
       assert.match(await employee.getByRole('cell').nth(5).innerText(), /1,750/, 'Advance balance after same-day repayment');
+      await shot('D05-payroll-advance-fixed');
+    });
+    await run('D17', 'Apply backdated advances and cap repayments at the balance on their date', async () => {
+      await enter();
+      await navigate('Employees','/employees');
+      const employee = row('QA Staff').first();
+      for (const [kind, date, amount] of [
+        ['Advance', '2026-12-03', '900'],
+        ['Advance', '2026-12-01', '300'],
+        ['Advance repayment', '2026-12-02', '400'],
+      ]) {
+        await click(b('Pay', employee), `Open payroll record for ${kind}`);
+        await choose('Payment type', kind, dialog());
+        await fill('Date', date, dialog());
+        await fill('Amount (LKR)', amount, dialog());
+        await click(b('Save payment', dialog()), `Save dated ${kind}`);
+        await dialog().waitFor({state:'hidden'});
+      }
+      await page.reload();
+      await includes(employee.getByRole('cell').nth(5), '900');
+      assert.equal((await db()).salaryPayments.length, 3);
     });
     await run('D06', 'Edit customer details and inspect linked invoice history after reload', async () => {
       await enter();

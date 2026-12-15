@@ -1,0 +1,202 @@
+{
+  "engine": "chromium",
+  "version": "149.0.7827.55",
+  "suite": "resume",
+  "headed": true,
+  "workers": 1,
+  "cases": [
+    {
+      "id": "D05",
+      "description": "Record employee advance and repayment without changing salary paid",
+      "status": "PASS",
+      "durationMs": 3534
+    },
+    {
+      "id": "D17",
+      "description": "Apply backdated advances and cap repayments at the balance on their date",
+      "status": "PASS",
+      "durationMs": 4555
+    }
+  ],
+  "actions": [
+    {
+      "case": "D05",
+      "page": "/login",
+      "control": "Demo profile",
+      "interaction": "select"
+    },
+    {
+      "case": "D05",
+      "page": "/",
+      "control": "Enter workspace",
+      "interaction": "click"
+    },
+    {
+      "case": "D05",
+      "page": "/employees",
+      "control": "Employees",
+      "interaction": "click"
+    },
+    {
+      "case": "D05",
+      "page": "/employees",
+      "control": "Open payroll record for Advance",
+      "interaction": "click"
+    },
+    {
+      "case": "D05",
+      "page": "/employees",
+      "control": "Payment type",
+      "interaction": "select"
+    },
+    {
+      "case": "D05",
+      "page": "/employees",
+      "control": "Amount (LKR)",
+      "interaction": "fill"
+    },
+    {
+      "case": "D05",
+      "page": "/employees",
+      "control": "Save Advance",
+      "interaction": "click"
+    },
+    {
+      "case": "D05",
+      "page": "/employees",
+      "control": "Open payroll record for Advance repayment",
+      "interaction": "click"
+    },
+    {
+      "case": "D05",
+      "page": "/employees",
+      "control": "Payment type",
+      "interaction": "select"
+    },
+    {
+      "case": "D05",
+      "page": "/employees",
+      "control": "Amount (LKR)",
+      "interaction": "fill"
+    },
+    {
+      "case": "D05",
+      "page": "/employees",
+      "control": "Save Advance repayment",
+      "interaction": "click"
+    },
+    {
+      "case": "D17",
+      "page": "/login",
+      "control": "Demo profile",
+      "interaction": "select"
+    },
+    {
+      "case": "D17",
+      "page": "/",
+      "control": "Enter workspace",
+      "interaction": "click"
+    },
+    {
+      "case": "D17",
+      "page": "/employees",
+      "control": "Employees",
+      "interaction": "click"
+    },
+    {
+      "case": "D17",
+      "page": "/employees",
+      "control": "Open payroll record for Advance",
+      "interaction": "click"
+    },
+    {
+      "case": "D17",
+      "page": "/employees",
+      "control": "Payment type",
+      "interaction": "select"
+    },
+    {
+      "case": "D17",
+      "page": "/employees",
+      "control": "Date",
+      "interaction": "fill"
+    },
+    {
+      "case": "D17",
+      "page": "/employees",
+      "control": "Amount (LKR)",
+      "interaction": "fill"
+    },
+    {
+      "case": "D17",
+      "page": "/employees",
+      "control": "Save dated Advance",
+      "interaction": "click"
+    },
+    {
+      "case": "D17",
+      "page": "/employees",
+      "control": "Open payroll record for Advance",
+      "interaction": "click"
+    },
+    {
+      "case": "D17",
+      "page": "/employees",
+      "control": "Payment type",
+      "interaction": "select"
+    },
+    {
+      "case": "D17",
+      "page": "/employees",
+      "control": "Date",
+      "interaction": "fill"
+    },
+    {
+      "case": "D17",
+      "page": "/employees",
+      "control": "Amount (LKR)",
+      "interaction": "fill"
+    },
+    {
+      "case": "D17",
+      "page": "/employees",
+      "control": "Save dated Advance",
+      "interaction": "click"
+    },
+    {
+      "case": "D17",
+      "page": "/employees",
+      "control": "Open payroll record for Advance repayment",
+      "interaction": "click"
+    },
+    {
+      "case": "D17",
+      "page": "/employees",
+      "control": "Payment type",
+      "interaction": "select"
+    },
+    {
+      "case": "D17",
+      "page": "/employees",
+      "control": "Date",
+      "interaction": "fill"
+    },
+    {
+      "case": "D17",
+      "page": "/employees",
+      "control": "Amount (LKR)",
+      "interaction": "fill"
+    },
+    {
+      "case": "D17",
+      "page": "/employees",
+      "control": "Save dated Advance repayment",
+      "interaction": "click"
+    }
+  ],
+  "inventory": [],
+  "layout": [],
+  "console": [],
+  "network": [],
+  "perf": []
+}

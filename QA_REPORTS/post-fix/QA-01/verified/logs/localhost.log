@@ -1,0 +1,12 @@
+error when starting dev server:
+Error: Found another Vite dev process for this project at http://127.0.0.1:4192/ (PID 50088).
+Pass --bypass-lock to bypass this check.
+    at scanCommandLocks (file:///home/ramsan/Downloads/Mobile-Store-Pos-System/node_modules/vite/dist/node/cli.js:741:9)
+    at async Object.publish (file:///home/ramsan/Downloads/Mobile-Store-Pos-System/node_modules/vite/dist/node/cli.js:808:4)
+    at async BasicMinimalPluginContext.configureServer (file:///home/ramsan/Downloads/Mobile-Store-Pos-System/node_modules/vite/dist/node/cli.js:852:3)
+    at async applyMiddlewares (file:///home/ramsan/Downloads/Mobile-Store-Pos-System/node_modules/vite/dist/node/chunks/node.js:26096:84)
+    at async _createServer (file:///home/ramsan/Downloads/Mobile-Store-Pos-System/node_modules/vite/dist/node/chunks/node.js:26008:3)
+    at async CAC.<anonymous> (file:///home/ramsan/Downloads/Mobile-Store-Pos-System/node_modules/vite/dist/node/cli.js:962:18) {
+  plugin: 'vite:command-lock',
+  hook: 'configureServer'
+}

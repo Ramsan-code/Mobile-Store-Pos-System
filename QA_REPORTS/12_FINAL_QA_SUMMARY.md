@@ -1,5 +1,7 @@
 # Final QA summary · 2026-12-16
 
+The [post-fix quality assessment](post-fix/QUALITY_ASSESSMENT.md) records all four local defect verifications and the current release checks. This file retains the earlier audit baseline.
+
 **Verdict: client handover remains on hold.** Local business workflows passed, with a clipped payroll summary and an overflowing enlarged Tamil invoice preview. Connected identity, Cloudinary persistence, Atlas recovery and shop hardware remain open. The existing 18-workflow production matrix remains three PASS and 15 BLOCKED.
 
 | Inventory or result | Count |

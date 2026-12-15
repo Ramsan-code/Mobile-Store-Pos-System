@@ -164,6 +164,56 @@ export function InvoicePrint({ sale, preview = false, authenticated, legacyBrand
 
   const brand = sale.invoiceBrand ?? legacyBrand;
   const lineAmount = preview ? money : (amount: number) => receiptAmount.format(amount);
-  const receipt = <article className={preview ? 'invoice-settings-preview' : 'print-invoice'}><header><MediaImage id={brand.logoId} defaultSrc={counterLogo} className="print-logo" width={75} height={51} alt=""/><h1>{brand.shopName}</h1><h2>{t(authenticated ? "Sales invoice" : "Demo sales invoice")}</h2>{[brand.address, brand.phones.join(' · '), brand.email].filter(Boolean).map((line, index) => <p key={index}>{line}</p>)}<p>{sale.invoiceNumber}</p><p>{new Date(sale.soldAt).toLocaleString('en-LK', { timeZone: 'Asia/Colombo' })}</p><p>{t("Customer:")} {!sale.customerId && sale.customerName === 'Walk-in customer' ? t('Walk-in customer') : sale.customerName}</p></header><table><thead><tr><th>{t("Item / IMEI")}</th><th>{t(preview ? "Qty" : "Receipt quantity")}</th><th>{t("Price")}</th><th>{t("Total")}</th></tr></thead><tbody>{(sale.items ?? []).map((item, index) => <tr key={`${item.productId}-${index}`}><td>{item.productName}<small>{item.imei ? `IMEI ${item.imei}` : item.sku}</small></td><td>{item.quantity}</td><td>{lineAmount(item.unitPrice)}</td><td>{lineAmount(item.lineTotal)}</td></tr>)}</tbody></table><div className="print-totals"><p>{t("Subtotal:")} {money(sale.subtotal ?? sale.total)}</p><p>{t("Discount:")} {money(sale.discount ?? 0)}</p><p><strong>{t("Total:")} {money(sale.total)}</strong></p><p>{t("Received:")} {money(sale.amountPaid)}</p><p>{t("Balance:")} {money(Math.max(0, sale.total - sale.amountPaid))}</p><p>{t("Payment:")} {t(sale.paymentMethod)}</p></div><footer><p>{brand.thanks || t("Thank you for your purchase.")}</p>{brand.footer && <p>{brand.footer}</p>}</footer></article>;
+  const lines = (
+    <table>
+      <thead>
+        <tr>
+          <th>{t("Item / IMEI")}</th>
+          <th>{t("Receipt quantity")}</th>
+          <th>{t("Price")}</th>
+          <th>{t("Total")}</th>
+        </tr>
+      </thead>
+      <tbody>
+        {(sale.items ?? []).map((item, index) => (
+          <tr key={`${item.productId}-${index}`}>
+            <td>{item.productName}<small>{item.imei ? `IMEI ${item.imei}` : item.sku}</small></td>
+            <td>{item.quantity}</td>
+            <td>{lineAmount(item.unitPrice)}</td>
+            <td>{lineAmount(item.lineTotal)}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  );
+  const receipt = (
+    <article className={preview ? 'invoice-settings-preview' : 'print-invoice'}>
+      <header>
+        <MediaImage id={brand.logoId} defaultSrc={counterLogo} className="print-logo" width={75} height={51} alt=""/>
+        <h1>{brand.shopName}</h1>
+        <h2>{t(authenticated ? "Sales invoice" : "Demo sales invoice")}</h2>
+        {[brand.address, brand.phones.join(' · '), brand.email].filter(Boolean).map((line, index) => <p key={index}>{line}</p>)}
+        <p>{sale.invoiceNumber}</p>
+        <p>{new Date(sale.soldAt).toLocaleString('en-LK', { timeZone: 'Asia/Colombo' })}</p>
+        <p>{t("Customer:")} {!sale.customerId && sale.customerName === 'Walk-in customer' ? t('Walk-in customer') : sale.customerName}</p>
+      </header>
+      {preview ? (
+        // biome-ignore lint/a11y/noNoninteractiveTabindex: The preview needs a keyboard scroll target at narrow widths.
+        <section className="table-wrap" tabIndex={0} aria-label={t("Invoice preview")}>{lines}</section>
+      ) : lines}
+      <div className="print-totals">
+        <p>{t("Subtotal:")} {money(sale.subtotal ?? sale.total)}</p>
+        <p>{t("Discount:")} {money(sale.discount ?? 0)}</p>
+        <p><strong>{t("Total:")} {money(sale.total)}</strong></p>
+        <p>{t("Received:")} {money(sale.amountPaid)}</p>
+        <p>{t("Balance:")} {money(Math.max(0, sale.total - sale.amountPaid))}</p>
+        <p>{t("Payment:")} {t(sale.paymentMethod)}</p>
+      </div>
+      <footer>
+        <p>{brand.thanks || t("Thank you for your purchase.")}</p>
+        {brand.footer && <p>{brand.footer}</p>}
+      </footer>
+    </article>
+  );
   return preview ? receipt : createPortal(receipt, document.body);
 }

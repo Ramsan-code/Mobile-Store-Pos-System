@@ -1,5 +1,10 @@
 # Tasks
 
+## Approved defect fixes · 2026-12-16
+
+- [x] Correct and verify QA-01 through QA-04. [Post-fix verification](../QA_REPORTS/post-fix/QUALITY_ASSESSMENT.md)
+- [ ] Finish approved hosted and hardware acceptance before handover.
+
 ## Resumed QA follow-up · 2026-12-16
 
 - [x] Resolve the documented localhost coverage gaps and record dependent tests as blocked. [Continuation matrix](../QA_REPORTS/resume/EXECUTION_SUMMARY.md)

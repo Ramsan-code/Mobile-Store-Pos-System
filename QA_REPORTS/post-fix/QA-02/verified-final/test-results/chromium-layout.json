@@ -1,0 +1,257 @@
+{
+  "engine": "chromium",
+  "version": "149.0.7827.55",
+  "suite": "layout",
+  "headed": true,
+  "workers": 1,
+  "cases": [
+    {
+      "id": "R06",
+      "description": "Keep the invoice preview table inside its card at 130% Tamil display size",
+      "status": "PASS",
+      "durationMs": 2640
+    },
+    {
+      "id": "R08",
+      "description": "Contain invoice preview text across languages and display sizes",
+      "status": "PASS",
+      "durationMs": 6202
+    }
+  ],
+  "actions": [
+    {
+      "case": "R06",
+      "page": "/login",
+      "control": "Demo profile",
+      "interaction": "select"
+    },
+    {
+      "case": "R06",
+      "page": "/",
+      "control": "Enter workspace",
+      "interaction": "click"
+    },
+    {
+      "case": "R06",
+      "page": "/settings",
+      "control": "Settings",
+      "interaction": "click"
+    },
+    {
+      "case": "R06",
+      "page": "/settings",
+      "control": "Display size",
+      "interaction": "select"
+    },
+    {
+      "case": "R06",
+      "page": "/settings",
+      "control": "Language",
+      "interaction": "select"
+    },
+    {
+      "case": "R08",
+      "page": "/login",
+      "control": "Demo profile",
+      "interaction": "select"
+    },
+    {
+      "case": "R08",
+      "page": "/",
+      "control": "Enter workspace",
+      "interaction": "click"
+    },
+    {
+      "case": "R08",
+      "page": "/settings",
+      "control": "Settings",
+      "interaction": "click"
+    }
+  ],
+  "inventory": [],
+  "layout": [
+    {
+      "case": "R08",
+      "language": "en",
+      "size": "normal",
+      "width": 320,
+      "right": -13,
+      "clipped": [],
+      "rows": 1,
+      "scrollable": false
+    },
+    {
+      "case": "R08",
+      "language": "en",
+      "size": "normal",
+      "width": 1440,
+      "right": -13,
+      "clipped": [],
+      "rows": 1,
+      "scrollable": false
+    },
+    {
+      "case": "R08",
+      "language": "en",
+      "size": "large",
+      "width": 320,
+      "right": -14.796875,
+      "clipped": [],
+      "rows": 1,
+      "scrollable": false
+    },
+    {
+      "case": "R08",
+      "language": "en",
+      "size": "large",
+      "width": 1440,
+      "right": -14.796875,
+      "clipped": [],
+      "rows": 1,
+      "scrollable": false
+    },
+    {
+      "case": "R08",
+      "language": "en",
+      "size": "extra-large",
+      "width": 320,
+      "right": -16.59375,
+      "clipped": [],
+      "rows": 1,
+      "scrollable": false
+    },
+    {
+      "case": "R08",
+      "language": "en",
+      "size": "extra-large",
+      "width": 1440,
+      "right": -16.59375,
+      "clipped": [],
+      "rows": 1,
+      "scrollable": false
+    },
+    {
+      "case": "R08",
+      "language": "ta",
+      "size": "normal",
+      "width": 320,
+      "right": -13,
+      "clipped": [],
+      "rows": 1,
+      "scrollable": false
+    },
+    {
+      "case": "R08",
+      "language": "ta",
+      "size": "normal",
+      "width": 1440,
+      "right": -13,
+      "clipped": [],
+      "rows": 1,
+      "scrollable": false
+    },
+    {
+      "case": "R08",
+      "language": "ta",
+      "size": "large",
+      "width": 320,
+      "right": -14.796875,
+      "clipped": [],
+      "rows": 1,
+      "scrollable": false
+    },
+    {
+      "case": "R08",
+      "language": "ta",
+      "size": "large",
+      "width": 1440,
+      "right": -14.796875,
+      "clipped": [],
+      "rows": 1,
+      "scrollable": false
+    },
+    {
+      "case": "R08",
+      "language": "ta",
+      "size": "extra-large",
+      "width": 320,
+      "right": -16.59375,
+      "clipped": [],
+      "rows": 1,
+      "scrollable": true
+    },
+    {
+      "case": "R08",
+      "language": "ta",
+      "size": "extra-large",
+      "width": 1440,
+      "right": -16.59375,
+      "clipped": [],
+      "rows": 1,
+      "scrollable": false
+    },
+    {
+      "case": "R08",
+      "language": "dual",
+      "size": "normal",
+      "width": 320,
+      "right": -13,
+      "clipped": [],
+      "rows": 1,
+      "scrollable": false
+    },
+    {
+      "case": "R08",
+      "language": "dual",
+      "size": "normal",
+      "width": 1440,
+      "right": -13,
+      "clipped": [],
+      "rows": 1,
+      "scrollable": false
+    },
+    {
+      "case": "R08",
+      "language": "dual",
+      "size": "large",
+      "width": 320,
+      "right": -14.796875,
+      "clipped": [],
+      "rows": 1,
+      "scrollable": false
+    },
+    {
+      "case": "R08",
+      "language": "dual",
+      "size": "large",
+      "width": 1440,
+      "right": -14.796875,
+      "clipped": [],
+      "rows": 1,
+      "scrollable": false
+    },
+    {
+      "case": "R08",
+      "language": "dual",
+      "size": "extra-large",
+      "width": 320,
+      "right": -16.59375,
+      "clipped": [],
+      "rows": 1,
+      "scrollable": true
+    },
+    {
+      "case": "R08",
+      "language": "dual",
+      "size": "extra-large",
+      "width": 1440,
+      "right": -16.59375,
+      "clipped": [],
+      "rows": 1,
+      "scrollable": false
+    }
+  ],
+  "console": [],
+  "network": [],
+  "perf": []
+}

@@ -34,3 +34,12 @@ Audit baseline `41718af`. The working tree was clean. Started a credential-free 
 - First resumed batch verified repeated Enter records one sale, the stale second tab preserves the committed sale, serialized IMEI lifecycle, customer history after edit, catalog reactivation, and byte-for-byte image restore into a fresh profile. The same-day payroll test showed two saved records with an incorrect displayed balance. A focused follow-up records the persisted entries and displayed value. The role-route case is also being rechecked after waiting for the shell to mount.
 
 - Completed the resumed checkpoint with 14 PASS and two FAIL across 16 new headed cases. D16 was the last new case. The final action was a focused D11 failure capture. QA-03 and QA-04 are documented with screenshots and traces. Provider, physical-device and broader compatibility blockers are recorded with their prerequisites. [Resumed execution matrix](resume/EXECUTION_SUMMARY.md)
+
+## Approved defect fixes · 2026-12-16
+
+- Ordered the four verified P2/P3 defects in the [implementation plan](13_FIX_ROADMAP.md).
+- QA-03 passed the original same-day advance repayment, backdated ledger, and November/December salary checks. QA-01 passed the original 320 px reproduction and 27 locale, scale, and viewport combinations.
+- QA-04 passed the original narrow form reproduction and the focused-field and localhost cloud guard regression. QA-02 passed the desktop original reproduction. Retaking narrow preview evidence with the table's keyboard scroll region and whole-price formatting after a visual inspection.
+- The post-fix evidence is separate from the historical audit. Provider and hardware acceptance scopes still need their existing approvals.
+
+- All four original reproductions now pass. R08 passed 18 preview combinations after adding the bounded keyboard-scroll region and keeping line amounts whole. Completed 39 broader browser regressions and 10 targeted cases. The final full Vitest count is 93. [Final verification](post-fix/QUALITY_ASSESSMENT.md)

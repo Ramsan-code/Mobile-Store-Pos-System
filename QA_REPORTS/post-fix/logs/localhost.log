@@ -1,0 +1,20 @@
+2:14:58 AM [vite] (client) Re-optimizing dependencies because vite config has changed
+
+  VITE v8.4.1  ready in 300 ms
+
+  ➜  Local:   http://127.0.0.1:4192/
+2:15:58 AM [vite] (client) hmr update /src/accessibility.css, /src/styles.css
+2:17:14 AM [vite] (client) hmr update /src/accessibility.css, /src/styles.css
+2:18:16 AM [vite] (client) hmr update /src/styles.css, /src/admin.css
+2:19:18 AM [vite] (client) hmr update /src/styles.css, /src/admin.css
+2:19:18 AM [vite] (client) hmr update /src/styles.css, /src/components/CloudMediaPanel.tsx
+2:19:58 AM [vite] (client) hmr update /src/styles.css
+2:20:58 AM [vite] (client) hmr update /src/styles.css, /src/admin.css
+2:20:58 AM [vite] (client) hmr update /src/styles.css
+2:21:47 AM [vite] (client) hmr update /src/styles.css
+2:22:25 AM [vite] (client) hmr update /src/styles.css, /src/admin.css
+2:23:19 AM [vite] (client) hmr update /src/styles.css, /src/admin.css
+2:23:19 AM [vite] (client) hmr update /src/styles.css, /src/pages/Pos.tsx
+2:25:00 AM [vite] (client) hmr update /src/styles.css, /src/admin.css
+2:25:00 AM [vite] (client) hmr update /src/styles.css, /src/pages/Pos.tsx
+2:25:59 AM [vite] (client) hmr update /src/styles.css, /src/pages/Pos.tsx
