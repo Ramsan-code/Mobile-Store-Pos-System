@@ -1,5 +1,13 @@
 # Testing
 
+## Headed browser follow-up · 2026-12-16
+
+The headed serial follow-up covered 722 individual control states and 49 scripted workflow/API cases. Existing payroll and Tamil invoice preview failures reproduced. [Execution summary](../QA_REPORTS/headed/EXECUTION_SUMMARY.md).
+
+## Real-browser QA audit · 2026-12-16
+
+Playwright Chromium tested core workflows, local media and recovery, and 140 responsive route/width combinations. Chrome passed desktop navigation and cash-sale smoke. The external audit recorded 34 PASS and two FAIL. QA-01 covers payroll clipping at 320 px and QA-02 covers enlarged Tamil invoice preview overflow. The clean production build and 92 existing automated tests passed separately. Production acceptance remains 3 PASS and 15 BLOCKED. See the [QA summary](../QA_REPORTS/12_FINAL_QA_SUMMARY.md), [matrix](../QA_REPORTS/03_TEST_EXECUTION_MATRIX.md) and [automation guide](../QA_REPORTS/14_AUTOMATION_GUIDE.md).
+
 ## Practical QA fixtures and hardware · 2026-12-15
 
 **Local demo:** [http://127.0.0.1:4188/](http://127.0.0.1:4188/). Open a disposable browser profile, choose **QA Owner** after restoring the backup, and keep the live site closed for these exercises.

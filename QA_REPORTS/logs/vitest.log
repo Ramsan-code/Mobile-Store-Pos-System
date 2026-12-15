@@ -1,0 +1,5 @@
+
+> mobile-store-pos@0.1.0 test
+> vitest --run --reporter=json --outputFile=/home/ramsan/Downloads/Mobile-Store-Pos-System/QA_REPORTS/test-results/vitest.json
+
+JSON report written to /home/ramsan/Downloads/Mobile-Store-Pos-System/QA_REPORTS/test-results/vitest.json

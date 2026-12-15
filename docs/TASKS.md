@@ -1,5 +1,15 @@
 # Tasks
 
+## Headed browser follow-up · 2026-12-16
+
+- [x] Execute the headed browser pass serially and attach the [individual control matrix and failure evidence](../QA_REPORTS/headed/EXECUTION_SUMMARY.md).
+
+## Browser audit follow-up · 2026-12-16
+
+- [x] Capture browser workflow, role, image, backup, viewport and loopback API evidence in [QA_REPORTS](../QA_REPORTS/03_TEST_EXECUTION_MATRIX.md).
+- [ ] Approve and correct QA-01 monthly payroll clipping at 320 px and QA-02 enlarged Tamil invoice preview overflow, then rerun English, Tamil and text scaling checks.
+- [ ] Complete open control, device, accessibility and hosted provider coverage before handover. Obtain separate approval for connected writes.
+
 ## Practical client QA · 2026-12-15
 
 - [x] Keep the localhost demo available and publish a clearly labelled disposable backup fixture.

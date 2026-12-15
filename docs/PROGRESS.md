@@ -1,5 +1,15 @@
 # Progress
 
+## Headed browser follow-up · 2026-12-16
+
+- Completed the requested single-worker headed run. Opened all 15 local routes and the fallback. The [individual matrix](../QA_REPORTS/headed/CONTROL_MATRIX.md) records 722 controls with 715 PASS and seven disabled-state BLOCKED. Separate workflows and API checks recorded 47 PASS and two known layout failures. See [headed evidence](../QA_REPORTS/headed/EXECUTION_SUMMARY.md).
+
+## Browser QA audit · 2026-12-16
+
+- Completed 36 documented Playwright and loopback API cases, with 34 PASS and two FAIL. The clean build, 92 existing tests and production dependency advisory query also passed.
+- Chromium reached 14 workspace routes at ten widths. Confirmed the LKR 20,000 payroll summary is clipped at 320 px and the 130% Tamil invoice table overflows its preview card. Preserved screenshots, trace, responsive and scope reports in [QA_REPORTS](../QA_REPORTS/12_FINAL_QA_SUMMARY.md).
+- Chromium exercised all four local image controls, IndexedDB byte readback and portable backup restore. Connected storage, roles and recovery still require approved isolated providers. Hosted acceptance remains 3 PASS and 15 BLOCKED. Reviewed the feature register, accessibility, deployment, UI style and connected setup references.
+
 ## Final practical QA · 2026-12-15
 
 - Kept the credential-free localhost demo available and verified it serves a standalone labelled acceptance backup. The fixture has three products, two customers, three demo roles, two synthetic invoices with consistent settlement records and additional test records. Bundled seed and deployment were untouched.

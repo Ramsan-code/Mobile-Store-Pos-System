@@ -1,0 +1,46 @@
+[
+  {
+    "id": "API01",
+    "endpoint": "/api/atlas",
+    "method": "GET",
+    "expectedStatus": 405,
+    "expectedError": "method",
+    "receivedStatus": 405,
+    "receivedError": "method",
+    "timeMs": 99,
+    "status": "PASS"
+  },
+  {
+    "id": "API02",
+    "endpoint": "/api/atlas",
+    "method": "POST",
+    "expectedStatus": 403,
+    "expectedError": "origin",
+    "receivedStatus": 403,
+    "receivedError": "origin",
+    "timeMs": 7,
+    "status": "PASS"
+  },
+  {
+    "id": "API03",
+    "endpoint": "/api/atlas",
+    "method": "POST",
+    "expectedStatus": 503,
+    "expectedError": "configuration",
+    "receivedStatus": 503,
+    "receivedError": "configuration",
+    "timeMs": 6,
+    "status": "PASS"
+  },
+  {
+    "id": "API04",
+    "endpoint": "/api/cloudinary",
+    "method": "POST",
+    "expectedStatus": 503,
+    "expectedError": "unconfigured",
+    "receivedStatus": 503,
+    "receivedError": "unconfigured",
+    "timeMs": 3,
+    "status": "PASS"
+  }
+]

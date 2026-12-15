@@ -1,5 +1,13 @@
 # Changelog
 
+## Headed browser follow-up · 2026-12-16
+
+- Added a headed, serial individual-control audit and executed it across the credential-free demo. Recorded browser console, relevant network responses and failure traces.
+
+## 2026-12-16 · Browser QA audit
+
+- Added isolated Playwright and loopback API runners and browser QA reports. Captured regression cases for narrow monthly payroll and the enlarged Tamil invoice preview. This audit made no application or dependency changes.
+
 ## 2026-12-15 — Practical receipt and hardware QA
 
 - Added a standalone synthetic QA backup with disposable products, customers, invoices and settlement records.

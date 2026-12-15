@@ -1,0 +1,401 @@
+{
+  "engine": "chromium",
+  "version": "149.0.7827.55",
+  "suite": "controls",
+  "headed": true,
+  "workers": 1,
+  "cases": [
+    {
+      "id": "C04",
+      "description": "Table regions accept focus and keyboard scrolling when columns overflow",
+      "status": "PASS",
+      "durationMs": 16506
+    },
+    {
+      "id": "C10",
+      "description": "Discard shop draft and verify named color presets",
+      "status": "PASS",
+      "durationMs": 2570
+    },
+    {
+      "id": "C11",
+      "description": "Add, select, replace and remove a disposable background image",
+      "status": "PASS",
+      "durationMs": 3169
+    },
+    {
+      "id": "C12",
+      "description": "Verify default filter controls and disabled checkout and out-of-stock states",
+      "status": "FAIL",
+      "message": "locator.waitFor: Timeout 5000ms exceeded. Call log: \u001b[2m  - waiting for locator('input[type=month]') to be visible\u001b[22m ",
+      "durationMs": 8460
+    },
+    {
+      "id": "C13",
+      "description": "Select both category drafts and clear them with New category",
+      "status": "PASS",
+      "durationMs": 2665
+    },
+    {
+      "id": "C14",
+      "description": "Restore business and invoice draft defaults with the original records preserved",
+      "status": "PASS",
+      "durationMs": 2461
+    }
+  ],
+  "actions": [
+    {
+      "case": "C04",
+      "page": "/login",
+      "control": "Demo profile",
+      "interaction": "select"
+    },
+    {
+      "case": "C04",
+      "page": "/",
+      "control": "Enter workspace",
+      "interaction": "click"
+    },
+    {
+      "case": "C04",
+      "page": "/",
+      "control": "Scrollable table",
+      "interaction": "ArrowRight"
+    },
+    {
+      "case": "C04",
+      "page": "/products",
+      "control": "Scrollable table",
+      "interaction": "ArrowRight"
+    },
+    {
+      "case": "C04",
+      "page": "/inventory",
+      "control": "Scrollable table",
+      "interaction": "ArrowRight"
+    },
+    {
+      "case": "C04",
+      "page": "/inventory",
+      "control": "Scrollable table",
+      "interaction": "ArrowRight"
+    },
+    {
+      "case": "C04",
+      "page": "/customers",
+      "control": "Scrollable table",
+      "interaction": "ArrowRight"
+    },
+    {
+      "case": "C04",
+      "page": "/reloads",
+      "control": "Scrollable table",
+      "interaction": "ArrowRight"
+    },
+    {
+      "case": "C04",
+      "page": "/employees",
+      "control": "Scrollable table",
+      "interaction": "ArrowRight"
+    },
+    {
+      "case": "C04",
+      "page": "/employees",
+      "control": "Scrollable table",
+      "interaction": "ArrowRight"
+    },
+    {
+      "case": "C04",
+      "page": "/reports",
+      "control": "Scrollable table",
+      "interaction": "ArrowRight"
+    },
+    {
+      "case": "C04",
+      "page": "/invoices",
+      "control": "Scrollable table",
+      "interaction": "ArrowRight"
+    },
+    {
+      "case": "C04",
+      "page": "/users",
+      "control": "Scrollable table",
+      "interaction": "ArrowRight"
+    },
+    {
+      "case": "C10",
+      "page": "/login",
+      "control": "Demo profile",
+      "interaction": "select"
+    },
+    {
+      "case": "C10",
+      "page": "/",
+      "control": "Enter workspace",
+      "interaction": "click"
+    },
+    {
+      "case": "C10",
+      "page": "/settings",
+      "control": "Settings",
+      "interaction": "click"
+    },
+    {
+      "case": "C10",
+      "page": "/settings",
+      "control": "Shop name",
+      "interaction": "fill"
+    },
+    {
+      "case": "C10",
+      "page": "/settings",
+      "control": "Cancel shop draft",
+      "interaction": "click"
+    },
+    {
+      "case": "C10",
+      "page": "/settings",
+      "control": "Blue preset",
+      "interaction": "click"
+    },
+    {
+      "case": "C10",
+      "page": "/settings",
+      "control": "Default colors",
+      "interaction": "click"
+    },
+    {
+      "case": "C11",
+      "page": "/login",
+      "control": "Demo profile",
+      "interaction": "select"
+    },
+    {
+      "case": "C11",
+      "page": "/",
+      "control": "Enter workspace",
+      "interaction": "click"
+    },
+    {
+      "case": "C11",
+      "page": "/settings",
+      "control": "Settings",
+      "interaction": "click"
+    },
+    {
+      "case": "C11",
+      "page": "/settings",
+      "control": "Add background photo",
+      "interaction": "select file"
+    },
+    {
+      "case": "C11",
+      "page": "/settings",
+      "control": "Save background",
+      "interaction": "click"
+    },
+    {
+      "case": "C11",
+      "page": "/settings",
+      "control": "Restore original background",
+      "interaction": "click"
+    },
+    {
+      "case": "C11",
+      "page": "/settings",
+      "control": "Use photo",
+      "interaction": "click"
+    },
+    {
+      "case": "C11",
+      "page": "/settings",
+      "control": "Replace photo",
+      "interaction": "select file"
+    },
+    {
+      "case": "C11",
+      "page": "/settings",
+      "control": "Save replacement",
+      "interaction": "click"
+    },
+    {
+      "case": "C11",
+      "page": "/settings",
+      "control": "Remove background",
+      "interaction": "click"
+    },
+    {
+      "case": "C11",
+      "page": "/settings",
+      "control": "Save background removal",
+      "interaction": "click"
+    },
+    {
+      "case": "C12",
+      "page": "/login",
+      "control": "Demo profile",
+      "interaction": "select"
+    },
+    {
+      "case": "C12",
+      "page": "/",
+      "control": "Enter workspace",
+      "interaction": "click"
+    },
+    {
+      "case": "C12",
+      "page": "/pos",
+      "control": "Point of Sale",
+      "interaction": "click"
+    },
+    {
+      "case": "C12",
+      "page": "/pos",
+      "control": "QA Phones filter",
+      "interaction": "click"
+    },
+    {
+      "case": "C12",
+      "page": "/pos",
+      "control": "All products in POS",
+      "interaction": "click"
+    },
+    {
+      "case": "C12",
+      "page": "/products",
+      "control": "Products",
+      "interaction": "click"
+    },
+    {
+      "case": "C12",
+      "page": "/products",
+      "control": "QA Phones catalog filter",
+      "interaction": "click"
+    },
+    {
+      "case": "C12",
+      "page": "/products",
+      "control": "All products",
+      "interaction": "click"
+    },
+    {
+      "case": "C12",
+      "page": "/repairs",
+      "control": "Repairs",
+      "interaction": "click"
+    },
+    {
+      "case": "C12",
+      "page": "/repairs",
+      "control": "Diagnosing filter",
+      "interaction": "click"
+    },
+    {
+      "case": "C12",
+      "page": "/finance",
+      "control": "Finance",
+      "interaction": "click"
+    },
+    {
+      "case": "C12",
+      "page": "/finance",
+      "control": "Monthly finance",
+      "interaction": "click"
+    },
+    {
+      "case": "C13",
+      "page": "/login",
+      "control": "Demo profile",
+      "interaction": "select"
+    },
+    {
+      "case": "C13",
+      "page": "/",
+      "control": "Enter workspace",
+      "interaction": "click"
+    },
+    {
+      "case": "C13",
+      "page": "/products",
+      "control": "Products",
+      "interaction": "click"
+    },
+    {
+      "case": "C13",
+      "page": "/products",
+      "control": "Manage categories",
+      "interaction": "click"
+    },
+    {
+      "case": "C13",
+      "page": "/products",
+      "control": "QA Accessories",
+      "interaction": "click"
+    },
+    {
+      "case": "C13",
+      "page": "/products",
+      "control": "QA Phones",
+      "interaction": "click"
+    },
+    {
+      "case": "C13",
+      "page": "/products",
+      "control": "New category",
+      "interaction": "click"
+    },
+    {
+      "case": "C14",
+      "page": "/login",
+      "control": "Demo profile",
+      "interaction": "select"
+    },
+    {
+      "case": "C14",
+      "page": "/",
+      "control": "Enter workspace",
+      "interaction": "click"
+    },
+    {
+      "case": "C14",
+      "page": "/settings",
+      "control": "Settings",
+      "interaction": "click"
+    },
+    {
+      "case": "C14",
+      "page": "/settings",
+      "control": "Shop name",
+      "interaction": "fill"
+    },
+    {
+      "case": "C14",
+      "page": "/settings",
+      "control": "Restore default business profile",
+      "interaction": "click"
+    },
+    {
+      "case": "C14",
+      "page": "/settings",
+      "control": "Restore default invoice settings",
+      "interaction": "click"
+    },
+    {
+      "case": "C14",
+      "page": "/settings",
+      "control": "Cancel restored defaults",
+      "interaction": "click"
+    }
+  ],
+  "inventory": [],
+  "layout": [],
+  "console": [
+    {
+      "case": "C11",
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_FILE_NOT_FOUND"
+    }
+  ],
+  "network": [],
+  "perf": []
+}

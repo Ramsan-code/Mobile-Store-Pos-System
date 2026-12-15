@@ -1,0 +1,590 @@
+{
+  "engine": "chromium",
+  "version": "149.0.7827.55",
+  "suite": "controls",
+  "headed": true,
+  "workers": 1,
+  "cases": [
+    {
+      "id": "C02",
+      "description": "Cart quantity, discount, removal and payment controls",
+      "status": "PASS",
+      "durationMs": 5999
+    },
+    {
+      "id": "C03",
+      "description": "Receipt actions call browser print and return to a new cart",
+      "status": "PASS",
+      "durationMs": 3394
+    },
+    {
+      "id": "C04",
+      "description": "Table regions accept focus and keyboard scrolling when columns overflow",
+      "status": "PASS",
+      "durationMs": 14443
+    },
+    {
+      "id": "C05",
+      "description": "Archive a disposable catalog listing while preserving its historical sale",
+      "status": "PASS",
+      "durationMs": 2687
+    },
+    {
+      "id": "C06",
+      "description": "Repair filters and confirmed deletion of the synthetic repair",
+      "status": "PASS",
+      "durationMs": 2547
+    },
+    {
+      "id": "C07",
+      "description": "Change display toggles and restore defaults",
+      "status": "PASS",
+      "durationMs": 3004
+    },
+    {
+      "id": "C08",
+      "description": "Toggle every report disclosure and inspect its corresponding content",
+      "status": "PASS",
+      "durationMs": 3257
+    },
+    {
+      "id": "C09",
+      "description": "Exercise unconfigured localhost cloud and Atlas forms with a synthetic placeholder",
+      "status": "PASS",
+      "durationMs": 6020
+    }
+  ],
+  "actions": [
+    {
+      "case": "C02",
+      "page": "/login",
+      "control": "Demo profile",
+      "interaction": "select"
+    },
+    {
+      "case": "C02",
+      "page": "/",
+      "control": "Enter workspace",
+      "interaction": "click"
+    },
+    {
+      "case": "C02",
+      "page": "/pos",
+      "control": "Point of Sale",
+      "interaction": "click"
+    },
+    {
+      "case": "C02",
+      "page": "/pos",
+      "control": "Scan barcode or search products",
+      "interaction": "Enter"
+    },
+    {
+      "case": "C02",
+      "page": "/pos",
+      "control": "Increase quantity",
+      "interaction": "click"
+    },
+    {
+      "case": "C02",
+      "page": "/pos",
+      "control": "Decrease quantity",
+      "interaction": "click"
+    },
+    {
+      "case": "C02",
+      "page": "/pos",
+      "control": "Discount (LKR)",
+      "interaction": "fill"
+    },
+    {
+      "case": "C02",
+      "page": "/pos",
+      "control": "Checkout",
+      "interaction": "click"
+    },
+    {
+      "case": "C02",
+      "page": "/pos",
+      "control": "Card",
+      "interaction": "click"
+    },
+    {
+      "case": "C02",
+      "page": "/pos",
+      "control": "Credit",
+      "interaction": "click"
+    },
+    {
+      "case": "C02",
+      "page": "/pos",
+      "control": "Cash",
+      "interaction": "click"
+    },
+    {
+      "case": "C02",
+      "page": "/pos",
+      "control": "Back to sale",
+      "interaction": "click"
+    },
+    {
+      "case": "C02",
+      "page": "/pos",
+      "control": "Checkout",
+      "interaction": "click"
+    },
+    {
+      "case": "C02",
+      "page": "/pos",
+      "control": "Close checkout",
+      "interaction": "click"
+    },
+    {
+      "case": "C02",
+      "page": "/pos",
+      "control": "Scan barcode or search products",
+      "interaction": "Enter"
+    },
+    {
+      "case": "C02",
+      "page": "/pos",
+      "control": "Close device selector",
+      "interaction": "click"
+    },
+    {
+      "case": "C02",
+      "page": "/pos",
+      "control": "Scan barcode or search products",
+      "interaction": "Enter"
+    },
+    {
+      "case": "C02",
+      "page": "/pos",
+      "control": "Cancel device selection",
+      "interaction": "click"
+    },
+    {
+      "case": "C02",
+      "page": "/pos",
+      "control": "Scan barcode or search products",
+      "interaction": "Enter"
+    },
+    {
+      "case": "C02",
+      "page": "/pos",
+      "control": "Select phone IMEI",
+      "interaction": "click"
+    },
+    {
+      "case": "C02",
+      "page": "/pos",
+      "control": "Remove QA Android handset",
+      "interaction": "click"
+    },
+    {
+      "case": "C02",
+      "page": "/pos",
+      "control": "Clear",
+      "interaction": "click"
+    },
+    {
+      "case": "C03",
+      "page": "/login",
+      "control": "Demo profile",
+      "interaction": "select"
+    },
+    {
+      "case": "C03",
+      "page": "/",
+      "control": "Enter workspace",
+      "interaction": "click"
+    },
+    {
+      "case": "C03",
+      "page": "/pos",
+      "control": "Point of Sale",
+      "interaction": "click"
+    },
+    {
+      "case": "C03",
+      "page": "/pos",
+      "control": "Scan barcode or search products",
+      "interaction": "Enter"
+    },
+    {
+      "case": "C03",
+      "page": "/pos",
+      "control": "Checkout",
+      "interaction": "click"
+    },
+    {
+      "case": "C03",
+      "page": "/pos",
+      "control": "Complete sale",
+      "interaction": "click"
+    },
+    {
+      "case": "C03",
+      "page": "/pos",
+      "control": "Print invoice",
+      "interaction": "click"
+    },
+    {
+      "case": "C03",
+      "page": "/pos",
+      "control": "Start another sale",
+      "interaction": "click"
+    },
+    {
+      "case": "C03",
+      "page": "/invoices",
+      "control": "Invoices",
+      "interaction": "click"
+    },
+    {
+      "case": "C03",
+      "page": "/invoices",
+      "control": "Reprint",
+      "interaction": "click"
+    },
+    {
+      "case": "C03",
+      "page": "/invoices",
+      "control": "Print invoice",
+      "interaction": "click"
+    },
+    {
+      "case": "C04",
+      "page": "/login",
+      "control": "Demo profile",
+      "interaction": "select"
+    },
+    {
+      "case": "C04",
+      "page": "/",
+      "control": "Enter workspace",
+      "interaction": "click"
+    },
+    {
+      "case": "C04",
+      "page": "/products",
+      "control": "Scrollable table",
+      "interaction": "ArrowRight"
+    },
+    {
+      "case": "C04",
+      "page": "/inventory",
+      "control": "Scrollable table",
+      "interaction": "ArrowRight"
+    },
+    {
+      "case": "C04",
+      "page": "/inventory",
+      "control": "Scrollable table",
+      "interaction": "ArrowRight"
+    },
+    {
+      "case": "C04",
+      "page": "/customers",
+      "control": "Scrollable table",
+      "interaction": "ArrowRight"
+    },
+    {
+      "case": "C04",
+      "page": "/employees",
+      "control": "Scrollable table",
+      "interaction": "ArrowRight"
+    },
+    {
+      "case": "C04",
+      "page": "/employees",
+      "control": "Scrollable table",
+      "interaction": "ArrowRight"
+    },
+    {
+      "case": "C04",
+      "page": "/reports",
+      "control": "Scrollable table",
+      "interaction": "ArrowRight"
+    },
+    {
+      "case": "C04",
+      "page": "/invoices",
+      "control": "Scrollable table",
+      "interaction": "ArrowRight"
+    },
+    {
+      "case": "C04",
+      "page": "/users",
+      "control": "Scrollable table",
+      "interaction": "ArrowRight"
+    },
+    {
+      "case": "C05",
+      "page": "/login",
+      "control": "Demo profile",
+      "interaction": "select"
+    },
+    {
+      "case": "C05",
+      "page": "/",
+      "control": "Enter workspace",
+      "interaction": "click"
+    },
+    {
+      "case": "C05",
+      "page": "/products",
+      "control": "Products",
+      "interaction": "click"
+    },
+    {
+      "case": "C05",
+      "page": "/products",
+      "control": "Edit cable archive target",
+      "interaction": "click"
+    },
+    {
+      "case": "C05",
+      "page": "/products",
+      "control": "Active",
+      "interaction": "uncheck"
+    },
+    {
+      "case": "C05",
+      "page": "/products",
+      "control": "Archive product",
+      "interaction": "click"
+    },
+    {
+      "case": "C06",
+      "page": "/login",
+      "control": "Demo profile",
+      "interaction": "select"
+    },
+    {
+      "case": "C06",
+      "page": "/",
+      "control": "Enter workspace",
+      "interaction": "click"
+    },
+    {
+      "case": "C06",
+      "page": "/repairs",
+      "control": "Repairs",
+      "interaction": "click"
+    },
+    {
+      "case": "C06",
+      "page": "/repairs",
+      "control": "Ready for pickup filter",
+      "interaction": "click"
+    },
+    {
+      "case": "C06",
+      "page": "/repairs",
+      "control": "All jobs filter",
+      "interaction": "click"
+    },
+    {
+      "case": "C06",
+      "page": "/repairs",
+      "control": "Delete QA-REP-001",
+      "interaction": "click"
+    },
+    {
+      "case": "C07",
+      "page": "/login",
+      "control": "Demo profile",
+      "interaction": "select"
+    },
+    {
+      "case": "C07",
+      "page": "/",
+      "control": "Enter workspace",
+      "interaction": "click"
+    },
+    {
+      "case": "C07",
+      "page": "/settings",
+      "control": "Settings",
+      "interaction": "click"
+    },
+    {
+      "case": "C07",
+      "page": "/settings",
+      "control": "High contrast",
+      "interaction": "click"
+    },
+    {
+      "case": "C07",
+      "page": "/settings",
+      "control": "Reduce motion",
+      "interaction": "click"
+    },
+    {
+      "case": "C07",
+      "page": "/settings",
+      "control": "Icon size",
+      "interaction": "select"
+    },
+    {
+      "case": "C07",
+      "page": "/settings",
+      "control": "Display size",
+      "interaction": "select"
+    },
+    {
+      "case": "C07",
+      "page": "/settings",
+      "control": "Restore display defaults",
+      "interaction": "click"
+    },
+    {
+      "case": "C08",
+      "page": "/login",
+      "control": "Demo profile",
+      "interaction": "select"
+    },
+    {
+      "case": "C08",
+      "page": "/",
+      "control": "Enter workspace",
+      "interaction": "click"
+    },
+    {
+      "case": "C08",
+      "page": "/reports",
+      "control": "Reports",
+      "interaction": "click"
+    },
+    {
+      "case": "C08",
+      "page": "/reports",
+      "control": "Inventory levels 3",
+      "interaction": "click"
+    },
+    {
+      "case": "C08",
+      "page": "/reports",
+      "control": "Inventory levels 3",
+      "interaction": "click"
+    },
+    {
+      "case": "C08",
+      "page": "/reports",
+      "control": "Outstanding customer credit 1",
+      "interaction": "click"
+    },
+    {
+      "case": "C08",
+      "page": "/reports",
+      "control": "Outstanding customer credit 1",
+      "interaction": "click"
+    },
+    {
+      "case": "C08",
+      "page": "/reports",
+      "control": "Repair receipts in period 0",
+      "interaction": "click"
+    },
+    {
+      "case": "C08",
+      "page": "/reports",
+      "control": "Repair receipts in period 0",
+      "interaction": "click"
+    },
+    {
+      "case": "C08",
+      "page": "/reports",
+      "control": "Completed reloads in period 0",
+      "interaction": "click"
+    },
+    {
+      "case": "C08",
+      "page": "/reports",
+      "control": "Completed reloads in period 0",
+      "interaction": "click"
+    },
+    {
+      "case": "C09",
+      "page": "/login",
+      "control": "Demo profile",
+      "interaction": "select"
+    },
+    {
+      "case": "C09",
+      "page": "/",
+      "control": "Enter workspace",
+      "interaction": "click"
+    },
+    {
+      "case": "C09",
+      "page": "/settings",
+      "control": "Settings",
+      "interaction": "click"
+    },
+    {
+      "case": "C09",
+      "page": "/settings",
+      "control": "Development access token",
+      "interaction": "fill"
+    },
+    {
+      "case": "C09",
+      "page": "/settings",
+      "control": "Connect cloud sync",
+      "interaction": "click"
+    },
+    {
+      "case": "C09",
+      "page": "/",
+      "control": "Open Atlas workspace link",
+      "interaction": "click"
+    },
+    {
+      "case": "C09",
+      "page": "/",
+      "control": "Atlas development token",
+      "interaction": "fill"
+    },
+    {
+      "case": "C09",
+      "page": "/",
+      "control": "Open Atlas workspace form",
+      "interaction": "click"
+    },
+    {
+      "case": "C09",
+      "page": "/",
+      "control": "Open browser demo",
+      "interaction": "click"
+    }
+  ],
+  "inventory": [],
+  "layout": [],
+  "console": [
+    {
+      "case": "C09",
+      "type": "error",
+      "text": "Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
+    },
+    {
+      "case": "C09",
+      "type": "error",
+      "text": "Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
+    }
+  ],
+  "network": [
+    {
+      "case": "C09",
+      "path": "/api/cloudinary",
+      "status": 503
+    },
+    {
+      "case": "C09",
+      "path": "/api/atlas",
+      "status": 503
+    }
+  ],
+  "perf": []
+}

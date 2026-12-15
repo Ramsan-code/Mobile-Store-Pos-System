@@ -1,0 +1,64 @@
+{
+  "engine": "chromium",
+  "version": "149.0.7827.55",
+  "suite": "layout",
+  "headed": true,
+  "workers": 1,
+  "cases": [
+    {
+      "id": "R02",
+      "description": "Drawer keyboard dismissal and mobile POS scan",
+      "status": "PASS",
+      "durationMs": 3871
+    }
+  ],
+  "actions": [
+    {
+      "case": "R02",
+      "page": "/login",
+      "control": "Demo profile",
+      "interaction": "select"
+    },
+    {
+      "case": "R02",
+      "page": "/",
+      "control": "Enter workspace",
+      "interaction": "click"
+    },
+    {
+      "case": "R02",
+      "page": "/",
+      "control": "Open navigation",
+      "interaction": "click"
+    },
+    {
+      "case": "R02",
+      "page": "/",
+      "control": "Navigation drawer",
+      "interaction": "Escape"
+    },
+    {
+      "case": "R02",
+      "page": "/",
+      "control": "Open navigation",
+      "interaction": "click"
+    },
+    {
+      "case": "R02",
+      "page": "/pos",
+      "control": "Point of Sale",
+      "interaction": "click"
+    },
+    {
+      "case": "R02",
+      "page": "/pos",
+      "control": "Scan barcode or search products",
+      "interaction": "Enter"
+    }
+  ],
+  "inventory": [],
+  "layout": [],
+  "console": [],
+  "network": [],
+  "perf": []
+}

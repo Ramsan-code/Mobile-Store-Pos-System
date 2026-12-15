@@ -1,0 +1,5 @@
+# Test plan
+
+Run a clean source export with demo mode and no environment files. Block external browser requests. Use the standalone synthetic fixture in disposable contexts and preserve the shipped seed. Review navigation, forms and business state in a real browser, record per-page inventory, exercise the requested viewport widths, save representative screenshots and trace failures. Run normal local API contract checks and existing in-process driver/provider fixtures separately. Use the clean default build for bundle evidence.
+
+Record local, simulated, connected, hosted, accessibility and hardware evidence independently. Browser automation covers only recorded actions. A screenshot, navigation or DOM snapshot establishes a different result from completing each control’s workflow. Keep remaining controls visible in the execution matrix. Security review is defensive source inspection and normal contract evidence. Keep live providers, genuine communications, production data, account administration and physical hardware outside the test runner.

@@ -1,0 +1,334 @@
+{
+  "engine": "chromium",
+  "version": "149.0.7827.55",
+  "suite": "controls",
+  "headed": true,
+  "workers": 1,
+  "cases": [
+    {
+      "id": "C01",
+      "description": "Keyboard skip link moves focus to main on all workspace routes",
+      "status": "PASS",
+      "durationMs": 21725
+    },
+    {
+      "id": "C02",
+      "description": "Cart quantity, discount, removal and payment controls",
+      "status": "PASS",
+      "durationMs": 5085
+    },
+    {
+      "id": "C03",
+      "description": "Receipt actions call browser print and return to a new cart",
+      "status": "PASS",
+      "durationMs": 3110
+    }
+  ],
+  "actions": [
+    {
+      "case": "C01",
+      "page": "/login",
+      "control": "Demo profile",
+      "interaction": "select"
+    },
+    {
+      "case": "C01",
+      "page": "/",
+      "control": "Enter workspace",
+      "interaction": "click"
+    },
+    {
+      "case": "C01",
+      "page": "/",
+      "control": "Skip to main content",
+      "interaction": "Enter"
+    },
+    {
+      "case": "C01",
+      "page": "/pos",
+      "control": "Skip to main content",
+      "interaction": "Enter"
+    },
+    {
+      "case": "C01",
+      "page": "/products",
+      "control": "Skip to main content",
+      "interaction": "Enter"
+    },
+    {
+      "case": "C01",
+      "page": "/inventory",
+      "control": "Skip to main content",
+      "interaction": "Enter"
+    },
+    {
+      "case": "C01",
+      "page": "/customers",
+      "control": "Skip to main content",
+      "interaction": "Enter"
+    },
+    {
+      "case": "C01",
+      "page": "/repairs",
+      "control": "Skip to main content",
+      "interaction": "Enter"
+    },
+    {
+      "case": "C01",
+      "page": "/finance",
+      "control": "Skip to main content",
+      "interaction": "Enter"
+    },
+    {
+      "case": "C01",
+      "page": "/reloads",
+      "control": "Skip to main content",
+      "interaction": "Enter"
+    },
+    {
+      "case": "C01",
+      "page": "/employees",
+      "control": "Skip to main content",
+      "interaction": "Enter"
+    },
+    {
+      "case": "C01",
+      "page": "/reports",
+      "control": "Skip to main content",
+      "interaction": "Enter"
+    },
+    {
+      "case": "C01",
+      "page": "/invoices",
+      "control": "Skip to main content",
+      "interaction": "Enter"
+    },
+    {
+      "case": "C01",
+      "page": "/users",
+      "control": "Skip to main content",
+      "interaction": "Enter"
+    },
+    {
+      "case": "C01",
+      "page": "/backup",
+      "control": "Skip to main content",
+      "interaction": "Enter"
+    },
+    {
+      "case": "C01",
+      "page": "/settings",
+      "control": "Skip to main content",
+      "interaction": "Enter"
+    },
+    {
+      "case": "C02",
+      "page": "/login",
+      "control": "Demo profile",
+      "interaction": "select"
+    },
+    {
+      "case": "C02",
+      "page": "/",
+      "control": "Enter workspace",
+      "interaction": "click"
+    },
+    {
+      "case": "C02",
+      "page": "/pos",
+      "control": "Point of Sale",
+      "interaction": "click"
+    },
+    {
+      "case": "C02",
+      "page": "/pos",
+      "control": "Scan barcode or search products",
+      "interaction": "Enter"
+    },
+    {
+      "case": "C02",
+      "page": "/pos",
+      "control": "Increase quantity",
+      "interaction": "click"
+    },
+    {
+      "case": "C02",
+      "page": "/pos",
+      "control": "Decrease quantity",
+      "interaction": "click"
+    },
+    {
+      "case": "C02",
+      "page": "/pos",
+      "control": "Discount (LKR)",
+      "interaction": "fill"
+    },
+    {
+      "case": "C02",
+      "page": "/pos",
+      "control": "Checkout",
+      "interaction": "click"
+    },
+    {
+      "case": "C02",
+      "page": "/pos",
+      "control": "Card",
+      "interaction": "click"
+    },
+    {
+      "case": "C02",
+      "page": "/pos",
+      "control": "Credit",
+      "interaction": "click"
+    },
+    {
+      "case": "C02",
+      "page": "/pos",
+      "control": "Cash",
+      "interaction": "click"
+    },
+    {
+      "case": "C02",
+      "page": "/pos",
+      "control": "Back to sale",
+      "interaction": "click"
+    },
+    {
+      "case": "C02",
+      "page": "/pos",
+      "control": "Checkout",
+      "interaction": "click"
+    },
+    {
+      "case": "C02",
+      "page": "/pos",
+      "control": "Close checkout",
+      "interaction": "click"
+    },
+    {
+      "case": "C02",
+      "page": "/pos",
+      "control": "Scan barcode or search products",
+      "interaction": "Enter"
+    },
+    {
+      "case": "C02",
+      "page": "/pos",
+      "control": "Close device selector",
+      "interaction": "click"
+    },
+    {
+      "case": "C02",
+      "page": "/pos",
+      "control": "Scan barcode or search products",
+      "interaction": "Enter"
+    },
+    {
+      "case": "C02",
+      "page": "/pos",
+      "control": "Cancel device selection",
+      "interaction": "click"
+    },
+    {
+      "case": "C02",
+      "page": "/pos",
+      "control": "Scan barcode or search products",
+      "interaction": "Enter"
+    },
+    {
+      "case": "C02",
+      "page": "/pos",
+      "control": "Select phone IMEI",
+      "interaction": "click"
+    },
+    {
+      "case": "C02",
+      "page": "/pos",
+      "control": "Remove QA Android handset",
+      "interaction": "click"
+    },
+    {
+      "case": "C02",
+      "page": "/pos",
+      "control": "Clear",
+      "interaction": "click"
+    },
+    {
+      "case": "C03",
+      "page": "/login",
+      "control": "Demo profile",
+      "interaction": "select"
+    },
+    {
+      "case": "C03",
+      "page": "/",
+      "control": "Enter workspace",
+      "interaction": "click"
+    },
+    {
+      "case": "C03",
+      "page": "/pos",
+      "control": "Point of Sale",
+      "interaction": "click"
+    },
+    {
+      "case": "C03",
+      "page": "/pos",
+      "control": "Scan barcode or search products",
+      "interaction": "Enter"
+    },
+    {
+      "case": "C03",
+      "page": "/pos",
+      "control": "Checkout",
+      "interaction": "click"
+    },
+    {
+      "case": "C03",
+      "page": "/pos",
+      "control": "Complete sale",
+      "interaction": "click"
+    },
+    {
+      "case": "C03",
+      "page": "/pos",
+      "control": "Print invoice",
+      "interaction": "click"
+    },
+    {
+      "case": "C03",
+      "page": "/pos",
+      "control": "Start another sale",
+      "interaction": "click"
+    },
+    {
+      "case": "C03",
+      "page": "/invoices",
+      "control": "Invoices",
+      "interaction": "click"
+    },
+    {
+      "case": "C03",
+      "page": "/invoices",
+      "control": "Reprint",
+      "interaction": "click"
+    },
+    {
+      "case": "C03",
+      "page": "/invoices",
+      "control": "Print invoice",
+      "interaction": "click"
+    }
+  ],
+  "inventory": [],
+  "layout": [],
+  "console": [
+    {
+      "case": "C01",
+      "type": "warning",
+      "text": "You are trying to use a blocker on a POP navigation to a location that was not created by @remix-run/router. This will fail silently in production. This can happen if you are navigating outside the router via `window.history.pushState`/`window.location.hash` instead of using router navigation APIs.  This can also happen if you are using createHashR"
+    }
+  ],
+  "network": [],
+  "perf": []
+}

@@ -1,0 +1,65 @@
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+browserType.launch: Failed to launch the browser process.
+Browser logs:
+
+<launching> /usr/bin/firefox -no-remote -headless -profile /tmp/playwright_firefoxdev_profile-eeE6w1 -juggler-pipe -silent
+<launched> pid=15643
+[pid=15643][err] update.go:193: cannot change mount namespace according to change mount (/var/lib/snapd/hostfs/usr/local/share/doc /usr/local/share/doc none bind,ro 0 0): cannot write to "/var/lib/snapd/hostfs/usr/local/share/doc" because it would affect the host in "/var/lib/snapd"
+[pid=15643][err] update.go:193: cannot change mount namespace according to change mount (/var/lib/snapd/hostfs/usr/share/gimp/2.0/help /usr/share/gimp/2.0/help none bind,ro 0 0): cannot write to "/var/lib/snapd/hostfs/usr/share/gimp/2.0/help" because it would affect the host in "/var/lib/snapd"
+[pid=15643][err] update.go:193: cannot change mount namespace according to change mount (/var/lib/snapd/hostfs/usr/share/gtk-doc /usr/share/gtk-doc none bind,ro 0 0): cannot write to "/var/lib/snapd/hostfs/usr/share/gtk-doc" because it would affect the host in "/var/lib/snapd"
+[pid=15643][err] update.go:193: cannot change mount namespace according to change mount (/var/lib/snapd/hostfs/usr/share/libreoffice/help /usr/share/libreoffice/help none bind,ro 0 0): cannot write to "/var/lib/snapd/hostfs/usr/share/libreoffice/help" because it would affect the host in "/var/lib/snapd"
+[pid=15643][err] update.go:193: cannot change mount namespace according to change mount (/var/lib/snapd/hostfs/usr/share/sphinx_rtd_theme /usr/share/sphinx_rtd_theme none bind,ro 0 0): cannot write to "/var/lib/snapd/hostfs/usr/share/sphinx_rtd_theme" because it would affect the host in "/var/lib/snapd"
+[pid=15643][err] update.go:193: cannot change mount namespace according to change mount (/var/lib/snapd/hostfs/usr/share/xubuntu-docs /usr/share/xubuntu-docs none bind,ro 0 0): cannot write to "/var/lib/snapd/hostfs/usr/share/xubuntu-docs" because it would affect the host in "/var/lib/snapd"
+[pid=15643][err] *** You are running in headless mode.
+[pid=15643][err] Gtk-Message: 21:44:14.345: Not loading module "atk-bridge": The functionality is provided by GTK natively. Please try to not load it.
+[pid=15643][err] Could not find profile folder.
+[pid=15643] <process did exit: exitCode=1, signal=null>
+[pid=15643] starting temporary directories cleanup
+Call log:
+[2m  - <launching> /usr/bin/firefox -no-remote -headless -profile /tmp/playwright_firefoxdev_profile-eeE6w1 -juggler-pipe -silent[22m
+[2m  - <launched> pid=15643[22m
+[2m  - [pid=15643][err] update.go:193: cannot change mount namespace according to change mount (/var/lib/snapd/hostfs/usr/local/share/doc /usr/local/share/doc none bind,ro 0 0): cannot write to "/var/lib/snapd/hostfs/usr/local/share/doc" because it would affect the host in "/var/lib/snapd"[22m
+[2m  - [pid=15643][err] update.go:193: cannot change mount namespace according to change mount (/var/lib/snapd/hostfs/usr/share/gimp/2.0/help /usr/share/gimp/2.0/help none bind,ro 0 0): cannot write to "/var/lib/snapd/hostfs/usr/share/gimp/2.0/help" because it would affect the host in "/var/lib/snapd"[22m
+[2m  - [pid=15643][err] update.go:193: cannot change mount namespace according to change mount (/var/lib/snapd/hostfs/usr/share/gtk-doc /usr/share/gtk-doc none bind,ro 0 0): cannot write to "/var/lib/snapd/hostfs/usr/share/gtk-doc" because it would affect the host in "/var/lib/snapd"[22m
+[2m  - [pid=15643][err] update.go:193: cannot change mount namespace according to change mount (/var/lib/snapd/hostfs/usr/share/libreoffice/help /usr/share/libreoffice/help none bind,ro 0 0): cannot write to "/var/lib/snapd/hostfs/usr/share/libreoffice/help" because it would affect the host in "/var/lib/snapd"[22m
+[2m  - [pid=15643][err] update.go:193: cannot change mount namespace according to change mount (/var/lib/snapd/hostfs/usr/share/sphinx_rtd_theme /usr/share/sphinx_rtd_theme none bind,ro 0 0): cannot write to "/var/lib/snapd/hostfs/usr/share/sphinx_rtd_theme" because it would affect the host in "/var/lib/snapd"[22m
+[2m  - [pid=15643][err] update.go:193: cannot change mount namespace according to change mount (/var/lib/snapd/hostfs/usr/share/xubuntu-docs /usr/share/xubuntu-docs none bind,ro 0 0): cannot write to "/var/lib/snapd/hostfs/usr/share/xubuntu-docs" because it would affect the host in "/var/lib/snapd"[22m
+[2m  - [pid=15643][err] *** You are running in headless mode.[22m
+[2m  - [pid=15643][err] Gtk-Message: 21:44:14.345: Not loading module "atk-bridge": The functionality is provided by GTK natively. Please try to not load it.[22m
+[2m  - [pid=15643][err] Could not find profile folder.[22m
+[2m  - [pid=15643] <process did exit: exitCode=1, signal=null>[22m
+[2m  - [pid=15643] starting temporary directories cleanup[22m
+[2m  - [pid=15643] <gracefully close start>[22m
+[2m  - [pid=15643] <kill>[22m
+[2m  - [pid=15643] <skipped force kill spawnedProcess.killed=false processClosed=true>[22m
+[2m  - [pid=15643] finished temporary directories cleanup[22m
+[2m  - [pid=15643] <gracefully close end>[22m
+
+    at /home/ramsan/Downloads/Mobile-Store-Pos-System/qa/browser-audit.mjs:25:39 {
+  log: [
+    '  - <launching> /usr/bin/firefox -no-remote -headless -profile /tmp/playwright_firefoxdev_profile-eeE6w1 -juggler-pipe -silent',
+    '  - <launched> pid=15643',
+    '  - [pid=15643][err] update.go:193: cannot change mount namespace according to change mount (/var/lib/snapd/hostfs/usr/local/share/doc /usr/local/share/doc none bind,ro 0 0): cannot write to "/var/lib/snapd/hostfs/usr/local/share/doc" because it would affect the host in "/var/lib/snapd"',
+    '  - [pid=15643][err] update.go:193: cannot change mount namespace according to change mount (/var/lib/snapd/hostfs/usr/share/gimp/2.0/help /usr/share/gimp/2.0/help none bind,ro 0 0): cannot write to "/var/lib/snapd/hostfs/usr/share/gimp/2.0/help" because it would affect the host in "/var/lib/snapd"',
+    '  - [pid=15643][err] update.go:193: cannot change mount namespace according to change mount (/var/lib/snapd/hostfs/usr/share/gtk-doc /usr/share/gtk-doc none bind,ro 0 0): cannot write to "/var/lib/snapd/hostfs/usr/share/gtk-doc" because it would affect the host in "/var/lib/snapd"',
+    '  - [pid=15643][err] update.go:193: cannot change mount namespace according to change mount (/var/lib/snapd/hostfs/usr/share/libreoffice/help /usr/share/libreoffice/help none bind,ro 0 0): cannot write to "/var/lib/snapd/hostfs/usr/share/libreoffice/help" because it would affect the host in "/var/lib/snapd"',
+    '  - [pid=15643][err] update.go:193: cannot change mount namespace according to change mount (/var/lib/snapd/hostfs/usr/share/sphinx_rtd_theme /usr/share/sphinx_rtd_theme none bind,ro 0 0): cannot write to "/var/lib/snapd/hostfs/usr/share/sphinx_rtd_theme" because it would affect the host in "/var/lib/snapd"',
+    '  - [pid=15643][err] update.go:193: cannot change mount namespace according to change mount (/var/lib/snapd/hostfs/usr/share/xubuntu-docs /usr/share/xubuntu-docs none bind,ro 0 0): cannot write to "/var/lib/snapd/hostfs/usr/share/xubuntu-docs" because it would affect the host in "/var/lib/snapd"',
+    '  - [pid=15643][err] *** You are running in headless mode.',
+    '  - [pid=15643][err] Gtk-Message: 21:44:14.345: Not loading module "atk-bridge": The functionality is provided by GTK natively. Please try to not load it.',
+    '  - [pid=15643][err] Could not find profile folder.',
+    '  - [pid=15643] <process did exit: exitCode=1, signal=null>',
+    '  - [pid=15643] starting temporary directories cleanup',
+    '  - [pid=15643] <gracefully close start>',
+    '  - [pid=15643] <kill>',
+    '  - [pid=15643] <skipped force kill spawnedProcess.killed=false processClosed=true>',
+    '  - [pid=15643] finished temporary directories cleanup',
+    '  - [pid=15643] <gracefully close end>'
+  ],
+  name: 'Error'
+}
+
+Node.js v24.19.0
