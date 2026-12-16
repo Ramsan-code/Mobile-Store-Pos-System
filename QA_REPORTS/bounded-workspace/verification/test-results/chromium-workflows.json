@@ -1,0 +1,907 @@
+{
+  "engine": "chromium",
+  "version": "149.0.7827.55",
+  "suite": "workflows",
+  "headed": true,
+  "workers": 1,
+  "cases": [
+    {
+      "id": "F01",
+      "description": "Cash barcode sale, sequential keyboard, refresh and persisted records",
+      "status": "PASS",
+      "durationMs": 2299
+    },
+    {
+      "id": "F02",
+      "description": "Select serialized phone and finish card sale",
+      "status": "PASS",
+      "durationMs": 1414
+    },
+    {
+      "id": "F03",
+      "description": "Credit validation and partial payment",
+      "status": "PASS",
+      "durationMs": 1453
+    },
+    {
+      "id": "F08",
+      "description": "Income, expenses and report period controls",
+      "status": "PASS",
+      "durationMs": 1568
+    },
+    {
+      "id": "F09",
+      "description": "Record synthetic mobile reload and staff salary",
+      "status": "PASS",
+      "durationMs": 1344
+    },
+    {
+      "id": "F19",
+      "description": "Reject invalid reload inputs and reconcile a valid reload after refresh",
+      "status": "PASS",
+      "durationMs": 2316
+    },
+    {
+      "id": "F11",
+      "description": "Portable backup download and UI restore",
+      "status": "PASS",
+      "durationMs": 1014
+    }
+  ],
+  "actions": [
+    {
+      "case": "F01",
+      "page": "/login",
+      "control": "Demo profile",
+      "interaction": "select"
+    },
+    {
+      "case": "F01",
+      "page": "/",
+      "control": "Enter workspace",
+      "interaction": "click"
+    },
+    {
+      "case": "F01",
+      "page": "/pos",
+      "control": "Point of Sale",
+      "interaction": "click"
+    },
+    {
+      "case": "F01",
+      "page": "/pos",
+      "control": "Scan barcode or search products",
+      "interaction": "Enter"
+    },
+    {
+      "case": "F01",
+      "page": "/pos",
+      "control": "Empty scanner field",
+      "interaction": "Enter"
+    },
+    {
+      "case": "F01",
+      "page": "/pos",
+      "control": "Scan barcode or search products",
+      "interaction": "Enter"
+    },
+    {
+      "case": "F01",
+      "page": "/pos",
+      "control": "Checkout",
+      "interaction": "click"
+    },
+    {
+      "case": "F01",
+      "page": "/pos",
+      "control": "Complete sale",
+      "interaction": "click"
+    },
+    {
+      "case": "F01",
+      "page": "/invoices",
+      "control": "Reprint",
+      "interaction": "click"
+    },
+    {
+      "case": "F02",
+      "page": "/login",
+      "control": "Demo profile",
+      "interaction": "select"
+    },
+    {
+      "case": "F02",
+      "page": "/",
+      "control": "Enter workspace",
+      "interaction": "click"
+    },
+    {
+      "case": "F02",
+      "page": "/pos",
+      "control": "Point of Sale",
+      "interaction": "click"
+    },
+    {
+      "case": "F02",
+      "page": "/pos",
+      "control": "Scan barcode or search products",
+      "interaction": "Enter"
+    },
+    {
+      "case": "F02",
+      "page": "/pos",
+      "control": "Available IMEI",
+      "interaction": "click"
+    },
+    {
+      "case": "F02",
+      "page": "/pos",
+      "control": "Checkout",
+      "interaction": "click"
+    },
+    {
+      "case": "F02",
+      "page": "/pos",
+      "control": "Card",
+      "interaction": "click"
+    },
+    {
+      "case": "F02",
+      "page": "/pos",
+      "control": "Complete sale",
+      "interaction": "click"
+    },
+    {
+      "case": "F03",
+      "page": "/login",
+      "control": "Demo profile",
+      "interaction": "select"
+    },
+    {
+      "case": "F03",
+      "page": "/",
+      "control": "Enter workspace",
+      "interaction": "click"
+    },
+    {
+      "case": "F03",
+      "page": "/pos",
+      "control": "Point of Sale",
+      "interaction": "click"
+    },
+    {
+      "case": "F03",
+      "page": "/pos",
+      "control": "Scan barcode or search products",
+      "interaction": "Enter"
+    },
+    {
+      "case": "F03",
+      "page": "/pos",
+      "control": "Checkout",
+      "interaction": "click"
+    },
+    {
+      "case": "F03",
+      "page": "/pos",
+      "control": "Credit",
+      "interaction": "click"
+    },
+    {
+      "case": "F03",
+      "page": "/pos",
+      "control": "Complete sale",
+      "interaction": "click"
+    },
+    {
+      "case": "F03",
+      "page": "/pos",
+      "control": "Customer",
+      "interaction": "select"
+    },
+    {
+      "case": "F03",
+      "page": "/pos",
+      "control": "Complete sale",
+      "interaction": "click"
+    },
+    {
+      "case": "F08",
+      "page": "/login",
+      "control": "Demo profile",
+      "interaction": "select"
+    },
+    {
+      "case": "F08",
+      "page": "/",
+      "control": "Enter workspace",
+      "interaction": "click"
+    },
+    {
+      "case": "F08",
+      "page": "/finance",
+      "control": "Finance",
+      "interaction": "click"
+    },
+    {
+      "case": "F08",
+      "page": "/finance",
+      "control": "Add income",
+      "interaction": "click"
+    },
+    {
+      "case": "F08",
+      "page": "/finance",
+      "control": "Description",
+      "interaction": "fill"
+    },
+    {
+      "case": "F08",
+      "page": "/finance",
+      "control": "Amount (LKR)",
+      "interaction": "fill"
+    },
+    {
+      "case": "F08",
+      "page": "/finance",
+      "control": "Save income",
+      "interaction": "click"
+    },
+    {
+      "case": "F08",
+      "page": "/finance",
+      "control": "Add expense",
+      "interaction": "click"
+    },
+    {
+      "case": "F08",
+      "page": "/finance",
+      "control": "Description",
+      "interaction": "fill"
+    },
+    {
+      "case": "F08",
+      "page": "/finance",
+      "control": "Amount (LKR)",
+      "interaction": "fill"
+    },
+    {
+      "case": "F08",
+      "page": "/finance",
+      "control": "Save expense",
+      "interaction": "click"
+    },
+    {
+      "case": "F08",
+      "page": "/reports",
+      "control": "Reports",
+      "interaction": "click"
+    },
+    {
+      "case": "F08",
+      "page": "/reports",
+      "control": "Monthly report",
+      "interaction": "click"
+    },
+    {
+      "case": "F08",
+      "page": "/reports",
+      "control": "Daily report",
+      "interaction": "click"
+    },
+    {
+      "case": "F09",
+      "page": "/login",
+      "control": "Demo profile",
+      "interaction": "select"
+    },
+    {
+      "case": "F09",
+      "page": "/",
+      "control": "Enter workspace",
+      "interaction": "click"
+    },
+    {
+      "case": "F09",
+      "page": "/reloads",
+      "control": "Mobile Reloads",
+      "interaction": "click"
+    },
+    {
+      "case": "F09",
+      "page": "/reloads",
+      "control": "Reload value (LKR)",
+      "interaction": "fill"
+    },
+    {
+      "case": "F09",
+      "page": "/reloads",
+      "control": "Provider cost",
+      "interaction": "fill"
+    },
+    {
+      "case": "F09",
+      "page": "/reloads",
+      "control": "Record reload",
+      "interaction": "click"
+    },
+    {
+      "case": "F09",
+      "page": "/employees",
+      "control": "Employees",
+      "interaction": "click"
+    },
+    {
+      "case": "F09",
+      "page": "/employees",
+      "control": "Pay",
+      "interaction": "click"
+    },
+    {
+      "case": "F09",
+      "page": "/employees",
+      "control": "Amount (LKR)",
+      "interaction": "fill"
+    },
+    {
+      "case": "F09",
+      "page": "/employees",
+      "control": "Save payment",
+      "interaction": "click"
+    },
+    {
+      "case": "F19",
+      "page": "/login",
+      "control": "Demo profile",
+      "interaction": "select"
+    },
+    {
+      "case": "F19",
+      "page": "/",
+      "control": "Enter workspace",
+      "interaction": "click"
+    },
+    {
+      "case": "F19",
+      "page": "/reloads",
+      "control": "Mobile Reloads",
+      "interaction": "click"
+    },
+    {
+      "case": "F19",
+      "page": "/reloads",
+      "control": "Reload value (LKR)",
+      "interaction": "fill"
+    },
+    {
+      "case": "F19",
+      "page": "/reloads",
+      "control": "Charge customer",
+      "interaction": "fill"
+    },
+    {
+      "case": "F19",
+      "page": "/reloads",
+      "control": "Reject charge below face value",
+      "interaction": "click"
+    },
+    {
+      "case": "F19",
+      "page": "/reloads",
+      "control": "Charge customer",
+      "interaction": "fill"
+    },
+    {
+      "case": "F19",
+      "page": "/reloads",
+      "control": "Provider cost",
+      "interaction": "fill"
+    },
+    {
+      "case": "F19",
+      "page": "/reloads",
+      "control": "Reject fractional provider cost",
+      "interaction": "click"
+    },
+    {
+      "case": "F19",
+      "page": "/reloads",
+      "control": "Provider cost",
+      "interaction": "fill"
+    },
+    {
+      "case": "F19",
+      "page": "/reloads",
+      "control": "Record valid reload",
+      "interaction": "click"
+    },
+    {
+      "case": "F19",
+      "page": "/reports",
+      "control": "Reports",
+      "interaction": "click"
+    },
+    {
+      "case": "F19",
+      "page": "/reports",
+      "control": "Expand completed reloads",
+      "interaction": "click"
+    },
+    {
+      "case": "F11",
+      "page": "/login",
+      "control": "Demo profile",
+      "interaction": "select"
+    },
+    {
+      "case": "F11",
+      "page": "/",
+      "control": "Enter workspace",
+      "interaction": "click"
+    },
+    {
+      "case": "F11",
+      "page": "/backup",
+      "control": "Backup",
+      "interaction": "click"
+    },
+    {
+      "case": "F11",
+      "page": "/backup",
+      "control": "Download backup",
+      "interaction": "click"
+    }
+  ],
+  "inventory": [
+    {
+      "route": "/pos",
+      "state": "cash checkout",
+      "title": "Point of Sale",
+      "lang": "en-LK",
+      "controls": [
+        {
+          "kind": "a",
+          "name": "Gunam Mobile QA ONLY",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Dashboard",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Point of Sale",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Products",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Customers",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Repairs",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Mobile Reloads",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Inventory",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Finance",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Invoices",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Employees",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Reports",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Users",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Backup",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Settings",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Switch demo profile. QA Owner Administrator",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Skip to main content",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "button",
+          "name": "Collapse navigation",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "1 low stock alerts",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Switch demo profile",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "input",
+          "name": "Scan barcode or search products",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "button",
+          "name": "All",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "button",
+          "name": "QA Accessories",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "button",
+          "name": "QA Phones",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "button",
+          "name": "Clear",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "button",
+          "name": "Decrease quantity",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "button",
+          "name": "Increase quantity",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "number",
+          "name": "Discount (LKR)",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "button",
+          "name": "Continue to payment LKR 1,500",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "button",
+          "name": "Close checkout",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "select",
+          "name": "Customer",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "button",
+          "name": "Cash",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "button",
+          "name": "Card",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "button",
+          "name": "Credit",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "number",
+          "name": "Amount received (LKR)",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "button",
+          "name": "Back to sale",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "button",
+          "name": "Complete sale",
+          "disabled": false,
+          "count": 1
+        }
+      ],
+      "brokenImages": 0,
+      "duplicateIds": [],
+      "missingAlt": 0,
+      "viewport": 1440,
+      "pageWidth": 1440
+    },
+    {
+      "route": "/pos",
+      "state": "IMEI picker",
+      "title": "Point of Sale",
+      "lang": "en-LK",
+      "controls": [
+        {
+          "kind": "a",
+          "name": "Gunam Mobile QA ONLY",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Dashboard",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Point of Sale",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Products",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Customers",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Repairs",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Mobile Reloads",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Inventory",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Finance",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Invoices",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Employees",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Reports",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Users",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Backup",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Settings",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Switch demo profile. QA Owner Administrator",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Skip to main content",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "button",
+          "name": "Collapse navigation",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "1 low stock alerts",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Switch demo profile",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "input",
+          "name": "Scan barcode or search products",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "button",
+          "name": "All",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "button",
+          "name": "QA Accessories",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "button",
+          "name": "QA Phones",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "button",
+          "name": "QA USB-C cable – நீளமான உபகரணப் பெயர் QA-CAB-01 LKR 1,500 8 Available",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "button",
+          "name": "QA Android handset QA-PHN-01 LKR 25,000 2 Available IMEI selection",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "button",
+          "name": "QA Out-of-stock adapter QA-ZERO-01 LKR 1,000 0 Available",
+          "disabled": true,
+          "count": 1
+        },
+        {
+          "kind": "number",
+          "name": "Discount (LKR)",
+          "disabled": true,
+          "count": 1
+        },
+        {
+          "kind": "button",
+          "name": "Continue to payment LKR 0",
+          "disabled": true,
+          "count": 1
+        },
+        {
+          "kind": "button",
+          "name": "Close device selector",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "button",
+          "name": "IMEI 990000000000001 Black · New · S/N QA-PHN-UNIT-1 Select",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "button",
+          "name": "IMEI 990000000000002 Black · New · S/N QA-PHN-UNIT-2 Select",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "button",
+          "name": "Cancel",
+          "disabled": false,
+          "count": 1
+        }
+      ],
+      "brokenImages": 0,
+      "duplicateIds": [],
+      "missingAlt": 0,
+      "viewport": 1440,
+      "pageWidth": 1440
+    }
+  ],
+  "layout": [],
+  "console": [],
+  "network": [],
+  "perf": []
+}

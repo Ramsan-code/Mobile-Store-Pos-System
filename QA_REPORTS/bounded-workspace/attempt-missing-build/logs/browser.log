@@ -1,0 +1,16 @@
+A01-cash-readback locator.waitFor: Timeout 8000ms exceeded. Call log: [2m  - waiting for getByRole('heading', { name: 'Point of Sale', exact: true }) to be visible[22m 
+A01-cash-readback FAIL
+A02-card-concurrent-imei locator.waitFor: Timeout 8000ms exceeded. Call log: [2m  - waiting for getByRole('heading', { name: 'Point of Sale', exact: true }) to be visible[22m 
+A02-card-concurrent-imei FAIL
+A03-credit-cashier-authorization locator.waitFor: Timeout 8000ms exceeded. Call log: [2m  - waiting for getByRole('heading', { name: 'Point of Sale', exact: true }) to be visible[22m 
+A03-credit-cashier-authorization FAIL
+A04-loss-before-commit locator.waitFor: Timeout 8000ms exceeded. Call log: [2m  - waiting for getByRole('heading', { name: 'Point of Sale', exact: true }) to be visible[22m 
+A04-loss-before-commit FAIL
+A04-loss-after-commit locator.waitFor: Timeout 8000ms exceeded. Call log: [2m  - waiting for getByRole('heading', { name: 'Point of Sale', exact: true }) to be visible[22m 
+A04-loss-after-commit FAIL
+A05-unsupported-server locator.waitFor: Timeout 8000ms exceeded. Call log: [2m  - waiting for getByRole('alert').getByText('The POS server version does not match this app.') to be visible[22m 
+A05-unsupported-server FAIL
+A06-owner-dashboard-and-counter-transition locator.waitFor: Timeout 8000ms exceeded. Call log: [2m  - waiting for getByRole('heading', { name: 'Dashboard', exact: true }) to be visible[22m 
+A06-owner-dashboard-and-counter-transition FAIL
+A07-owner-volume-counter locator.waitFor: Timeout 8000ms exceeded. Call log: [2m  - waiting for getByRole('heading', { name: 'Point of Sale', exact: true }) to be visible[22m 
+A07-owner-volume-counter FAIL

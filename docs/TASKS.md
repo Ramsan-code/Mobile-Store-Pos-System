@@ -1,5 +1,11 @@
 # Tasks
 
+## Phase 09B Stage A
+
+- [x] Implement and verify bounded counter bootstrap, checkout, recovery and compatibility.
+- [ ] Obtain owner review before Stage B historical pagination.
+- [ ] Retain production NO-GO until later capacity stages and isolated Phase 08 verification are complete. [Evidence](../QA_REPORTS/bounded-workspace/00_PROGRESS.md)
+
 ## Phase 09A local validation and capacity
 
 - [x] Enforce existing reload amount rules on new Atlas records and verify regression.

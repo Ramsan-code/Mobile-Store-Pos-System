@@ -9,6 +9,7 @@ import { counterBackend, counterFixture } from './counter-fixture.mjs';
 
 const report = resolve(process.env.POS_QA_REPORT || 'QA_REPORTS/bounded-workspace');
 const build = resolve(process.env.POS_QA_COUNTER_BUILD || 'dist-counter');
+if (process.argv[2] !== 'benchmark') await readFile(resolve(build, 'index.html'));
 const sections = ['categories', 'products', 'stockUnits', 'customers', 'media'];
 const prefix = 'counter:v1:';
 const type = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.webp': 'image/webp',
@@ -25,9 +26,11 @@ const server = createServer(async (req, res) => {
   try {
     const path = url.pathname.startsWith('/assets/') ? resolve(build, 'assets', url.pathname.slice(8)) : resolve(build, 'index.html');
     if (!path.startsWith(build + '/')) throw new Error('invalid static path');
+    const content = await readFile(path);
     res.writeHead(200, { 'Content-Type': type[extname(path)] || 'application/octet-stream' });
-    res.end(await readFile(path));
+    res.end(content);
   } catch {
+    res.writeHead(404);
     res.end();
   }
 });
@@ -57,6 +60,22 @@ async function benchmark({ sales, catalog = 0, nameLength = 0, trials = 1, lines
   assert.equal(root.status, 200);
   const read = await api('read');
   assert.equal(read.status, 200);
+  const checkoutInput = (key, revision) => ({
+    key, revision, method: 'Cash', customerId: '', discount: 0,
+    paid: lines * snapshot.products[0].unitPrice,
+    lines: (lines > 1 ? snapshot.products.slice(-lines) : snapshot.products.slice(0, 1)).map(({ id }) => ({ productId: id, quantity: 1 })),
+  });
+  let legacyCheckout;
+  if (sales === 32400 && !catalog) {
+    const key = randomUUID();
+    const checkout = await api('checkout', checkoutInput(key, root.data.revision));
+    assert.equal(checkout.status, 200);
+    const lookup = await api('lookup_checkout', { key });
+    assert.equal(lookup.status, 200);
+    assert.equal(lookup.data.sale.id, checkout.data.sale.id);
+    legacyCheckout = { checkout: measured(checkout), lookup: measured(lookup) };
+    reset(snapshot);
+  }
   const pages = [];
   for (const section of sections) {
     let after;
@@ -71,11 +90,7 @@ async function benchmark({ sales, catalog = 0, nameLength = 0, trials = 1, lines
   const samples = [];
   for (let run = 0; run < trials; run++) {
     const key = randomUUID();
-    const checkout = await api(prefix + 'checkout', {
-      key, revision: root.data.revision + run, method: 'Cash', customerId: '', discount: 0,
-      paid: lines * snapshot.products[0].unitPrice,
-      lines: (lines > 1 ? snapshot.products.slice(-lines) : snapshot.products.slice(0, 1)).map(({ id }) => ({ productId: id, quantity: 1 })),
-    });
+    const checkout = await api(prefix + 'checkout', checkoutInput(key, root.data.revision + run));
     assert.equal(checkout.status, 200, JSON.stringify(checkout.data));
     assert.ok(checkout.requestBytes <= 256 * 1024 && checkout.responseBytes <= 1024 ** 2);
     const lookup = await api(prefix + 'lookup', { key });
@@ -86,7 +101,8 @@ async function benchmark({ sales, catalog = 0, nameLength = 0, trials = 1, lines
   const durations = samples.map(({ checkout }) => checkout.elapsedMs).sort((a, b) => a - b);
   const p = (q) => durations[Math.ceil(q * durations.length) - 1];
   const row = { addedSales: sales, addedCatalog: catalog, lines, trials, legacyRead: measured(read),
-    bootstrap: measured(root), allCounterPageResponseBytes: pages.reduce((sum, page) => sum + page.responseBytes, 0),
+    bootstrap: measured(root), legacyCheckout,
+    allCounterPageResponseBytes: pages.reduce((sum, page) => sum + page.responseBytes, 0),
     maxPageResponseBytes: Math.max(...pages.map((page) => page.responseBytes)), pages, samples,
     localCheckoutMs: trials >= 20 ? { p50: p(0.5), p95: p(0.95) } : { observed: durations[0] } };
   results.measurements.push(row);
@@ -185,7 +201,7 @@ async function checkCase(id, body) {
       await context.tracing.stop({ path: resolve(report, 'traces', `${id}-${index + 1}.zip`) }).catch(() => {});
       await context.close();
     }
-    const { contexts, pages, ...result } = active;
+    const { contexts: _contexts, pages: _pages, ...result } = active;
     results.cases.push({ ...result, durationMs: Math.round(performance.now() - start) });
     await persist();
     console.log(id, result.status);
@@ -296,7 +312,7 @@ async function browserTests() {
     const fixture = counterFixture();
     reset(fixture);
     const page = await openCounter('owner', '/');
-    await heading(page, 'Dashboard').waitFor();
+    await page.getByRole('heading', { name: /QA Counter Only overview/i }).waitFor();
     assert.ok(active.network.some(({ action }) => action === 'read'));
     const nav = page.locator('#workspace-navigation a[href="/pos"]:visible').first();
     await nav.click();
@@ -306,6 +322,28 @@ async function browserTests() {
     await page.locator('.atlas-status [role="status"]').getByText('Atlas records loaded', { exact: true }).waitFor();
     assert.equal(active.network.filter(({ action }) => action === 'read').length, before);
     assert.ok(active.network.filter(({ action }) => action === prefix + 'bootstrap').length >= 2);
+  });
+  await checkCase('A07-owner-volume-counter', async () => {
+    const fixture = counterFixture({ sales: 32400, catalog: 50 });
+    reset(fixture);
+    const start = performance.now();
+    const page = await openCounter('owner');
+    await waitCounter(page);
+    const ready = performance.now();
+    const cdp = await page.context().newCDPSession(page);
+    const { usedSize } = await cdp.send('Runtime.getHeapUsage');
+    assert.match(await page.locator('.pos-today').innerText(), /32402 saved sales/i);
+    const search = page.getByRole('textbox', { name: 'Scan barcode or search products' });
+    await search.fill('QA Product 49');
+    await page.getByRole('button', { name: /^QA Product 49 / }).waitFor();
+    const searchDone = performance.now();
+    await add(page);
+    await pay(page);
+    await heading(page, 'Sale completed').waitFor();
+    assert.equal(backend.documents.get('sales').size, 32403);
+    assert.ok(!active.network.some(({ action }) => action === 'read'));
+    active.measurement = { openAndReadyMs: Math.round(ready - start), searchMs: Math.round(searchDone - ready),
+      readyJsHeapMiB: Math.round(usedSize / 1024 ** 2 * 10) / 10 };
   });
   if (results.cases.some(({ status }) => status === 'FAIL')) process.exitCode = 1;
 }

@@ -1,0 +1,10 @@
+npm lint script false
+Biome absent from PATH
+ESLint absent from PATH
+node --check passed server/atlas/checkout.mjs
+node --check passed server/atlas/handler.mjs
+node --check passed server/atlas/repository.mjs
+node --check passed server/atlas/counter.test.mjs
+node --check passed qa/counter-fixture.mjs
+node --check passed qa/counter-acceptance.mjs
+git diff --check exit 0

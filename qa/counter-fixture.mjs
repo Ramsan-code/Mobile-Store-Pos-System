@@ -3,7 +3,7 @@ import { readFile } from 'node:fs/promises';
 import { atlasHandler } from '../server/atlas/handler.mjs';
 import { collections } from '../server/atlas/schema.mjs';
 
-const seed = JSON.parse(await readFile(new URL('../docs/fixtures/practical-qa.json', import.meta.url), 'utf8'));
+const { settings } = JSON.parse(await readFile(new URL('../src/data/db.json', import.meta.url), 'utf8'));
 export const profiles = {
   owner: { _id: 'owner', role: 'admin', status: 'active' },
   manager: { _id: 'manager', role: 'manager', status: 'active' },
@@ -11,10 +11,53 @@ export const profiles = {
   disabled: { _id: 'disabled', role: 'cashier', status: 'disabled' },
 };
 
+function seedCounter() {
+  const soldAt = '2026-12-15T05:00:00.000Z';
+  const cable = { id: 'qa-cable', name: 'QA USB-C cable', category: 'qa-accessories', sku: 'QA-CAB-01',
+    barcode: '2026121500012', serialized: false, unitPrice: 1500, costPrice: 1000, stock: 8, lowStockAt: 2, active: true };
+  const phone = { ...cable, id: 'qa-phone', name: 'QA Android handset', category: 'qa-phones', sku: 'QA-PHN-01',
+    barcode: '2026121500029', serialized: true, unitPrice: 25000, costPrice: 19000, stock: 2 };
+  const invoiceBrand = { shopName: 'QA Counter Only', phones: [], email: '', address: '', logoId: null, footer: '', thanks: '' };
+  const customers = [
+    { id: 'qa-customer-cash', name: 'QA Cash Customer', phone: '0700000000', email: '', creditLimit: 0, outstanding: 0 },
+    { id: 'qa-customer-credit', name: 'QA Credit Customer', phone: '0700000001', email: 'counter@example.invalid', creditLimit: 20000, outstanding: 1000 },
+  ];
+  const sales = ['Cash', 'Credit'].map((paymentMethod, index) => ({
+    id: `qa-sale-${index}`, invoiceNumber: `INV-20261215-00${index + 1}`, soldAt, invoiceBrand,
+    customerId: customers[index].id, customerName: customers[index].name, subtotal: 1500, discount: 0, total: 1500,
+    amountPaid: index ? 500 : 1500, paymentMethod,
+    items: [{ productId: cable.id, productName: cable.name, sku: cable.sku, quantity: 1, unitPrice: 1500, unitCost: 1000, lineTotal: 1500 }],
+  }));
+  return {
+    ...Object.fromEntries(Object.keys(collections).map((name) => [name, []])),
+    schemaVersion: 4, revision: 0, settings: { ...structuredClone(settings), shopName: invoiceBrand.shopName },
+    categories: [
+      { id: 'qa-accessories', en: 'QA Accessories', ta: 'சோதனை உபகரணங்கள்', order: 1, active: true },
+      { id: 'qa-phones', en: 'QA Phones', ta: 'சோதனை தொலைபேசிகள்', order: 2, active: true },
+    ],
+    products: [cable, phone, { ...cable, id: 'qa-zero', name: 'QA Out-of-stock adapter', sku: 'QA-ZERO-01', barcode: '2026121500036', stock: 0 }],
+    stockUnits: [1, 2].map((index) => ({
+      id: `qa-unit-${index}`, productId: phone.id, imei: `99000000000000${index}`, serialNumber: `QA-UNIT-${index}`,
+      color: 'Black', condition: 'New', status: 'In stock', costPrice: phone.costPrice, receivedAt: soldAt,
+    })),
+    sales, customers,
+    payments: sales.map((sale, index) => ({ id: `qa-pay-${index}`, saleId: sale.id, customerId: sale.customerId, method: 'Cash',
+      kind: 'Sale payment', amount: sale.amountPaid, receivedAt: soldAt })),
+    stockMovements: sales.map((sale, index) => ({ id: `qa-move-${index}`, productId: cable.id, type: 'Sold',
+      quantityChange: -1, occurredAt: soldAt, note: sale.invoiceNumber })),
+    employees: [{ id: 'qa-employee', name: 'QA Employee', phone: '0700000002', position: 'Counter', monthlySalary: 25000,
+      startDate: '2026-12-01', active: true }],
+    expenses: [{ id: 'qa-expense', date: '2026-12-15', category: 'Rent', description: 'QA only', amount: 100, paymentMethod: 'Cash' }],
+    repairs: [{ id: 'qa-repair', ticketNumber: 'QA-REPAIR-01', customerId: customers[0].id, customerName: customers[0].name,
+      customerPhone: customers[0].phone, device: 'QA handset', issue: 'QA only', status: 'Received', receivedAt: '2026-12-15',
+      dueDate: '2026-12-16', notes: '', estimatedCost: 0, actualCost: 0, charge: 0, amountPaid: 0 }],
+  };
+}
+
 export function counterFixture({ sales = 0, catalog = 0, nameLength = 0 } = {}) {
-  const snapshot = structuredClone(seed);
+  const snapshot = seedCounter();
   const { id: productId, unitPrice, costPrice } = snapshot.products[0];
-  const { invoiceBrand } = seed.sales[1];
+  const { invoiceBrand } = snapshot.sales[1];
   for (let i = 0; i < sales; i++) {
     const id = `history-sale-${i}`;
     const soldAt = new Date(Date.UTC(2026, 10, 30 - Math.floor(i / 30), 6, i % 30)).toISOString();
@@ -178,7 +221,7 @@ export function counterBackend(snapshot, origin, { failCollection, onlyLegacy = 
   });
   return {
     documents, queries,
-    handle(req, res) {
+    async handle(req, res) {
       if (onlyLegacy && req.headers['x-atlas-action']?.startsWith('counter:v1:')) {
         res.writeHead(400, { 'Content-Type': 'application/json' });
         return res.end(JSON.stringify({ error: 'action' }));

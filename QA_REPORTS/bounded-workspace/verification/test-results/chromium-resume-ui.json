@@ -1,0 +1,76 @@
+{
+  "engine": "chromium",
+  "version": "149.0.7827.55",
+  "suite": "resume-ui",
+  "headed": true,
+  "workers": 1,
+  "cases": [
+    {
+      "id": "D09",
+      "description": "Use touch navigation, cart jump and rotation in an emulated mobile viewport",
+      "status": "PASS",
+      "durationMs": 1324
+    },
+    {
+      "id": "D12",
+      "description": "Read browser accessibility roles for checkout and Settings and toggle high contrast",
+      "status": "PASS",
+      "durationMs": 1540
+    }
+  ],
+  "actions": [
+    {
+      "case": "D09",
+      "page": "/login",
+      "control": "Demo profile",
+      "interaction": "select"
+    },
+    {
+      "case": "D09",
+      "page": "/",
+      "control": "Enter workspace",
+      "interaction": "click"
+    },
+    {
+      "case": "D12",
+      "page": "/login",
+      "control": "Demo profile",
+      "interaction": "select"
+    },
+    {
+      "case": "D12",
+      "page": "/",
+      "control": "Enter workspace",
+      "interaction": "click"
+    },
+    {
+      "case": "D12",
+      "page": "/pos",
+      "control": "Point of Sale",
+      "interaction": "click"
+    },
+    {
+      "case": "D12",
+      "page": "/settings",
+      "control": "Settings",
+      "interaction": "click"
+    },
+    {
+      "case": "D12",
+      "page": "/settings",
+      "control": "High contrast",
+      "interaction": "click"
+    }
+  ],
+  "inventory": [
+    {
+      "case": "D12",
+      "counter": "- main:\n  - button \"Collapse navigation\" [expanded]\n  - text: Workspace\n  - strong: Point of Sale\n  - link \"1 low stock alerts\":\n    - /url: /products\n  - link \"Switch demo profile\":\n    - /url: /login\n    - text: QO\n    - strong: QA Owner\n    - text: Administrator\n  - heading \"Point of Sale\" [level=1]\n  - paragraph: Scan a barcode or add products, then review and complete the sale.\n  - text: 2 Saved sales\n  - heading \"Products\" [level=2]\n  - paragraph: Choose an item or scan its barcode\n  - text: 3 Items\n  - textbox \"Scan barcode or search products\":\n    - /placeholder: Scan barcode or search name / SKU\n  - button \"All\"\n  - button \"QA Accessories\"\n  - button \"QA Phones\"\n  - button \"QA USB-C cable – நீளமான உபகரணப் பெயர் QA-CAB-01 LKR 1,500 8 Available\":\n    - text: QA USB-C cable – நீளமான உபகரணப் பெயர் QA-CAB-01\n    - strong: LKR 1,500\n    - text: 8 Available\n  - button \"QA Android handset QA-PHN-01 LKR 25,000 2 Available IMEI selection\":\n    - text: QA Android handset QA-PHN-01\n    - strong: LKR 25,000\n    - text: 2 Available IMEI selection\n  - button \"QA Out-of-stock adapter QA-ZERO-01 LKR 1,000 0 Available\" [disabled]:\n    - text: QA Out-of-stock adapter QA-ZERO-01\n    - strong: LKR 1,000\n    - text: 0 Available\n  - heading \"Current sale\" [level=2]\n  - paragraph: 0 line items\n  - strong: Your cart is ready\n  - text: Choose a product to start a sale. Discount (LKR)\n  - spinbutton \"Discount (LKR)\" [disabled]: \"0\"\n  - text: Subtotal\n  - strong: LKR 0\n  - text: Discount\n  - strong: − LKR 0\n  - text: Total due\n  - strong: LKR 0\n  - button \"Continue to payment LKR 0\" [disabled]\n  - paragraph: Demo checkout · no external payment is processed",
+      "settings": "- main:\n  - button \"Collapse navigation\" [expanded]\n  - text: Workspace\n  - strong: Settings\n  - link \"1 low stock alerts\":\n    - /url: /products\n  - link \"Switch demo profile\":\n    - /url: /login\n    - text: QO\n    - strong: QA Owner\n    - text: Administrator\n  - heading \"Settings\" [level=1]\n  - region \"Display & language\":\n    - heading \"Display & language\" [level=2]\n    - text: Language\n    - combobox \"Language\":\n      - option \"தமிழ்\"\n      - option \"English\" [selected]\n      - option \"தமிழ் + English\"\n    - text: Display size\n    - combobox \"Display size\":\n      - option \"Normal · 100%\"\n      - option \"Large · 115%\" [selected]\n      - option \"Extra large · 130%\"\n    - text: Icon size\n    - combobox \"Icon size\":\n      - option \"Normal\"\n      - option \"Large\" [selected]\n      - option \"Extra large\"\n    - checkbox \"High contrast\"\n    - text: High contrast\n    - checkbox \"Reduce motion\"\n    - text: Reduce motion\n    - paragraph: Changes are saved on this device.\n    - button \"Restore display defaults\"\n  - link \"Products & categories\":\n    - /url: /products\n  - link \"Employees\":\n    - /url: /employees\n  - link \"Demo accounts\":\n    - /url: /users\n  - heading \"Business profile\" [level=2]\n  - text: Shop name\n  - textbox \"Shop name\": Gunam Mobile QA ONLY\n  - text: Primary phone\n  - textbox \"Primary phone\"\n  - text: Secondary phone\n  - textbox \"Secondary phone\"\n  - text: Additional phones (one per line)\n  - textbox \"Additional phones (one per line)\"\n  - text: Email\n  - textbox \"Email\": qa-receipt-contact-abcdefghijklmnop@example.invalid\n  - text: Shop address\n  - textbox \"Shop address\": QA training counter, Sri Lanka\n  - button \"Restore default business profile\"\n  - heading \"Branding & appearance\" [level=2]\n  - text: Upload shop logo\n  - button \"Upload shop logo\"\n  - text: Add background photo\n  - button \"Add background photo\"\n  - checkbox \"Show background photos\" [checked]\n  - text: Show background photos Image position\n  - combobox \"Image position\":\n    - option \"Center\" [selected]\n    - option \"Top\"\n    - option \"Bottom\"\n  - text: Image opacity\n  - slider \"Image opacity\": \"0.65\"\n  - text: Image blur\n  - slider \"Image blur\": \"0\"\n  - text: Overlay intensity\n  - slider \"Overlay intensity\": \"0.25\"\n  - text: Primary color\n  - textbox \"Primary color\": \"#126348\"\n  - text: Secondary color\n  - textbox \"Secondary color\": \"#102e25\"\n  - text: Accent color\n  - textbox \"Accent color\": \"#f2c54b\"\n  - button \"Restore original background\"\n  - button \"Default colors\"\n  - button \"Blue preset\"\n  - heading \"Branding preview\" [level=3]\n  - strong: Gunam Mobile QA ONLY\n  - text: Point of Sale Point of Sale\n  - heading \"Invoice settings\" [level=2]\n  - checkbox \"Use shop logo\" [checked]\n  - text: Use shop logo\n  - checkbox \"Show phones\" [checked]\n  - text: Show phones\n  - checkbox \"Show email\" [checked]\n  - text: Show email\n  - checkbox \"Show address\" [checked]\n  - text: Show address Invoice footer\n  - textbox \"Invoice footer\": QA ONLY - synthetic receipt\n  - text: Thank-you message\n  - textbox \"Thank-you message\": Test data for training only.\n  - button \"Restore default invoice settings\"\n  - heading \"Invoice preview\" [level=3]\n  - article:\n    - heading \"Gunam Mobile QA ONLY\" [level=1]\n    - heading \"Demo sales invoice\" [level=2]\n    - paragraph: QA training counter, Sri Lanka\n    - paragraph: qa-receipt-contact-abcdefghijklmnop@example.invalid\n    - paragraph: INV-000\n    - paragraph: 12/16/2026, 3:50:13 PM\n    - paragraph: \"Customer: Walk-in customer\"\n    - region \"Invoice preview\":\n      - table:\n        - rowgroup:\n          - row \"Item / IMEI Qty Price Total\":\n            - columnheader \"Item / IMEI\"\n            - columnheader \"Qty\"\n            - columnheader \"Price\"\n            - columnheader \"Total\"\n        - rowgroup:\n          - row \"Sample product DEMO-01 1 LKR 1,500 LKR 1,500\":\n            - cell \"Sample product DEMO-01\"\n            - cell \"1\"\n            - cell \"LKR 1,500\"\n            - cell \"LKR 1,500\"\n    - paragraph: \"Subtotal: LKR 1,500\"\n    - paragraph: \"Discount: LKR 0\"\n    - paragraph:\n      - strong: \"Total: LKR 1,500\"\n    - paragraph: \"Received: LKR 1,500\"\n    - paragraph: \"Balance: LKR 0\"\n    - paragraph: \"Payment: Cash\"\n    - paragraph: Test data for training only.\n    - paragraph: QA ONLY - synthetic receipt\n  - button \"Save changes\" [disabled]\n  - button \"Cancel\" [disabled]\n  - region \"Cloud image sync\":\n    - heading \"Cloud image sync\" [level=2]\n    - paragraph: Use approved shop and product images only. Synced images can be viewed by anyone with their link.\n    - paragraph: Cloud uploads are disabled on this deployment."
+    }
+  ],
+  "layout": [],
+  "console": [],
+  "network": [],
+  "perf": []
+}

@@ -1,0 +1,75 @@
+{
+  "timestamp": "2026-12-16T10:16:31.314Z",
+  "node": "v24.19.0",
+  "cases": [
+    {
+      "id": "A01-cash-readback",
+      "console": [],
+      "network": [],
+      "status": "FAIL",
+      "error": "locator.waitFor: Timeout 8000ms exceeded. Call log: \u001b[2m  - waiting for getByRole('heading', { name: 'Point of Sale', exact: true }) to be visible\u001b[22m ",
+      "durationMs": 8587
+    },
+    {
+      "id": "A02-card-concurrent-imei",
+      "console": [],
+      "network": [],
+      "status": "FAIL",
+      "error": "locator.waitFor: Timeout 8000ms exceeded. Call log: \u001b[2m  - waiting for getByRole('heading', { name: 'Point of Sale', exact: true }) to be visible\u001b[22m ",
+      "durationMs": 8657
+    },
+    {
+      "id": "A03-credit-cashier-authorization",
+      "console": [],
+      "network": [],
+      "status": "FAIL",
+      "error": "locator.waitFor: Timeout 8000ms exceeded. Call log: \u001b[2m  - waiting for getByRole('heading', { name: 'Point of Sale', exact: true }) to be visible\u001b[22m ",
+      "durationMs": 8330
+    },
+    {
+      "id": "A04-loss-before-commit",
+      "console": [],
+      "network": [],
+      "status": "FAIL",
+      "error": "locator.waitFor: Timeout 8000ms exceeded. Call log: \u001b[2m  - waiting for getByRole('heading', { name: 'Point of Sale', exact: true }) to be visible\u001b[22m ",
+      "durationMs": 8286
+    },
+    {
+      "id": "A04-loss-after-commit",
+      "console": [],
+      "network": [],
+      "status": "FAIL",
+      "error": "locator.waitFor: Timeout 8000ms exceeded. Call log: \u001b[2m  - waiting for getByRole('heading', { name: 'Point of Sale', exact: true }) to be visible\u001b[22m ",
+      "durationMs": 8345
+    },
+    {
+      "id": "A05-unsupported-server",
+      "console": [],
+      "network": [],
+      "status": "FAIL",
+      "error": "locator.waitFor: Timeout 8000ms exceeded. Call log: \u001b[2m  - waiting for getByRole('alert').getByText('The POS server version does not match this app.') to be visible\u001b[22m ",
+      "durationMs": 8391
+    },
+    {
+      "id": "A06-owner-dashboard-and-counter-transition",
+      "console": [],
+      "network": [],
+      "status": "FAIL",
+      "error": "locator.waitFor: Timeout 8000ms exceeded. Call log: \u001b[2m  - waiting for getByRole('heading', { name: 'Dashboard', exact: true }) to be visible\u001b[22m ",
+      "durationMs": 8255
+    },
+    {
+      "id": "A07-owner-volume-counter",
+      "console": [],
+      "network": [],
+      "status": "FAIL",
+      "error": "locator.waitFor: Timeout 8000ms exceeded. Call log: \u001b[2m  - waiting for getByRole('heading', { name: 'Point of Sale', exact: true }) to be visible\u001b[22m ",
+      "durationMs": 8558
+    }
+  ],
+  "measurements": [],
+  "environment": "Loopback only. Actual built app and checkout handlers. Synthetic Firebase identity and serial transactional in-memory adapter.",
+  "chromium": "149.0.7827.55",
+  "headed": true,
+  "workers": 1
+}

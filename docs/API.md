@@ -1,5 +1,9 @@
 # Atlas development API
 
+## Phase 09B Stage A
+
+Authenticated `counter:v1:bootstrap`, `counter:v1:page`, `counter:v1:checkout` and `counter:v1:lookup` use bounded counter DTOs. The routine JSON command and reply limits are 256 KiB and 1 MiB. Legacy endpoints remain for rollback and out-of-scope views. [Evidence](../QA_REPORTS/bounded-workspace/02_API_CONTRACTS.md)
+
 ## Firebase API
 
 Firebase mode requires an exact allowed origin and Firebase ID bearer token. The development actions listed below accept the same payloads with additional profile-based authorization. `read` returns the role projection, `save` only commits authorized changes, and checkout results and lookup are scoped. The optional `X-POS-Expected-Role` lets the browser detect a changed server role. It confers no permissions.

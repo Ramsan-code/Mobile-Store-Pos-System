@@ -1,0 +1,12 @@
+{"sales":100,"catalog":0,"lines":1,"trials":1,"bootstrap":740,"maxPage":738,"legacyRead":112945,"checkout":838,"lookup":768,"timing":{"observed":50.8}}
+{"sales":500,"catalog":0,"lines":1,"trials":1,"bootstrap":740,"maxPage":738,"legacyRead":540145,"checkout":838,"lookup":768,"timing":{"observed":8.3}}
+{"sales":1000,"catalog":0,"lines":1,"trials":1,"bootstrap":741,"maxPage":738,"legacyRead":1074751,"checkout":838,"lookup":768,"timing":{"observed":8.1}}
+{"sales":2500,"catalog":0,"lines":1,"trials":1,"bootstrap":741,"maxPage":738,"legacyRead":2686579,"checkout":838,"lookup":768,"timing":{"observed":17.2}}
+{"sales":4500,"catalog":0,"lines":1,"trials":1,"bootstrap":741,"maxPage":738,"legacyRead":4836064,"checkout":838,"lookup":768,"timing":{"observed":18.4}}
+{"sales":5000,"catalog":0,"lines":1,"trials":1,"bootstrap":741,"maxPage":738,"legacyRead":5373720,"checkout":838,"lookup":768,"timing":{"observed":24.7}}
+{"sales":10000,"catalog":0,"lines":1,"trials":1,"bootstrap":742,"maxPage":738,"legacyRead":10748080,"checkout":838,"lookup":768,"timing":{"observed":45.7}}
+{"sales":25000,"catalog":0,"lines":1,"trials":1,"bootstrap":742,"maxPage":738,"legacyRead":26961416,"checkout":838,"lookup":768,"timing":{"observed":70.3}}
+{"sales":32400,"catalog":0,"lines":1,"trials":20,"bootstrap":742,"maxPage":738,"legacyRead":34960064,"checkout":838,"lookup":768,"timing":{"p50":77.5,"p95":84.3}}
+{"sales":50000,"catalog":0,"lines":1,"trials":1,"bootstrap":742,"maxPage":738,"legacyRead":53984506,"checkout":838,"lookup":768,"timing":{"observed":127}}
+{"sales":54000,"catalog":0,"lines":1,"trials":1,"bootstrap":742,"maxPage":738,"legacyRead":58307890,"checkout":838,"lookup":768,"timing":{"observed":137.7}}
+{"sales":100,"catalog":1500,"lines":250,"trials":1,"bootstrap":740,"maxPage":51459,"legacyRead":1316335,"checkout":197118,"lookup":187327,"timing":{"observed":16.8}}

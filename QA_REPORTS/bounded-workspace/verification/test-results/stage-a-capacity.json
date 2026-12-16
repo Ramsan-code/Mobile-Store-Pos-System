@@ -1,0 +1,1362 @@
+{
+  "timestamp": "2026-12-16T10:22:15.322Z",
+  "node": "v24.19.0",
+  "cases": [],
+  "measurements": [
+    {
+      "addedSales": 100,
+      "addedCatalog": 0,
+      "lines": 1,
+      "trials": 1,
+      "legacyRead": {
+        "status": 200,
+        "requestBytes": 0,
+        "responseBytes": 84995,
+        "elapsedMs": 15.1
+      },
+      "bootstrap": {
+        "status": 200,
+        "requestBytes": 0,
+        "responseBytes": 656,
+        "elapsedMs": 34
+      },
+      "allCounterPageResponseBytes": 1799,
+      "maxPageResponseBytes": 679,
+      "pages": [
+        {
+          "section": "categories",
+          "status": 200,
+          "requestBytes": 37,
+          "responseBytes": 291,
+          "elapsedMs": 6.3
+        },
+        {
+          "section": "products",
+          "status": 200,
+          "requestBytes": 35,
+          "responseBytes": 679,
+          "elapsedMs": 2.8
+        },
+        {
+          "section": "stockUnits",
+          "status": 200,
+          "requestBytes": 37,
+          "responseBytes": 462,
+          "elapsedMs": 4.1
+        },
+        {
+          "section": "customers",
+          "status": 200,
+          "requestBytes": 36,
+          "responseBytes": 316,
+          "elapsedMs": 2.6
+        },
+        {
+          "section": "media",
+          "status": 200,
+          "requestBytes": 32,
+          "responseBytes": 51,
+          "elapsedMs": 3.9
+        }
+      ],
+      "samples": [
+        {
+          "checkout": {
+            "status": 200,
+            "requestBytes": 164,
+            "responseBytes": 696,
+            "elapsedMs": 36.3
+          },
+          "lookup": {
+            "status": 200,
+            "requestBytes": 46,
+            "responseBytes": 626,
+            "elapsedMs": 4.5
+          }
+        }
+      ],
+      "localCheckoutMs": {
+        "observed": 36.3
+      }
+    },
+    {
+      "addedSales": 500,
+      "addedCatalog": 0,
+      "lines": 1,
+      "trials": 1,
+      "legacyRead": {
+        "status": 200,
+        "requestBytes": 0,
+        "responseBytes": 406595,
+        "elapsedMs": 26.7
+      },
+      "bootstrap": {
+        "status": 200,
+        "requestBytes": 0,
+        "responseBytes": 656,
+        "elapsedMs": 2.3
+      },
+      "allCounterPageResponseBytes": 1799,
+      "maxPageResponseBytes": 679,
+      "pages": [
+        {
+          "section": "categories",
+          "status": 200,
+          "requestBytes": 37,
+          "responseBytes": 291,
+          "elapsedMs": 4.8
+        },
+        {
+          "section": "products",
+          "status": 200,
+          "requestBytes": 35,
+          "responseBytes": 679,
+          "elapsedMs": 4.3
+        },
+        {
+          "section": "stockUnits",
+          "status": 200,
+          "requestBytes": 37,
+          "responseBytes": 462,
+          "elapsedMs": 4.2
+        },
+        {
+          "section": "customers",
+          "status": 200,
+          "requestBytes": 36,
+          "responseBytes": 316,
+          "elapsedMs": 3.4
+        },
+        {
+          "section": "media",
+          "status": 200,
+          "requestBytes": 32,
+          "responseBytes": 51,
+          "elapsedMs": 3.2
+        }
+      ],
+      "samples": [
+        {
+          "checkout": {
+            "status": 200,
+            "requestBytes": 164,
+            "responseBytes": 696,
+            "elapsedMs": 8.7
+          },
+          "lookup": {
+            "status": 200,
+            "requestBytes": 46,
+            "responseBytes": 626,
+            "elapsedMs": 4
+          }
+        }
+      ],
+      "localCheckoutMs": {
+        "observed": 8.7
+      }
+    },
+    {
+      "addedSales": 1000,
+      "addedCatalog": 0,
+      "lines": 1,
+      "trials": 1,
+      "legacyRead": {
+        "status": 200,
+        "requestBytes": 0,
+        "responseBytes": 809151,
+        "elapsedMs": 44
+      },
+      "bootstrap": {
+        "status": 200,
+        "requestBytes": 0,
+        "responseBytes": 657,
+        "elapsedMs": 3
+      },
+      "allCounterPageResponseBytes": 1799,
+      "maxPageResponseBytes": 679,
+      "pages": [
+        {
+          "section": "categories",
+          "status": 200,
+          "requestBytes": 37,
+          "responseBytes": 291,
+          "elapsedMs": 3.1
+        },
+        {
+          "section": "products",
+          "status": 200,
+          "requestBytes": 35,
+          "responseBytes": 679,
+          "elapsedMs": 2.2
+        },
+        {
+          "section": "stockUnits",
+          "status": 200,
+          "requestBytes": 37,
+          "responseBytes": 462,
+          "elapsedMs": 3.6
+        },
+        {
+          "section": "customers",
+          "status": 200,
+          "requestBytes": 36,
+          "responseBytes": 316,
+          "elapsedMs": 3.3
+        },
+        {
+          "section": "media",
+          "status": 200,
+          "requestBytes": 32,
+          "responseBytes": 51,
+          "elapsedMs": 3
+        }
+      ],
+      "samples": [
+        {
+          "checkout": {
+            "status": 200,
+            "requestBytes": 164,
+            "responseBytes": 696,
+            "elapsedMs": 16.1
+          },
+          "lookup": {
+            "status": 200,
+            "requestBytes": 46,
+            "responseBytes": 626,
+            "elapsedMs": 4.2
+          }
+        }
+      ],
+      "localCheckoutMs": {
+        "observed": 16.1
+      }
+    },
+    {
+      "addedSales": 2500,
+      "addedCatalog": 0,
+      "lines": 1,
+      "trials": 1,
+      "legacyRead": {
+        "status": 200,
+        "requestBytes": 0,
+        "responseBytes": 2024929,
+        "elapsedMs": 74.8
+      },
+      "bootstrap": {
+        "status": 200,
+        "requestBytes": 0,
+        "responseBytes": 657,
+        "elapsedMs": 3.4
+      },
+      "allCounterPageResponseBytes": 1799,
+      "maxPageResponseBytes": 679,
+      "pages": [
+        {
+          "section": "categories",
+          "status": 200,
+          "requestBytes": 37,
+          "responseBytes": 291,
+          "elapsedMs": 2.9
+        },
+        {
+          "section": "products",
+          "status": 200,
+          "requestBytes": 35,
+          "responseBytes": 679,
+          "elapsedMs": 3.1
+        },
+        {
+          "section": "stockUnits",
+          "status": 200,
+          "requestBytes": 37,
+          "responseBytes": 462,
+          "elapsedMs": 2.6
+        },
+        {
+          "section": "customers",
+          "status": 200,
+          "requestBytes": 36,
+          "responseBytes": 316,
+          "elapsedMs": 2.8
+        },
+        {
+          "section": "media",
+          "status": 200,
+          "requestBytes": 32,
+          "responseBytes": 51,
+          "elapsedMs": 2.7
+        }
+      ],
+      "samples": [
+        {
+          "checkout": {
+            "status": 200,
+            "requestBytes": 164,
+            "responseBytes": 696,
+            "elapsedMs": 15.2
+          },
+          "lookup": {
+            "status": 200,
+            "requestBytes": 46,
+            "responseBytes": 626,
+            "elapsedMs": 2.7
+          }
+        }
+      ],
+      "localCheckoutMs": {
+        "observed": 15.2
+      }
+    },
+    {
+      "addedSales": 4500,
+      "addedCatalog": 0,
+      "lines": 1,
+      "trials": 1,
+      "legacyRead": {
+        "status": 200,
+        "requestBytes": 0,
+        "responseBytes": 3646314,
+        "elapsedMs": 143
+      },
+      "bootstrap": {
+        "status": 200,
+        "requestBytes": 0,
+        "responseBytes": 657,
+        "elapsedMs": 7.7
+      },
+      "allCounterPageResponseBytes": 1800,
+      "maxPageResponseBytes": 679,
+      "pages": [
+        {
+          "section": "categories",
+          "status": 200,
+          "requestBytes": 37,
+          "responseBytes": 291,
+          "elapsedMs": 3.4
+        },
+        {
+          "section": "products",
+          "status": 200,
+          "requestBytes": 35,
+          "responseBytes": 679,
+          "elapsedMs": 2.9
+        },
+        {
+          "section": "stockUnits",
+          "status": 200,
+          "requestBytes": 37,
+          "responseBytes": 462,
+          "elapsedMs": 3.6
+        },
+        {
+          "section": "customers",
+          "status": 200,
+          "requestBytes": 36,
+          "responseBytes": 317,
+          "elapsedMs": 2.9
+        },
+        {
+          "section": "media",
+          "status": 200,
+          "requestBytes": 32,
+          "responseBytes": 51,
+          "elapsedMs": 3.3
+        }
+      ],
+      "samples": [
+        {
+          "checkout": {
+            "status": 200,
+            "requestBytes": 164,
+            "responseBytes": 696,
+            "elapsedMs": 21.1
+          },
+          "lookup": {
+            "status": 200,
+            "requestBytes": 46,
+            "responseBytes": 626,
+            "elapsedMs": 3.3
+          }
+        }
+      ],
+      "localCheckoutMs": {
+        "observed": 21.1
+      }
+    },
+    {
+      "addedSales": 5000,
+      "addedCatalog": 0,
+      "lines": 1,
+      "trials": 1,
+      "legacyRead": {
+        "status": 200,
+        "requestBytes": 0,
+        "responseBytes": 4051920,
+        "elapsedMs": 130.4
+      },
+      "bootstrap": {
+        "status": 200,
+        "requestBytes": 0,
+        "responseBytes": 657,
+        "elapsedMs": 6
+      },
+      "allCounterPageResponseBytes": 1800,
+      "maxPageResponseBytes": 679,
+      "pages": [
+        {
+          "section": "categories",
+          "status": 200,
+          "requestBytes": 37,
+          "responseBytes": 291,
+          "elapsedMs": 3
+        },
+        {
+          "section": "products",
+          "status": 200,
+          "requestBytes": 35,
+          "responseBytes": 679,
+          "elapsedMs": 2.6
+        },
+        {
+          "section": "stockUnits",
+          "status": 200,
+          "requestBytes": 37,
+          "responseBytes": 462,
+          "elapsedMs": 2.5
+        },
+        {
+          "section": "customers",
+          "status": 200,
+          "requestBytes": 36,
+          "responseBytes": 317,
+          "elapsedMs": 2.3
+        },
+        {
+          "section": "media",
+          "status": 200,
+          "requestBytes": 32,
+          "responseBytes": 51,
+          "elapsedMs": 2.5
+        }
+      ],
+      "samples": [
+        {
+          "checkout": {
+            "status": 200,
+            "requestBytes": 164,
+            "responseBytes": 696,
+            "elapsedMs": 14.8
+          },
+          "lookup": {
+            "status": 200,
+            "requestBytes": 46,
+            "responseBytes": 626,
+            "elapsedMs": 2.5
+          }
+        }
+      ],
+      "localCheckoutMs": {
+        "observed": 14.8
+      }
+    },
+    {
+      "addedSales": 10000,
+      "addedCatalog": 0,
+      "lines": 1,
+      "trials": 1,
+      "legacyRead": {
+        "status": 200,
+        "requestBytes": 0,
+        "responseBytes": 8105980,
+        "elapsedMs": 265.6
+      },
+      "bootstrap": {
+        "status": 200,
+        "requestBytes": 0,
+        "responseBytes": 658,
+        "elapsedMs": 2.6
+      },
+      "allCounterPageResponseBytes": 1800,
+      "maxPageResponseBytes": 679,
+      "pages": [
+        {
+          "section": "categories",
+          "status": 200,
+          "requestBytes": 37,
+          "responseBytes": 291,
+          "elapsedMs": 3
+        },
+        {
+          "section": "products",
+          "status": 200,
+          "requestBytes": 35,
+          "responseBytes": 679,
+          "elapsedMs": 1.9
+        },
+        {
+          "section": "stockUnits",
+          "status": 200,
+          "requestBytes": 37,
+          "responseBytes": 462,
+          "elapsedMs": 2.2
+        },
+        {
+          "section": "customers",
+          "status": 200,
+          "requestBytes": 36,
+          "responseBytes": 317,
+          "elapsedMs": 2.8
+        },
+        {
+          "section": "media",
+          "status": 200,
+          "requestBytes": 32,
+          "responseBytes": 51,
+          "elapsedMs": 1.7
+        }
+      ],
+      "samples": [
+        {
+          "checkout": {
+            "status": 200,
+            "requestBytes": 164,
+            "responseBytes": 696,
+            "elapsedMs": 61
+          },
+          "lookup": {
+            "status": 200,
+            "requestBytes": 46,
+            "responseBytes": 626,
+            "elapsedMs": 2.4
+          }
+        }
+      ],
+      "localCheckoutMs": {
+        "observed": 61
+      }
+    },
+    {
+      "addedSales": 25000,
+      "addedCatalog": 0,
+      "lines": 1,
+      "trials": 1,
+      "legacyRead": {
+        "status": 200,
+        "requestBytes": 0,
+        "responseBytes": 20358516,
+        "elapsedMs": 588.9
+      },
+      "bootstrap": {
+        "status": 200,
+        "requestBytes": 0,
+        "responseBytes": 658,
+        "elapsedMs": 2.6
+      },
+      "allCounterPageResponseBytes": 1800,
+      "maxPageResponseBytes": 679,
+      "pages": [
+        {
+          "section": "categories",
+          "status": 200,
+          "requestBytes": 37,
+          "responseBytes": 291,
+          "elapsedMs": 3.1
+        },
+        {
+          "section": "products",
+          "status": 200,
+          "requestBytes": 35,
+          "responseBytes": 679,
+          "elapsedMs": 1.6
+        },
+        {
+          "section": "stockUnits",
+          "status": 200,
+          "requestBytes": 37,
+          "responseBytes": 462,
+          "elapsedMs": 1.7
+        },
+        {
+          "section": "customers",
+          "status": 200,
+          "requestBytes": 36,
+          "responseBytes": 317,
+          "elapsedMs": 1.9
+        },
+        {
+          "section": "media",
+          "status": 200,
+          "requestBytes": 32,
+          "responseBytes": 51,
+          "elapsedMs": 2.7
+        }
+      ],
+      "samples": [
+        {
+          "checkout": {
+            "status": 200,
+            "requestBytes": 164,
+            "responseBytes": 696,
+            "elapsedMs": 70.9
+          },
+          "lookup": {
+            "status": 200,
+            "requestBytes": 46,
+            "responseBytes": 626,
+            "elapsedMs": 2.6
+          }
+        }
+      ],
+      "localCheckoutMs": {
+        "observed": 70.9
+      }
+    },
+    {
+      "addedSales": 32400,
+      "addedCatalog": 0,
+      "lines": 1,
+      "trials": 20,
+      "legacyRead": {
+        "status": 200,
+        "requestBytes": 0,
+        "responseBytes": 26403164,
+        "elapsedMs": 742.1
+      },
+      "bootstrap": {
+        "status": 200,
+        "requestBytes": 0,
+        "responseBytes": 658,
+        "elapsedMs": 3
+      },
+      "legacyCheckout": {
+        "checkout": {
+          "status": 200,
+          "requestBytes": 164,
+          "responseBytes": 26404683,
+          "elapsedMs": 742.2
+        },
+        "lookup": {
+          "status": 200,
+          "requestBytes": 46,
+          "responseBytes": 26404683,
+          "elapsedMs": 647.1
+        }
+      },
+      "allCounterPageResponseBytes": 1800,
+      "maxPageResponseBytes": 679,
+      "pages": [
+        {
+          "section": "categories",
+          "status": 200,
+          "requestBytes": 37,
+          "responseBytes": 291,
+          "elapsedMs": 3
+        },
+        {
+          "section": "products",
+          "status": 200,
+          "requestBytes": 35,
+          "responseBytes": 679,
+          "elapsedMs": 2.5
+        },
+        {
+          "section": "stockUnits",
+          "status": 200,
+          "requestBytes": 37,
+          "responseBytes": 462,
+          "elapsedMs": 2.5
+        },
+        {
+          "section": "customers",
+          "status": 200,
+          "requestBytes": 36,
+          "responseBytes": 317,
+          "elapsedMs": 2.2
+        },
+        {
+          "section": "media",
+          "status": 200,
+          "requestBytes": 32,
+          "responseBytes": 51,
+          "elapsedMs": 2.3
+        }
+      ],
+      "samples": [
+        {
+          "checkout": {
+            "status": 200,
+            "requestBytes": 164,
+            "responseBytes": 696,
+            "elapsedMs": 87.5
+          },
+          "lookup": {
+            "status": 200,
+            "requestBytes": 46,
+            "responseBytes": 626,
+            "elapsedMs": 2.7
+          }
+        },
+        {
+          "checkout": {
+            "status": 200,
+            "requestBytes": 164,
+            "responseBytes": 696,
+            "elapsedMs": 89.1
+          },
+          "lookup": {
+            "status": 200,
+            "requestBytes": 46,
+            "responseBytes": 626,
+            "elapsedMs": 2.5
+          }
+        },
+        {
+          "checkout": {
+            "status": 200,
+            "requestBytes": 164,
+            "responseBytes": 696,
+            "elapsedMs": 77.1
+          },
+          "lookup": {
+            "status": 200,
+            "requestBytes": 46,
+            "responseBytes": 626,
+            "elapsedMs": 1.2
+          }
+        },
+        {
+          "checkout": {
+            "status": 200,
+            "requestBytes": 164,
+            "responseBytes": 696,
+            "elapsedMs": 74.6
+          },
+          "lookup": {
+            "status": 200,
+            "requestBytes": 46,
+            "responseBytes": 626,
+            "elapsedMs": 2.6
+          }
+        },
+        {
+          "checkout": {
+            "status": 200,
+            "requestBytes": 164,
+            "responseBytes": 696,
+            "elapsedMs": 74.5
+          },
+          "lookup": {
+            "status": 200,
+            "requestBytes": 46,
+            "responseBytes": 626,
+            "elapsedMs": 2.5
+          }
+        },
+        {
+          "checkout": {
+            "status": 200,
+            "requestBytes": 164,
+            "responseBytes": 696,
+            "elapsedMs": 75.4
+          },
+          "lookup": {
+            "status": 200,
+            "requestBytes": 46,
+            "responseBytes": 626,
+            "elapsedMs": 2.5
+          }
+        },
+        {
+          "checkout": {
+            "status": 200,
+            "requestBytes": 164,
+            "responseBytes": 696,
+            "elapsedMs": 74.6
+          },
+          "lookup": {
+            "status": 200,
+            "requestBytes": 46,
+            "responseBytes": 626,
+            "elapsedMs": 2.6
+          }
+        },
+        {
+          "checkout": {
+            "status": 200,
+            "requestBytes": 164,
+            "responseBytes": 696,
+            "elapsedMs": 74.4
+          },
+          "lookup": {
+            "status": 200,
+            "requestBytes": 46,
+            "responseBytes": 626,
+            "elapsedMs": 2.5
+          }
+        },
+        {
+          "checkout": {
+            "status": 200,
+            "requestBytes": 164,
+            "responseBytes": 696,
+            "elapsedMs": 75.4
+          },
+          "lookup": {
+            "status": 200,
+            "requestBytes": 46,
+            "responseBytes": 626,
+            "elapsedMs": 2.5
+          }
+        },
+        {
+          "checkout": {
+            "status": 200,
+            "requestBytes": 164,
+            "responseBytes": 697,
+            "elapsedMs": 74.6
+          },
+          "lookup": {
+            "status": 200,
+            "requestBytes": 46,
+            "responseBytes": 627,
+            "elapsedMs": 2.7
+          }
+        },
+        {
+          "checkout": {
+            "status": 200,
+            "requestBytes": 165,
+            "responseBytes": 697,
+            "elapsedMs": 76.4
+          },
+          "lookup": {
+            "status": 200,
+            "requestBytes": 46,
+            "responseBytes": 627,
+            "elapsedMs": 2.7
+          }
+        },
+        {
+          "checkout": {
+            "status": 200,
+            "requestBytes": 165,
+            "responseBytes": 697,
+            "elapsedMs": 74.8
+          },
+          "lookup": {
+            "status": 200,
+            "requestBytes": 46,
+            "responseBytes": 627,
+            "elapsedMs": 2.7
+          }
+        },
+        {
+          "checkout": {
+            "status": 200,
+            "requestBytes": 165,
+            "responseBytes": 697,
+            "elapsedMs": 74.5
+          },
+          "lookup": {
+            "status": 200,
+            "requestBytes": 46,
+            "responseBytes": 627,
+            "elapsedMs": 2.5
+          }
+        },
+        {
+          "checkout": {
+            "status": 200,
+            "requestBytes": 165,
+            "responseBytes": 697,
+            "elapsedMs": 74.9
+          },
+          "lookup": {
+            "status": 200,
+            "requestBytes": 46,
+            "responseBytes": 627,
+            "elapsedMs": 1.2
+          }
+        },
+        {
+          "checkout": {
+            "status": 200,
+            "requestBytes": 165,
+            "responseBytes": 697,
+            "elapsedMs": 74.8
+          },
+          "lookup": {
+            "status": 200,
+            "requestBytes": 46,
+            "responseBytes": 627,
+            "elapsedMs": 2.5
+          }
+        },
+        {
+          "checkout": {
+            "status": 200,
+            "requestBytes": 165,
+            "responseBytes": 697,
+            "elapsedMs": 75.9
+          },
+          "lookup": {
+            "status": 200,
+            "requestBytes": 46,
+            "responseBytes": 627,
+            "elapsedMs": 2.6
+          }
+        },
+        {
+          "checkout": {
+            "status": 200,
+            "requestBytes": 165,
+            "responseBytes": 697,
+            "elapsedMs": 74.8
+          },
+          "lookup": {
+            "status": 200,
+            "requestBytes": 46,
+            "responseBytes": 627,
+            "elapsedMs": 2.3
+          }
+        },
+        {
+          "checkout": {
+            "status": 200,
+            "requestBytes": 165,
+            "responseBytes": 697,
+            "elapsedMs": 74.5
+          },
+          "lookup": {
+            "status": 200,
+            "requestBytes": 46,
+            "responseBytes": 627,
+            "elapsedMs": 1.2
+          }
+        },
+        {
+          "checkout": {
+            "status": 200,
+            "requestBytes": 165,
+            "responseBytes": 697,
+            "elapsedMs": 74.5
+          },
+          "lookup": {
+            "status": 200,
+            "requestBytes": 46,
+            "responseBytes": 627,
+            "elapsedMs": 2.6
+          }
+        },
+        {
+          "checkout": {
+            "status": 200,
+            "requestBytes": 165,
+            "responseBytes": 697,
+            "elapsedMs": 74.9
+          },
+          "lookup": {
+            "status": 200,
+            "requestBytes": 46,
+            "responseBytes": 627,
+            "elapsedMs": 2.4
+          }
+        }
+      ],
+      "localCheckoutMs": {
+        "p50": 74.8,
+        "p95": 87.5
+      }
+    },
+    {
+      "addedSales": 50000,
+      "addedCatalog": 0,
+      "lines": 1,
+      "trials": 1,
+      "legacyRead": {
+        "status": 200,
+        "requestBytes": 0,
+        "responseBytes": 40780206,
+        "elapsedMs": 1129.8
+      },
+      "bootstrap": {
+        "status": 200,
+        "requestBytes": 0,
+        "responseBytes": 658,
+        "elapsedMs": 3.1
+      },
+      "allCounterPageResponseBytes": 1802,
+      "maxPageResponseBytes": 679,
+      "pages": [
+        {
+          "section": "categories",
+          "status": 200,
+          "requestBytes": 37,
+          "responseBytes": 291,
+          "elapsedMs": 2.1
+        },
+        {
+          "section": "products",
+          "status": 200,
+          "requestBytes": 35,
+          "responseBytes": 679,
+          "elapsedMs": 1.7
+        },
+        {
+          "section": "stockUnits",
+          "status": 200,
+          "requestBytes": 37,
+          "responseBytes": 462,
+          "elapsedMs": 1.9
+        },
+        {
+          "section": "customers",
+          "status": 200,
+          "requestBytes": 36,
+          "responseBytes": 319,
+          "elapsedMs": 0.9
+        },
+        {
+          "section": "media",
+          "status": 200,
+          "requestBytes": 32,
+          "responseBytes": 51,
+          "elapsedMs": 1
+        }
+      ],
+      "samples": [
+        {
+          "checkout": {
+            "status": 200,
+            "requestBytes": 164,
+            "responseBytes": 696,
+            "elapsedMs": 122.5
+          },
+          "lookup": {
+            "status": 200,
+            "requestBytes": 46,
+            "responseBytes": 626,
+            "elapsedMs": 2.3
+          }
+        }
+      ],
+      "localCheckoutMs": {
+        "observed": 122.5
+      }
+    },
+    {
+      "addedSales": 54000,
+      "addedCatalog": 0,
+      "lines": 1,
+      "trials": 1,
+      "legacyRead": {
+        "status": 200,
+        "requestBytes": 0,
+        "responseBytes": 44047390,
+        "elapsedMs": 1228.7
+      },
+      "bootstrap": {
+        "status": 200,
+        "requestBytes": 0,
+        "responseBytes": 658,
+        "elapsedMs": 2.4
+      },
+      "allCounterPageResponseBytes": 1802,
+      "maxPageResponseBytes": 679,
+      "pages": [
+        {
+          "section": "categories",
+          "status": 200,
+          "requestBytes": 37,
+          "responseBytes": 291,
+          "elapsedMs": 2.7
+        },
+        {
+          "section": "products",
+          "status": 200,
+          "requestBytes": 35,
+          "responseBytes": 679,
+          "elapsedMs": 2.1
+        },
+        {
+          "section": "stockUnits",
+          "status": 200,
+          "requestBytes": 37,
+          "responseBytes": 462,
+          "elapsedMs": 2.3
+        },
+        {
+          "section": "customers",
+          "status": 200,
+          "requestBytes": 36,
+          "responseBytes": 319,
+          "elapsedMs": 0.9
+        },
+        {
+          "section": "media",
+          "status": 200,
+          "requestBytes": 32,
+          "responseBytes": 51,
+          "elapsedMs": 2.3
+        }
+      ],
+      "samples": [
+        {
+          "checkout": {
+            "status": 200,
+            "requestBytes": 164,
+            "responseBytes": 696,
+            "elapsedMs": 138.7
+          },
+          "lookup": {
+            "status": 200,
+            "requestBytes": 46,
+            "responseBytes": 626,
+            "elapsedMs": 2.5
+          }
+        }
+      ],
+      "localCheckoutMs": {
+        "observed": 138.7
+      }
+    },
+    {
+      "addedSales": 100,
+      "addedCatalog": 1500,
+      "lines": 250,
+      "trials": 1,
+      "legacyRead": {
+        "status": 200,
+        "requestBytes": 0,
+        "responseBytes": 1289885,
+        "elapsedMs": 19.3
+      },
+      "bootstrap": {
+        "status": 200,
+        "requestBytes": 0,
+        "responseBytes": 656,
+        "elapsedMs": 2.3
+      },
+      "allCounterPageResponseBytes": 1208230,
+      "maxPageResponseBytes": 51523,
+      "pages": [
+        {
+          "section": "categories",
+          "status": 200,
+          "requestBytes": 37,
+          "responseBytes": 291,
+          "elapsedMs": 2.5
+        },
+        {
+          "section": "products",
+          "status": 200,
+          "requestBytes": 35,
+          "responseBytes": 51385,
+          "elapsedMs": 4
+        },
+        {
+          "section": "products",
+          "status": 200,
+          "requestBytes": 65,
+          "responseBytes": 51423,
+          "elapsedMs": 5.1
+        },
+        {
+          "section": "products",
+          "status": 200,
+          "requestBytes": 65,
+          "responseBytes": 51459,
+          "elapsedMs": 4.5
+        },
+        {
+          "section": "products",
+          "status": 200,
+          "requestBytes": 65,
+          "responseBytes": 51459,
+          "elapsedMs": 5.1
+        },
+        {
+          "section": "products",
+          "status": 200,
+          "requestBytes": 65,
+          "responseBytes": 51459,
+          "elapsedMs": 4.2
+        },
+        {
+          "section": "products",
+          "status": 200,
+          "requestBytes": 65,
+          "responseBytes": 51459,
+          "elapsedMs": 4.6
+        },
+        {
+          "section": "products",
+          "status": 200,
+          "requestBytes": 65,
+          "responseBytes": 51459,
+          "elapsedMs": 5.4
+        },
+        {
+          "section": "products",
+          "status": 200,
+          "requestBytes": 65,
+          "responseBytes": 51459,
+          "elapsedMs": 5.3
+        },
+        {
+          "section": "products",
+          "status": 200,
+          "requestBytes": 65,
+          "responseBytes": 51459,
+          "elapsedMs": 5.1
+        },
+        {
+          "section": "products",
+          "status": 200,
+          "requestBytes": 65,
+          "responseBytes": 51459,
+          "elapsedMs": 5.3
+        },
+        {
+          "section": "products",
+          "status": 200,
+          "requestBytes": 65,
+          "responseBytes": 51459,
+          "elapsedMs": 4.7
+        },
+        {
+          "section": "products",
+          "status": 200,
+          "requestBytes": 65,
+          "responseBytes": 51459,
+          "elapsedMs": 5
+        },
+        {
+          "section": "products",
+          "status": 200,
+          "requestBytes": 65,
+          "responseBytes": 51459,
+          "elapsedMs": 4.8
+        },
+        {
+          "section": "products",
+          "status": 200,
+          "requestBytes": 65,
+          "responseBytes": 51459,
+          "elapsedMs": 3.4
+        },
+        {
+          "section": "products",
+          "status": 200,
+          "requestBytes": 65,
+          "responseBytes": 51459,
+          "elapsedMs": 4.6
+        },
+        {
+          "section": "products",
+          "status": 200,
+          "requestBytes": 65,
+          "responseBytes": 51483,
+          "elapsedMs": 4.5
+        },
+        {
+          "section": "products",
+          "status": 200,
+          "requestBytes": 65,
+          "responseBytes": 51523,
+          "elapsedMs": 4.7
+        },
+        {
+          "section": "products",
+          "status": 200,
+          "requestBytes": 65,
+          "responseBytes": 51523,
+          "elapsedMs": 4.9
+        },
+        {
+          "section": "products",
+          "status": 200,
+          "requestBytes": 65,
+          "responseBytes": 51523,
+          "elapsedMs": 4.6
+        },
+        {
+          "section": "products",
+          "status": 200,
+          "requestBytes": 65,
+          "responseBytes": 51523,
+          "elapsedMs": 4.1
+        },
+        {
+          "section": "products",
+          "status": 200,
+          "requestBytes": 65,
+          "responseBytes": 51523,
+          "elapsedMs": 3.9
+        },
+        {
+          "section": "products",
+          "status": 200,
+          "requestBytes": 65,
+          "responseBytes": 51523,
+          "elapsedMs": 4.2
+        },
+        {
+          "section": "products",
+          "status": 200,
+          "requestBytes": 65,
+          "responseBytes": 51523,
+          "elapsedMs": 4.2
+        },
+        {
+          "section": "products",
+          "status": 200,
+          "requestBytes": 65,
+          "responseBytes": 23191,
+          "elapsedMs": 3.4
+        },
+        {
+          "section": "stockUnits",
+          "status": 200,
+          "requestBytes": 37,
+          "responseBytes": 462,
+          "elapsedMs": 2.6
+        },
+        {
+          "section": "customers",
+          "status": 200,
+          "requestBytes": 36,
+          "responseBytes": 316,
+          "elapsedMs": 2.6
+        },
+        {
+          "section": "media",
+          "status": 200,
+          "requestBytes": 32,
+          "responseBytes": 51,
+          "elapsedMs": 2.6
+        }
+      ],
+      "samples": [
+        {
+          "checkout": {
+            "status": 200,
+            "requestBytes": 12378,
+            "responseBytes": 197286,
+            "elapsedMs": 19.8
+          },
+          "lookup": {
+            "status": 200,
+            "requestBytes": 46,
+            "responseBytes": 187495,
+            "elapsedMs": 7.8
+          }
+        }
+      ],
+      "localCheckoutMs": {
+        "observed": 19.8
+      }
+    }
+  ],
+  "environment": "Loopback only. Actual built app and checkout handlers. Synthetic Firebase identity and serial transactional in-memory adapter."
+}

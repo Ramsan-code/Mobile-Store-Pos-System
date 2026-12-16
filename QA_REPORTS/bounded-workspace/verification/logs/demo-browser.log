@@ -1,0 +1,1 @@
+R09 The expression evaluated to a falsy value:    assert.ok(process.env.POS_QA_PRINT_TEMP?.startsWith('/tmp/')) 

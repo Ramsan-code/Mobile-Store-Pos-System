@@ -1,0 +1,7 @@
+# Stage A compatibility and rollback
+
+The v1 counter action family is additive. Existing `read`, `save`, `checkout`, `lookup_checkout`, account and backup client contracts remain available. Old and new checkout share the same root revision, financial records and actor-scoped key format. The regression verified a legacy checkout followed by v1 checkout and a legacy read, including invoice sequence, payment and sale ordering.
+
+A new client sees a localized compatibility message when its counter action is unknown or has an incompatible response version. It uses no automatic legacy checkout fallback. This avoids resubmitting a possibly committed transaction through a different action. The pending checkout storage namespace and fingerprint remain compatible, keyed by Firebase UID. A definite stale request can be refreshed and resubmitted, while an uncertain result retains its key for exact retry or lookup.
+
+Rollback should use a matched previously approved frontend/backend revision and keep all Atlas records and checkout keys. An existing new-version browser tab on an old runtime is expected to show the compatibility error until refreshed into the matching revision. Verify recovery of any ambiguous in-flight checkout before reopening billing. A code rollback does not restore business data. Stage F removal decisions and real hosted confirmation remain pending. [Stage A contracts](02_API_CONTRACTS.md) · [Checkout and ledger](03_CHECKOUT_BOOTSTRAP.md)

@@ -1,0 +1,16 @@
+A01-cash-readback PASS
+A02-card-concurrent-imei PASS
+A03-credit-cashier-authorization PASS
+A04-loss-before-commit PASS
+A04-loss-after-commit PASS
+file:///home/ramsan/Downloads/Mobile-Store-Pos-System/qa/counter-acceptance.mjs:24
+  if (url.pathname === '/api/atlas') return backend.handle(req, res).catch(() => res.destroy());
+                                                                          ^
+
+TypeError: backend.handle(...).catch is not a function
+    at Server.<anonymous> (file:///home/ramsan/Downloads/Mobile-Store-Pos-System/qa/counter-acceptance.mjs:24:75)
+    at Server.emit (node:events:509:28)
+    at parserOnIncoming (node:_http_server:1282:12)
+    at HTTPParser.parserOnHeadersComplete (node:_http_common:125:17)
+
+Node.js v24.19.0

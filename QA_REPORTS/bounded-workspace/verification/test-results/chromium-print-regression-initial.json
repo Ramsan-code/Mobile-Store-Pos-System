@@ -1,0 +1,22 @@
+{
+  "engine": "chromium",
+  "version": "149.0.7827.55",
+  "suite": "print-regression",
+  "headed": true,
+  "workers": 1,
+  "cases": [
+    {
+      "id": "R09",
+      "description": "Render historical invoice in English and Tamil at 58 mm and 80 mm",
+      "status": "FAIL",
+      "message": "The expression evaluated to a falsy value:    assert.ok(process.env.POS_QA_PRINT_TEMP?.startsWith('/tmp/')) ",
+      "durationMs": 8
+    }
+  ],
+  "actions": [],
+  "inventory": [],
+  "layout": [],
+  "console": [],
+  "network": [],
+  "perf": []
+}

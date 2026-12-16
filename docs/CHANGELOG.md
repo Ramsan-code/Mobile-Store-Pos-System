@@ -1,5 +1,9 @@
 # Changelog
 
+## Phase 09B Stage A
+
+Added a versioned Firebase counter contract with bounded collection pages, a small checkout receipt and actor-scoped recovery. Legacy client actions, storage, reports and backup format remain compatible. [Evidence](../QA_REPORTS/bounded-workspace/00_PROGRESS.md)
+
 ## Phase 09A local validation and capacity
 
 Added authoritative whole-LKR validation for newly recorded reloads, with the existing face value, charge, cost and margin rules. Added direct API and browser regressions and measured long-history payload limits. [Phase 09A evidence](../QA_REPORTS/capacity-remediation/08_FINAL_READINESS.md)

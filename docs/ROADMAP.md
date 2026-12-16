@@ -1,5 +1,9 @@
 # Roadmap
 
+## Phase 09B Stage A
+
+Phase 09B is **IN PROGRESS**. Stage A adds and locally verifies bounded counter bootstrap, checkout and recovery. Stop at the owner review checkpoint before Stage B. Legacy history, saves, reports and backup still require later stages. Phase 08 remains deferred and production promotion and handover remain NO-GO. [Evidence](../QA_REPORTS/bounded-workspace/00_PROGRESS.md)
+
 ## Phase 09A local validation and capacity
 
 Phase 09A verified the reload amount fix locally. The owner’s three-year planning case returned 34.12 MB for an Owner workspace read. Prioritize the approved next step only after owner sign-off on bounded transport, history and reporting. Phase 08 and production promotion remain on hold. [Phase 09A evidence](../QA_REPORTS/capacity-remediation/08_FINAL_READINESS.md)
