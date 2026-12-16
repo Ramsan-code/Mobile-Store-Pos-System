@@ -1,0 +1,34 @@
+{
+  "results": [
+    {
+      "route": "/",
+      "documentStatus": 200,
+      "message": "Firebase sign-in is not configured.",
+      "workspaceVisible": false,
+      "pass": true
+    },
+    {
+      "route": "/pos",
+      "documentStatus": 200,
+      "message": "Firebase sign-in is not configured.",
+      "workspaceVisible": false,
+      "pass": true
+    },
+    {
+      "route": "/users",
+      "documentStatus": 200,
+      "message": "Firebase sign-in is not configured.",
+      "workspaceVisible": false,
+      "pass": true
+    },
+    {
+      "route": "/backup",
+      "documentStatus": 200,
+      "message": "Firebase sign-in is not configured.",
+      "workspaceVisible": false,
+      "pass": true
+    }
+  ],
+  "externalRequests": 0,
+  "errors": []
+}

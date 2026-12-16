@@ -1,5 +1,9 @@
 # Testing
 
+## Independent release verification · 2026-12-16
+
+The independent release run checked a clean export of a3915eb. Vitest passed all 93 tests, all 66 scripted Playwright cases passed, and the default build and forced TypeScript check passed. The [NO-GO decision and evidence](../QA_REPORTS/release-verification/RELEASE_READINESS.md) record the remaining release-target gates.
+
 ## Approved defect fixes · 2026-12-16
 
 Reproduced and verified all four fixes in Playwright. The 93-test Vitest suite, forced TypeScript check and production build passed. The project has no npm lint script. Cached Biome reported the baseline 138 errors and 83 warnings with no added diagnostics. [Post-fix evidence](../QA_REPORTS/post-fix/QUALITY_ASSESSMENT.md)

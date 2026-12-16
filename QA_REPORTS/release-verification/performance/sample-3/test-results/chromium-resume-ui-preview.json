@@ -1,0 +1,44 @@
+{
+  "engine": "chromium",
+  "version": "149.0.7827.55",
+  "suite": "resume-ui",
+  "headed": false,
+  "workers": 1,
+  "cases": [
+    {
+      "id": "D13",
+      "description": "Measure one cold throttled POS navigation against the local production build",
+      "status": "PASS",
+      "durationMs": 4368
+    }
+  ],
+  "actions": [
+    {
+      "case": "D13",
+      "page": "/login",
+      "control": "Demo profile",
+      "interaction": "select"
+    },
+    {
+      "case": "D13",
+      "page": "/",
+      "control": "Enter workspace",
+      "interaction": "click"
+    }
+  ],
+  "inventory": [],
+  "layout": [],
+  "console": [],
+  "network": [],
+  "perf": [
+    {
+      "case": "D13",
+      "latencyMs": 100,
+      "downloadBytesPerSec": 200000,
+      "lcp": 1496,
+      "cls": 0.0003256187909915123,
+      "fcp": 1496,
+      "ttfb": 8.700000000011642
+    }
+  ]
+}

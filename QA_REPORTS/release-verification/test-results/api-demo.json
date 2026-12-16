@@ -1,0 +1,34 @@
+[
+  {
+    "endpoint": "atlas",
+    "method": "GET",
+    "expected": 405,
+    "actual": 405,
+    "code": "method",
+    "pass": true
+  },
+  {
+    "endpoint": "atlas",
+    "method": "POST",
+    "expected": 403,
+    "actual": 403,
+    "code": "origin",
+    "pass": true
+  },
+  {
+    "endpoint": "atlas",
+    "method": "POST",
+    "expected": 503,
+    "actual": 503,
+    "code": "configuration",
+    "pass": true
+  },
+  {
+    "endpoint": "cloudinary",
+    "method": "POST",
+    "expected": 503,
+    "actual": 503,
+    "code": "unconfigured",
+    "pass": true
+  }
+]

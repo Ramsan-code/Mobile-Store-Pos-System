@@ -1,5 +1,9 @@
 # Changelog
 
+## Independent release verification · 2026-12-16
+
+- Recorded the independent local release verification and production NO-GO recommendation for a3915eb. [Release readiness report](../QA_REPORTS/release-verification/RELEASE_READINESS.md).
+
 ## Approved defect fixes · 2026-12-16
 
 - Corrected employee advance repayment balances and responsive payroll totals. Kept the Tamil invoice preview within its card and constrained the development token control on narrow screens.

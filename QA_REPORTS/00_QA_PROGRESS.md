@@ -43,3 +43,7 @@ Audit baseline `41718af`. The working tree was clean. Started a credential-free 
 - The post-fix evidence is separate from the historical audit. Provider and hardware acceptance scopes still need their existing approvals.
 
 - All four original reproductions now pass. R08 passed 18 preview combinations after adding the bounded keyboard-scroll region and keeping line amounts whole. Completed 39 broader browser regressions and 10 targeted cases. The final full Vitest count is 93. [Final verification](post-fix/QUALITY_ASSESSMENT.md)
+
+## Independent release verification · 2026-12-16
+
+- Retested a3915eb from a clean export. All four original failure cases passed. Recorded 93 Vitest tests, 66 scripted Playwright cases, and two independent browser trials. Production recommendation is NO-GO while approved provider and hardware gates are open. [Release decision and evidence](release-verification/RELEASE_READINESS.md)

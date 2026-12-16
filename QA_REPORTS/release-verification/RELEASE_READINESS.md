@@ -1,0 +1,37 @@
+# Independent release verification · 2026-12-16
+
+**NO-GO for production deployment or client handover.** Candidate a3915eb passed the local regression and build checks. Release-target Firebase authorization, Atlas transaction persistence and recovery, Cloudinary delivery and cleanup, and physical scanner and printer acceptance remain open. The earlier hosted matrix stays at **3 PASS and 15 BLOCKED** for its previously tested scope. [Connected acceptance run card](../../docs/ACCEPTANCE_ENVIRONMENT.md#operator-run-card-for-localhost) · [Hardware checklist](../../docs/HARDWARE_QA.md)
+
+## Candidate and coverage
+
+Verified a fresh Git export of a3915ebf656905ddf88a80d6135c02589c603ee6 with Node 24.19.0 and the installed dependencies. The snapshot had no local environment files or deployment binding. Its source manifest digest was 6ccf0fef8ccad2474a276096060de8bfbb42ce3d00eefe20564bee277714b23f. Each Playwright process used one worker and disposable records. Core, extended and control passes ran in headed Chromium. Responsive, preview and print passes ran headlessly. [Revision](logs/revision.txt) · [File checksums](logs/source-manifest.sha256)
+
+| Area | Independent result | Evidence |
+|---|---|---|
+| Full automated suite | **93 PASS, 0 FAIL** across nine Vitest files. Includes 20 auth, 5 Atlas and 8 Cloudinary tests with simulated boundaries. | [Vitest](test-results/vitest.json) |
+| Scripted browser regression | **66 PASS** across all scripted Playwright suites. Covered cash, card and credit checkout, duplicate and stale-tab rejection, stock and IMEI, credit and history, repairs, payroll, reloads, reports, settings, local media and backup recovery. | [Core](test-results/chromium-workflows.json) · [Extended](test-results/chromium-extended.json) · [Controls](test-results/chromium-controls.json) · [Build-preview workflows](test-results/chromium-resume-preview.json) · [Recovery and draft protection](test-results/chromium-resume-edge-preview.json) |
+| Independent browser checks | Two employees retained separate balances of LKR 1,750 and LKR 900 with out-of-order activity. The full LKR 100,020,000 payroll figure was visible at 320 px and 130% text scale. Stored payroll entries stayed identical. Background images decoded in both previews and after reloading the replacement, then removal cleared the stored reference. | [Payroll](test-results/independent-payroll.json) · [Background](test-results/independent-background.json) |
+| Responsive and accessibility | 140 route/viewport measurements, 27 payroll combinations and 18 invoice-preview combinations passed. Keyboard skip links, modal focus wrapping and return, table scrolling, touch/rotation emulation, and sampled accessibility roles passed. Full WCAG and assistive-technology checks remain open. | [Layout](test-results/chromium-layout.json) · [Accessibility and mobile](test-results/chromium-resume-ui.json) · [WCAG 2.2](https://www.w3.org/TR/WCAG22/) |
+| Authentication and authorization | Demo Owner, Manager and Cashier routes and menu rules passed. The default build kept the dashboard, POS, Users and Backup routes behind the Firebase configuration gate and made zero external requests. Simulated server tests covered the token and profile paths. Valid sign-in and server roles need verification on the configured release target. | [Role tests](test-results/chromium-resume-preview.json) · [Default build gate](test-results/default-build-auth-gate.json) · [Firebase token verification](https://firebase.google.com/docs/auth/admin/verify-id-tokens) |
+| APIs and persistence | Four demo contract checks and eight Firebase-mode denial/header checks passed locally without credentials. Checkout persistence, stale-tab preservation, byte-for-byte image restore and corrupt-image rejection passed in browser storage. Live Atlas durability and recovery remain unverified. | [Demo API](test-results/api-demo.json) · [Firebase-mode guards](test-results/api-firebase-fail-closed.json) · [Restore tests](test-results/chromium-resume-edge-preview.json) |
+| Security | The production dependency advisory query reported 0 advisories. The production HTML and JavaScript scan found zero matches for the selected private-key and credential-bearing URI patterns. Hosted headers, identity and provider permissions remain open. | [npm audit](test-results/npm-audit.json) · [Artifact scan](test-results/production-artifact-check.json) |
+| Performance | Three serial cold-cache built-demo samples with 100 ms configured latency and 200,000 B/s download gave median LCP and FCP of 1,480 ms and CLS 0.00033. Production latency, field INP, sustained memory and counter-device performance remain unmeasured. | [Three lab samples](performance/summary.json) |
+| Production build and lint | Forced TypeScript and the clean default production build passed. Vite reported the existing chunk warning at 663.29 kB minified. The package has no npm lint script. Independent Biome reproduced 138 errors and 83 warnings, the same counts as the post-fix report. | [Build](logs/build.log) · [Lint](test-results/lint.json) |
+| Invoice output | English and Tamil browser print renders at nominal 58 mm and 80 mm each fit one page. Visual inspection and extracted totals confirmed LKR 26,000 total, LKR 25,000 received and LKR 1,000 outstanding. Physical margins, feed and cutter remain unverified. | [Print sizes](logs/receipt-metrics.log) · [Tamil 58 mm](receipts/receipt-ta-58-1.png) · [English 80 mm](receipts/receipt-en-80-1.png) |
+
+## Initial versus final result
+
+| Previously failing case | Initial symptom | Independent retest |
+|---|---|---|
+| QA-01 / R05 | The 320 px payroll total showed an ellipsis. | **PASS.** Full LKR 20,000 visible. R07 passed the locale, scale and viewport matrix. |
+| QA-02 / R06 | The Tamil 130% invoice table extended past its card. | **PASS.** Desktop preview contained. R08 exercised keyboard scrolling at narrow widths. R09 rendered all four receipts. |
+| QA-03 / D05 | The balance stayed at LKR 2,500 after a LKR 750 repayment. | **PASS.** LKR 1,750 displayed. D17 verified backdated order. |
+| QA-04 / D11 | The development-only token field extended about 46 px beyond the viewport. | **PASS.** Input contained at 320 px. D18 checked both languages, focus and the expected local guard response. |
+
+The initial audit ran 92 automated tests before the payroll regression was added. This candidate passed all 93. The previously interrupted harness cases R02, C12, C15 and D01 passed on this run. The first default preview attempt hit a Vite process lock and passed after the demo preview stopped. [Initial findings](../04_BUG_REPORT.md) · [Post-fix baseline](../post-fix/QUALITY_ASSESSMENT.md)
+
+No newly introduced functional defect was confirmed in the tested scope. The existing React Router warning reproduced while the draft protection assertions passed. C11 also reproduced the earlier development-run resource warning. The independent built-demo check confirmed the replacement image decoded after reload and removal cleared its reference. Firefox, WebKit, Edge and native Safari remain outside this run.
+
+## Release decision
+
+Keep production promotion on hold. Close verified Firebase identity and role access on the approved target, isolated Atlas checkout and recovery, and Cloudinary delivery with verified cleanup. Complete physical barcode and thermal printer acceptance before client handover. The local evidence supports proceeding to approved connected QA.

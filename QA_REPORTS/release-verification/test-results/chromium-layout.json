@@ -1,0 +1,3283 @@
+{
+  "engine": "chromium",
+  "version": "149.0.7827.55",
+  "suite": "layout",
+  "headed": false,
+  "workers": 1,
+  "cases": [
+    {
+      "id": "R01",
+      "description": "Viewport and overflow sweep",
+      "status": "PASS",
+      "durationMs": 43024
+    },
+    {
+      "id": "R02",
+      "description": "Drawer keyboard dismissal and mobile POS scan",
+      "status": "PASS",
+      "durationMs": 2495
+    },
+    {
+      "id": "R03",
+      "description": "Drawer keyboard dismissal and mobile POS scan",
+      "status": "PASS",
+      "durationMs": 2788
+    },
+    {
+      "id": "R04",
+      "description": "Drawer keyboard dismissal and mobile POS scan",
+      "status": "PASS",
+      "durationMs": 2184
+    },
+    {
+      "id": "R05",
+      "description": "Read the complete monthly payroll amount at 320 px",
+      "status": "PASS",
+      "durationMs": 2627
+    },
+    {
+      "id": "R06",
+      "description": "Keep the invoice preview table inside its card at 130% Tamil display size",
+      "status": "PASS",
+      "durationMs": 2461
+    },
+    {
+      "id": "R07",
+      "description": "Preserve all employee summary values in English, Tamil and bilingual display sizes",
+      "status": "PASS",
+      "durationMs": 29693
+    },
+    {
+      "id": "R08",
+      "description": "Contain invoice preview text across languages and display sizes",
+      "status": "PASS",
+      "durationMs": 7224
+    }
+  ],
+  "actions": [
+    {
+      "case": "R01",
+      "page": "/login",
+      "control": "Demo profile",
+      "interaction": "select"
+    },
+    {
+      "case": "R01",
+      "page": "/",
+      "control": "Enter workspace",
+      "interaction": "click"
+    },
+    {
+      "case": "R01",
+      "page": "/",
+      "control": "Open navigation",
+      "interaction": "click"
+    },
+    {
+      "case": "R01",
+      "page": "/pos",
+      "control": "Point of Sale",
+      "interaction": "click"
+    },
+    {
+      "case": "R01",
+      "page": "/pos",
+      "control": "Open navigation",
+      "interaction": "click"
+    },
+    {
+      "case": "R01",
+      "page": "/products",
+      "control": "Products",
+      "interaction": "click"
+    },
+    {
+      "case": "R01",
+      "page": "/products",
+      "control": "Open navigation",
+      "interaction": "click"
+    },
+    {
+      "case": "R01",
+      "page": "/inventory",
+      "control": "Inventory",
+      "interaction": "click"
+    },
+    {
+      "case": "R01",
+      "page": "/inventory",
+      "control": "Open navigation",
+      "interaction": "click"
+    },
+    {
+      "case": "R01",
+      "page": "/customers",
+      "control": "Customers",
+      "interaction": "click"
+    },
+    {
+      "case": "R01",
+      "page": "/customers",
+      "control": "Open navigation",
+      "interaction": "click"
+    },
+    {
+      "case": "R01",
+      "page": "/repairs",
+      "control": "Repairs",
+      "interaction": "click"
+    },
+    {
+      "case": "R01",
+      "page": "/repairs",
+      "control": "Open navigation",
+      "interaction": "click"
+    },
+    {
+      "case": "R01",
+      "page": "/finance",
+      "control": "Finance",
+      "interaction": "click"
+    },
+    {
+      "case": "R01",
+      "page": "/finance",
+      "control": "Open navigation",
+      "interaction": "click"
+    },
+    {
+      "case": "R01",
+      "page": "/reloads",
+      "control": "Mobile Reloads",
+      "interaction": "click"
+    },
+    {
+      "case": "R01",
+      "page": "/reloads",
+      "control": "Open navigation",
+      "interaction": "click"
+    },
+    {
+      "case": "R01",
+      "page": "/employees",
+      "control": "Employees",
+      "interaction": "click"
+    },
+    {
+      "case": "R01",
+      "page": "/employees",
+      "control": "Open navigation",
+      "interaction": "click"
+    },
+    {
+      "case": "R01",
+      "page": "/reports",
+      "control": "Reports",
+      "interaction": "click"
+    },
+    {
+      "case": "R01",
+      "page": "/reports",
+      "control": "Open navigation",
+      "interaction": "click"
+    },
+    {
+      "case": "R01",
+      "page": "/invoices",
+      "control": "Invoices",
+      "interaction": "click"
+    },
+    {
+      "case": "R01",
+      "page": "/invoices",
+      "control": "Open navigation",
+      "interaction": "click"
+    },
+    {
+      "case": "R01",
+      "page": "/users",
+      "control": "Users",
+      "interaction": "click"
+    },
+    {
+      "case": "R01",
+      "page": "/users",
+      "control": "Open navigation",
+      "interaction": "click"
+    },
+    {
+      "case": "R01",
+      "page": "/backup",
+      "control": "Backup",
+      "interaction": "click"
+    },
+    {
+      "case": "R01",
+      "page": "/backup",
+      "control": "Open navigation",
+      "interaction": "click"
+    },
+    {
+      "case": "R01",
+      "page": "/settings",
+      "control": "Settings",
+      "interaction": "click"
+    },
+    {
+      "case": "R01",
+      "page": "/settings",
+      "control": "Open navigation",
+      "interaction": "click"
+    },
+    {
+      "case": "R01",
+      "page": "/",
+      "control": "Dashboard",
+      "interaction": "click"
+    },
+    {
+      "case": "R01",
+      "page": "/",
+      "control": "Open navigation",
+      "interaction": "click"
+    },
+    {
+      "case": "R01",
+      "page": "/pos",
+      "control": "Point of Sale",
+      "interaction": "click"
+    },
+    {
+      "case": "R01",
+      "page": "/pos",
+      "control": "Open navigation",
+      "interaction": "click"
+    },
+    {
+      "case": "R01",
+      "page": "/products",
+      "control": "Products",
+      "interaction": "click"
+    },
+    {
+      "case": "R01",
+      "page": "/products",
+      "control": "Open navigation",
+      "interaction": "click"
+    },
+    {
+      "case": "R01",
+      "page": "/inventory",
+      "control": "Inventory",
+      "interaction": "click"
+    },
+    {
+      "case": "R01",
+      "page": "/inventory",
+      "control": "Open navigation",
+      "interaction": "click"
+    },
+    {
+      "case": "R01",
+      "page": "/customers",
+      "control": "Customers",
+      "interaction": "click"
+    },
+    {
+      "case": "R01",
+      "page": "/customers",
+      "control": "Open navigation",
+      "interaction": "click"
+    },
+    {
+      "case": "R01",
+      "page": "/repairs",
+      "control": "Repairs",
+      "interaction": "click"
+    },
+    {
+      "case": "R01",
+      "page": "/repairs",
+      "control": "Open navigation",
+      "interaction": "click"
+    },
+    {
+      "case": "R01",
+      "page": "/finance",
+      "control": "Finance",
+      "interaction": "click"
+    },
+    {
+      "case": "R01",
+      "page": "/finance",
+      "control": "Open navigation",
+      "interaction": "click"
+    },
+    {
+      "case": "R01",
+      "page": "/reloads",
+      "control": "Mobile Reloads",
+      "interaction": "click"
+    },
+    {
+      "case": "R01",
+      "page": "/reloads",
+      "control": "Open navigation",
+      "interaction": "click"
+    },
+    {
+      "case": "R01",
+      "page": "/employees",
+      "control": "Employees",
+      "interaction": "click"
+    },
+    {
+      "case": "R01",
+      "page": "/employees",
+      "control": "Open navigation",
+      "interaction": "click"
+    },
+    {
+      "case": "R01",
+      "page": "/reports",
+      "control": "Reports",
+      "interaction": "click"
+    },
+    {
+      "case": "R01",
+      "page": "/reports",
+      "control": "Open navigation",
+      "interaction": "click"
+    },
+    {
+      "case": "R01",
+      "page": "/invoices",
+      "control": "Invoices",
+      "interaction": "click"
+    },
+    {
+      "case": "R01",
+      "page": "/invoices",
+      "control": "Open navigation",
+      "interaction": "click"
+    },
+    {
+      "case": "R01",
+      "page": "/users",
+      "control": "Users",
+      "interaction": "click"
+    },
+    {
+      "case": "R01",
+      "page": "/users",
+      "control": "Open navigation",
+      "interaction": "click"
+    },
+    {
+      "case": "R01",
+      "page": "/backup",
+      "control": "Backup",
+      "interaction": "click"
+    },
+    {
+      "case": "R01",
+      "page": "/backup",
+      "control": "Open navigation",
+      "interaction": "click"
+    },
+    {
+      "case": "R01",
+      "page": "/settings",
+      "control": "Settings",
+      "interaction": "click"
+    },
+    {
+      "case": "R01",
+      "page": "/settings",
+      "control": "Open navigation",
+      "interaction": "click"
+    },
+    {
+      "case": "R01",
+      "page": "/",
+      "control": "Dashboard",
+      "interaction": "click"
+    },
+    {
+      "case": "R01",
+      "page": "/",
+      "control": "Open navigation",
+      "interaction": "click"
+    },
+    {
+      "case": "R01",
+      "page": "/pos",
+      "control": "Point of Sale",
+      "interaction": "click"
+    },
+    {
+      "case": "R01",
+      "page": "/pos",
+      "control": "Open navigation",
+      "interaction": "click"
+    },
+    {
+      "case": "R01",
+      "page": "/products",
+      "control": "Products",
+      "interaction": "click"
+    },
+    {
+      "case": "R01",
+      "page": "/products",
+      "control": "Open navigation",
+      "interaction": "click"
+    },
+    {
+      "case": "R01",
+      "page": "/inventory",
+      "control": "Inventory",
+      "interaction": "click"
+    },
+    {
+      "case": "R01",
+      "page": "/inventory",
+      "control": "Open navigation",
+      "interaction": "click"
+    },
+    {
+      "case": "R01",
+      "page": "/customers",
+      "control": "Customers",
+      "interaction": "click"
+    },
+    {
+      "case": "R01",
+      "page": "/customers",
+      "control": "Open navigation",
+      "interaction": "click"
+    },
+    {
+      "case": "R01",
+      "page": "/repairs",
+      "control": "Repairs",
+      "interaction": "click"
+    },
+    {
+      "case": "R01",
+      "page": "/repairs",
+      "control": "Open navigation",
+      "interaction": "click"
+    },
+    {
+      "case": "R01",
+      "page": "/finance",
+      "control": "Finance",
+      "interaction": "click"
+    },
+    {
+      "case": "R01",
+      "page": "/finance",
+      "control": "Open navigation",
+      "interaction": "click"
+    },
+    {
+      "case": "R01",
+      "page": "/reloads",
+      "control": "Mobile Reloads",
+      "interaction": "click"
+    },
+    {
+      "case": "R01",
+      "page": "/reloads",
+      "control": "Open navigation",
+      "interaction": "click"
+    },
+    {
+      "case": "R01",
+      "page": "/employees",
+      "control": "Employees",
+      "interaction": "click"
+    },
+    {
+      "case": "R01",
+      "page": "/employees",
+      "control": "Open navigation",
+      "interaction": "click"
+    },
+    {
+      "case": "R01",
+      "page": "/reports",
+      "control": "Reports",
+      "interaction": "click"
+    },
+    {
+      "case": "R01",
+      "page": "/reports",
+      "control": "Open navigation",
+      "interaction": "click"
+    },
+    {
+      "case": "R01",
+      "page": "/invoices",
+      "control": "Invoices",
+      "interaction": "click"
+    },
+    {
+      "case": "R01",
+      "page": "/invoices",
+      "control": "Open navigation",
+      "interaction": "click"
+    },
+    {
+      "case": "R01",
+      "page": "/users",
+      "control": "Users",
+      "interaction": "click"
+    },
+    {
+      "case": "R01",
+      "page": "/users",
+      "control": "Open navigation",
+      "interaction": "click"
+    },
+    {
+      "case": "R01",
+      "page": "/backup",
+      "control": "Backup",
+      "interaction": "click"
+    },
+    {
+      "case": "R01",
+      "page": "/backup",
+      "control": "Open navigation",
+      "interaction": "click"
+    },
+    {
+      "case": "R01",
+      "page": "/settings",
+      "control": "Settings",
+      "interaction": "click"
+    },
+    {
+      "case": "R01",
+      "page": "/settings",
+      "control": "Open navigation",
+      "interaction": "click"
+    },
+    {
+      "case": "R01",
+      "page": "/",
+      "control": "Dashboard",
+      "interaction": "click"
+    },
+    {
+      "case": "R01",
+      "page": "/",
+      "control": "Open navigation",
+      "interaction": "click"
+    },
+    {
+      "case": "R01",
+      "page": "/pos",
+      "control": "Point of Sale",
+      "interaction": "click"
+    },
+    {
+      "case": "R01",
+      "page": "/pos",
+      "control": "Open navigation",
+      "interaction": "click"
+    },
+    {
+      "case": "R01",
+      "page": "/products",
+      "control": "Products",
+      "interaction": "click"
+    },
+    {
+      "case": "R01",
+      "page": "/products",
+      "control": "Open navigation",
+      "interaction": "click"
+    },
+    {
+      "case": "R01",
+      "page": "/inventory",
+      "control": "Inventory",
+      "interaction": "click"
+    },
+    {
+      "case": "R01",
+      "page": "/inventory",
+      "control": "Open navigation",
+      "interaction": "click"
+    },
+    {
+      "case": "R01",
+      "page": "/customers",
+      "control": "Customers",
+      "interaction": "click"
+    },
+    {
+      "case": "R01",
+      "page": "/customers",
+      "control": "Open navigation",
+      "interaction": "click"
+    },
+    {
+      "case": "R01",
+      "page": "/repairs",
+      "control": "Repairs",
+      "interaction": "click"
+    },
+    {
+      "case": "R01",
+      "page": "/repairs",
+      "control": "Open navigation",
+      "interaction": "click"
+    },
+    {
+      "case": "R01",
+      "page": "/finance",
+      "control": "Finance",
+      "interaction": "click"
+    },
+    {
+      "case": "R01",
+      "page": "/finance",
+      "control": "Open navigation",
+      "interaction": "click"
+    },
+    {
+      "case": "R01",
+      "page": "/reloads",
+      "control": "Mobile Reloads",
+      "interaction": "click"
+    },
+    {
+      "case": "R01",
+      "page": "/reloads",
+      "control": "Open navigation",
+      "interaction": "click"
+    },
+    {
+      "case": "R01",
+      "page": "/employees",
+      "control": "Employees",
+      "interaction": "click"
+    },
+    {
+      "case": "R01",
+      "page": "/employees",
+      "control": "Open navigation",
+      "interaction": "click"
+    },
+    {
+      "case": "R01",
+      "page": "/reports",
+      "control": "Reports",
+      "interaction": "click"
+    },
+    {
+      "case": "R01",
+      "page": "/reports",
+      "control": "Open navigation",
+      "interaction": "click"
+    },
+    {
+      "case": "R01",
+      "page": "/invoices",
+      "control": "Invoices",
+      "interaction": "click"
+    },
+    {
+      "case": "R01",
+      "page": "/invoices",
+      "control": "Open navigation",
+      "interaction": "click"
+    },
+    {
+      "case": "R01",
+      "page": "/users",
+      "control": "Users",
+      "interaction": "click"
+    },
+    {
+      "case": "R01",
+      "page": "/users",
+      "control": "Open navigation",
+      "interaction": "click"
+    },
+    {
+      "case": "R01",
+      "page": "/backup",
+      "control": "Backup",
+      "interaction": "click"
+    },
+    {
+      "case": "R01",
+      "page": "/backup",
+      "control": "Open navigation",
+      "interaction": "click"
+    },
+    {
+      "case": "R01",
+      "page": "/settings",
+      "control": "Settings",
+      "interaction": "click"
+    },
+    {
+      "case": "R01",
+      "page": "/settings",
+      "control": "Open navigation",
+      "interaction": "click"
+    },
+    {
+      "case": "R01",
+      "page": "/",
+      "control": "Dashboard",
+      "interaction": "click"
+    },
+    {
+      "case": "R01",
+      "page": "/",
+      "control": "Open navigation",
+      "interaction": "click"
+    },
+    {
+      "case": "R01",
+      "page": "/pos",
+      "control": "Point of Sale",
+      "interaction": "click"
+    },
+    {
+      "case": "R01",
+      "page": "/pos",
+      "control": "Open navigation",
+      "interaction": "click"
+    },
+    {
+      "case": "R01",
+      "page": "/products",
+      "control": "Products",
+      "interaction": "click"
+    },
+    {
+      "case": "R01",
+      "page": "/products",
+      "control": "Open navigation",
+      "interaction": "click"
+    },
+    {
+      "case": "R01",
+      "page": "/inventory",
+      "control": "Inventory",
+      "interaction": "click"
+    },
+    {
+      "case": "R01",
+      "page": "/inventory",
+      "control": "Open navigation",
+      "interaction": "click"
+    },
+    {
+      "case": "R01",
+      "page": "/customers",
+      "control": "Customers",
+      "interaction": "click"
+    },
+    {
+      "case": "R01",
+      "page": "/customers",
+      "control": "Open navigation",
+      "interaction": "click"
+    },
+    {
+      "case": "R01",
+      "page": "/repairs",
+      "control": "Repairs",
+      "interaction": "click"
+    },
+    {
+      "case": "R01",
+      "page": "/repairs",
+      "control": "Open navigation",
+      "interaction": "click"
+    },
+    {
+      "case": "R01",
+      "page": "/finance",
+      "control": "Finance",
+      "interaction": "click"
+    },
+    {
+      "case": "R01",
+      "page": "/finance",
+      "control": "Open navigation",
+      "interaction": "click"
+    },
+    {
+      "case": "R01",
+      "page": "/reloads",
+      "control": "Mobile Reloads",
+      "interaction": "click"
+    },
+    {
+      "case": "R01",
+      "page": "/reloads",
+      "control": "Open navigation",
+      "interaction": "click"
+    },
+    {
+      "case": "R01",
+      "page": "/employees",
+      "control": "Employees",
+      "interaction": "click"
+    },
+    {
+      "case": "R01",
+      "page": "/employees",
+      "control": "Open navigation",
+      "interaction": "click"
+    },
+    {
+      "case": "R01",
+      "page": "/reports",
+      "control": "Reports",
+      "interaction": "click"
+    },
+    {
+      "case": "R01",
+      "page": "/reports",
+      "control": "Open navigation",
+      "interaction": "click"
+    },
+    {
+      "case": "R01",
+      "page": "/invoices",
+      "control": "Invoices",
+      "interaction": "click"
+    },
+    {
+      "case": "R01",
+      "page": "/invoices",
+      "control": "Open navigation",
+      "interaction": "click"
+    },
+    {
+      "case": "R01",
+      "page": "/users",
+      "control": "Users",
+      "interaction": "click"
+    },
+    {
+      "case": "R01",
+      "page": "/users",
+      "control": "Open navigation",
+      "interaction": "click"
+    },
+    {
+      "case": "R01",
+      "page": "/backup",
+      "control": "Backup",
+      "interaction": "click"
+    },
+    {
+      "case": "R01",
+      "page": "/backup",
+      "control": "Open navigation",
+      "interaction": "click"
+    },
+    {
+      "case": "R01",
+      "page": "/settings",
+      "control": "Settings",
+      "interaction": "click"
+    },
+    {
+      "case": "R01",
+      "page": "/",
+      "control": "Dashboard",
+      "interaction": "click"
+    },
+    {
+      "case": "R01",
+      "page": "/pos",
+      "control": "Point of Sale",
+      "interaction": "click"
+    },
+    {
+      "case": "R01",
+      "page": "/products",
+      "control": "Products",
+      "interaction": "click"
+    },
+    {
+      "case": "R01",
+      "page": "/inventory",
+      "control": "Inventory",
+      "interaction": "click"
+    },
+    {
+      "case": "R01",
+      "page": "/customers",
+      "control": "Customers",
+      "interaction": "click"
+    },
+    {
+      "case": "R01",
+      "page": "/repairs",
+      "control": "Repairs",
+      "interaction": "click"
+    },
+    {
+      "case": "R01",
+      "page": "/finance",
+      "control": "Finance",
+      "interaction": "click"
+    },
+    {
+      "case": "R01",
+      "page": "/reloads",
+      "control": "Mobile Reloads",
+      "interaction": "click"
+    },
+    {
+      "case": "R01",
+      "page": "/employees",
+      "control": "Employees",
+      "interaction": "click"
+    },
+    {
+      "case": "R01",
+      "page": "/reports",
+      "control": "Reports",
+      "interaction": "click"
+    },
+    {
+      "case": "R01",
+      "page": "/invoices",
+      "control": "Invoices",
+      "interaction": "click"
+    },
+    {
+      "case": "R01",
+      "page": "/users",
+      "control": "Users",
+      "interaction": "click"
+    },
+    {
+      "case": "R01",
+      "page": "/backup",
+      "control": "Backup",
+      "interaction": "click"
+    },
+    {
+      "case": "R01",
+      "page": "/settings",
+      "control": "Settings",
+      "interaction": "click"
+    },
+    {
+      "case": "R01",
+      "page": "/",
+      "control": "Dashboard",
+      "interaction": "click"
+    },
+    {
+      "case": "R01",
+      "page": "/pos",
+      "control": "Point of Sale",
+      "interaction": "click"
+    },
+    {
+      "case": "R01",
+      "page": "/products",
+      "control": "Products",
+      "interaction": "click"
+    },
+    {
+      "case": "R01",
+      "page": "/inventory",
+      "control": "Inventory",
+      "interaction": "click"
+    },
+    {
+      "case": "R01",
+      "page": "/customers",
+      "control": "Customers",
+      "interaction": "click"
+    },
+    {
+      "case": "R01",
+      "page": "/repairs",
+      "control": "Repairs",
+      "interaction": "click"
+    },
+    {
+      "case": "R01",
+      "page": "/finance",
+      "control": "Finance",
+      "interaction": "click"
+    },
+    {
+      "case": "R01",
+      "page": "/reloads",
+      "control": "Mobile Reloads",
+      "interaction": "click"
+    },
+    {
+      "case": "R01",
+      "page": "/employees",
+      "control": "Employees",
+      "interaction": "click"
+    },
+    {
+      "case": "R01",
+      "page": "/reports",
+      "control": "Reports",
+      "interaction": "click"
+    },
+    {
+      "case": "R01",
+      "page": "/invoices",
+      "control": "Invoices",
+      "interaction": "click"
+    },
+    {
+      "case": "R01",
+      "page": "/users",
+      "control": "Users",
+      "interaction": "click"
+    },
+    {
+      "case": "R01",
+      "page": "/backup",
+      "control": "Backup",
+      "interaction": "click"
+    },
+    {
+      "case": "R01",
+      "page": "/settings",
+      "control": "Settings",
+      "interaction": "click"
+    },
+    {
+      "case": "R01",
+      "page": "/",
+      "control": "Dashboard",
+      "interaction": "click"
+    },
+    {
+      "case": "R01",
+      "page": "/pos",
+      "control": "Point of Sale",
+      "interaction": "click"
+    },
+    {
+      "case": "R01",
+      "page": "/products",
+      "control": "Products",
+      "interaction": "click"
+    },
+    {
+      "case": "R01",
+      "page": "/inventory",
+      "control": "Inventory",
+      "interaction": "click"
+    },
+    {
+      "case": "R01",
+      "page": "/customers",
+      "control": "Customers",
+      "interaction": "click"
+    },
+    {
+      "case": "R01",
+      "page": "/repairs",
+      "control": "Repairs",
+      "interaction": "click"
+    },
+    {
+      "case": "R01",
+      "page": "/finance",
+      "control": "Finance",
+      "interaction": "click"
+    },
+    {
+      "case": "R01",
+      "page": "/reloads",
+      "control": "Mobile Reloads",
+      "interaction": "click"
+    },
+    {
+      "case": "R01",
+      "page": "/employees",
+      "control": "Employees",
+      "interaction": "click"
+    },
+    {
+      "case": "R01",
+      "page": "/reports",
+      "control": "Reports",
+      "interaction": "click"
+    },
+    {
+      "case": "R01",
+      "page": "/invoices",
+      "control": "Invoices",
+      "interaction": "click"
+    },
+    {
+      "case": "R01",
+      "page": "/users",
+      "control": "Users",
+      "interaction": "click"
+    },
+    {
+      "case": "R01",
+      "page": "/backup",
+      "control": "Backup",
+      "interaction": "click"
+    },
+    {
+      "case": "R01",
+      "page": "/settings",
+      "control": "Settings",
+      "interaction": "click"
+    },
+    {
+      "case": "R01",
+      "page": "/",
+      "control": "Dashboard",
+      "interaction": "click"
+    },
+    {
+      "case": "R01",
+      "page": "/pos",
+      "control": "Point of Sale",
+      "interaction": "click"
+    },
+    {
+      "case": "R01",
+      "page": "/products",
+      "control": "Products",
+      "interaction": "click"
+    },
+    {
+      "case": "R01",
+      "page": "/inventory",
+      "control": "Inventory",
+      "interaction": "click"
+    },
+    {
+      "case": "R01",
+      "page": "/customers",
+      "control": "Customers",
+      "interaction": "click"
+    },
+    {
+      "case": "R01",
+      "page": "/repairs",
+      "control": "Repairs",
+      "interaction": "click"
+    },
+    {
+      "case": "R01",
+      "page": "/finance",
+      "control": "Finance",
+      "interaction": "click"
+    },
+    {
+      "case": "R01",
+      "page": "/reloads",
+      "control": "Mobile Reloads",
+      "interaction": "click"
+    },
+    {
+      "case": "R01",
+      "page": "/employees",
+      "control": "Employees",
+      "interaction": "click"
+    },
+    {
+      "case": "R01",
+      "page": "/reports",
+      "control": "Reports",
+      "interaction": "click"
+    },
+    {
+      "case": "R01",
+      "page": "/invoices",
+      "control": "Invoices",
+      "interaction": "click"
+    },
+    {
+      "case": "R01",
+      "page": "/users",
+      "control": "Users",
+      "interaction": "click"
+    },
+    {
+      "case": "R01",
+      "page": "/backup",
+      "control": "Backup",
+      "interaction": "click"
+    },
+    {
+      "case": "R01",
+      "page": "/settings",
+      "control": "Settings",
+      "interaction": "click"
+    },
+    {
+      "case": "R01",
+      "page": "/",
+      "control": "Dashboard",
+      "interaction": "click"
+    },
+    {
+      "case": "R01",
+      "page": "/pos",
+      "control": "Point of Sale",
+      "interaction": "click"
+    },
+    {
+      "case": "R01",
+      "page": "/products",
+      "control": "Products",
+      "interaction": "click"
+    },
+    {
+      "case": "R01",
+      "page": "/inventory",
+      "control": "Inventory",
+      "interaction": "click"
+    },
+    {
+      "case": "R01",
+      "page": "/customers",
+      "control": "Customers",
+      "interaction": "click"
+    },
+    {
+      "case": "R01",
+      "page": "/repairs",
+      "control": "Repairs",
+      "interaction": "click"
+    },
+    {
+      "case": "R01",
+      "page": "/finance",
+      "control": "Finance",
+      "interaction": "click"
+    },
+    {
+      "case": "R01",
+      "page": "/reloads",
+      "control": "Mobile Reloads",
+      "interaction": "click"
+    },
+    {
+      "case": "R01",
+      "page": "/employees",
+      "control": "Employees",
+      "interaction": "click"
+    },
+    {
+      "case": "R01",
+      "page": "/reports",
+      "control": "Reports",
+      "interaction": "click"
+    },
+    {
+      "case": "R01",
+      "page": "/invoices",
+      "control": "Invoices",
+      "interaction": "click"
+    },
+    {
+      "case": "R01",
+      "page": "/users",
+      "control": "Users",
+      "interaction": "click"
+    },
+    {
+      "case": "R01",
+      "page": "/backup",
+      "control": "Backup",
+      "interaction": "click"
+    },
+    {
+      "case": "R01",
+      "page": "/settings",
+      "control": "Settings",
+      "interaction": "click"
+    },
+    {
+      "case": "R02",
+      "page": "/login",
+      "control": "Demo profile",
+      "interaction": "select"
+    },
+    {
+      "case": "R02",
+      "page": "/",
+      "control": "Enter workspace",
+      "interaction": "click"
+    },
+    {
+      "case": "R02",
+      "page": "/",
+      "control": "Open navigation",
+      "interaction": "click"
+    },
+    {
+      "case": "R02",
+      "page": "/",
+      "control": "Navigation drawer",
+      "interaction": "Escape"
+    },
+    {
+      "case": "R02",
+      "page": "/",
+      "control": "Open navigation",
+      "interaction": "click"
+    },
+    {
+      "case": "R02",
+      "page": "/pos",
+      "control": "Point of Sale",
+      "interaction": "click"
+    },
+    {
+      "case": "R02",
+      "page": "/pos",
+      "control": "Scan barcode or search products",
+      "interaction": "Enter"
+    },
+    {
+      "case": "R03",
+      "page": "/login",
+      "control": "Demo profile",
+      "interaction": "select"
+    },
+    {
+      "case": "R03",
+      "page": "/",
+      "control": "Enter workspace",
+      "interaction": "click"
+    },
+    {
+      "case": "R03",
+      "page": "/",
+      "control": "Open navigation",
+      "interaction": "click"
+    },
+    {
+      "case": "R03",
+      "page": "/",
+      "control": "Navigation drawer",
+      "interaction": "Escape"
+    },
+    {
+      "case": "R03",
+      "page": "/",
+      "control": "Open navigation",
+      "interaction": "click"
+    },
+    {
+      "case": "R03",
+      "page": "/pos",
+      "control": "Point of Sale",
+      "interaction": "click"
+    },
+    {
+      "case": "R03",
+      "page": "/pos",
+      "control": "Scan barcode or search products",
+      "interaction": "Enter"
+    },
+    {
+      "case": "R04",
+      "page": "/login",
+      "control": "Demo profile",
+      "interaction": "select"
+    },
+    {
+      "case": "R04",
+      "page": "/",
+      "control": "Enter workspace",
+      "interaction": "click"
+    },
+    {
+      "case": "R04",
+      "page": "/pos",
+      "control": "Point of Sale",
+      "interaction": "click"
+    },
+    {
+      "case": "R04",
+      "page": "/pos",
+      "control": "Scan barcode or search products",
+      "interaction": "Enter"
+    },
+    {
+      "case": "R05",
+      "page": "/login",
+      "control": "Demo profile",
+      "interaction": "select"
+    },
+    {
+      "case": "R05",
+      "page": "/",
+      "control": "Enter workspace",
+      "interaction": "click"
+    },
+    {
+      "case": "R06",
+      "page": "/login",
+      "control": "Demo profile",
+      "interaction": "select"
+    },
+    {
+      "case": "R06",
+      "page": "/",
+      "control": "Enter workspace",
+      "interaction": "click"
+    },
+    {
+      "case": "R06",
+      "page": "/settings",
+      "control": "Settings",
+      "interaction": "click"
+    },
+    {
+      "case": "R06",
+      "page": "/settings",
+      "control": "Display size",
+      "interaction": "select"
+    },
+    {
+      "case": "R06",
+      "page": "/settings",
+      "control": "Language",
+      "interaction": "select"
+    },
+    {
+      "case": "R07",
+      "page": "/login",
+      "control": "Demo profile",
+      "interaction": "select"
+    },
+    {
+      "case": "R07",
+      "page": "/",
+      "control": "Enter workspace",
+      "interaction": "click"
+    },
+    {
+      "case": "R08",
+      "page": "/login",
+      "control": "Demo profile",
+      "interaction": "select"
+    },
+    {
+      "case": "R08",
+      "page": "/",
+      "control": "Enter workspace",
+      "interaction": "click"
+    },
+    {
+      "case": "R08",
+      "page": "/settings",
+      "control": "Settings",
+      "interaction": "click"
+    }
+  ],
+  "inventory": [
+    {
+      "route": "/employees",
+      "state": "320 px payroll",
+      "title": "Employees",
+      "lang": "en-LK",
+      "controls": [
+        {
+          "kind": "a",
+          "name": "Skip to main content",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "button",
+          "name": "Open navigation",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "1 low stock alerts",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "button",
+          "name": "Add employee",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "month",
+          "name": "Select a month",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "button",
+          "name": "Pay",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "button",
+          "name": "Edit QA Staff",
+          "disabled": false,
+          "count": 1
+        }
+      ],
+      "brokenImages": 0,
+      "duplicateIds": [],
+      "missingAlt": 0,
+      "viewport": 320,
+      "pageWidth": 320
+    }
+  ],
+  "layout": [
+    {
+      "route": "/",
+      "viewport": 320,
+      "pageWidth": 320,
+      "wide": []
+    },
+    {
+      "route": "/pos",
+      "viewport": 320,
+      "pageWidth": 320,
+      "wide": []
+    },
+    {
+      "route": "/products",
+      "viewport": 320,
+      "pageWidth": 320,
+      "wide": []
+    },
+    {
+      "route": "/inventory",
+      "viewport": 320,
+      "pageWidth": 320,
+      "wide": []
+    },
+    {
+      "route": "/customers",
+      "viewport": 320,
+      "pageWidth": 320,
+      "wide": []
+    },
+    {
+      "route": "/repairs",
+      "viewport": 320,
+      "pageWidth": 320,
+      "wide": []
+    },
+    {
+      "route": "/finance",
+      "viewport": 320,
+      "pageWidth": 320,
+      "wide": []
+    },
+    {
+      "route": "/reloads",
+      "viewport": 320,
+      "pageWidth": 320,
+      "wide": []
+    },
+    {
+      "route": "/employees",
+      "viewport": 320,
+      "pageWidth": 320,
+      "wide": []
+    },
+    {
+      "route": "/reports",
+      "viewport": 320,
+      "pageWidth": 320,
+      "wide": []
+    },
+    {
+      "route": "/invoices",
+      "viewport": 320,
+      "pageWidth": 320,
+      "wide": []
+    },
+    {
+      "route": "/users",
+      "viewport": 320,
+      "pageWidth": 320,
+      "wide": []
+    },
+    {
+      "route": "/backup",
+      "viewport": 320,
+      "pageWidth": 320,
+      "wide": []
+    },
+    {
+      "route": "/settings",
+      "viewport": 320,
+      "pageWidth": 320,
+      "wide": []
+    },
+    {
+      "route": "/",
+      "viewport": 375,
+      "pageWidth": 375,
+      "wide": []
+    },
+    {
+      "route": "/pos",
+      "viewport": 375,
+      "pageWidth": 375,
+      "wide": []
+    },
+    {
+      "route": "/products",
+      "viewport": 375,
+      "pageWidth": 375,
+      "wide": []
+    },
+    {
+      "route": "/inventory",
+      "viewport": 375,
+      "pageWidth": 375,
+      "wide": []
+    },
+    {
+      "route": "/customers",
+      "viewport": 375,
+      "pageWidth": 375,
+      "wide": []
+    },
+    {
+      "route": "/repairs",
+      "viewport": 375,
+      "pageWidth": 375,
+      "wide": []
+    },
+    {
+      "route": "/finance",
+      "viewport": 375,
+      "pageWidth": 375,
+      "wide": []
+    },
+    {
+      "route": "/reloads",
+      "viewport": 375,
+      "pageWidth": 375,
+      "wide": []
+    },
+    {
+      "route": "/employees",
+      "viewport": 375,
+      "pageWidth": 375,
+      "wide": []
+    },
+    {
+      "route": "/reports",
+      "viewport": 375,
+      "pageWidth": 375,
+      "wide": []
+    },
+    {
+      "route": "/invoices",
+      "viewport": 375,
+      "pageWidth": 375,
+      "wide": []
+    },
+    {
+      "route": "/users",
+      "viewport": 375,
+      "pageWidth": 375,
+      "wide": []
+    },
+    {
+      "route": "/backup",
+      "viewport": 375,
+      "pageWidth": 375,
+      "wide": []
+    },
+    {
+      "route": "/settings",
+      "viewport": 375,
+      "pageWidth": 375,
+      "wide": []
+    },
+    {
+      "route": "/",
+      "viewport": 390,
+      "pageWidth": 390,
+      "wide": []
+    },
+    {
+      "route": "/pos",
+      "viewport": 390,
+      "pageWidth": 390,
+      "wide": []
+    },
+    {
+      "route": "/products",
+      "viewport": 390,
+      "pageWidth": 390,
+      "wide": []
+    },
+    {
+      "route": "/inventory",
+      "viewport": 390,
+      "pageWidth": 390,
+      "wide": []
+    },
+    {
+      "route": "/customers",
+      "viewport": 390,
+      "pageWidth": 390,
+      "wide": []
+    },
+    {
+      "route": "/repairs",
+      "viewport": 390,
+      "pageWidth": 390,
+      "wide": []
+    },
+    {
+      "route": "/finance",
+      "viewport": 390,
+      "pageWidth": 390,
+      "wide": []
+    },
+    {
+      "route": "/reloads",
+      "viewport": 390,
+      "pageWidth": 390,
+      "wide": []
+    },
+    {
+      "route": "/employees",
+      "viewport": 390,
+      "pageWidth": 390,
+      "wide": []
+    },
+    {
+      "route": "/reports",
+      "viewport": 390,
+      "pageWidth": 390,
+      "wide": []
+    },
+    {
+      "route": "/invoices",
+      "viewport": 390,
+      "pageWidth": 390,
+      "wide": []
+    },
+    {
+      "route": "/users",
+      "viewport": 390,
+      "pageWidth": 390,
+      "wide": []
+    },
+    {
+      "route": "/backup",
+      "viewport": 390,
+      "pageWidth": 390,
+      "wide": []
+    },
+    {
+      "route": "/settings",
+      "viewport": 390,
+      "pageWidth": 390,
+      "wide": []
+    },
+    {
+      "route": "/",
+      "viewport": 430,
+      "pageWidth": 430,
+      "wide": []
+    },
+    {
+      "route": "/pos",
+      "viewport": 430,
+      "pageWidth": 430,
+      "wide": []
+    },
+    {
+      "route": "/products",
+      "viewport": 430,
+      "pageWidth": 430,
+      "wide": []
+    },
+    {
+      "route": "/inventory",
+      "viewport": 430,
+      "pageWidth": 430,
+      "wide": []
+    },
+    {
+      "route": "/customers",
+      "viewport": 430,
+      "pageWidth": 430,
+      "wide": []
+    },
+    {
+      "route": "/repairs",
+      "viewport": 430,
+      "pageWidth": 430,
+      "wide": []
+    },
+    {
+      "route": "/finance",
+      "viewport": 430,
+      "pageWidth": 430,
+      "wide": []
+    },
+    {
+      "route": "/reloads",
+      "viewport": 430,
+      "pageWidth": 430,
+      "wide": []
+    },
+    {
+      "route": "/employees",
+      "viewport": 430,
+      "pageWidth": 430,
+      "wide": []
+    },
+    {
+      "route": "/reports",
+      "viewport": 430,
+      "pageWidth": 430,
+      "wide": []
+    },
+    {
+      "route": "/invoices",
+      "viewport": 430,
+      "pageWidth": 430,
+      "wide": []
+    },
+    {
+      "route": "/users",
+      "viewport": 430,
+      "pageWidth": 430,
+      "wide": []
+    },
+    {
+      "route": "/backup",
+      "viewport": 430,
+      "pageWidth": 430,
+      "wide": []
+    },
+    {
+      "route": "/settings",
+      "viewport": 430,
+      "pageWidth": 430,
+      "wide": []
+    },
+    {
+      "route": "/",
+      "viewport": 768,
+      "pageWidth": 768,
+      "wide": []
+    },
+    {
+      "route": "/pos",
+      "viewport": 768,
+      "pageWidth": 768,
+      "wide": []
+    },
+    {
+      "route": "/products",
+      "viewport": 768,
+      "pageWidth": 768,
+      "wide": []
+    },
+    {
+      "route": "/inventory",
+      "viewport": 768,
+      "pageWidth": 768,
+      "wide": []
+    },
+    {
+      "route": "/customers",
+      "viewport": 768,
+      "pageWidth": 768,
+      "wide": []
+    },
+    {
+      "route": "/repairs",
+      "viewport": 768,
+      "pageWidth": 768,
+      "wide": []
+    },
+    {
+      "route": "/finance",
+      "viewport": 768,
+      "pageWidth": 768,
+      "wide": []
+    },
+    {
+      "route": "/reloads",
+      "viewport": 768,
+      "pageWidth": 768,
+      "wide": []
+    },
+    {
+      "route": "/employees",
+      "viewport": 768,
+      "pageWidth": 768,
+      "wide": []
+    },
+    {
+      "route": "/reports",
+      "viewport": 768,
+      "pageWidth": 768,
+      "wide": []
+    },
+    {
+      "route": "/invoices",
+      "viewport": 768,
+      "pageWidth": 768,
+      "wide": []
+    },
+    {
+      "route": "/users",
+      "viewport": 768,
+      "pageWidth": 768,
+      "wide": []
+    },
+    {
+      "route": "/backup",
+      "viewport": 768,
+      "pageWidth": 768,
+      "wide": []
+    },
+    {
+      "route": "/settings",
+      "viewport": 768,
+      "pageWidth": 768,
+      "wide": []
+    },
+    {
+      "route": "/",
+      "viewport": 1024,
+      "pageWidth": 1024,
+      "wide": []
+    },
+    {
+      "route": "/pos",
+      "viewport": 1024,
+      "pageWidth": 1024,
+      "wide": []
+    },
+    {
+      "route": "/products",
+      "viewport": 1024,
+      "pageWidth": 1024,
+      "wide": []
+    },
+    {
+      "route": "/inventory",
+      "viewport": 1024,
+      "pageWidth": 1024,
+      "wide": []
+    },
+    {
+      "route": "/customers",
+      "viewport": 1024,
+      "pageWidth": 1024,
+      "wide": []
+    },
+    {
+      "route": "/repairs",
+      "viewport": 1024,
+      "pageWidth": 1024,
+      "wide": []
+    },
+    {
+      "route": "/finance",
+      "viewport": 1024,
+      "pageWidth": 1024,
+      "wide": []
+    },
+    {
+      "route": "/reloads",
+      "viewport": 1024,
+      "pageWidth": 1024,
+      "wide": []
+    },
+    {
+      "route": "/employees",
+      "viewport": 1024,
+      "pageWidth": 1024,
+      "wide": []
+    },
+    {
+      "route": "/reports",
+      "viewport": 1024,
+      "pageWidth": 1024,
+      "wide": []
+    },
+    {
+      "route": "/invoices",
+      "viewport": 1024,
+      "pageWidth": 1024,
+      "wide": []
+    },
+    {
+      "route": "/users",
+      "viewport": 1024,
+      "pageWidth": 1024,
+      "wide": []
+    },
+    {
+      "route": "/backup",
+      "viewport": 1024,
+      "pageWidth": 1024,
+      "wide": []
+    },
+    {
+      "route": "/settings",
+      "viewport": 1024,
+      "pageWidth": 1024,
+      "wide": []
+    },
+    {
+      "route": "/",
+      "viewport": 1280,
+      "pageWidth": 1280,
+      "wide": []
+    },
+    {
+      "route": "/pos",
+      "viewport": 1280,
+      "pageWidth": 1280,
+      "wide": []
+    },
+    {
+      "route": "/products",
+      "viewport": 1280,
+      "pageWidth": 1280,
+      "wide": []
+    },
+    {
+      "route": "/inventory",
+      "viewport": 1280,
+      "pageWidth": 1280,
+      "wide": []
+    },
+    {
+      "route": "/customers",
+      "viewport": 1280,
+      "pageWidth": 1280,
+      "wide": []
+    },
+    {
+      "route": "/repairs",
+      "viewport": 1280,
+      "pageWidth": 1280,
+      "wide": []
+    },
+    {
+      "route": "/finance",
+      "viewport": 1280,
+      "pageWidth": 1280,
+      "wide": []
+    },
+    {
+      "route": "/reloads",
+      "viewport": 1280,
+      "pageWidth": 1280,
+      "wide": []
+    },
+    {
+      "route": "/employees",
+      "viewport": 1280,
+      "pageWidth": 1280,
+      "wide": []
+    },
+    {
+      "route": "/reports",
+      "viewport": 1280,
+      "pageWidth": 1280,
+      "wide": []
+    },
+    {
+      "route": "/invoices",
+      "viewport": 1280,
+      "pageWidth": 1280,
+      "wide": []
+    },
+    {
+      "route": "/users",
+      "viewport": 1280,
+      "pageWidth": 1280,
+      "wide": []
+    },
+    {
+      "route": "/backup",
+      "viewport": 1280,
+      "pageWidth": 1280,
+      "wide": []
+    },
+    {
+      "route": "/settings",
+      "viewport": 1280,
+      "pageWidth": 1280,
+      "wide": []
+    },
+    {
+      "route": "/",
+      "viewport": 1440,
+      "pageWidth": 1440,
+      "wide": []
+    },
+    {
+      "route": "/pos",
+      "viewport": 1440,
+      "pageWidth": 1440,
+      "wide": []
+    },
+    {
+      "route": "/products",
+      "viewport": 1440,
+      "pageWidth": 1440,
+      "wide": []
+    },
+    {
+      "route": "/inventory",
+      "viewport": 1440,
+      "pageWidth": 1440,
+      "wide": []
+    },
+    {
+      "route": "/customers",
+      "viewport": 1440,
+      "pageWidth": 1440,
+      "wide": []
+    },
+    {
+      "route": "/repairs",
+      "viewport": 1440,
+      "pageWidth": 1440,
+      "wide": []
+    },
+    {
+      "route": "/finance",
+      "viewport": 1440,
+      "pageWidth": 1440,
+      "wide": []
+    },
+    {
+      "route": "/reloads",
+      "viewport": 1440,
+      "pageWidth": 1440,
+      "wide": []
+    },
+    {
+      "route": "/employees",
+      "viewport": 1440,
+      "pageWidth": 1440,
+      "wide": []
+    },
+    {
+      "route": "/reports",
+      "viewport": 1440,
+      "pageWidth": 1440,
+      "wide": []
+    },
+    {
+      "route": "/invoices",
+      "viewport": 1440,
+      "pageWidth": 1440,
+      "wide": []
+    },
+    {
+      "route": "/users",
+      "viewport": 1440,
+      "pageWidth": 1440,
+      "wide": []
+    },
+    {
+      "route": "/backup",
+      "viewport": 1440,
+      "pageWidth": 1440,
+      "wide": []
+    },
+    {
+      "route": "/settings",
+      "viewport": 1440,
+      "pageWidth": 1440,
+      "wide": []
+    },
+    {
+      "route": "/",
+      "viewport": 1920,
+      "pageWidth": 1920,
+      "wide": []
+    },
+    {
+      "route": "/pos",
+      "viewport": 1920,
+      "pageWidth": 1920,
+      "wide": []
+    },
+    {
+      "route": "/products",
+      "viewport": 1920,
+      "pageWidth": 1920,
+      "wide": []
+    },
+    {
+      "route": "/inventory",
+      "viewport": 1920,
+      "pageWidth": 1920,
+      "wide": []
+    },
+    {
+      "route": "/customers",
+      "viewport": 1920,
+      "pageWidth": 1920,
+      "wide": []
+    },
+    {
+      "route": "/repairs",
+      "viewport": 1920,
+      "pageWidth": 1920,
+      "wide": []
+    },
+    {
+      "route": "/finance",
+      "viewport": 1920,
+      "pageWidth": 1920,
+      "wide": []
+    },
+    {
+      "route": "/reloads",
+      "viewport": 1920,
+      "pageWidth": 1920,
+      "wide": []
+    },
+    {
+      "route": "/employees",
+      "viewport": 1920,
+      "pageWidth": 1920,
+      "wide": []
+    },
+    {
+      "route": "/reports",
+      "viewport": 1920,
+      "pageWidth": 1920,
+      "wide": []
+    },
+    {
+      "route": "/invoices",
+      "viewport": 1920,
+      "pageWidth": 1920,
+      "wide": []
+    },
+    {
+      "route": "/users",
+      "viewport": 1920,
+      "pageWidth": 1920,
+      "wide": []
+    },
+    {
+      "route": "/backup",
+      "viewport": 1920,
+      "pageWidth": 1920,
+      "wide": []
+    },
+    {
+      "route": "/settings",
+      "viewport": 1920,
+      "pageWidth": 1920,
+      "wide": []
+    },
+    {
+      "route": "/",
+      "viewport": 2560,
+      "pageWidth": 2560,
+      "wide": []
+    },
+    {
+      "route": "/pos",
+      "viewport": 2560,
+      "pageWidth": 2560,
+      "wide": []
+    },
+    {
+      "route": "/products",
+      "viewport": 2560,
+      "pageWidth": 2560,
+      "wide": []
+    },
+    {
+      "route": "/inventory",
+      "viewport": 2560,
+      "pageWidth": 2560,
+      "wide": []
+    },
+    {
+      "route": "/customers",
+      "viewport": 2560,
+      "pageWidth": 2560,
+      "wide": []
+    },
+    {
+      "route": "/repairs",
+      "viewport": 2560,
+      "pageWidth": 2560,
+      "wide": []
+    },
+    {
+      "route": "/finance",
+      "viewport": 2560,
+      "pageWidth": 2560,
+      "wide": []
+    },
+    {
+      "route": "/reloads",
+      "viewport": 2560,
+      "pageWidth": 2560,
+      "wide": []
+    },
+    {
+      "route": "/employees",
+      "viewport": 2560,
+      "pageWidth": 2560,
+      "wide": []
+    },
+    {
+      "route": "/reports",
+      "viewport": 2560,
+      "pageWidth": 2560,
+      "wide": []
+    },
+    {
+      "route": "/invoices",
+      "viewport": 2560,
+      "pageWidth": 2560,
+      "wide": []
+    },
+    {
+      "route": "/users",
+      "viewport": 2560,
+      "pageWidth": 2560,
+      "wide": []
+    },
+    {
+      "route": "/backup",
+      "viewport": 2560,
+      "pageWidth": 2560,
+      "wide": []
+    },
+    {
+      "route": "/settings",
+      "viewport": 2560,
+      "pageWidth": 2560,
+      "wide": []
+    },
+    {
+      "case": "R07",
+      "width": 320,
+      "language": "en",
+      "size": "normal",
+      "values": [
+        {
+          "text": "1",
+          "width": 21,
+          "contentWidth": 21,
+          "overflow": "clip"
+        },
+        {
+          "text": "LKR 20,000",
+          "width": 175,
+          "contentWidth": 175,
+          "overflow": "clip"
+        },
+        {
+          "text": "LKR 0",
+          "width": 85,
+          "contentWidth": 85,
+          "overflow": "clip"
+        }
+      ]
+    },
+    {
+      "case": "R07",
+      "width": 430,
+      "language": "en",
+      "size": "normal",
+      "values": [
+        {
+          "text": "1",
+          "width": 21,
+          "contentWidth": 21,
+          "overflow": "clip"
+        },
+        {
+          "text": "LKR 20,000",
+          "width": 175,
+          "contentWidth": 175,
+          "overflow": "clip"
+        },
+        {
+          "text": "LKR 0",
+          "width": 85,
+          "contentWidth": 85,
+          "overflow": "clip"
+        }
+      ]
+    },
+    {
+      "case": "R07",
+      "width": 1440,
+      "language": "en",
+      "size": "normal",
+      "values": [
+        {
+          "text": "1",
+          "width": 21,
+          "contentWidth": 21,
+          "overflow": "clip"
+        },
+        {
+          "text": "LKR 20,000",
+          "width": 175,
+          "contentWidth": 175,
+          "overflow": "clip"
+        },
+        {
+          "text": "LKR 0",
+          "width": 85,
+          "contentWidth": 85,
+          "overflow": "clip"
+        }
+      ]
+    },
+    {
+      "case": "R07",
+      "width": 320,
+      "language": "en",
+      "size": "large",
+      "values": [
+        {
+          "text": "1",
+          "width": 23,
+          "contentWidth": 23,
+          "overflow": "clip"
+        },
+        {
+          "text": "LKR 20,000",
+          "width": 204,
+          "contentWidth": 204,
+          "overflow": "clip"
+        },
+        {
+          "text": "LKR 0",
+          "width": 98,
+          "contentWidth": 98,
+          "overflow": "clip"
+        }
+      ]
+    },
+    {
+      "case": "R07",
+      "width": 430,
+      "language": "en",
+      "size": "large",
+      "values": [
+        {
+          "text": "1",
+          "width": 23,
+          "contentWidth": 23,
+          "overflow": "clip"
+        },
+        {
+          "text": "LKR 20,000",
+          "width": 178,
+          "contentWidth": 178,
+          "overflow": "clip"
+        },
+        {
+          "text": "LKR 0",
+          "width": 98,
+          "contentWidth": 98,
+          "overflow": "clip"
+        }
+      ]
+    },
+    {
+      "case": "R07",
+      "width": 1440,
+      "language": "en",
+      "size": "large",
+      "values": [
+        {
+          "text": "1",
+          "width": 23,
+          "contentWidth": 23,
+          "overflow": "clip"
+        },
+        {
+          "text": "LKR 20,000",
+          "width": 204,
+          "contentWidth": 204,
+          "overflow": "clip"
+        },
+        {
+          "text": "LKR 0",
+          "width": 98,
+          "contentWidth": 98,
+          "overflow": "clip"
+        }
+      ]
+    },
+    {
+      "case": "R07",
+      "width": 320,
+      "language": "en",
+      "size": "extra-large",
+      "values": [
+        {
+          "text": "1",
+          "width": 27,
+          "contentWidth": 27,
+          "overflow": "clip"
+        },
+        {
+          "text": "LKR 20,000",
+          "width": 228,
+          "contentWidth": 228,
+          "overflow": "clip"
+        },
+        {
+          "text": "LKR 0",
+          "width": 109,
+          "contentWidth": 109,
+          "overflow": "clip"
+        }
+      ]
+    },
+    {
+      "case": "R07",
+      "width": 430,
+      "language": "en",
+      "size": "extra-large",
+      "values": [
+        {
+          "text": "1",
+          "width": 27,
+          "contentWidth": 27,
+          "overflow": "clip"
+        },
+        {
+          "text": "LKR 20,000",
+          "width": 178,
+          "contentWidth": 178,
+          "overflow": "clip"
+        },
+        {
+          "text": "LKR 0",
+          "width": 109,
+          "contentWidth": 109,
+          "overflow": "clip"
+        }
+      ]
+    },
+    {
+      "case": "R07",
+      "width": 1440,
+      "language": "en",
+      "size": "extra-large",
+      "values": [
+        {
+          "text": "1",
+          "width": 27,
+          "contentWidth": 27,
+          "overflow": "clip"
+        },
+        {
+          "text": "LKR 20,000",
+          "width": 228,
+          "contentWidth": 228,
+          "overflow": "clip"
+        },
+        {
+          "text": "LKR 0",
+          "width": 109,
+          "contentWidth": 109,
+          "overflow": "clip"
+        }
+      ]
+    },
+    {
+      "case": "R07",
+      "width": 320,
+      "language": "ta",
+      "size": "normal",
+      "values": [
+        {
+          "text": "1",
+          "width": 17,
+          "contentWidth": 17,
+          "overflow": "clip"
+        },
+        {
+          "text": "LKR 20,000",
+          "width": 160,
+          "contentWidth": 160,
+          "overflow": "clip"
+        },
+        {
+          "text": "LKR 0",
+          "width": 83,
+          "contentWidth": 83,
+          "overflow": "clip"
+        }
+      ]
+    },
+    {
+      "case": "R07",
+      "width": 430,
+      "language": "ta",
+      "size": "normal",
+      "values": [
+        {
+          "text": "1",
+          "width": 17,
+          "contentWidth": 17,
+          "overflow": "clip"
+        },
+        {
+          "text": "LKR 20,000",
+          "width": 160,
+          "contentWidth": 160,
+          "overflow": "clip"
+        },
+        {
+          "text": "LKR 0",
+          "width": 83,
+          "contentWidth": 83,
+          "overflow": "clip"
+        }
+      ]
+    },
+    {
+      "case": "R07",
+      "width": 1440,
+      "language": "ta",
+      "size": "normal",
+      "values": [
+        {
+          "text": "1",
+          "width": 17,
+          "contentWidth": 17,
+          "overflow": "clip"
+        },
+        {
+          "text": "LKR 20,000",
+          "width": 160,
+          "contentWidth": 160,
+          "overflow": "clip"
+        },
+        {
+          "text": "LKR 0",
+          "width": 83,
+          "contentWidth": 83,
+          "overflow": "clip"
+        }
+      ]
+    },
+    {
+      "case": "R07",
+      "width": 320,
+      "language": "ta",
+      "size": "large",
+      "values": [
+        {
+          "text": "1",
+          "width": 20,
+          "contentWidth": 20,
+          "overflow": "clip"
+        },
+        {
+          "text": "LKR 20,000",
+          "width": 185,
+          "contentWidth": 185,
+          "overflow": "clip"
+        },
+        {
+          "text": "LKR 0",
+          "width": 95,
+          "contentWidth": 95,
+          "overflow": "clip"
+        }
+      ]
+    },
+    {
+      "case": "R07",
+      "width": 430,
+      "language": "ta",
+      "size": "large",
+      "values": [
+        {
+          "text": "1",
+          "width": 20,
+          "contentWidth": 20,
+          "overflow": "clip"
+        },
+        {
+          "text": "LKR 20,000",
+          "width": 178,
+          "contentWidth": 178,
+          "overflow": "clip"
+        },
+        {
+          "text": "LKR 0",
+          "width": 95,
+          "contentWidth": 95,
+          "overflow": "clip"
+        }
+      ]
+    },
+    {
+      "case": "R07",
+      "width": 1440,
+      "language": "ta",
+      "size": "large",
+      "values": [
+        {
+          "text": "1",
+          "width": 20,
+          "contentWidth": 20,
+          "overflow": "clip"
+        },
+        {
+          "text": "LKR 20,000",
+          "width": 185,
+          "contentWidth": 185,
+          "overflow": "clip"
+        },
+        {
+          "text": "LKR 0",
+          "width": 95,
+          "contentWidth": 95,
+          "overflow": "clip"
+        }
+      ]
+    },
+    {
+      "case": "R07",
+      "width": 320,
+      "language": "ta",
+      "size": "extra-large",
+      "values": [
+        {
+          "text": "1",
+          "width": 22,
+          "contentWidth": 22,
+          "overflow": "clip"
+        },
+        {
+          "text": "LKR 20,000",
+          "width": 204,
+          "contentWidth": 204,
+          "overflow": "clip"
+        },
+        {
+          "text": "LKR 0",
+          "width": 105,
+          "contentWidth": 105,
+          "overflow": "clip"
+        }
+      ]
+    },
+    {
+      "case": "R07",
+      "width": 430,
+      "language": "ta",
+      "size": "extra-large",
+      "values": [
+        {
+          "text": "1",
+          "width": 22,
+          "contentWidth": 22,
+          "overflow": "clip"
+        },
+        {
+          "text": "LKR 20,000",
+          "width": 178,
+          "contentWidth": 178,
+          "overflow": "clip"
+        },
+        {
+          "text": "LKR 0",
+          "width": 105,
+          "contentWidth": 105,
+          "overflow": "clip"
+        }
+      ]
+    },
+    {
+      "case": "R07",
+      "width": 1440,
+      "language": "ta",
+      "size": "extra-large",
+      "values": [
+        {
+          "text": "1",
+          "width": 22,
+          "contentWidth": 22,
+          "overflow": "clip"
+        },
+        {
+          "text": "LKR 20,000",
+          "width": 204,
+          "contentWidth": 204,
+          "overflow": "clip"
+        },
+        {
+          "text": "LKR 0",
+          "width": 105,
+          "contentWidth": 105,
+          "overflow": "clip"
+        }
+      ]
+    },
+    {
+      "case": "R07",
+      "width": 320,
+      "language": "dual",
+      "size": "normal",
+      "values": [
+        {
+          "text": "1",
+          "width": 17,
+          "contentWidth": 17,
+          "overflow": "clip"
+        },
+        {
+          "text": "LKR 20,000",
+          "width": 160,
+          "contentWidth": 160,
+          "overflow": "clip"
+        },
+        {
+          "text": "LKR 0",
+          "width": 83,
+          "contentWidth": 83,
+          "overflow": "clip"
+        }
+      ]
+    },
+    {
+      "case": "R07",
+      "width": 430,
+      "language": "dual",
+      "size": "normal",
+      "values": [
+        {
+          "text": "1",
+          "width": 17,
+          "contentWidth": 17,
+          "overflow": "clip"
+        },
+        {
+          "text": "LKR 20,000",
+          "width": 160,
+          "contentWidth": 160,
+          "overflow": "clip"
+        },
+        {
+          "text": "LKR 0",
+          "width": 83,
+          "contentWidth": 83,
+          "overflow": "clip"
+        }
+      ]
+    },
+    {
+      "case": "R07",
+      "width": 1440,
+      "language": "dual",
+      "size": "normal",
+      "values": [
+        {
+          "text": "1",
+          "width": 17,
+          "contentWidth": 17,
+          "overflow": "clip"
+        },
+        {
+          "text": "LKR 20,000",
+          "width": 160,
+          "contentWidth": 160,
+          "overflow": "clip"
+        },
+        {
+          "text": "LKR 0",
+          "width": 83,
+          "contentWidth": 83,
+          "overflow": "clip"
+        }
+      ]
+    },
+    {
+      "case": "R07",
+      "width": 320,
+      "language": "dual",
+      "size": "large",
+      "values": [
+        {
+          "text": "1",
+          "width": 20,
+          "contentWidth": 20,
+          "overflow": "clip"
+        },
+        {
+          "text": "LKR 20,000",
+          "width": 185,
+          "contentWidth": 185,
+          "overflow": "clip"
+        },
+        {
+          "text": "LKR 0",
+          "width": 95,
+          "contentWidth": 95,
+          "overflow": "clip"
+        }
+      ]
+    },
+    {
+      "case": "R07",
+      "width": 430,
+      "language": "dual",
+      "size": "large",
+      "values": [
+        {
+          "text": "1",
+          "width": 20,
+          "contentWidth": 20,
+          "overflow": "clip"
+        },
+        {
+          "text": "LKR 20,000",
+          "width": 178,
+          "contentWidth": 178,
+          "overflow": "clip"
+        },
+        {
+          "text": "LKR 0",
+          "width": 95,
+          "contentWidth": 95,
+          "overflow": "clip"
+        }
+      ]
+    },
+    {
+      "case": "R07",
+      "width": 1440,
+      "language": "dual",
+      "size": "large",
+      "values": [
+        {
+          "text": "1",
+          "width": 20,
+          "contentWidth": 20,
+          "overflow": "clip"
+        },
+        {
+          "text": "LKR 20,000",
+          "width": 185,
+          "contentWidth": 185,
+          "overflow": "clip"
+        },
+        {
+          "text": "LKR 0",
+          "width": 95,
+          "contentWidth": 95,
+          "overflow": "clip"
+        }
+      ]
+    },
+    {
+      "case": "R07",
+      "width": 320,
+      "language": "dual",
+      "size": "extra-large",
+      "values": [
+        {
+          "text": "1",
+          "width": 22,
+          "contentWidth": 22,
+          "overflow": "clip"
+        },
+        {
+          "text": "LKR 20,000",
+          "width": 204,
+          "contentWidth": 204,
+          "overflow": "clip"
+        },
+        {
+          "text": "LKR 0",
+          "width": 105,
+          "contentWidth": 105,
+          "overflow": "clip"
+        }
+      ]
+    },
+    {
+      "case": "R07",
+      "width": 430,
+      "language": "dual",
+      "size": "extra-large",
+      "values": [
+        {
+          "text": "1",
+          "width": 22,
+          "contentWidth": 22,
+          "overflow": "clip"
+        },
+        {
+          "text": "LKR 20,000",
+          "width": 178,
+          "contentWidth": 178,
+          "overflow": "clip"
+        },
+        {
+          "text": "LKR 0",
+          "width": 105,
+          "contentWidth": 105,
+          "overflow": "clip"
+        }
+      ]
+    },
+    {
+      "case": "R07",
+      "width": 1440,
+      "language": "dual",
+      "size": "extra-large",
+      "values": [
+        {
+          "text": "1",
+          "width": 22,
+          "contentWidth": 22,
+          "overflow": "clip"
+        },
+        {
+          "text": "LKR 20,000",
+          "width": 204,
+          "contentWidth": 204,
+          "overflow": "clip"
+        },
+        {
+          "text": "LKR 0",
+          "width": 105,
+          "contentWidth": 105,
+          "overflow": "clip"
+        }
+      ]
+    },
+    {
+      "case": "R08",
+      "language": "en",
+      "size": "normal",
+      "width": 320,
+      "right": -13,
+      "clipped": [],
+      "rows": 1,
+      "scrollable": true
+    },
+    {
+      "case": "R08",
+      "language": "en",
+      "size": "normal",
+      "width": 1440,
+      "right": -13,
+      "clipped": [],
+      "rows": 1,
+      "scrollable": false
+    },
+    {
+      "case": "R08",
+      "language": "en",
+      "size": "large",
+      "width": 320,
+      "right": -14.796875,
+      "clipped": [],
+      "rows": 1,
+      "scrollable": true
+    },
+    {
+      "case": "R08",
+      "language": "en",
+      "size": "large",
+      "width": 1440,
+      "right": -14.796875,
+      "clipped": [],
+      "rows": 1,
+      "scrollable": false
+    },
+    {
+      "case": "R08",
+      "language": "en",
+      "size": "extra-large",
+      "width": 320,
+      "right": -16.59375,
+      "clipped": [],
+      "rows": 1,
+      "scrollable": true
+    },
+    {
+      "case": "R08",
+      "language": "en",
+      "size": "extra-large",
+      "width": 1440,
+      "right": -16.59375,
+      "clipped": [],
+      "rows": 1,
+      "scrollable": false
+    },
+    {
+      "case": "R08",
+      "language": "ta",
+      "size": "normal",
+      "width": 320,
+      "right": -13,
+      "clipped": [],
+      "rows": 1,
+      "scrollable": true
+    },
+    {
+      "case": "R08",
+      "language": "ta",
+      "size": "normal",
+      "width": 1440,
+      "right": -13,
+      "clipped": [],
+      "rows": 1,
+      "scrollable": false
+    },
+    {
+      "case": "R08",
+      "language": "ta",
+      "size": "large",
+      "width": 320,
+      "right": -14.796875,
+      "clipped": [],
+      "rows": 1,
+      "scrollable": true
+    },
+    {
+      "case": "R08",
+      "language": "ta",
+      "size": "large",
+      "width": 1440,
+      "right": -14.796875,
+      "clipped": [],
+      "rows": 1,
+      "scrollable": false
+    },
+    {
+      "case": "R08",
+      "language": "ta",
+      "size": "extra-large",
+      "width": 320,
+      "right": -16.59375,
+      "clipped": [],
+      "rows": 1,
+      "scrollable": true
+    },
+    {
+      "case": "R08",
+      "language": "ta",
+      "size": "extra-large",
+      "width": 1440,
+      "right": -16.59375,
+      "clipped": [],
+      "rows": 1,
+      "scrollable": false
+    },
+    {
+      "case": "R08",
+      "language": "dual",
+      "size": "normal",
+      "width": 320,
+      "right": -13,
+      "clipped": [],
+      "rows": 1,
+      "scrollable": true
+    },
+    {
+      "case": "R08",
+      "language": "dual",
+      "size": "normal",
+      "width": 1440,
+      "right": -13,
+      "clipped": [],
+      "rows": 1,
+      "scrollable": false
+    },
+    {
+      "case": "R08",
+      "language": "dual",
+      "size": "large",
+      "width": 320,
+      "right": -14.796875,
+      "clipped": [],
+      "rows": 1,
+      "scrollable": true
+    },
+    {
+      "case": "R08",
+      "language": "dual",
+      "size": "large",
+      "width": 1440,
+      "right": -14.796875,
+      "clipped": [],
+      "rows": 1,
+      "scrollable": false
+    },
+    {
+      "case": "R08",
+      "language": "dual",
+      "size": "extra-large",
+      "width": 320,
+      "right": -16.59375,
+      "clipped": [],
+      "rows": 1,
+      "scrollable": true
+    },
+    {
+      "case": "R08",
+      "language": "dual",
+      "size": "extra-large",
+      "width": 1440,
+      "right": -16.59375,
+      "clipped": [],
+      "rows": 1,
+      "scrollable": false
+    }
+  ],
+  "console": [],
+  "network": [],
+  "perf": []
+}

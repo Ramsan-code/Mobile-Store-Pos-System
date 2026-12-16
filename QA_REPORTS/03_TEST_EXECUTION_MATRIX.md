@@ -1,5 +1,7 @@
 # Test execution matrix
 
+The [independent release report](release-verification/RELEASE_READINESS.md) compares the four initial failures with their passing release retests and records the remaining gates.
+
 The [post-fix assessment and execution evidence](post-fix/QUALITY_ASSESSMENT.md) record the latest results for the four corrected defects. This matrix retains the original reproduction outcomes.
 
 The [resumed execution matrix](resume/EXECUTION_SUMMARY.md) adds 16 browser cases and records the current dispositions for the remaining areas below. The original audit and headed evidence are preserved.

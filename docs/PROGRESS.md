@@ -1,5 +1,9 @@
 # Progress
 
+## Independent release verification · 2026-12-16
+
+- Independently retested release candidate a3915eb. All four original defect cases, 93 Vitest tests, 66 scripted Playwright cases, and two additional browser checks passed. Production promotion remains NO-GO while connected provider and hardware checks are open. [Release verification](../QA_REPORTS/release-verification/RELEASE_READINESS.md)
+
 ## Approved defect fixes · 2026-12-16
 
 Verified all four approved defects in the local demo. Captured screenshots, rerendered the four receipt samples, and passed 93 automated tests and the production build. Reviewed the business rules, accessibility, localization and design references. Hosted acceptance remains 3 PASS and 15 BLOCKED. [Post-fix quality assessment](../QA_REPORTS/post-fix/QUALITY_ASSESSMENT.md)

@@ -1,0 +1,12 @@
+{
+  "case": "INDEPENDENT-LEDGER",
+  "status": "PASS",
+  "firstBalance": "LKR 1,750",
+  "secondBalance": "LKR 900",
+  "summary": {
+    "value": "LKR 100,020,000",
+    "width": 276,
+    "contentWidth": 276
+  },
+  "unchanged": true
+}

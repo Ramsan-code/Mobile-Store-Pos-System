@@ -1,5 +1,10 @@
 # Tasks
 
+## Independent release verification · 2026-12-16
+
+- [x] Complete independent local release verification for a3915eb. [Release evidence](../QA_REPORTS/release-verification/RELEASE_READINESS.md)
+- [ ] Complete authorized hosted identity, Atlas recovery, Cloudinary and physical hardware checks before production promotion.
+
 ## Approved defect fixes · 2026-12-16
 
 - [x] Correct and verify QA-01 through QA-04. [Post-fix verification](../QA_REPORTS/post-fix/QUALITY_ASSESSMENT.md)

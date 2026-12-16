@@ -1,0 +1,11 @@
+error when starting preview server:
+Error: Found another Vite preview process for this project at http://127.0.0.1:4190/ (PID 7346).
+Pass --bypass-lock to bypass this check.
+    at scanCommandLocks (file:///home/ramsan/Downloads/Mobile-Store-Pos-System/node_modules/vite/dist/node/cli.js:741:9)
+    at async Object.publish (file:///home/ramsan/Downloads/Mobile-Store-Pos-System/node_modules/vite/dist/node/cli.js:808:4)
+    at async BasicMinimalPluginContext.configureServer (file:///home/ramsan/Downloads/Mobile-Store-Pos-System/node_modules/vite/dist/node/cli.js:852:3)
+    at async preview (file:///home/ramsan/Downloads/Mobile-Store-Pos-System/node_modules/vite/dist/node/chunks/node.js:36237:91)
+    at async CAC.<anonymous> (file:///home/ramsan/Downloads/Mobile-Store-Pos-System/node_modules/vite/dist/node/cli.js:1063:18) {
+  plugin: 'vite:command-lock',
+  hook: 'configurePreviewServer'
+}

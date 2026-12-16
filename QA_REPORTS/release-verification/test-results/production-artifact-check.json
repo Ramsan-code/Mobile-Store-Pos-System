@@ -1,0 +1,12 @@
+{
+  "assets_checked": [
+    "dist/assets/FirebaseGate-BY3lrn99.js",
+    "dist/assets/index-CuT2ybXp.js",
+    "dist/index.html"
+  ],
+  "matches_by_indicator": {
+    "private_key_pem": [],
+    "credential_bearing_mongodb_uri": [],
+    "credential_bearing_cloudinary_uri": []
+  }
+}

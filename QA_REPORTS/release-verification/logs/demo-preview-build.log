@@ -1,0 +1,24 @@
+
+> mobile-store-pos@0.1.0 build
+> tsc -b && vite build --outDir /tmp/gunam-release-verification.722cTl/dist-qa-demo
+
+vite v8.4.1 building client environment for production...
+transforming...
+✓ 2268 modules transformed.
+rendering chunks...
+computing gzip size...
+dist-qa-demo/index.html                                   0.42 kB │ gzip:   0.30 kB
+dist-qa-demo/assets/storefront-D8IAaWo_.webp             53.91 kB
+dist-qa-demo/assets/interior-rxqjSilH.webp               58.25 kB
+dist-qa-demo/assets/NotoSansTamil-Regular-DCL-21BS.ttf   72.60 kB
+dist-qa-demo/assets/NotoSansTamil-Bold-S4GC8VOW.ttf      75.74 kB
+dist-qa-demo/assets/Inter-CoaRUx86.woff2                317.52 kB
+dist-qa-demo/assets/index-BUB404jA.css                   95.67 kB │ gzip:  18.85 kB
+dist-qa-demo/assets/index-COd87THE.js                   660.07 kB │ gzip: 183.66 kB
+
+[plugin builtin:vite-reporter] 
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+✓ built in 470ms

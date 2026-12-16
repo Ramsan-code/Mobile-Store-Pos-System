@@ -1,0 +1,37 @@
+{
+  "case": "INDEPENDENT-BACKGROUND",
+  "status": "PASS",
+  "decoded": [
+    {
+      "stage": "first preview",
+      "dimensions": [
+        24,
+        24
+      ]
+    },
+    {
+      "stage": "replacement preview",
+      "dimensions": [
+        24,
+        24
+      ]
+    },
+    {
+      "stage": "replacement after reload",
+      "dimensions": [
+        24,
+        24
+      ]
+    }
+  ],
+  "requestFailures": [
+    {
+      "protocol": "http:",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "protocol": "http:",
+      "error": "net::ERR_ABORTED"
+    }
+  ]
+}

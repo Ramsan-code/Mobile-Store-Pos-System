@@ -1,0 +1,90 @@
+[
+  {
+    "endpoint": "/api/atlas",
+    "check": "unsupported method",
+    "status": 405,
+    "code": "method",
+    "responseHeaders": {
+      "cacheControl": "no-store",
+      "contentTypeOptions": "nosniff"
+    },
+    "pass": true
+  },
+  {
+    "endpoint": "/api/atlas",
+    "check": "unapproved origin",
+    "status": 403,
+    "code": "origin",
+    "responseHeaders": {
+      "cacheControl": "no-store",
+      "contentTypeOptions": "nosniff"
+    },
+    "pass": true
+  },
+  {
+    "endpoint": "/api/atlas",
+    "check": "missing identity",
+    "status": 401,
+    "code": "unauthorized",
+    "responseHeaders": {
+      "cacheControl": "no-store",
+      "contentTypeOptions": "nosniff"
+    },
+    "pass": true
+  },
+  {
+    "endpoint": "/api/atlas",
+    "check": "unconfigured identity provider",
+    "status": 503,
+    "code": "configuration",
+    "responseHeaders": {
+      "cacheControl": "no-store",
+      "contentTypeOptions": "nosniff"
+    },
+    "pass": true
+  },
+  {
+    "endpoint": "/api/cloudinary",
+    "check": "unsupported method",
+    "status": 405,
+    "code": "method",
+    "responseHeaders": {
+      "cacheControl": "no-store",
+      "contentTypeOptions": "nosniff"
+    },
+    "pass": true
+  },
+  {
+    "endpoint": "/api/cloudinary",
+    "check": "unapproved origin",
+    "status": 403,
+    "code": "origin",
+    "responseHeaders": {
+      "cacheControl": "no-store",
+      "contentTypeOptions": "nosniff"
+    },
+    "pass": true
+  },
+  {
+    "endpoint": "/api/cloudinary",
+    "check": "missing identity",
+    "status": 401,
+    "code": "unauthorized",
+    "responseHeaders": {
+      "cacheControl": "no-store",
+      "contentTypeOptions": "nosniff"
+    },
+    "pass": true
+  },
+  {
+    "endpoint": "/api/cloudinary",
+    "check": "unconfigured identity provider",
+    "status": 503,
+    "code": "configuration",
+    "responseHeaders": {
+      "cacheControl": "no-store",
+      "contentTypeOptions": "nosniff"
+    },
+    "pass": true
+  }
+]
