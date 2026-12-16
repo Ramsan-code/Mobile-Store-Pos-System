@@ -1,0 +1,8 @@
+TypeScript 0
+Vitest 0
+Stage B browser 0
+Stage A browser 0
+Local MongoDB 0
+Stage B capacity 0
+Stage A capacity 0
+Demo browser 0

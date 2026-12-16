@@ -2,9 +2,12 @@ import ModalBackdrop from '../components/ModalBackdrop';
 import { usePreferences } from '../locales/Preferences';
 import { useState } from 'react';
 import { Clock3, CreditCard, Pencil, Plus, Receipt, UserRound, X } from 'lucide-react';
-import type { Customer, Database, PaymentRecord } from '../types/database';
+import { HistoryControls, HistoryStatus } from '../components/HistoryControls';
+import { useHistoryPage } from '../repositories/useHistoryPage';
+import type { AtlasConnection } from '../repositories/atlasRepository';
+import type { Customer, Database, PaymentRecord, SaleRecord } from '../types/database';
 const money=(n:number)=>new Intl.NumberFormat('en-LK',{style:'currency',currency:'LKR',maximumFractionDigits:0}).format(n);
-export default function CustomerManager({db,search,onSave}:{db:Database;search:string;onSave:(database:Database)=>Promise<void>}){
+export default function CustomerManager({db,search,onSave,historyConnection}:{db:Database;search:string;historyConnection?:AtlasConnection;onSave:(database:Database)=>Promise<void>}){
   const { t, label } = usePreferences();
 
  const [editing,setEditing]=useState<Customer|null|undefined>(undefined);const[history,setHistory]=useState<Customer|null>(null);const[repay,setRepay]=useState<Customer|null>(null);
@@ -15,7 +18,7 @@ export default function CustomerManager({db,search,onSave}:{db:Database;search:s
  <section className="panel table-panel"><div className="table-toolbar"><div><strong className="toolbar-title">{t("Customer directory")}</strong><p>{t("Search is shared with the top bar.")}</p></div><span className="result-count">{filtered.length} {t("customers")}</span></div><div className="table-wrap" tabIndex={0} role="region" aria-label={t("Scrollable table")}><table><thead><tr><th>{t("CUSTOMER")}</th><th>{t("PHONE")}</th><th>{t("EMAIL")}</th><th>{t("CREDIT LIMIT")}</th><th>{t("OUTSTANDING")}</th><th>{t("ACTIONS")}</th></tr></thead><tbody>{filtered.map(customer=><tr key={customer.id}><td><div className="table-product"><div className="customer-avatar">{customer.name.split(' ').map(p=>p[0]).slice(0,2).join('')}</div><strong>{customer.name}</strong></div></td><td>{customer.phone}</td><td>{customer.email||'—'}</td><td>{money(customer.creditLimit)}</td><td className={customer.outstanding?'orange-text price-cell':'price-cell'}>{money(customer.outstanding)}</td><td><div className="employee-actions"><button className="subtle-button" onClick={()=>setHistory(customer)}><Clock3 size={13}/> {t("History")}</button>{customer.outstanding>0&&<button className="subtle-button" onClick={()=>setRepay(customer)}><CreditCard size={13}/> {t("Repay")}</button>}<button className="icon-button" aria-label={t('Edit {name}', { name: customer.name })} onClick={()=>setEditing(customer)}><Pencil size={24}/>{t("Edit")}</button></div></td></tr>)}</tbody></table>{filtered.length===0&&<div className="table-empty">{t("No customers match this search.")}</div>}</div></section>
  {editing!==undefined&&<CustomerForm customer={editing} onClose={()=>setEditing(undefined)} onSave={saveCustomer}/>}
  {repay&&<Repayment customer={repay} onClose={()=>setRepay(null)} onSave={(amount,method)=>saveRepayment(repay,amount,method)}/>}
- {history&&<HistoryModal customer={history} db={db} onClose={()=>setHistory(null)}/>}
+ {history&&<HistoryModal customer={history} db={db} connection={historyConnection} onClose={()=>setHistory(null)}/>}
  </div>;
 }
 function CustomerForm({customer,onClose,onSave}:{customer:Customer|null;onClose:()=>void;onSave:(customer:Customer)=>void}){
@@ -24,9 +27,39 @@ const[name,setName]=useState(customer?.name??'');const[phone,setPhone]=useState(
 function Repayment({customer,onClose,onSave}:{customer:Customer;onClose:()=>void;onSave:(amount:number,method:PaymentRecord['method'])=>Promise<void>}){
   const { t, label } = usePreferences();
 const[amount,setAmount]=useState(String(customer.outstanding));const[method,setMethod]=useState<PaymentRecord['method']>('Cash');const[error,setError]=useState('');const submit=async(e:React.FormEvent)=>{e.preventDefault();const n=Number(amount);if(!Number.isSafeInteger(Math.round(n*100))||Math.abs(n*100-Math.round(n*100))>0.00001||n<=0||n>customer.outstanding){setError(t('Enter an amount between 1 and {amount}.', { amount: customer.outstanding }));return;}try { await onSave(n,method); } catch {setError(t("Could not save changes in this browser."));}};return <Modal title={t('Receive credit · {name}', { name: customer.name })} onClose={onClose}><form className="module-form" onSubmit={submit}><p className="form-wide credit-reminder">{t("Outstanding balance:")} <strong>{money(customer.outstanding)}</strong></p><label>{t("Amount (LKR)")}<input type="number" min="0.01" max={customer.outstanding} step="0.01" value={amount} onChange={e=>setAmount(e.target.value)}/></label><label>{t("Received by")}<select value={method} onChange={e=>setMethod(e.target.value as PaymentRecord['method'])}><option value={"Cash"}>{t("Cash")}</option><option value={"Card"}>{t("Card")}</option></select></label>{error&&<div className="form-error form-wide" role="alert">{error}</div>}<footer className="modal-footer form-wide"><button type="button" className="secondary-button" onClick={onClose}>{t("Cancel")}</button><button className="primary-button" type="submit">{label("Record repayment")}</button></footer></form></Modal>}
-function HistoryModal({customer,db,onClose}:{customer:Customer;db:Database;onClose:()=>void}){
+function HistoryModal({ customer, db, onClose, connection }: {
+  customer: Customer; db: Database; onClose: () => void; connection?: AtlasConnection;
+}) {
   const { t } = usePreferences();
-const sales=db.sales.filter(s=>s.customerId===customer.id||(!s.customerId&&s.customerName===customer.name));return <Modal title={t('Purchase history · {name}', { name: customer.name })} onClose={onClose}><div className="history-content"><div className="credit-reminder">{t("Current outstanding:")} <strong>{money(customer.outstanding)}</strong></div>{sales.map(s=><div className="customer-history-row" key={s.id}><span><strong>{s.invoiceNumber}</strong><small>{new Date(s.soldAt).toLocaleDateString('en-LK',{timeZone:'Asia/Colombo'})}</small></span><strong>{money(s.total)}</strong></div>)}{sales.length===0&&<div className="table-empty">{t("No sales linked to this customer yet.")}</div>}</div><footer className="modal-footer"><button className="secondary-button" onClick={onClose}>{t("Close")}</button></footer></Modal>}
+  const [showPayments, setShowPayments] = useState(false);
+  const sales = useHistoryPage<SaleRecord>(showPayments ? undefined : connection, 'sales', { customerId: customer.id }, db.revision);
+  const payments = useHistoryPage<PaymentRecord>(showPayments ? connection : undefined, 'payments', { customerId: customer.id }, db.revision);
+  const selectedPage = showPayments ? payments : sales;
+  const localSales = connection ? [] : db.sales.filter((sale) => sale.customerId === customer.id ||
+    (!sale.customerId && sale.customerName === customer.name));
+  const rows = showPayments ? payments.records.map((payment) => ({
+    id: payment.id, reference: payment.id, date: payment.receivedAt, amount: payment.amount,
+  })) : (connection ? sales.records : localSales).map((sale) => ({
+    id: sale.id, reference: sale.invoiceNumber, date: sale.soldAt, amount: sale.total,
+  }));
+  return <Modal title={t('Purchase history · {name}', { name: customer.name })} onClose={onClose}>
+    <div className="history-content">
+      <div className="credit-reminder">{t('Current outstanding:')} <strong>{money(customer.outstanding)}</strong></div>
+      {connection && <div className="period-switch">
+        <button type="button" className={!showPayments ? 'selected' : ''} aria-pressed={!showPayments} onClick={() => setShowPayments(false)}>{t('Sales history')}</button>
+        <button type="button" className={showPayments ? 'selected' : ''} aria-pressed={showPayments} onClick={() => setShowPayments(true)}>{t('Payment history')}</button>
+      </div>}
+      {rows.map((row) => <div className="customer-history-row" key={row.id}><span><strong>{row.reference}</strong>
+        <small>{new Date(row.date).toLocaleDateString('en-LK', { timeZone: 'Asia/Colombo' })}</small></span>
+        <strong>{money(row.amount)}</strong></div>)}
+      {connection && <HistoryStatus {...selectedPage}/>}
+      {rows.length === 0 && !selectedPage.loading && !selectedPage.error && <div className="table-empty">
+        {t(showPayments ? 'No matching payments.' : 'No sales linked to this customer yet.')}</div>}
+      {connection && <HistoryControls {...selectedPage}/>}
+    </div>
+    <footer className="modal-footer"><button type="button" className="secondary-button" onClick={onClose}>{t('Close')}</button></footer>
+  </Modal>;
+}
 function Modal({title,onClose,children}:{title:string;onClose:()=>void;children:React.ReactNode}){
   const { t } = usePreferences();
 return <ModalBackdrop onClose={onClose}><section className="repair-modal module-modal" role="dialog" aria-modal="true"><header className="modal-header"><div><span className="eyebrow">{t("CUSTOMER MANAGEMENT")}</span><h2>{title}</h2></div><button className="icon-button" aria-label={t("Close")} onClick={onClose}><X size={18}/></button></header>{children}</section></ModalBackdrop>}

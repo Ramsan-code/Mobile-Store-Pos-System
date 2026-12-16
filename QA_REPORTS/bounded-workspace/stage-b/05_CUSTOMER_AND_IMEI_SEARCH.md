@@ -1,0 +1,7 @@
+# Customer and device search
+
+Owner and Manager can find a customer by literal substring in the name, phone, email or ID. The lookup returns a bounded directory projection and the stored current outstanding balance. It does not transfer payments or invoices until requested. Choosing a customer filters the relevant history query. The legacy customer page continues to use the complete workspace for edits and whole-directory metrics.
+
+Device lookup matches the exact IMEI or a case-insensitive exact serial. Available and sold units are visible to catalog roles. Choosing a device filters historical invoices by an exact IMEI or a serial-to-unit association. The existing invoice search still accepts part of an IMEI already recorded on a receipt. Device details omit customer records, cost, payment and margin fields. Duplicate serial matches can be paged, with a safe explicit limit if one exact serial has more than 64 associations. Empty or malformed searches are handled without changing stock.
+
+The tests cover Tamil customer text, phone and ID, literal regex-like input, available and sold IMEIs, exact serial and historical invoice linkage, duplicate serial matches, missing records, invalid input and Cashier denial. Browser activity covers customer selection followed by payment history, sold device selection, unseen serial and recovery from a dropped request. [Browser evidence](test-results/stage-b-browser.json) · [API evidence](test-results/vitest.json)

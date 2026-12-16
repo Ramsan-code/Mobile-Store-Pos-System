@@ -1,0 +1,13 @@
+v24.19.0
+npm lint script present: false
+biome unavailable
+eslint unavailable
+Syntax PASS server/atlas/handler.mjs
+Syntax PASS server/atlas/repository.mjs
+Syntax PASS server/atlas/history.mjs
+Syntax PASS server/atlas/history.test.mjs
+Syntax PASS qa/counter-acceptance.mjs
+Syntax PASS qa/counter-fixture.mjs
+Syntax PASS qa/history-fixture.mjs
+Syntax PASS qa/history-local-mongo.mjs
+Git whitespace PASS

@@ -1,5 +1,9 @@
 # Changelog
 
+## Phase 09B Stage B
+
+Added history v1 with bounded sales/payment pages, exact historical reprint, scoped customer and IMEI/serial search, and localized page and failure states. Existing financial records and legacy contracts remain compatible. [Evidence](../QA_REPORTS/bounded-workspace/stage-b/10_OWNER_CHECKPOINT.md)
+
 ## Phase 09B Stage A
 
 Added a versioned Firebase counter contract with bounded collection pages, a small checkout receipt and actor-scoped recovery. Legacy client actions, storage, reports and backup format remain compatible. [Evidence](../QA_REPORTS/bounded-workspace/00_PROGRESS.md)

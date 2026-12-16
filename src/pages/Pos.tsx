@@ -169,7 +169,7 @@ export default function Pos({ db, onSave, atlasCheckout, recoverCheckout, savedS
 
 function PackageCount() { return <ShoppingCart size={14}/>; }
 
-export function InvoicePrint({ sale, preview = false, authenticated, legacyBrand = legacyInvoiceBrand }: { sale: SaleRecord; preview?: boolean; authenticated?: boolean; legacyBrand?: NonNullable<SaleRecord['invoiceBrand']> }) {
+export function InvoicePrint({ sale, preview = false, authenticated, legacyBrand = legacyInvoiceBrand, serialNumbers }: { serialNumbers?: Record<string, string>; sale: SaleRecord; preview?: boolean; authenticated?: boolean; legacyBrand?: NonNullable<SaleRecord['invoiceBrand']> }) {
   const { t } = usePreferences();
 
   const brand = sale.invoiceBrand ?? legacyBrand;
@@ -187,7 +187,7 @@ export function InvoicePrint({ sale, preview = false, authenticated, legacyBrand
       <tbody>
         {(sale.items ?? []).map((item, index) => (
           <tr key={`${item.productId}-${index}`}>
-            <td>{item.productName}<small>{item.imei ? `IMEI ${item.imei}` : item.sku}</small></td>
+            <td>{item.productName}<small>{item.imei ? `IMEI ${item.imei}` : item.sku}</small>{item.unitId && serialNumbers?.[item.unitId] && <small>S/N {serialNumbers[item.unitId]}</small>}</td>
             <td>{item.quantity}</td>
             <td>{lineAmount(item.unitPrice)}</td>
             <td>{lineAmount(item.lineTotal)}</td>

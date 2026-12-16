@@ -1,0 +1,632 @@
+{
+  "timestamp": "2026-12-16T10:45:27.230Z",
+  "node": "v24.19.0",
+  "cases": [
+    {
+      "id": "A01-cash-readback",
+      "console": [
+        "No `HydrateFallback` element provided to render during initial hydration",
+        "No `HydrateFallback` element provided to render during initial hydration"
+      ],
+      "network": [
+        {
+          "action": "account:session",
+          "status": 200,
+          "requestBytes": 0
+        },
+        {
+          "action": "counter:v1:bootstrap",
+          "status": 200,
+          "requestBytes": 0
+        },
+        {
+          "action": "counter:v1:page",
+          "status": 200,
+          "requestBytes": 37
+        },
+        {
+          "action": "counter:v1:page",
+          "status": 200,
+          "requestBytes": 35
+        },
+        {
+          "action": "counter:v1:page",
+          "status": 200,
+          "requestBytes": 37
+        },
+        {
+          "action": "counter:v1:page",
+          "status": 200,
+          "requestBytes": 36
+        },
+        {
+          "action": "counter:v1:page",
+          "status": 200,
+          "requestBytes": 32
+        },
+        {
+          "action": "counter:v1:checkout",
+          "status": 200,
+          "requestBytes": 164
+        },
+        {
+          "action": "account:session",
+          "status": 200,
+          "requestBytes": 0
+        },
+        {
+          "action": "history:v1:session",
+          "status": 200,
+          "requestBytes": 2
+        },
+        {
+          "action": "history:v1:sales",
+          "status": 200,
+          "requestBytes": 2
+        },
+        {
+          "action": "history:v1:invoice",
+          "status": 200,
+          "requestBytes": 55
+        }
+      ],
+      "status": "PASS",
+      "durationMs": 2071
+    },
+    {
+      "id": "A02-card-concurrent-imei",
+      "console": [
+        "No `HydrateFallback` element provided to render during initial hydration",
+        "No `HydrateFallback` element provided to render during initial hydration",
+        "Failed to load resource: the server responded with a status of 409 (Conflict)"
+      ],
+      "network": [
+        {
+          "action": "account:session",
+          "status": 200,
+          "requestBytes": 0
+        },
+        {
+          "action": "counter:v1:bootstrap",
+          "status": 200,
+          "requestBytes": 0
+        },
+        {
+          "action": "counter:v1:page",
+          "status": 200,
+          "requestBytes": 37
+        },
+        {
+          "action": "counter:v1:page",
+          "status": 200,
+          "requestBytes": 35
+        },
+        {
+          "action": "counter:v1:page",
+          "status": 200,
+          "requestBytes": 37
+        },
+        {
+          "action": "counter:v1:page",
+          "status": 200,
+          "requestBytes": 36
+        },
+        {
+          "action": "counter:v1:page",
+          "status": 200,
+          "requestBytes": 32
+        },
+        {
+          "action": "account:session",
+          "status": 200,
+          "requestBytes": 0
+        },
+        {
+          "action": "counter:v1:bootstrap",
+          "status": 200,
+          "requestBytes": 0
+        },
+        {
+          "action": "counter:v1:page",
+          "status": 200,
+          "requestBytes": 37
+        },
+        {
+          "action": "counter:v1:page",
+          "status": 200,
+          "requestBytes": 35
+        },
+        {
+          "action": "counter:v1:page",
+          "status": 200,
+          "requestBytes": 37
+        },
+        {
+          "action": "counter:v1:page",
+          "status": 200,
+          "requestBytes": 36
+        },
+        {
+          "action": "counter:v1:page",
+          "status": 200,
+          "requestBytes": 32
+        },
+        {
+          "action": "counter:v1:checkout",
+          "status": 200,
+          "requestBytes": 186
+        },
+        {
+          "action": "counter:v1:checkout",
+          "status": 409,
+          "requestBytes": 186
+        },
+        {
+          "action": "counter:v1:bootstrap",
+          "status": 200,
+          "requestBytes": 0
+        },
+        {
+          "action": "counter:v1:page",
+          "status": 200,
+          "requestBytes": 37
+        },
+        {
+          "action": "counter:v1:page",
+          "status": 200,
+          "requestBytes": 35
+        },
+        {
+          "action": "counter:v1:page",
+          "status": 200,
+          "requestBytes": 37
+        },
+        {
+          "action": "counter:v1:page",
+          "status": 200,
+          "requestBytes": 36
+        },
+        {
+          "action": "counter:v1:page",
+          "status": 200,
+          "requestBytes": 32
+        }
+      ],
+      "status": "PASS",
+      "durationMs": 2190
+    },
+    {
+      "id": "A03-credit-cashier-authorization",
+      "console": [
+        "No `HydrateFallback` element provided to render during initial hydration"
+      ],
+      "network": [
+        {
+          "action": "account:session",
+          "status": 200,
+          "requestBytes": 0
+        },
+        {
+          "action": "counter:v1:bootstrap",
+          "status": 200,
+          "requestBytes": 0
+        },
+        {
+          "action": "counter:v1:page",
+          "status": 200,
+          "requestBytes": 37
+        },
+        {
+          "action": "counter:v1:page",
+          "status": 200,
+          "requestBytes": 35
+        },
+        {
+          "action": "counter:v1:page",
+          "status": 200,
+          "requestBytes": 37
+        },
+        {
+          "action": "counter:v1:page",
+          "status": 200,
+          "requestBytes": 36
+        },
+        {
+          "action": "counter:v1:page",
+          "status": 200,
+          "requestBytes": 32
+        },
+        {
+          "action": "counter:v1:checkout",
+          "status": 200,
+          "requestBytes": 183
+        }
+      ],
+      "status": "PASS",
+      "durationMs": 1277
+    },
+    {
+      "id": "A04-loss-before-commit",
+      "console": [
+        "No `HydrateFallback` element provided to render during initial hydration",
+        "Failed to load resource: net::ERR_FAILED"
+      ],
+      "network": [
+        {
+          "action": "account:session",
+          "status": 200,
+          "requestBytes": 0
+        },
+        {
+          "action": "counter:v1:bootstrap",
+          "status": 200,
+          "requestBytes": 0
+        },
+        {
+          "action": "counter:v1:page",
+          "status": 200,
+          "requestBytes": 37
+        },
+        {
+          "action": "counter:v1:page",
+          "status": 200,
+          "requestBytes": 35
+        },
+        {
+          "action": "counter:v1:page",
+          "status": 200,
+          "requestBytes": 37
+        },
+        {
+          "action": "counter:v1:page",
+          "status": 200,
+          "requestBytes": 36
+        },
+        {
+          "action": "counter:v1:page",
+          "status": 200,
+          "requestBytes": 32
+        },
+        {
+          "action": "counter:v1:bootstrap",
+          "status": 200,
+          "requestBytes": 0
+        },
+        {
+          "action": "counter:v1:page",
+          "status": 200,
+          "requestBytes": 37
+        },
+        {
+          "action": "counter:v1:page",
+          "status": 200,
+          "requestBytes": 35
+        },
+        {
+          "action": "counter:v1:page",
+          "status": 200,
+          "requestBytes": 37
+        },
+        {
+          "action": "counter:v1:page",
+          "status": 200,
+          "requestBytes": 36
+        },
+        {
+          "action": "counter:v1:page",
+          "status": 200,
+          "requestBytes": 32
+        },
+        {
+          "action": "counter:v1:checkout",
+          "status": 200,
+          "requestBytes": 164
+        }
+      ],
+      "status": "PASS",
+      "durationMs": 1267
+    },
+    {
+      "id": "A04-loss-after-commit",
+      "console": [
+        "No `HydrateFallback` element provided to render during initial hydration",
+        "Failed to load resource: net::ERR_FAILED"
+      ],
+      "network": [
+        {
+          "action": "account:session",
+          "status": 200,
+          "requestBytes": 0
+        },
+        {
+          "action": "counter:v1:bootstrap",
+          "status": 200,
+          "requestBytes": 0
+        },
+        {
+          "action": "counter:v1:page",
+          "status": 200,
+          "requestBytes": 37
+        },
+        {
+          "action": "counter:v1:page",
+          "status": 200,
+          "requestBytes": 35
+        },
+        {
+          "action": "counter:v1:page",
+          "status": 200,
+          "requestBytes": 37
+        },
+        {
+          "action": "counter:v1:page",
+          "status": 200,
+          "requestBytes": 36
+        },
+        {
+          "action": "counter:v1:page",
+          "status": 200,
+          "requestBytes": 32
+        },
+        {
+          "action": "counter:v1:bootstrap",
+          "status": 200,
+          "requestBytes": 0
+        },
+        {
+          "action": "counter:v1:page",
+          "status": 200,
+          "requestBytes": 37
+        },
+        {
+          "action": "counter:v1:page",
+          "status": 200,
+          "requestBytes": 35
+        },
+        {
+          "action": "counter:v1:page",
+          "status": 200,
+          "requestBytes": 37
+        },
+        {
+          "action": "counter:v1:page",
+          "status": 200,
+          "requestBytes": 36
+        },
+        {
+          "action": "counter:v1:page",
+          "status": 200,
+          "requestBytes": 32
+        },
+        {
+          "action": "counter:v1:lookup",
+          "status": 200,
+          "requestBytes": 46
+        },
+        {
+          "action": "counter:v1:bootstrap",
+          "status": 200,
+          "requestBytes": 0
+        },
+        {
+          "action": "counter:v1:page",
+          "status": 200,
+          "requestBytes": 37
+        },
+        {
+          "action": "counter:v1:page",
+          "status": 200,
+          "requestBytes": 35
+        },
+        {
+          "action": "counter:v1:page",
+          "status": 200,
+          "requestBytes": 37
+        },
+        {
+          "action": "counter:v1:page",
+          "status": 200,
+          "requestBytes": 36
+        },
+        {
+          "action": "counter:v1:page",
+          "status": 200,
+          "requestBytes": 32
+        }
+      ],
+      "status": "PASS",
+      "durationMs": 1439
+    },
+    {
+      "id": "A05-unsupported-server",
+      "console": [
+        "No `HydrateFallback` element provided to render during initial hydration",
+        "Failed to load resource: the server responded with a status of 400 (Bad Request)"
+      ],
+      "network": [
+        {
+          "action": "account:session",
+          "status": 200,
+          "requestBytes": 0
+        },
+        {
+          "action": "counter:v1:bootstrap",
+          "status": 400,
+          "requestBytes": 0
+        }
+      ],
+      "status": "PASS",
+      "durationMs": 921
+    },
+    {
+      "id": "A06-owner-dashboard-and-counter-transition",
+      "console": [
+        "No `HydrateFallback` element provided to render during initial hydration"
+      ],
+      "network": [
+        {
+          "action": "account:session",
+          "status": 200,
+          "requestBytes": 0
+        },
+        {
+          "action": "counter:v1:bootstrap",
+          "status": 200,
+          "requestBytes": 0
+        },
+        {
+          "action": "counter:v1:page",
+          "status": 200,
+          "requestBytes": 37
+        },
+        {
+          "action": "counter:v1:page",
+          "status": 200,
+          "requestBytes": 35
+        },
+        {
+          "action": "counter:v1:page",
+          "status": 200,
+          "requestBytes": 37
+        },
+        {
+          "action": "counter:v1:page",
+          "status": 200,
+          "requestBytes": 36
+        },
+        {
+          "action": "counter:v1:page",
+          "status": 200,
+          "requestBytes": 32
+        },
+        {
+          "action": "read",
+          "status": 200,
+          "requestBytes": 0
+        },
+        {
+          "action": "counter:v1:bootstrap",
+          "status": 200,
+          "requestBytes": 0
+        },
+        {
+          "action": "counter:v1:page",
+          "status": 200,
+          "requestBytes": 37
+        },
+        {
+          "action": "counter:v1:page",
+          "status": 200,
+          "requestBytes": 35
+        },
+        {
+          "action": "counter:v1:page",
+          "status": 200,
+          "requestBytes": 37
+        },
+        {
+          "action": "counter:v1:page",
+          "status": 200,
+          "requestBytes": 36
+        },
+        {
+          "action": "counter:v1:page",
+          "status": 200,
+          "requestBytes": 32
+        },
+        {
+          "action": "counter:v1:bootstrap",
+          "status": 200,
+          "requestBytes": 0
+        },
+        {
+          "action": "counter:v1:page",
+          "status": 200,
+          "requestBytes": 37
+        },
+        {
+          "action": "counter:v1:page",
+          "status": 200,
+          "requestBytes": 35
+        },
+        {
+          "action": "counter:v1:page",
+          "status": 200,
+          "requestBytes": 37
+        },
+        {
+          "action": "counter:v1:page",
+          "status": 200,
+          "requestBytes": 36
+        },
+        {
+          "action": "counter:v1:page",
+          "status": 200,
+          "requestBytes": 32
+        }
+      ],
+      "status": "PASS",
+      "durationMs": 1231
+    },
+    {
+      "id": "A07-owner-volume-counter",
+      "console": [
+        "No `HydrateFallback` element provided to render during initial hydration"
+      ],
+      "network": [
+        {
+          "action": "account:session",
+          "status": 200,
+          "requestBytes": 0
+        },
+        {
+          "action": "counter:v1:bootstrap",
+          "status": 200,
+          "requestBytes": 0
+        },
+        {
+          "action": "counter:v1:page",
+          "status": 200,
+          "requestBytes": 37
+        },
+        {
+          "action": "counter:v1:page",
+          "status": 200,
+          "requestBytes": 35
+        },
+        {
+          "action": "counter:v1:page",
+          "status": 200,
+          "requestBytes": 37
+        },
+        {
+          "action": "counter:v1:page",
+          "status": 200,
+          "requestBytes": 36
+        },
+        {
+          "action": "counter:v1:page",
+          "status": 200,
+          "requestBytes": 32
+        },
+        {
+          "action": "counter:v1:checkout",
+          "status": 200,
+          "requestBytes": 164
+        }
+      ],
+      "measurement": {
+        "openAndReadyMs": 550,
+        "searchMs": 72,
+        "readyJsHeapMiB": 5.2
+      },
+      "status": "PASS",
+      "durationMs": 1401
+    }
+  ],
+  "measurements": [],
+  "environment": "Loopback only. Actual built app and checkout handlers. Synthetic Firebase identity and serial transactional in-memory adapter.",
+  "chromium": "149.0.7827.55",
+  "headed": true,
+  "workers": 1
+}

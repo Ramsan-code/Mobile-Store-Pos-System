@@ -1,0 +1,130 @@
+{
+  "engine": "chromium",
+  "version": "149.0.7827.55",
+  "suite": "workflows",
+  "headed": true,
+  "workers": 1,
+  "cases": [
+    {
+      "id": "F19",
+      "description": "Reject invalid reload inputs and reconcile a valid reload after refresh",
+      "status": "PASS",
+      "durationMs": 2323
+    },
+    {
+      "id": "F11",
+      "description": "Portable backup download and UI restore",
+      "status": "PASS",
+      "durationMs": 946
+    }
+  ],
+  "actions": [
+    {
+      "case": "F19",
+      "page": "/login",
+      "control": "Demo profile",
+      "interaction": "select"
+    },
+    {
+      "case": "F19",
+      "page": "/",
+      "control": "Enter workspace",
+      "interaction": "click"
+    },
+    {
+      "case": "F19",
+      "page": "/reloads",
+      "control": "Mobile Reloads",
+      "interaction": "click"
+    },
+    {
+      "case": "F19",
+      "page": "/reloads",
+      "control": "Reload value (LKR)",
+      "interaction": "fill"
+    },
+    {
+      "case": "F19",
+      "page": "/reloads",
+      "control": "Charge customer",
+      "interaction": "fill"
+    },
+    {
+      "case": "F19",
+      "page": "/reloads",
+      "control": "Reject charge below face value",
+      "interaction": "click"
+    },
+    {
+      "case": "F19",
+      "page": "/reloads",
+      "control": "Charge customer",
+      "interaction": "fill"
+    },
+    {
+      "case": "F19",
+      "page": "/reloads",
+      "control": "Provider cost",
+      "interaction": "fill"
+    },
+    {
+      "case": "F19",
+      "page": "/reloads",
+      "control": "Reject fractional provider cost",
+      "interaction": "click"
+    },
+    {
+      "case": "F19",
+      "page": "/reloads",
+      "control": "Provider cost",
+      "interaction": "fill"
+    },
+    {
+      "case": "F19",
+      "page": "/reloads",
+      "control": "Record valid reload",
+      "interaction": "click"
+    },
+    {
+      "case": "F19",
+      "page": "/reports",
+      "control": "Reports",
+      "interaction": "click"
+    },
+    {
+      "case": "F19",
+      "page": "/reports",
+      "control": "Expand completed reloads",
+      "interaction": "click"
+    },
+    {
+      "case": "F11",
+      "page": "/login",
+      "control": "Demo profile",
+      "interaction": "select"
+    },
+    {
+      "case": "F11",
+      "page": "/",
+      "control": "Enter workspace",
+      "interaction": "click"
+    },
+    {
+      "case": "F11",
+      "page": "/backup",
+      "control": "Backup",
+      "interaction": "click"
+    },
+    {
+      "case": "F11",
+      "page": "/backup",
+      "control": "Download backup",
+      "interaction": "click"
+    }
+  ],
+  "inventory": [],
+  "layout": [],
+  "console": [],
+  "network": [],
+  "perf": []
+}

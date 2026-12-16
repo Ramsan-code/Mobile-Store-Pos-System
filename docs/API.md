@@ -1,5 +1,9 @@
 # Atlas development API
 
+## Phase 09B Stage B
+
+Stage B adds authenticated `history:v1:session`, `sales`, `payments`, `invoice`, `customers` and `units` actions on the Atlas endpoint. The request cap is 256 KiB and response cap is 1 MiB. History cursors bind the workspace revision, identity and filter. Legacy actions are retained. [Evidence](../QA_REPORTS/bounded-workspace/stage-b/02_API_CONTRACTS.md)
+
 ## Phase 09B Stage A
 
 Authenticated `counter:v1:bootstrap`, `counter:v1:page`, `counter:v1:checkout` and `counter:v1:lookup` use bounded counter DTOs. The routine JSON command and reply limits are 256 KiB and 1 MiB. Legacy endpoints remain for rollback and out-of-scope views. [Evidence](../QA_REPORTS/bounded-workspace/02_API_CONTRACTS.md)

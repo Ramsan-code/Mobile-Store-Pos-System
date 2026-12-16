@@ -1,0 +1,16 @@
+# Local query and index design
+
+The deployment stores one shop per explicit database. Business collections have no shop column and cannot be safely split into hypothetical tenants by adding a filter. The Firebase handler requires the active `shop` profile before the approved database is queried. Index definitions below apply to that shop's database.
+
+| Collection | Index | Query |
+|---|---|---|
+| `sales` | Existing partial unique `invoiceNumberKey`, existing raw `record.soldAt`, and `_id` | Exact normalized invoice and exact stored ID. Legacy documents missing the normalized key use a literal exact fallback. |
+| `sales` | `history_sales_customer_date` on customer ID, raw sale timestamp and ID | Selects the linked-customer branch before chronological conversion. The legacy customer-name branch remains a scan candidate. |
+| `sales` | `history_sale_imei` and `history_sale_unit` on embedded item IMEI and unit ID | Multikey equality for selected IMEI and serial-to-unit joins. They add capacity overhead roughly in proportion to serialized lines indexed. |
+| `payments` | Existing customer ID and received timestamp; `history_payment_sale_date` on sale ID, received timestamp and ID | Selects payments linked to one sale or customer. Retains links to later repayment history when applicable. |
+| `stock_units` | Existing unique normalized IMEI; `history_unit_imei` on raw IMEI and `history_unit_serial` on serial with English strength-2 collation | Exact IMEI across stored documents and case-insensitive exact serial resolution. The raw index supports lookup without requiring a normalized field on historical imports. |
+| `customers` | Existing unique `_id` | Scope and direct linked record retrieval. Literal infix searches are bounded in output but may scan. A B-tree cannot service unrestricted infix matching. |
+
+The old timestamp fields are ISO strings with possible offset variations. Stage B converts to a BSON date before comparing the cursor and sorting, preserving chronological order without a historical rewrite. The normalized date sort is not index-backed. The local replica explain shows a collection scan for the date-range query and index scans for exact invoice, linked payments, historical IMEI and matching serial collation. Review Atlas explain and workload before approving release. Consider a new normalized sort key and compatibility plan only if production measurements justify it. [Local explain and allocated index bytes](test-results/local-mongo.json) · [MongoDB sort behavior](https://www.mongodb.com/docs/manual/reference/operator/aggregation/sort/) · [Case-insensitive index behavior](https://www.mongodb.com/docs/manual/core/index-case-insensitive/)
+
+Index definitions are included in the existing Firebase initialization helper. Running the application does not build indexes. The disposable local replica used a separate data directory and loopback port. The reported wiredTiger allocated bytes are an observation on a fresh 3,000-sale local dataset and cannot forecast production size. Before any separately approved build, inspect current index names, privileges, space and maintenance window. Application rollback can leave additive indexes. Any later removal must check query users and target only the new named indexes. No live indexes were changed.

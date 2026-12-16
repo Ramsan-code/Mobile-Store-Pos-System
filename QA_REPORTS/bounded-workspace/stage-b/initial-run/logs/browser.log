@@ -1,0 +1,12 @@
+B-volume-32400 Expected values to be strictly deep-equal: + actual - expected    [     'INV-20240229-003', +   'INV-HISTORY-30179',
+B-volume-32400 FAIL
+B-volume-54000 Expected values to be strictly deep-equal: + actual - expected    [     'INV-20240229-003', +   'INV-HISTORY-30179',
+B-volume-54000 FAIL
+B-payment-and-customer locator.fill: Error: strict mode violation: getByLabel('Find customer', { exact: true }) resolved to 2 elements:     1) <section aria-label="Find customer">…</section> aka getByRole('region', { name: 'Find customer' })     2) <input value="" maxlength="120"/> aka getByRole('textbox', { name: 'Find customer' })  Call log: [2m  - waiting for getByLabel('Find customer', { exact: true })[22m
+B-payment-and-customer FAIL
+B-stock-imei-and-serial locator.fill: Error: strict mode violation: getByLabel('Find IMEI or serial number', { exact: true }) resolved to 2 elements:     1) <section aria-label="Find IMEI or serial number">…</section> aka getByRole('region', { name: 'Find IMEI or serial number' })     2) <input value="" maxlength="150"/> aka getByRole('textbox', { name: 'Find IMEI or serial number' })  Call log: [2m  - waiting for getByLabel('Find IMEI or serial number', { exact: true })[22m
+B-stock-imei-and-serial FAIL
+B-role-and-legacy-server PASS
+B-search-race-and-retry PASS
+B-responsive-tamil PASS
+B-historical-print PASS

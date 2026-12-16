@@ -1,0 +1,2019 @@
+{
+  "timestamp": "2026-12-16T10:45:43.211Z",
+  "node": "v24.19.0",
+  "cases": [],
+  "measurements": [
+    {
+      "addedSales": 100,
+      "legacy": {
+        "status": 200,
+        "requestBytes": 0,
+        "responseBytes": 87116,
+        "elapsedMs": 36.2
+      },
+      "metrics": {
+        "session": {
+          "status": 200,
+          "requestBytes": 2,
+          "responseBytes": 651,
+          "elapsedMs": 4.3,
+          "samples": [
+            {
+              "status": 200,
+              "requestBytes": 2,
+              "responseBytes": 651,
+              "elapsedMs": 4.3
+            }
+          ]
+        },
+        "first": {
+          "status": 200,
+          "requestBytes": 12,
+          "responseBytes": 7064,
+          "elapsedMs": 5.1,
+          "samples": [
+            {
+              "status": 200,
+              "requestBytes": 12,
+              "responseBytes": 7064,
+              "elapsedMs": 5.1
+            }
+          ]
+        },
+        "next": {
+          "status": 200,
+          "requestBytes": 131,
+          "responseBytes": 7092,
+          "elapsedMs": 5.7,
+          "samples": [
+            {
+              "status": 200,
+              "requestBytes": 131,
+              "responseBytes": 7092,
+              "elapsedMs": 5.7
+            }
+          ]
+        },
+        "invoice": {
+          "status": 200,
+          "requestBytes": 30,
+          "responseBytes": 1153,
+          "elapsedMs": 5,
+          "samples": [
+            {
+              "status": 200,
+              "requestBytes": 30,
+              "responseBytes": 1153,
+              "elapsedMs": 5
+            }
+          ]
+        },
+        "payments": {
+          "status": 200,
+          "requestBytes": 12,
+          "responseBytes": 4729,
+          "elapsedMs": 4.9,
+          "samples": [
+            {
+              "status": 200,
+              "requestBytes": 12,
+              "responseBytes": 4729,
+              "elapsedMs": 4.9
+            }
+          ]
+        },
+        "customers": {
+          "status": 200,
+          "requestBytes": 51,
+          "responseBytes": 231,
+          "elapsedMs": 4.1,
+          "samples": [
+            {
+              "status": 200,
+              "requestBytes": 51,
+              "responseBytes": 231,
+              "elapsedMs": 4.1
+            }
+          ]
+        },
+        "imei": {
+          "status": 200,
+          "requestBytes": 27,
+          "responseBytes": 214,
+          "elapsedMs": 5.2,
+          "samples": [
+            {
+              "status": 200,
+              "requestBytes": 27,
+              "responseBytes": 214,
+              "elapsedMs": 5.2
+            }
+          ]
+        }
+      }
+    },
+    {
+      "addedSales": 500,
+      "legacy": {
+        "status": 200,
+        "requestBytes": 0,
+        "responseBytes": 408716,
+        "elapsedMs": 21.4
+      },
+      "metrics": {
+        "session": {
+          "status": 200,
+          "requestBytes": 2,
+          "responseBytes": 651,
+          "elapsedMs": 2.8,
+          "samples": [
+            {
+              "status": 200,
+              "requestBytes": 2,
+              "responseBytes": 651,
+              "elapsedMs": 2.8
+            }
+          ]
+        },
+        "first": {
+          "status": 200,
+          "requestBytes": 12,
+          "responseBytes": 7064,
+          "elapsedMs": 10.2,
+          "samples": [
+            {
+              "status": 200,
+              "requestBytes": 12,
+              "responseBytes": 7064,
+              "elapsedMs": 10.2
+            }
+          ]
+        },
+        "next": {
+          "status": 200,
+          "requestBytes": 131,
+          "responseBytes": 7092,
+          "elapsedMs": 9.2,
+          "samples": [
+            {
+              "status": 200,
+              "requestBytes": 131,
+              "responseBytes": 7092,
+              "elapsedMs": 9.2
+            }
+          ]
+        },
+        "invoice": {
+          "status": 200,
+          "requestBytes": 30,
+          "responseBytes": 1153,
+          "elapsedMs": 3.3,
+          "samples": [
+            {
+              "status": 200,
+              "requestBytes": 30,
+              "responseBytes": 1153,
+              "elapsedMs": 3.3
+            }
+          ]
+        },
+        "payments": {
+          "status": 200,
+          "requestBytes": 12,
+          "responseBytes": 4729,
+          "elapsedMs": 6.6,
+          "samples": [
+            {
+              "status": 200,
+              "requestBytes": 12,
+              "responseBytes": 4729,
+              "elapsedMs": 6.6
+            }
+          ]
+        },
+        "customers": {
+          "status": 200,
+          "requestBytes": 51,
+          "responseBytes": 231,
+          "elapsedMs": 3.1,
+          "samples": [
+            {
+              "status": 200,
+              "requestBytes": 51,
+              "responseBytes": 231,
+              "elapsedMs": 3.1
+            }
+          ]
+        },
+        "imei": {
+          "status": 200,
+          "requestBytes": 27,
+          "responseBytes": 214,
+          "elapsedMs": 3.3,
+          "samples": [
+            {
+              "status": 200,
+              "requestBytes": 27,
+              "responseBytes": 214,
+              "elapsedMs": 3.3
+            }
+          ]
+        }
+      }
+    },
+    {
+      "addedSales": 1000,
+      "legacy": {
+        "status": 200,
+        "requestBytes": 0,
+        "responseBytes": 811272,
+        "elapsedMs": 29.3
+      },
+      "metrics": {
+        "session": {
+          "status": 200,
+          "requestBytes": 2,
+          "responseBytes": 651,
+          "elapsedMs": 3,
+          "samples": [
+            {
+              "status": 200,
+              "requestBytes": 2,
+              "responseBytes": 651,
+              "elapsedMs": 3
+            }
+          ]
+        },
+        "first": {
+          "status": 200,
+          "requestBytes": 12,
+          "responseBytes": 7064,
+          "elapsedMs": 10.2,
+          "samples": [
+            {
+              "status": 200,
+              "requestBytes": 12,
+              "responseBytes": 7064,
+              "elapsedMs": 10.2
+            }
+          ]
+        },
+        "next": {
+          "status": 200,
+          "requestBytes": 131,
+          "responseBytes": 7092,
+          "elapsedMs": 12.5,
+          "samples": [
+            {
+              "status": 200,
+              "requestBytes": 131,
+              "responseBytes": 7092,
+              "elapsedMs": 12.5
+            }
+          ]
+        },
+        "invoice": {
+          "status": 200,
+          "requestBytes": 30,
+          "responseBytes": 1153,
+          "elapsedMs": 6.3,
+          "samples": [
+            {
+              "status": 200,
+              "requestBytes": 30,
+              "responseBytes": 1153,
+              "elapsedMs": 6.3
+            }
+          ]
+        },
+        "payments": {
+          "status": 200,
+          "requestBytes": 12,
+          "responseBytes": 4729,
+          "elapsedMs": 11.9,
+          "samples": [
+            {
+              "status": 200,
+              "requestBytes": 12,
+              "responseBytes": 4729,
+              "elapsedMs": 11.9
+            }
+          ]
+        },
+        "customers": {
+          "status": 200,
+          "requestBytes": 51,
+          "responseBytes": 231,
+          "elapsedMs": 3.2,
+          "samples": [
+            {
+              "status": 200,
+              "requestBytes": 51,
+              "responseBytes": 231,
+              "elapsedMs": 3.2
+            }
+          ]
+        },
+        "imei": {
+          "status": 200,
+          "requestBytes": 27,
+          "responseBytes": 214,
+          "elapsedMs": 3.1,
+          "samples": [
+            {
+              "status": 200,
+              "requestBytes": 27,
+              "responseBytes": 214,
+              "elapsedMs": 3.1
+            }
+          ]
+        }
+      }
+    },
+    {
+      "addedSales": 2500,
+      "legacy": {
+        "status": 200,
+        "requestBytes": 0,
+        "responseBytes": 2027050,
+        "elapsedMs": 63.1
+      },
+      "metrics": {
+        "session": {
+          "status": 200,
+          "requestBytes": 2,
+          "responseBytes": 651,
+          "elapsedMs": 3,
+          "samples": [
+            {
+              "status": 200,
+              "requestBytes": 2,
+              "responseBytes": 651,
+              "elapsedMs": 3
+            }
+          ]
+        },
+        "first": {
+          "status": 200,
+          "requestBytes": 12,
+          "responseBytes": 7064,
+          "elapsedMs": 24.7,
+          "samples": [
+            {
+              "status": 200,
+              "requestBytes": 12,
+              "responseBytes": 7064,
+              "elapsedMs": 24.7
+            }
+          ]
+        },
+        "next": {
+          "status": 200,
+          "requestBytes": 131,
+          "responseBytes": 7092,
+          "elapsedMs": 30.4,
+          "samples": [
+            {
+              "status": 200,
+              "requestBytes": 131,
+              "responseBytes": 7092,
+              "elapsedMs": 30.4
+            }
+          ]
+        },
+        "invoice": {
+          "status": 200,
+          "requestBytes": 30,
+          "responseBytes": 1153,
+          "elapsedMs": 6.3,
+          "samples": [
+            {
+              "status": 200,
+              "requestBytes": 30,
+              "responseBytes": 1153,
+              "elapsedMs": 6.3
+            }
+          ]
+        },
+        "payments": {
+          "status": 200,
+          "requestBytes": 12,
+          "responseBytes": 4729,
+          "elapsedMs": 22.3,
+          "samples": [
+            {
+              "status": 200,
+              "requestBytes": 12,
+              "responseBytes": 4729,
+              "elapsedMs": 22.3
+            }
+          ]
+        },
+        "customers": {
+          "status": 200,
+          "requestBytes": 51,
+          "responseBytes": 231,
+          "elapsedMs": 2.8,
+          "samples": [
+            {
+              "status": 200,
+              "requestBytes": 51,
+              "responseBytes": 231,
+              "elapsedMs": 2.8
+            }
+          ]
+        },
+        "imei": {
+          "status": 200,
+          "requestBytes": 27,
+          "responseBytes": 214,
+          "elapsedMs": 2.6,
+          "samples": [
+            {
+              "status": 200,
+              "requestBytes": 27,
+              "responseBytes": 214,
+              "elapsedMs": 2.6
+            }
+          ]
+        }
+      }
+    },
+    {
+      "addedSales": 4500,
+      "legacy": {
+        "status": 200,
+        "requestBytes": 0,
+        "responseBytes": 3648435,
+        "elapsedMs": 118.7
+      },
+      "metrics": {
+        "session": {
+          "status": 200,
+          "requestBytes": 2,
+          "responseBytes": 651,
+          "elapsedMs": 2.6,
+          "samples": [
+            {
+              "status": 200,
+              "requestBytes": 2,
+              "responseBytes": 651,
+              "elapsedMs": 2.6
+            }
+          ]
+        },
+        "first": {
+          "status": 200,
+          "requestBytes": 12,
+          "responseBytes": 7064,
+          "elapsedMs": 33.6,
+          "samples": [
+            {
+              "status": 200,
+              "requestBytes": 12,
+              "responseBytes": 7064,
+              "elapsedMs": 33.6
+            }
+          ]
+        },
+        "next": {
+          "status": 200,
+          "requestBytes": 131,
+          "responseBytes": 7092,
+          "elapsedMs": 38.9,
+          "samples": [
+            {
+              "status": 200,
+              "requestBytes": 131,
+              "responseBytes": 7092,
+              "elapsedMs": 38.9
+            }
+          ]
+        },
+        "invoice": {
+          "status": 200,
+          "requestBytes": 30,
+          "responseBytes": 1154,
+          "elapsedMs": 6.7,
+          "samples": [
+            {
+              "status": 200,
+              "requestBytes": 30,
+              "responseBytes": 1154,
+              "elapsedMs": 6.7
+            }
+          ]
+        },
+        "payments": {
+          "status": 200,
+          "requestBytes": 12,
+          "responseBytes": 4729,
+          "elapsedMs": 32.1,
+          "samples": [
+            {
+              "status": 200,
+              "requestBytes": 12,
+              "responseBytes": 4729,
+              "elapsedMs": 32.1
+            }
+          ]
+        },
+        "customers": {
+          "status": 200,
+          "requestBytes": 51,
+          "responseBytes": 232,
+          "elapsedMs": 2.8,
+          "samples": [
+            {
+              "status": 200,
+              "requestBytes": 51,
+              "responseBytes": 232,
+              "elapsedMs": 2.8
+            }
+          ]
+        },
+        "imei": {
+          "status": 200,
+          "requestBytes": 27,
+          "responseBytes": 214,
+          "elapsedMs": 2.5,
+          "samples": [
+            {
+              "status": 200,
+              "requestBytes": 27,
+              "responseBytes": 214,
+              "elapsedMs": 2.5
+            }
+          ]
+        }
+      }
+    },
+    {
+      "addedSales": 5000,
+      "legacy": {
+        "status": 200,
+        "requestBytes": 0,
+        "responseBytes": 4054041,
+        "elapsedMs": 115.6
+      },
+      "metrics": {
+        "session": {
+          "status": 200,
+          "requestBytes": 2,
+          "responseBytes": 651,
+          "elapsedMs": 2.6,
+          "samples": [
+            {
+              "status": 200,
+              "requestBytes": 2,
+              "responseBytes": 651,
+              "elapsedMs": 2.6
+            }
+          ]
+        },
+        "first": {
+          "status": 200,
+          "requestBytes": 12,
+          "responseBytes": 7064,
+          "elapsedMs": 38.4,
+          "samples": [
+            {
+              "status": 200,
+              "requestBytes": 12,
+              "responseBytes": 7064,
+              "elapsedMs": 38.4
+            }
+          ]
+        },
+        "next": {
+          "status": 200,
+          "requestBytes": 131,
+          "responseBytes": 7092,
+          "elapsedMs": 61.1,
+          "samples": [
+            {
+              "status": 200,
+              "requestBytes": 131,
+              "responseBytes": 7092,
+              "elapsedMs": 61.1
+            }
+          ]
+        },
+        "invoice": {
+          "status": 200,
+          "requestBytes": 30,
+          "responseBytes": 1154,
+          "elapsedMs": 5.8,
+          "samples": [
+            {
+              "status": 200,
+              "requestBytes": 30,
+              "responseBytes": 1154,
+              "elapsedMs": 5.8
+            }
+          ]
+        },
+        "payments": {
+          "status": 200,
+          "requestBytes": 12,
+          "responseBytes": 4729,
+          "elapsedMs": 33.7,
+          "samples": [
+            {
+              "status": 200,
+              "requestBytes": 12,
+              "responseBytes": 4729,
+              "elapsedMs": 33.7
+            }
+          ]
+        },
+        "customers": {
+          "status": 200,
+          "requestBytes": 51,
+          "responseBytes": 232,
+          "elapsedMs": 3,
+          "samples": [
+            {
+              "status": 200,
+              "requestBytes": 51,
+              "responseBytes": 232,
+              "elapsedMs": 3
+            }
+          ]
+        },
+        "imei": {
+          "status": 200,
+          "requestBytes": 27,
+          "responseBytes": 214,
+          "elapsedMs": 2.7,
+          "samples": [
+            {
+              "status": 200,
+              "requestBytes": 27,
+              "responseBytes": 214,
+              "elapsedMs": 2.7
+            }
+          ]
+        }
+      }
+    },
+    {
+      "addedSales": 10000,
+      "legacy": {
+        "status": 200,
+        "requestBytes": 0,
+        "responseBytes": 8108101,
+        "elapsedMs": 226.3
+      },
+      "metrics": {
+        "session": {
+          "status": 200,
+          "requestBytes": 2,
+          "responseBytes": 651,
+          "elapsedMs": 2.8,
+          "samples": [
+            {
+              "status": 200,
+              "requestBytes": 2,
+              "responseBytes": 651,
+              "elapsedMs": 2.8
+            }
+          ]
+        },
+        "first": {
+          "status": 200,
+          "requestBytes": 12,
+          "responseBytes": 7064,
+          "elapsedMs": 71.6,
+          "samples": [
+            {
+              "status": 200,
+              "requestBytes": 12,
+              "responseBytes": 7064,
+              "elapsedMs": 71.6
+            }
+          ]
+        },
+        "next": {
+          "status": 200,
+          "requestBytes": 131,
+          "responseBytes": 7092,
+          "elapsedMs": 85.3,
+          "samples": [
+            {
+              "status": 200,
+              "requestBytes": 131,
+              "responseBytes": 7092,
+              "elapsedMs": 85.3
+            }
+          ]
+        },
+        "invoice": {
+          "status": 200,
+          "requestBytes": 30,
+          "responseBytes": 1154,
+          "elapsedMs": 8.9,
+          "samples": [
+            {
+              "status": 200,
+              "requestBytes": 30,
+              "responseBytes": 1154,
+              "elapsedMs": 8.9
+            }
+          ]
+        },
+        "payments": {
+          "status": 200,
+          "requestBytes": 12,
+          "responseBytes": 4729,
+          "elapsedMs": 65.7,
+          "samples": [
+            {
+              "status": 200,
+              "requestBytes": 12,
+              "responseBytes": 4729,
+              "elapsedMs": 65.7
+            }
+          ]
+        },
+        "customers": {
+          "status": 200,
+          "requestBytes": 51,
+          "responseBytes": 232,
+          "elapsedMs": 2.6,
+          "samples": [
+            {
+              "status": 200,
+              "requestBytes": 51,
+              "responseBytes": 232,
+              "elapsedMs": 2.6
+            }
+          ]
+        },
+        "imei": {
+          "status": 200,
+          "requestBytes": 27,
+          "responseBytes": 214,
+          "elapsedMs": 2.7,
+          "samples": [
+            {
+              "status": 200,
+              "requestBytes": 27,
+              "responseBytes": 214,
+              "elapsedMs": 2.7
+            }
+          ]
+        }
+      }
+    },
+    {
+      "addedSales": 25000,
+      "legacy": {
+        "status": 200,
+        "requestBytes": 0,
+        "responseBytes": 20360637,
+        "elapsedMs": 602.4
+      },
+      "metrics": {
+        "session": {
+          "status": 200,
+          "requestBytes": 2,
+          "responseBytes": 651,
+          "elapsedMs": 2.9,
+          "samples": [
+            {
+              "status": 200,
+              "requestBytes": 2,
+              "responseBytes": 651,
+              "elapsedMs": 2.9
+            }
+          ]
+        },
+        "first": {
+          "status": 200,
+          "requestBytes": 12,
+          "responseBytes": 7064,
+          "elapsedMs": 194.8,
+          "samples": [
+            {
+              "status": 200,
+              "requestBytes": 12,
+              "responseBytes": 7064,
+              "elapsedMs": 194.8
+            }
+          ]
+        },
+        "next": {
+          "status": 200,
+          "requestBytes": 131,
+          "responseBytes": 7092,
+          "elapsedMs": 206.8,
+          "samples": [
+            {
+              "status": 200,
+              "requestBytes": 131,
+              "responseBytes": 7092,
+              "elapsedMs": 206.8
+            }
+          ]
+        },
+        "invoice": {
+          "status": 200,
+          "requestBytes": 30,
+          "responseBytes": 1154,
+          "elapsedMs": 15.6,
+          "samples": [
+            {
+              "status": 200,
+              "requestBytes": 30,
+              "responseBytes": 1154,
+              "elapsedMs": 15.6
+            }
+          ]
+        },
+        "payments": {
+          "status": 200,
+          "requestBytes": 12,
+          "responseBytes": 4729,
+          "elapsedMs": 169.5,
+          "samples": [
+            {
+              "status": 200,
+              "requestBytes": 12,
+              "responseBytes": 4729,
+              "elapsedMs": 169.5
+            }
+          ]
+        },
+        "customers": {
+          "status": 200,
+          "requestBytes": 51,
+          "responseBytes": 232,
+          "elapsedMs": 2.5,
+          "samples": [
+            {
+              "status": 200,
+              "requestBytes": 51,
+              "responseBytes": 232,
+              "elapsedMs": 2.5
+            }
+          ]
+        },
+        "imei": {
+          "status": 200,
+          "requestBytes": 27,
+          "responseBytes": 214,
+          "elapsedMs": 2.4,
+          "samples": [
+            {
+              "status": 200,
+              "requestBytes": 27,
+              "responseBytes": 214,
+              "elapsedMs": 2.4
+            }
+          ]
+        }
+      }
+    },
+    {
+      "addedSales": 32400,
+      "legacy": {
+        "status": 200,
+        "requestBytes": 0,
+        "responseBytes": 26405285,
+        "elapsedMs": 687.3
+      },
+      "metrics": {
+        "session": {
+          "status": 200,
+          "requestBytes": 2,
+          "responseBytes": 651,
+          "elapsedMs": 2.4,
+          "samples": [
+            {
+              "status": 200,
+              "requestBytes": 2,
+              "responseBytes": 651,
+              "elapsedMs": 2.4
+            },
+            {
+              "status": 200,
+              "requestBytes": 2,
+              "responseBytes": 651,
+              "elapsedMs": 2.1
+            },
+            {
+              "status": 200,
+              "requestBytes": 2,
+              "responseBytes": 651,
+              "elapsedMs": 2.1
+            },
+            {
+              "status": 200,
+              "requestBytes": 2,
+              "responseBytes": 651,
+              "elapsedMs": 2.3
+            },
+            {
+              "status": 200,
+              "requestBytes": 2,
+              "responseBytes": 651,
+              "elapsedMs": 2.2
+            },
+            {
+              "status": 200,
+              "requestBytes": 2,
+              "responseBytes": 651,
+              "elapsedMs": 2.1
+            },
+            {
+              "status": 200,
+              "requestBytes": 2,
+              "responseBytes": 651,
+              "elapsedMs": 2.2
+            },
+            {
+              "status": 200,
+              "requestBytes": 2,
+              "responseBytes": 651,
+              "elapsedMs": 2.3
+            },
+            {
+              "status": 200,
+              "requestBytes": 2,
+              "responseBytes": 651,
+              "elapsedMs": 2.3
+            },
+            {
+              "status": 200,
+              "requestBytes": 2,
+              "responseBytes": 651,
+              "elapsedMs": 2.2
+            },
+            {
+              "status": 200,
+              "requestBytes": 2,
+              "responseBytes": 651,
+              "elapsedMs": 2.3
+            },
+            {
+              "status": 200,
+              "requestBytes": 2,
+              "responseBytes": 651,
+              "elapsedMs": 2.4
+            },
+            {
+              "status": 200,
+              "requestBytes": 2,
+              "responseBytes": 651,
+              "elapsedMs": 2.2
+            },
+            {
+              "status": 200,
+              "requestBytes": 2,
+              "responseBytes": 651,
+              "elapsedMs": 2.1
+            },
+            {
+              "status": 200,
+              "requestBytes": 2,
+              "responseBytes": 651,
+              "elapsedMs": 2.2
+            },
+            {
+              "status": 200,
+              "requestBytes": 2,
+              "responseBytes": 651,
+              "elapsedMs": 2.4
+            },
+            {
+              "status": 200,
+              "requestBytes": 2,
+              "responseBytes": 651,
+              "elapsedMs": 2.2
+            },
+            {
+              "status": 200,
+              "requestBytes": 2,
+              "responseBytes": 651,
+              "elapsedMs": 2.3
+            },
+            {
+              "status": 200,
+              "requestBytes": 2,
+              "responseBytes": 651,
+              "elapsedMs": 2.3
+            },
+            {
+              "status": 200,
+              "requestBytes": 2,
+              "responseBytes": 651,
+              "elapsedMs": 2.3
+            }
+          ],
+          "p50Ms": 2.2,
+          "p95Ms": 2.4
+        },
+        "first": {
+          "status": 200,
+          "requestBytes": 12,
+          "responseBytes": 7064,
+          "elapsedMs": 229.1,
+          "samples": [
+            {
+              "status": 200,
+              "requestBytes": 12,
+              "responseBytes": 7064,
+              "elapsedMs": 229.1
+            },
+            {
+              "status": 200,
+              "requestBytes": 12,
+              "responseBytes": 7064,
+              "elapsedMs": 225.1
+            },
+            {
+              "status": 200,
+              "requestBytes": 12,
+              "responseBytes": 7064,
+              "elapsedMs": 227
+            },
+            {
+              "status": 200,
+              "requestBytes": 12,
+              "responseBytes": 7064,
+              "elapsedMs": 225.1
+            },
+            {
+              "status": 200,
+              "requestBytes": 12,
+              "responseBytes": 7064,
+              "elapsedMs": 231
+            },
+            {
+              "status": 200,
+              "requestBytes": 12,
+              "responseBytes": 7064,
+              "elapsedMs": 225
+            },
+            {
+              "status": 200,
+              "requestBytes": 12,
+              "responseBytes": 7064,
+              "elapsedMs": 228.2
+            },
+            {
+              "status": 200,
+              "requestBytes": 12,
+              "responseBytes": 7064,
+              "elapsedMs": 259.1
+            },
+            {
+              "status": 200,
+              "requestBytes": 12,
+              "responseBytes": 7064,
+              "elapsedMs": 223.3
+            },
+            {
+              "status": 200,
+              "requestBytes": 12,
+              "responseBytes": 7064,
+              "elapsedMs": 234.2
+            },
+            {
+              "status": 200,
+              "requestBytes": 12,
+              "responseBytes": 7064,
+              "elapsedMs": 230.6
+            },
+            {
+              "status": 200,
+              "requestBytes": 12,
+              "responseBytes": 7064,
+              "elapsedMs": 225.5
+            },
+            {
+              "status": 200,
+              "requestBytes": 12,
+              "responseBytes": 7064,
+              "elapsedMs": 225.6
+            },
+            {
+              "status": 200,
+              "requestBytes": 12,
+              "responseBytes": 7064,
+              "elapsedMs": 227.4
+            },
+            {
+              "status": 200,
+              "requestBytes": 12,
+              "responseBytes": 7064,
+              "elapsedMs": 223.6
+            },
+            {
+              "status": 200,
+              "requestBytes": 12,
+              "responseBytes": 7064,
+              "elapsedMs": 227
+            },
+            {
+              "status": 200,
+              "requestBytes": 12,
+              "responseBytes": 7064,
+              "elapsedMs": 226.4
+            },
+            {
+              "status": 200,
+              "requestBytes": 12,
+              "responseBytes": 7064,
+              "elapsedMs": 227.1
+            },
+            {
+              "status": 200,
+              "requestBytes": 12,
+              "responseBytes": 7064,
+              "elapsedMs": 225
+            },
+            {
+              "status": 200,
+              "requestBytes": 12,
+              "responseBytes": 7064,
+              "elapsedMs": 229.1
+            }
+          ],
+          "p50Ms": 227,
+          "p95Ms": 234.2
+        },
+        "next": {
+          "status": 200,
+          "requestBytes": 131,
+          "responseBytes": 7092,
+          "elapsedMs": 263.7,
+          "samples": [
+            {
+              "status": 200,
+              "requestBytes": 131,
+              "responseBytes": 7092,
+              "elapsedMs": 263.7
+            },
+            {
+              "status": 200,
+              "requestBytes": 131,
+              "responseBytes": 7092,
+              "elapsedMs": 256
+            },
+            {
+              "status": 200,
+              "requestBytes": 131,
+              "responseBytes": 7092,
+              "elapsedMs": 253.9
+            },
+            {
+              "status": 200,
+              "requestBytes": 131,
+              "responseBytes": 7092,
+              "elapsedMs": 252.2
+            },
+            {
+              "status": 200,
+              "requestBytes": 131,
+              "responseBytes": 7092,
+              "elapsedMs": 252.4
+            },
+            {
+              "status": 200,
+              "requestBytes": 131,
+              "responseBytes": 7092,
+              "elapsedMs": 250.8
+            },
+            {
+              "status": 200,
+              "requestBytes": 131,
+              "responseBytes": 7092,
+              "elapsedMs": 250.3
+            },
+            {
+              "status": 200,
+              "requestBytes": 131,
+              "responseBytes": 7092,
+              "elapsedMs": 254.3
+            },
+            {
+              "status": 200,
+              "requestBytes": 131,
+              "responseBytes": 7092,
+              "elapsedMs": 252.5
+            },
+            {
+              "status": 200,
+              "requestBytes": 131,
+              "responseBytes": 7092,
+              "elapsedMs": 254.3
+            },
+            {
+              "status": 200,
+              "requestBytes": 131,
+              "responseBytes": 7092,
+              "elapsedMs": 259.9
+            },
+            {
+              "status": 200,
+              "requestBytes": 131,
+              "responseBytes": 7092,
+              "elapsedMs": 252.8
+            },
+            {
+              "status": 200,
+              "requestBytes": 131,
+              "responseBytes": 7092,
+              "elapsedMs": 309.6
+            },
+            {
+              "status": 200,
+              "requestBytes": 131,
+              "responseBytes": 7092,
+              "elapsedMs": 267.5
+            },
+            {
+              "status": 200,
+              "requestBytes": 131,
+              "responseBytes": 7092,
+              "elapsedMs": 267.8
+            },
+            {
+              "status": 200,
+              "requestBytes": 131,
+              "responseBytes": 7092,
+              "elapsedMs": 274.1
+            },
+            {
+              "status": 200,
+              "requestBytes": 131,
+              "responseBytes": 7092,
+              "elapsedMs": 288.9
+            },
+            {
+              "status": 200,
+              "requestBytes": 131,
+              "responseBytes": 7092,
+              "elapsedMs": 268.8
+            },
+            {
+              "status": 200,
+              "requestBytes": 131,
+              "responseBytes": 7092,
+              "elapsedMs": 253.7
+            },
+            {
+              "status": 200,
+              "requestBytes": 131,
+              "responseBytes": 7092,
+              "elapsedMs": 251.2
+            }
+          ],
+          "p50Ms": 254.3,
+          "p95Ms": 288.9
+        },
+        "invoice": {
+          "status": 200,
+          "requestBytes": 30,
+          "responseBytes": 1154,
+          "elapsedMs": 20.1,
+          "samples": [
+            {
+              "status": 200,
+              "requestBytes": 30,
+              "responseBytes": 1154,
+              "elapsedMs": 20.1
+            },
+            {
+              "status": 200,
+              "requestBytes": 30,
+              "responseBytes": 1154,
+              "elapsedMs": 21.2
+            },
+            {
+              "status": 200,
+              "requestBytes": 30,
+              "responseBytes": 1154,
+              "elapsedMs": 19.2
+            },
+            {
+              "status": 200,
+              "requestBytes": 30,
+              "responseBytes": 1154,
+              "elapsedMs": 20.1
+            },
+            {
+              "status": 200,
+              "requestBytes": 30,
+              "responseBytes": 1154,
+              "elapsedMs": 19.1
+            },
+            {
+              "status": 200,
+              "requestBytes": 30,
+              "responseBytes": 1154,
+              "elapsedMs": 18.7
+            },
+            {
+              "status": 200,
+              "requestBytes": 30,
+              "responseBytes": 1154,
+              "elapsedMs": 19.2
+            },
+            {
+              "status": 200,
+              "requestBytes": 30,
+              "responseBytes": 1154,
+              "elapsedMs": 19.9
+            },
+            {
+              "status": 200,
+              "requestBytes": 30,
+              "responseBytes": 1154,
+              "elapsedMs": 20.7
+            },
+            {
+              "status": 200,
+              "requestBytes": 30,
+              "responseBytes": 1154,
+              "elapsedMs": 23.4
+            },
+            {
+              "status": 200,
+              "requestBytes": 30,
+              "responseBytes": 1154,
+              "elapsedMs": 20.6
+            },
+            {
+              "status": 200,
+              "requestBytes": 30,
+              "responseBytes": 1154,
+              "elapsedMs": 18.8
+            },
+            {
+              "status": 200,
+              "requestBytes": 30,
+              "responseBytes": 1154,
+              "elapsedMs": 19.5
+            },
+            {
+              "status": 200,
+              "requestBytes": 30,
+              "responseBytes": 1154,
+              "elapsedMs": 20
+            },
+            {
+              "status": 200,
+              "requestBytes": 30,
+              "responseBytes": 1154,
+              "elapsedMs": 18.8
+            },
+            {
+              "status": 200,
+              "requestBytes": 30,
+              "responseBytes": 1154,
+              "elapsedMs": 19.8
+            },
+            {
+              "status": 200,
+              "requestBytes": 30,
+              "responseBytes": 1154,
+              "elapsedMs": 18.9
+            },
+            {
+              "status": 200,
+              "requestBytes": 30,
+              "responseBytes": 1154,
+              "elapsedMs": 19.9
+            },
+            {
+              "status": 200,
+              "requestBytes": 30,
+              "responseBytes": 1154,
+              "elapsedMs": 19.1
+            },
+            {
+              "status": 200,
+              "requestBytes": 30,
+              "responseBytes": 1154,
+              "elapsedMs": 19.9
+            }
+          ],
+          "p50Ms": 19.8,
+          "p95Ms": 21.2
+        },
+        "payments": {
+          "status": 200,
+          "requestBytes": 12,
+          "responseBytes": 4729,
+          "elapsedMs": 192.4,
+          "samples": [
+            {
+              "status": 200,
+              "requestBytes": 12,
+              "responseBytes": 4729,
+              "elapsedMs": 192.4
+            },
+            {
+              "status": 200,
+              "requestBytes": 12,
+              "responseBytes": 4729,
+              "elapsedMs": 208.1
+            },
+            {
+              "status": 200,
+              "requestBytes": 12,
+              "responseBytes": 4729,
+              "elapsedMs": 239.3
+            },
+            {
+              "status": 200,
+              "requestBytes": 12,
+              "responseBytes": 4729,
+              "elapsedMs": 199.4
+            },
+            {
+              "status": 200,
+              "requestBytes": 12,
+              "responseBytes": 4729,
+              "elapsedMs": 210.8
+            },
+            {
+              "status": 200,
+              "requestBytes": 12,
+              "responseBytes": 4729,
+              "elapsedMs": 219.7
+            },
+            {
+              "status": 200,
+              "requestBytes": 12,
+              "responseBytes": 4729,
+              "elapsedMs": 195.5
+            },
+            {
+              "status": 200,
+              "requestBytes": 12,
+              "responseBytes": 4729,
+              "elapsedMs": 195.2
+            },
+            {
+              "status": 200,
+              "requestBytes": 12,
+              "responseBytes": 4729,
+              "elapsedMs": 194.4
+            },
+            {
+              "status": 200,
+              "requestBytes": 12,
+              "responseBytes": 4729,
+              "elapsedMs": 199.2
+            },
+            {
+              "status": 200,
+              "requestBytes": 12,
+              "responseBytes": 4729,
+              "elapsedMs": 193.9
+            },
+            {
+              "status": 200,
+              "requestBytes": 12,
+              "responseBytes": 4729,
+              "elapsedMs": 195.8
+            },
+            {
+              "status": 200,
+              "requestBytes": 12,
+              "responseBytes": 4729,
+              "elapsedMs": 201.4
+            },
+            {
+              "status": 200,
+              "requestBytes": 12,
+              "responseBytes": 4729,
+              "elapsedMs": 188.9
+            },
+            {
+              "status": 200,
+              "requestBytes": 12,
+              "responseBytes": 4729,
+              "elapsedMs": 192.4
+            },
+            {
+              "status": 200,
+              "requestBytes": 12,
+              "responseBytes": 4729,
+              "elapsedMs": 193.4
+            },
+            {
+              "status": 200,
+              "requestBytes": 12,
+              "responseBytes": 4729,
+              "elapsedMs": 193.1
+            },
+            {
+              "status": 200,
+              "requestBytes": 12,
+              "responseBytes": 4729,
+              "elapsedMs": 195
+            },
+            {
+              "status": 200,
+              "requestBytes": 12,
+              "responseBytes": 4729,
+              "elapsedMs": 223.7
+            },
+            {
+              "status": 200,
+              "requestBytes": 12,
+              "responseBytes": 4729,
+              "elapsedMs": 201.6
+            }
+          ],
+          "p50Ms": 195.5,
+          "p95Ms": 223.7
+        },
+        "customers": {
+          "status": 200,
+          "requestBytes": 51,
+          "responseBytes": 232,
+          "elapsedMs": 2.7,
+          "samples": [
+            {
+              "status": 200,
+              "requestBytes": 51,
+              "responseBytes": 232,
+              "elapsedMs": 2.7
+            },
+            {
+              "status": 200,
+              "requestBytes": 51,
+              "responseBytes": 232,
+              "elapsedMs": 2.3
+            },
+            {
+              "status": 200,
+              "requestBytes": 51,
+              "responseBytes": 232,
+              "elapsedMs": 2.6
+            },
+            {
+              "status": 200,
+              "requestBytes": 51,
+              "responseBytes": 232,
+              "elapsedMs": 2.2
+            },
+            {
+              "status": 200,
+              "requestBytes": 51,
+              "responseBytes": 232,
+              "elapsedMs": 2.3
+            },
+            {
+              "status": 200,
+              "requestBytes": 51,
+              "responseBytes": 232,
+              "elapsedMs": 2.4
+            },
+            {
+              "status": 200,
+              "requestBytes": 51,
+              "responseBytes": 232,
+              "elapsedMs": 2.2
+            },
+            {
+              "status": 200,
+              "requestBytes": 51,
+              "responseBytes": 232,
+              "elapsedMs": 2.2
+            },
+            {
+              "status": 200,
+              "requestBytes": 51,
+              "responseBytes": 232,
+              "elapsedMs": 2.2
+            },
+            {
+              "status": 200,
+              "requestBytes": 51,
+              "responseBytes": 232,
+              "elapsedMs": 1.1
+            },
+            {
+              "status": 200,
+              "requestBytes": 51,
+              "responseBytes": 232,
+              "elapsedMs": 2.1
+            },
+            {
+              "status": 200,
+              "requestBytes": 51,
+              "responseBytes": 232,
+              "elapsedMs": 2.1
+            },
+            {
+              "status": 200,
+              "requestBytes": 51,
+              "responseBytes": 232,
+              "elapsedMs": 2.3
+            },
+            {
+              "status": 200,
+              "requestBytes": 51,
+              "responseBytes": 232,
+              "elapsedMs": 2.3
+            },
+            {
+              "status": 200,
+              "requestBytes": 51,
+              "responseBytes": 232,
+              "elapsedMs": 2.2
+            },
+            {
+              "status": 200,
+              "requestBytes": 51,
+              "responseBytes": 232,
+              "elapsedMs": 2.3
+            },
+            {
+              "status": 200,
+              "requestBytes": 51,
+              "responseBytes": 232,
+              "elapsedMs": 2.3
+            },
+            {
+              "status": 200,
+              "requestBytes": 51,
+              "responseBytes": 232,
+              "elapsedMs": 2.2
+            },
+            {
+              "status": 200,
+              "requestBytes": 51,
+              "responseBytes": 232,
+              "elapsedMs": 2.1
+            },
+            {
+              "status": 200,
+              "requestBytes": 51,
+              "responseBytes": 232,
+              "elapsedMs": 2.2
+            }
+          ],
+          "p50Ms": 2.2,
+          "p95Ms": 2.6
+        },
+        "imei": {
+          "status": 200,
+          "requestBytes": 27,
+          "responseBytes": 214,
+          "elapsedMs": 2.6,
+          "samples": [
+            {
+              "status": 200,
+              "requestBytes": 27,
+              "responseBytes": 214,
+              "elapsedMs": 2.6
+            },
+            {
+              "status": 200,
+              "requestBytes": 27,
+              "responseBytes": 214,
+              "elapsedMs": 2.5
+            },
+            {
+              "status": 200,
+              "requestBytes": 27,
+              "responseBytes": 214,
+              "elapsedMs": 2.6
+            },
+            {
+              "status": 200,
+              "requestBytes": 27,
+              "responseBytes": 214,
+              "elapsedMs": 2.6
+            },
+            {
+              "status": 200,
+              "requestBytes": 27,
+              "responseBytes": 214,
+              "elapsedMs": 2.6
+            },
+            {
+              "status": 200,
+              "requestBytes": 27,
+              "responseBytes": 214,
+              "elapsedMs": 2.6
+            },
+            {
+              "status": 200,
+              "requestBytes": 27,
+              "responseBytes": 214,
+              "elapsedMs": 2.5
+            },
+            {
+              "status": 200,
+              "requestBytes": 27,
+              "responseBytes": 214,
+              "elapsedMs": 2.8
+            },
+            {
+              "status": 200,
+              "requestBytes": 27,
+              "responseBytes": 214,
+              "elapsedMs": 2.7
+            },
+            {
+              "status": 200,
+              "requestBytes": 27,
+              "responseBytes": 214,
+              "elapsedMs": 2.6
+            },
+            {
+              "status": 200,
+              "requestBytes": 27,
+              "responseBytes": 214,
+              "elapsedMs": 1.5
+            },
+            {
+              "status": 200,
+              "requestBytes": 27,
+              "responseBytes": 214,
+              "elapsedMs": 2.6
+            },
+            {
+              "status": 200,
+              "requestBytes": 27,
+              "responseBytes": 214,
+              "elapsedMs": 2.7
+            },
+            {
+              "status": 200,
+              "requestBytes": 27,
+              "responseBytes": 214,
+              "elapsedMs": 2.7
+            },
+            {
+              "status": 200,
+              "requestBytes": 27,
+              "responseBytes": 214,
+              "elapsedMs": 2.9
+            },
+            {
+              "status": 200,
+              "requestBytes": 27,
+              "responseBytes": 214,
+              "elapsedMs": 2.9
+            },
+            {
+              "status": 200,
+              "requestBytes": 27,
+              "responseBytes": 214,
+              "elapsedMs": 2.9
+            },
+            {
+              "status": 200,
+              "requestBytes": 27,
+              "responseBytes": 214,
+              "elapsedMs": 2.7
+            },
+            {
+              "status": 200,
+              "requestBytes": 27,
+              "responseBytes": 214,
+              "elapsedMs": 2.7
+            },
+            {
+              "status": 200,
+              "requestBytes": 27,
+              "responseBytes": 214,
+              "elapsedMs": 2.8
+            }
+          ],
+          "p50Ms": 2.6,
+          "p95Ms": 2.9
+        }
+      }
+    },
+    {
+      "addedSales": 50000,
+      "legacy": {
+        "status": 200,
+        "requestBytes": 0,
+        "responseBytes": 40782327,
+        "elapsedMs": 1074.6
+      },
+      "metrics": {
+        "session": {
+          "status": 200,
+          "requestBytes": 2,
+          "responseBytes": 651,
+          "elapsedMs": 2.2,
+          "samples": [
+            {
+              "status": 200,
+              "requestBytes": 2,
+              "responseBytes": 651,
+              "elapsedMs": 2.2
+            }
+          ]
+        },
+        "first": {
+          "status": 200,
+          "requestBytes": 12,
+          "responseBytes": 7064,
+          "elapsedMs": 331.2,
+          "samples": [
+            {
+              "status": 200,
+              "requestBytes": 12,
+              "responseBytes": 7064,
+              "elapsedMs": 331.2
+            }
+          ]
+        },
+        "next": {
+          "status": 200,
+          "requestBytes": 131,
+          "responseBytes": 7092,
+          "elapsedMs": 385.9,
+          "samples": [
+            {
+              "status": 200,
+              "requestBytes": 131,
+              "responseBytes": 7092,
+              "elapsedMs": 385.9
+            }
+          ]
+        },
+        "invoice": {
+          "status": 200,
+          "requestBytes": 30,
+          "responseBytes": 1156,
+          "elapsedMs": 30.4,
+          "samples": [
+            {
+              "status": 200,
+              "requestBytes": 30,
+              "responseBytes": 1156,
+              "elapsedMs": 30.4
+            }
+          ]
+        },
+        "payments": {
+          "status": 200,
+          "requestBytes": 12,
+          "responseBytes": 4729,
+          "elapsedMs": 311.2,
+          "samples": [
+            {
+              "status": 200,
+              "requestBytes": 12,
+              "responseBytes": 4729,
+              "elapsedMs": 311.2
+            }
+          ]
+        },
+        "customers": {
+          "status": 200,
+          "requestBytes": 51,
+          "responseBytes": 234,
+          "elapsedMs": 2.5,
+          "samples": [
+            {
+              "status": 200,
+              "requestBytes": 51,
+              "responseBytes": 234,
+              "elapsedMs": 2.5
+            }
+          ]
+        },
+        "imei": {
+          "status": 200,
+          "requestBytes": 27,
+          "responseBytes": 214,
+          "elapsedMs": 2.3,
+          "samples": [
+            {
+              "status": 200,
+              "requestBytes": 27,
+              "responseBytes": 214,
+              "elapsedMs": 2.3
+            }
+          ]
+        }
+      }
+    },
+    {
+      "addedSales": 54000,
+      "legacy": {
+        "status": 200,
+        "requestBytes": 0,
+        "responseBytes": 44049511,
+        "elapsedMs": 1160.8
+      },
+      "metrics": {
+        "session": {
+          "status": 200,
+          "requestBytes": 2,
+          "responseBytes": 651,
+          "elapsedMs": 2.2,
+          "samples": [
+            {
+              "status": 200,
+              "requestBytes": 2,
+              "responseBytes": 651,
+              "elapsedMs": 2.2
+            }
+          ]
+        },
+        "first": {
+          "status": 200,
+          "requestBytes": 12,
+          "responseBytes": 7064,
+          "elapsedMs": 358.3,
+          "samples": [
+            {
+              "status": 200,
+              "requestBytes": 12,
+              "responseBytes": 7064,
+              "elapsedMs": 358.3
+            }
+          ]
+        },
+        "next": {
+          "status": 200,
+          "requestBytes": 131,
+          "responseBytes": 7092,
+          "elapsedMs": 415.5,
+          "samples": [
+            {
+              "status": 200,
+              "requestBytes": 131,
+              "responseBytes": 7092,
+              "elapsedMs": 415.5
+            }
+          ]
+        },
+        "invoice": {
+          "status": 200,
+          "requestBytes": 30,
+          "responseBytes": 1156,
+          "elapsedMs": 30.2,
+          "samples": [
+            {
+              "status": 200,
+              "requestBytes": 30,
+              "responseBytes": 1156,
+              "elapsedMs": 30.2
+            }
+          ]
+        },
+        "payments": {
+          "status": 200,
+          "requestBytes": 12,
+          "responseBytes": 4729,
+          "elapsedMs": 346.8,
+          "samples": [
+            {
+              "status": 200,
+              "requestBytes": 12,
+              "responseBytes": 4729,
+              "elapsedMs": 346.8
+            }
+          ]
+        },
+        "customers": {
+          "status": 200,
+          "requestBytes": 51,
+          "responseBytes": 234,
+          "elapsedMs": 2.5,
+          "samples": [
+            {
+              "status": 200,
+              "requestBytes": 51,
+              "responseBytes": 234,
+              "elapsedMs": 2.5
+            }
+          ]
+        },
+        "imei": {
+          "status": 200,
+          "requestBytes": 27,
+          "responseBytes": 214,
+          "elapsedMs": 2.2,
+          "samples": [
+            {
+              "status": 200,
+              "requestBytes": 27,
+              "responseBytes": 214,
+              "elapsedMs": 2.2
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "environment": "Loopback only. Actual built app and checkout handlers. Synthetic Firebase identity and serial transactional in-memory adapter."
+}

@@ -23,6 +23,19 @@ export type CounterReceipt = {
   } | null;
 };
 export type CounterWorkspace = { database: Database; saleCount: number };
+type WorkspaceRoot = Pick<Database, 'schemaVersion' | 'revision' | 'settings'>;
+function emptyWorkspace(root: WorkspaceRoot): Database {
+  const { schemaVersion, revision, settings } = root;
+  return { schemaVersion, revision, settings, categories: [], products: [], stockUnits: [], customers: [], media: [],
+    users: [], employees: [], suppliers: [], stockMovements: [], sales: [], payments: [], returns: [],
+    expenses: [], incomes: [], repairs: [], reloads: [], salaryPayments: [], auditLogs: [] };
+}
+export type HistoryAction = 'sales' | 'payments' | 'customers' | 'units';
+export type HistoryPage<T> = { version: 1; revision: number; records: T[]; next: string | null };
+export type HistoricalInvoice = {
+  version: 1; sale: SaleRecord; media: MediaRecord | null; legacyBrand?: SaleRecord['invoiceBrand'];
+  units: Pick<StockUnit, 'id' | 'imei' | 'serialNumber'>[]; customer: Customer | null; balanceAtSale: number;
+};
 
 export function atlasConnection(credential: string | (() => Promise<string>), uid?: string) {
   const getToken = async () => typeof credential === 'string' ? credential : await credential();
@@ -60,6 +73,17 @@ export function atlasConnection(credential: string | (() => Promise<string>), ui
     }
   }
 
+  async function historyRequest<T extends { version: 1 }>(action: string, input: unknown, signal?: AbortSignal) {
+    try {
+      const result = await send<T>('history:v1:' + action, input, signal);
+      if (result?.version !== 1) throw new AtlasRequestError('counter_version');
+      return result;
+    } catch (error) {
+      if (error instanceof AtlasRequestError && error.code === 'action') throw new AtlasRequestError('counter_version');
+      throw error;
+    }
+  }
+
   async function counterPage<K extends CounterSection>(section: K, revision: number, signal: AbortSignal): Promise<Database[K]> {
     type Page = { version: 1; revision: number; records: Database[K]; next: string | null };
     const records: Database[K][number][] = [];
@@ -85,11 +109,7 @@ export function atlasConnection(credential: string | (() => Promise<string>), ui
       counterPage('stockUnits', revision, signal), counterPage('customers', revision, signal),
       counterPage('media', revision, signal),
     ]);
-    return { saleCount, database: {
-      schemaVersion, revision, settings, categories, products, stockUnits, customers, media,
-      users: [], employees: [], suppliers: [], stockMovements: [], sales: [], payments: [], returns: [],
-      expenses: [], incomes: [], repairs: [], reloads: [], salaryPayments: [], auditLogs: [],
-    } };
+    return { saleCount, database: { ...emptyWorkspace({ schemaVersion, revision, settings }), categories, products, stockUnits, customers, media } };
   }
 
   async function recover<T>(lookup: (key: string) => Promise<T>) {
@@ -131,6 +151,13 @@ export function atlasConnection(credential: string | (() => Promise<string>), ui
       return { database, cloudName: backupMediaCloud };
     },
     read: (signal?: AbortSignal) => send<Database>('read', undefined, signal),
+    historySession: async (signal?: AbortSignal): Promise<Database> => {
+      const session = await historyRequest<WorkspaceRoot & { version: 1; media: MediaRecord[] }>('session', {}, signal);
+      return { ...emptyWorkspace(session), media: session.media };
+    },
+    history: <T>(action: HistoryAction, filters: Record<string, unknown>, signal?: AbortSignal) =>
+      historyRequest<HistoryPage<T>>(action, filters, signal),
+    invoice: (invoice: string, signal?: AbortSignal) => historyRequest<HistoricalInvoice>('invoice', { invoice }, signal),
     counter,
     save: (database: Database) => send<Database>('save', database),
     recoverCheckout: () => recover((key) => send<LegacyReceipt>('lookup_checkout', { key })),
@@ -162,6 +189,10 @@ export function atlasMessage(error: unknown) {
     case 'checkout_unconfirmed': return 'The server has no confirmed sale for this checkout yet.';
     case 'pending_checkout': return 'A previous checkout is unconfirmed. Retry it with the original payment and cart details.';
     case 'counter_version': return 'The POS server version does not match this app. Refresh before continuing.';
+    case 'history_changed': return 'History changed. Restart from the first page.';
+    case 'history_date': return 'Enter a valid date range.';
+    case 'invoice_missing': return 'No matching invoice was found.';
+    case 'size': return 'These records exceed the size limit. Narrow your search and retry.';
     case 'stock': return 'Stock changed or the item is unavailable.';
     case 'credit': return 'The credit balance or limit would be invalid.';
     case 'duplicate': case 'barcode': case 'imei': case 'sku': return 'A record already uses this unique identifier.';

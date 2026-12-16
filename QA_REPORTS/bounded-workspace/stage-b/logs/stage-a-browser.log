@@ -1,0 +1,8 @@
+A01-cash-readback PASS
+A02-card-concurrent-imei PASS
+A03-credit-cashier-authorization PASS
+A04-loss-before-commit PASS
+A04-loss-after-commit PASS
+A05-unsupported-server PASS
+A06-owner-dashboard-and-counter-transition PASS
+A07-owner-volume-counter PASS

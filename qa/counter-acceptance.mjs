@@ -6,18 +6,20 @@ import { createRequire } from 'node:module';
 import { extname, resolve } from 'node:path';
 import { performance } from 'node:perf_hooks';
 import { counterBackend, counterFixture } from './counter-fixture.mjs';
+import { historyFixture } from './history-fixture.mjs';
 
 const report = resolve(process.env.POS_QA_REPORT || 'QA_REPORTS/bounded-workspace');
 const build = resolve(process.env.POS_QA_COUNTER_BUILD || 'dist-counter');
-if (process.argv[2] !== 'benchmark') await readFile(resolve(build, 'index.html'));
+const mode = process.argv[2];
+if (!mode?.endsWith('benchmark')) await readFile(resolve(build, 'index.html'));
 const sections = ['categories', 'products', 'stockUnits', 'customers', 'media'];
 const prefix = 'counter:v1:';
 const type = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.webp': 'image/webp',
   '.woff2': 'font/woff2', '.ttf': 'font/ttf' };
 const results = { timestamp: new Date().toISOString(), node: process.version, cases: [], measurements: [],
   environment: 'Loopback only. Actual built app and checkout handlers. Synthetic Firebase identity and serial transactional in-memory adapter.' };
-for (const folder of ['test-results', 'screenshots', 'traces']) await mkdir(resolve(report, folder), { recursive: true });
-const file = resolve(report, 'test-results', 'stage-a-' + (process.argv[2] === 'benchmark' ? 'capacity' : 'browser') + '.json');
+for (const folder of ['test-results', 'screenshots', 'traces', 'receipts']) await mkdir(resolve(report, folder), { recursive: true });
+const file = resolve(report, 'test-results', (mode?.startsWith('history-') ? 'stage-b-' : 'stage-a-') + (mode?.endsWith('benchmark') ? 'capacity' : 'browser') + '.json');
 const persist = () => writeFile(file, JSON.stringify(results, null, 2) + '\n');
 let backend;
 const server = createServer(async (req, res) => {
@@ -129,14 +131,16 @@ function userFixture(actor) {
 }
 
 let active;
-async function openCounter(actor = 'cashier', slug = '/pos') {
-  const context = await browser.newContext({ timezoneId: 'Asia/Colombo' });
+async function openCounter(actor = 'cashier', slug = '/pos', { viewport, language = 'en', displaySize = 'large' } = {}) {
+  const context = await browser.newContext({ timezoneId: 'Asia/Colombo', viewport });
   active.contexts.push(context);
   const user = userFixture(actor);
   const authStorage = `firebase:authUser:${authKey}:[DEFAULT]`;
-  await context.addInitScript(({ user, authStorage }) => {
+  await context.addInitScript(({ user, authStorage, language, displaySize }) => {
     if (!localStorage.getItem(authStorage)) localStorage.setItem(authStorage, JSON.stringify(user));
-  }, { user, authStorage });
+    const prefKey = 'mobile-store-pos-preferences-v1';
+    if (!localStorage.getItem(prefKey)) localStorage.setItem(prefKey, JSON.stringify({ schemaVersion: 1, language, displaySize }));
+  }, { user, authStorage, language, displaySize });
   await context.route('**/*', async (route) => {
     const url = new URL(route.request().url());
     if (url.origin === origin) return route.continue();
@@ -208,13 +212,17 @@ async function checkCase(id, body) {
   }
 }
 
-async function browserTests() {
+async function launchBrowser() {
   const { chromium } = require(process.env.POS_QA_PLAYWRIGHT || 'playwright');
   const headed = process.env.POS_QA_HEADED === '1';
   browser = await chromium.launch({ headless: !headed, args: ['--no-sandbox', '--disable-background-networking'] });
   results.chromium = browser.version();
   results.headed = headed;
   results.workers = 1;
+}
+
+async function browserTests() {
+  await launchBrowser();
   await checkCase('A01-cash-readback', async () => {
     const fixture = counterFixture({ sales: 100 });
     reset(fixture);
@@ -348,8 +356,271 @@ async function browserTests() {
   if (results.cases.some(({ status }) => status === 'FAIL')) process.exitCode = 1;
 }
 
+const history = 'history:v1:';
+const invoiceSearch = (page) => page.getByRole('textbox', { name: 'Search invoice, customer or IMEI' });
+const salesRows = (page) => page.locator('.table-panel tbody tr');
+const noFullRead = () => assert.ok(!active.network.some(({ action }) => action === 'read' || action === prefix + 'page'));
+const readyInvoices = async (page) => {
+  await heading(page, 'Invoices').waitFor();
+  await salesRows(page).first().waitFor();
+};
+async function rowIds(page) { return salesRows(page).locator('td:first-child').allTextContents(); }
+
+async function historyBrowser() {
+  await launchBrowser();
+  for (const size of [32400, 54000]) await checkCase('B-volume-' + size, async () => {
+    reset(historyFixture({ sales: size }));
+    const start = performance.now();
+    const page = await openCounter('owner', '/invoices');
+    await readyInvoices(page);
+    const ready = performance.now();
+    const cdp = await page.context().newCDPSession(page);
+    const { usedSize } = await cdp.send('Runtime.getHeapUsage');
+    const first = await rowIds(page);
+    assert.equal(first.length, 30);
+    const nextStart = performance.now();
+    await button(page, 'Next page').press('Enter');
+    await salesRows(page).first().waitFor();
+    const second = await rowIds(page);
+    assert.equal(second.length, 30);
+    assert.ok(second.every((id) => !first.includes(id)));
+    const nextMs = performance.now() - nextStart;
+    await button(page, 'Previous page').click();
+    await salesRows(page).first().waitFor();
+    assert.deepEqual(await rowIds(page), first);
+    if (size === 32400) {
+      const head = await api(prefix + 'bootstrap');
+      const added = await api(prefix + 'checkout', {
+        key: randomUUID(), revision: head.data.revision, lines: [{ productId: 'qa-cable', quantity: 1 }],
+        method: 'Cash', customerId: '', paid: 1500, discount: 0,
+      });
+      assert.equal(added.status, 200);
+      await button(page, 'Next page').click();
+      await page.getByRole('alert').filter({ hasText: 'History changed.' }).waitFor();
+      await button(page, 'Retry').click();
+      await tableRow(page, added.data.sale.invoiceNumber).waitFor();
+      assert.equal((await rowIds(page))[0], added.data.sale.invoiceNumber);
+      active.historyRestart = true;
+    }
+    await page.getByLabel('From date').fill('2024-02-29');
+    const dateResponse = page.waitForResponse((response) => {
+      const req = response.request();
+      return req.headers()['x-atlas-action'] === history + 'sales' && req.postDataJSON().to === '2024-02-29';
+    });
+    await page.getByLabel('To date').fill('2024-02-29');
+    const dated = await (await dateResponse).json();
+    assert.ok(dated.records.length && dated.records.every(({ soldAt }) =>
+      Date.parse(soldAt) >= Date.parse('2024-02-29T00:00:00+05:30') && Date.parse(soldAt) < Date.parse('2024-03-01T00:00:00+05:30')));
+    await tableRow(page, 'INV-20240229-003').waitFor();
+    await page.getByLabel('Exact invoice number').fill('INV-20240229-003');
+    const receiptStart = performance.now();
+    await button(page, 'Open invoice').click();
+    await heading(page, 'INV-20240229-003').waitFor();
+    assert.match(await page.locator('.invoice-item-preview').innerText(), /QA-HISTORY-SERIAL-99/);
+    noFullRead();
+    active.measurement = { openMs: Math.round(ready - start), nextPageMs: Math.round(nextMs),
+      invoiceOpenMs: Math.round(performance.now() - receiptStart), initialJsHeapMiB: Math.round(usedSize / 1024 ** 2 * 10) / 10 };
+  });
+  await checkCase('B-payment-and-customer', async () => {
+    reset(historyFixture({ sales: 100 }));
+    const page = await openCounter('manager', '/invoices');
+    await readyInvoices(page);
+    await page.getByText('Customer and device lookup', { exact: true }).click();
+    await page.getByRole('textbox', { name: 'Find customer', exact: true }).fill('வாடிக்கையாளர்');
+    await page.getByRole('button', { name: /QA Credit வாடிக்கையாளர்/ }).click();
+    await button(page, 'Payment history').click();
+    await page.getByLabel('From date').fill('2024-02-29');
+    await page.getByLabel('To date').fill('2024-03-01');
+    const repayment = tableRow(page, 'qa-historical-repayment');
+    await repayment.waitFor();
+    assert.match(await repayment.innerText(), /600/);
+    const payment = tableRow(page, 'qa-historical-payment-credit');
+    await button(payment, 'Open invoice').click();
+    await heading(page, 'INV-20240229-003').waitFor();
+    await button(page, 'View invoice payments').click();
+    await payment.waitFor();
+    assert.equal(await repayment.count(), 0);
+    noFullRead();
+  });
+  await checkCase('B-stock-imei-and-serial', async () => {
+    reset(historyFixture());
+    const page = await openCounter('manager', '/invoices');
+    await readyInvoices(page);
+    await page.getByText('Customer and device lookup', { exact: true }).click();
+    const field = page.getByRole('textbox', { name: 'Find IMEI or serial number', exact: true });
+    await field.fill('990000000000001');
+    await page.getByRole('button', { name: /990000000000001.*In stock/i }).waitFor();
+    await field.fill('unknown-qa');
+    await page.getByText('No matching devices.', { exact: true }).waitFor();
+    await field.fill('qa-history-serial-99');
+    await page.getByRole('button', { name: /QA-HISTORY-SERIAL-99.*Sold/i }).click();
+    await tableRow(page, 'INV-20240229-003').waitFor();
+    assert.deepEqual(await rowIds(page), ['INV-20240229-003']);
+    noFullRead();
+  });
+  await checkCase('B-role-and-legacy-server', async () => {
+    reset(historyFixture());
+    const page = await openCounter('cashier', '/invoices');
+    await readyInvoices(page);
+    assert.equal(await button(page, 'Payment history').count(), 0);
+    assert.equal(await page.getByText('Customer and device lookup', { exact: true }).count(), 0);
+    const statuses = await page.evaluate(async () => Promise.all(['payments','customers','units'].map(async (mode) => {
+      const key = 'firebase:authUser:synthetic-counter-key:[DEFAULT]';
+      const token = JSON.parse(localStorage.getItem(key)).stsTokenManager.accessToken;
+      const res = await fetch('/api/atlas', { method: 'POST', body: '{}', headers: {
+        'content-type': 'application/json', 'x-atlas-action': 'history:v1:' + mode, Authorization: 'Bearer ' + token,
+      } });
+      return res.status;
+    })));
+    assert.deepEqual(statuses, [403,403,403]);
+    noFullRead();
+    reset(historyFixture(), { noHistory: true });
+    const incompatible = await openCounter('manager', '/invoices');
+    await incompatible.getByRole('alert').filter({ hasText: 'The POS server version does not match this app.' }).waitFor();
+    noFullRead();
+  });
+  await checkCase('B-search-race-and-retry', async () => {
+    reset(historyFixture());
+    const page = await openCounter('cashier', '/invoices');
+    await readyInvoices(page);
+    await page.route('**/api/atlas', async (route) => {
+      const req = route.request();
+      if (req.headers()['x-atlas-action'] !== history + 'sales') return route.fallback();
+      const search = req.postDataJSON().query;
+      if (search === 'unavailable') return route.abort('failed');
+      if (search === 'INV-20240229-003') {
+        const response = await route.fetch();
+        await new Promise((done) => setTimeout(done, 600));
+        return route.fulfill({ response }).catch(() => {});
+      }
+      return route.fallback();
+    });
+    const search = invoiceSearch(page);
+    const pending = page.waitForRequest((req) => req.headers()['x-atlas-action'] === history + 'sales' && req.postDataJSON().query === 'INV-20240229-003');
+    await search.fill('INV-20240229-003');
+    await pending;
+    await search.fill('INV-20240301-001');
+    await tableRow(page, 'INV-20240301-001').waitFor();
+    await new Promise((done) => setTimeout(done, 650));
+    assert.deepEqual(await rowIds(page), ['INV-20240301-001']);
+    await search.fill('unavailable');
+    await page.getByRole('alert').filter({ hasText: 'Atlas is unavailable.' }).waitFor();
+    await page.unroute('**/api/atlas');
+    await button(page, 'Retry').click();
+    await page.getByText('No invoices match your search.', { exact: true }).waitFor();
+    noFullRead();
+  });
+  await checkCase('B-responsive-tamil', async () => {
+    reset(historyFixture({ sales: 40 }));
+    const page = await openCounter('owner', '/invoices', { viewport: { width: 320, height: 900 }, language: 'ta', displaySize: 'extra-large' });
+    await salesRows(page).first().waitFor();
+    assert.equal(await page.locator('html').getAttribute('lang'), 'ta-LK');
+    assert.match(await page.locator('.history-pagination').innerText(), /அடுத்த பக்கம்/);
+    const viewports = [];
+    for (const width of [320, 375, 768, 1024, 1440]) {
+      await page.setViewportSize({ width, height: 900 });
+      const size = await page.evaluate(() => ({ viewport: innerWidth, document: document.documentElement.scrollWidth }));
+      assert.ok(size.document <= size.viewport + 1, JSON.stringify(size));
+      viewports.push(size);
+    }
+    const extraScales = [];
+    for (const displaySize of ['normal', 'large']) {
+      await page.setViewportSize({ width: 320, height: 900 });
+      await page.evaluate((value) => {
+        const key = 'mobile-store-pos-preferences-v1';
+        localStorage.setItem(key, JSON.stringify({ ...JSON.parse(localStorage.getItem(key)), displaySize: value }));
+      }, displaySize);
+      await page.reload();
+      await salesRows(page).first().waitFor();
+      const size = await page.evaluate(() => ({ viewport: innerWidth, document: document.documentElement.scrollWidth }));
+      assert.ok(size.document <= size.viewport + 1, JSON.stringify(size));
+      extraScales.push({ displaySize, ...size });
+    }
+    active.measurement = { viewports, extraScales, displaySize: '130%', locale: 'ta-LK' };
+    noFullRead();
+  });
+  await checkCase('B-historical-print', async () => {
+    const fixture = historyFixture();
+    const large = fixture.sales.find((sale) => sale.id === 'qa-historical-credit');
+    fixture.sales.push({ ...large, id: 'qa-large-receipt', invoiceNumber: 'QA-LARGE-RECEIPT',
+      items: Array.from({ length: 40 }, () => ({ ...large.items[0], unitPrice: 650, lineTotal: 650 })),
+      subtotal: 26000, discount: 0 });
+    reset(fixture);
+    for (const language of ['en', 'ta']) {
+      const page = await openCounter('manager', '/invoices', { language });
+      await tableRow(page, 'INV-20240229-003').waitFor();
+      await tableRow(page, 'INV-20240229-003').getByRole('button').click();
+      await heading(page, 'INV-20240229-003').waitFor();
+      await page.evaluate(() => { window.print = () => { window.qaPrintCalled = true; }; });
+      await page.getByRole('dialog').locator('.primary-button').click();
+      assert.equal(await page.evaluate(() => window.qaPrintCalled), true);
+      const printed = page.locator('.print-invoice');
+      assert.match(await printed.textContent(), /26,000/);
+      assert.match(await printed.textContent(), /25,000/);
+      assert.match(await printed.textContent(), /1,000/);
+      assert.match(await printed.textContent(), /QA-HISTORY-SERIAL-99/);
+      for (const width of [58,80]) {
+        await page.emulateMedia({ media: 'print' });
+        await page.pdf({ path: resolve(report, 'receipts', `history-${language}-${width}.pdf`),
+          width: width + 'mm', height: '176mm', printBackground: true, margin: { left: '0mm', right: '0mm', top: '0mm', bottom: '0mm' } });
+      }
+      await page.emulateMedia({ media: 'screen' });
+      if (language === 'en') {
+        await button(page, 'Close invoice preview').click();
+        for (const id of ['INV-20261215-001', 'INV-20240301-001', 'QA-LARGE-RECEIPT']) {
+          const match = tableRow(page, id);
+          await button(match, 'Reprint').click();
+          await heading(page, id).waitFor();
+          const content = page.locator('.print-invoice');
+          assert.equal(await content.locator('tbody tr').count(), id === 'QA-LARGE-RECEIPT' ? 40 : 1);
+          assert.match(await content.textContent(), id === 'INV-20240301-001' ? /Card/ : id === 'INV-20261215-001' ? /Cash/ : /26,000/);
+          await page.emulateMedia({ media: 'print' });
+          await page.pdf({ path: resolve(report, 'receipts', `history-${id}.pdf`), width: '80mm', height: '176mm' });
+          await page.emulateMedia({ media: 'screen' });
+          await button(page, 'Close invoice preview').click();
+        }
+      }
+    }
+    noFullRead();
+  });
+  if (results.cases.some(({ status }) => status === 'FAIL')) process.exitCode = 1;
+}
+
+async function historyBenchmark() {
+  for (const addedSales of [100,500,1000,2500,4500,5000,10000,25000,32400,50000,54000]) {
+    reset(historyFixture({ sales: addedSales }));
+    const old = await api('read');
+    assert.equal(old.status, 200);
+    const metrics = {};
+    const initial = await api(history + 'sales', { limit: 30 });
+    assert.equal(initial.status, 200);
+    for (const [name, action, input] of [
+      ['session','session',{}], ['first','sales',{ limit: 30 }], ['next','sales',{ limit: 30, cursor: initial.data.next }],
+      ['invoice','invoice',{ invoice: 'INV-20240229-003' }], ['payments','payments',{ limit: 30 }],
+      ['customers','customers',{ query: 'வாடிக்கையாளர்' }], ['imei','units',{ query: '990000000000099' }],
+    ]) {
+      const samples = [];
+      for (let i = 0; i < (addedSales === 32400 ? 20 : 1); i++) {
+        const response = await api(history + action, input);
+        assert.equal(response.status, 200, JSON.stringify(response.data));
+        assert.ok(response.requestBytes <= 256 * 1024 && response.responseBytes <= 1024 ** 2);
+        samples.push(measured(response));
+      }
+      const times = samples.map(({ elapsedMs }) => elapsedMs).sort((a,b) => a - b);
+      metrics[name] = { ...samples[0], samples,
+        ...(samples.length >= 20 && { p50Ms: times[9], p95Ms: times[18] }) };
+    }
+    results.measurements.push({ addedSales, legacy: measured(old), metrics });
+    await persist();
+    console.log(JSON.stringify({ addedSales, legacyBytes: old.responseBytes,
+      responses: Object.fromEntries(Object.entries(metrics).map(([name, value]) => [name, value.responseBytes])) }));
+  }
+}
+
 try {
-  if (process.argv[2] === 'benchmark') {
+  if (mode === 'history-browser') await historyBrowser();
+  else if (mode === 'history-benchmark') await historyBenchmark();
+  else if (mode === 'benchmark') {
     for (const sales of [100, 500, 1000, 2500, 4500, 5000, 10000, 25000, 32400, 50000, 54000]) {
       await benchmark({ sales, trials: sales === 32400 ? 20 : 1 });
     }

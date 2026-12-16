@@ -5,6 +5,7 @@ import { AtlasError } from './connection.mjs';
 import { collections, minor, validateSnapshot, validateUpdate } from './schema.mjs';
 import { visibleWorkspace, visibleSale, authorizedUpdate } from '../auth/access.mjs';
 import { ensureAuthIndexes, recordActivity } from '../auth/accounts.mjs';
+import { historyQueries, historyIndexes } from './history.mjs';
 import { checkout, checkoutInvoicePrefix, validateCheckoutRequest } from './checkout.mjs';
 
 const moneyFields = new Set('monthlySalary creditLimit outstanding unitPrice costPrice unitCost lineTotal total subtotal discount amountPaid amount estimatedCost actualCost charge providerCost chargedAmount profit'.split(' '));
@@ -58,7 +59,10 @@ export async function ensureCollections(db, { firebase = false } = {}) {
   await db.collection('sales').createIndex({ 'record.soldAt': 1 });
   await db.collection('payments').createIndex({ 'record.customerId': 1, 'record.receivedAt': 1 });
   await db.collection('stock_movements').createIndex({ 'record.productId': 1, 'record.occurredAt': 1 });
-  if (firebase) await ensureAuthIndexes(db);
+  if (firebase) {
+    for (const [name, fields, index, options] of historyIndexes) await db.collection(name).createIndex(fields, { ...options, name: index });
+    await ensureAuthIndexes(db);
+  }
 }
 
 function checkoutView(database, sale, profile) {
@@ -162,6 +166,7 @@ export function atlasRepository({ client, db }) {
   }
 
   return {
+    history: historyQueries({ db, transaction, readRoot, decode: (value) => transform(value, false) }),
     counterBootstrap: () => transaction(async (session) => counterResponse({
       version: 1, ...await readRoot(session),
       saleCount: await db.collection('sales').countDocuments({}, { session, hint: '_id_' }),

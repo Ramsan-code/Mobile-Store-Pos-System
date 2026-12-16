@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { onAuthStateChanged, sendPasswordResetEmail, signInWithEmailAndPassword, signOut } from '@firebase/auth';
 import type { User } from '@firebase/auth';
 import { Eye, EyeOff, LogIn, Settings2 } from 'lucide-react';
@@ -27,12 +27,15 @@ interface Session {
   profile: AccountProfile;
   connection: AtlasConnection;
   counter: CounterWorkspace;
+  initialHistory: boolean;
 }
 
 export default function FirebaseGate() {
   const { t, label, preferences, update } = usePreferences();
   const navigate = useNavigate();
   const { pathname } = useLocation();
+  const currentPath = useRef(pathname);
+  currentPath.current = pathname;
   const [user, setUser] = useState<User | null>();
   const [verified, setVerified] = useState(false);
   const [session, setSession] = useState<Session>();
@@ -78,8 +81,11 @@ export default function FirebaseGate() {
           setSession(undefined);
           setChecking(true);
           connection.expectRole(profile.role);
-          const counter = await connection.counter(signal);
-          return { profile, connection, counter };
+          const initialHistory = /^\/invoices\/*$/i.test(currentPath.current);
+          const counter = initialHistory
+            ? { database: await connection.historySession(signal), saleCount: 0 }
+            : await connection.counter(signal);
+          return { profile, connection, counter, initialHistory };
         };
         const cancelled = new Promise<never>((_, reject) => {
           // The deadline also covers a Firebase token refresh that never resolves.
@@ -170,6 +176,7 @@ export default function FirebaseGate() {
     if (pathname === '/login') return <Navigate to={session.profile.role === 'cashier' ? '/pos' : '/'} replace/>;
     return <App key={session.profile.firebaseUid + session.profile.role} atlas={session.connection}
       initialDatabase={session.counter.database} initialCounterSaleCount={session.counter.saleCount}
+      initialHistory={session.initialHistory}
       account={session.profile} onLogout={logout} accountError={error}/>;
   }
   if ((!auth || user === null) && pathname !== '/login') return <Navigate to="/login" replace/>;

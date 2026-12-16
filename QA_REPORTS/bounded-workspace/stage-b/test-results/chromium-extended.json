@@ -1,0 +1,64 @@
+{
+  "engine": "chromium",
+  "version": "149.0.7827.55",
+  "suite": "extended",
+  "headed": true,
+  "workers": 1,
+  "cases": [
+    {
+      "id": "F16",
+      "description": "Download report CSV and search an invoice",
+      "status": "PASS",
+      "durationMs": 1501
+    }
+  ],
+  "actions": [
+    {
+      "case": "F16",
+      "page": "/login",
+      "control": "Demo profile",
+      "interaction": "select"
+    },
+    {
+      "case": "F16",
+      "page": "/",
+      "control": "Enter workspace",
+      "interaction": "click"
+    },
+    {
+      "case": "F16",
+      "page": "/reports",
+      "control": "Reports",
+      "interaction": "click"
+    },
+    {
+      "case": "F16",
+      "page": "/reports",
+      "control": "Report date",
+      "interaction": "fill"
+    },
+    {
+      "case": "F16",
+      "page": "/reports",
+      "control": "Export CSV",
+      "interaction": "click"
+    },
+    {
+      "case": "F16",
+      "page": "/invoices",
+      "control": "Invoices",
+      "interaction": "click"
+    },
+    {
+      "case": "F16",
+      "page": "/invoices",
+      "control": "Search invoice, customer or IMEI",
+      "interaction": "fill"
+    }
+  ],
+  "inventory": [],
+  "layout": [],
+  "console": [],
+  "network": [],
+  "perf": []
+}

@@ -1,0 +1,492 @@
+{
+  "timestamp": "2026-12-16T10:47:13.860Z",
+  "node": "v24.19.0",
+  "cases": [
+    {
+      "id": "B-volume-32400",
+      "console": [
+        "No `HydrateFallback` element provided to render during initial hydration",
+        "Failed to load resource: the server responded with a status of 409 (Conflict)"
+      ],
+      "network": [
+        {
+          "action": "account:session",
+          "status": 200,
+          "requestBytes": 0
+        },
+        {
+          "action": "history:v1:session",
+          "status": 200,
+          "requestBytes": 2
+        },
+        {
+          "action": "history:v1:sales",
+          "status": 200,
+          "requestBytes": 2
+        },
+        {
+          "action": "history:v1:sales",
+          "status": 200,
+          "requestBytes": 120
+        },
+        {
+          "action": "history:v1:sales",
+          "status": 200,
+          "requestBytes": 2
+        },
+        {
+          "action": "history:v1:sales",
+          "status": 409,
+          "requestBytes": 120
+        },
+        {
+          "action": "history:v1:sales",
+          "status": 200,
+          "requestBytes": 2
+        },
+        {
+          "action": "history:v1:sales",
+          "status": 200,
+          "requestBytes": 21
+        },
+        {
+          "action": "history:v1:sales",
+          "status": 200,
+          "requestBytes": 39
+        },
+        {
+          "action": "history:v1:invoice",
+          "status": 200,
+          "requestBytes": 30
+        }
+      ],
+      "historyRestart": true,
+      "measurement": {
+        "openMs": 1056,
+        "nextPageMs": 395,
+        "invoiceOpenMs": 165,
+        "initialJsHeapMiB": 5.3
+      },
+      "status": "PASS",
+      "durationMs": 3706
+    },
+    {
+      "id": "B-volume-54000",
+      "console": [
+        "No `HydrateFallback` element provided to render during initial hydration"
+      ],
+      "network": [
+        {
+          "action": "account:session",
+          "status": 200,
+          "requestBytes": 0
+        },
+        {
+          "action": "history:v1:session",
+          "status": 200,
+          "requestBytes": 2
+        },
+        {
+          "action": "history:v1:sales",
+          "status": 200,
+          "requestBytes": 2
+        },
+        {
+          "action": "history:v1:sales",
+          "status": 200,
+          "requestBytes": 120
+        },
+        {
+          "action": "history:v1:sales",
+          "status": 200,
+          "requestBytes": 2
+        },
+        {
+          "action": "history:v1:sales",
+          "status": 200,
+          "requestBytes": 21
+        },
+        {
+          "action": "history:v1:sales",
+          "status": 200,
+          "requestBytes": 39
+        },
+        {
+          "action": "history:v1:invoice",
+          "status": 200,
+          "requestBytes": 30
+        }
+      ],
+      "measurement": {
+        "openMs": 1049,
+        "nextPageMs": 586,
+        "invoiceOpenMs": 166,
+        "initialJsHeapMiB": 5.3
+      },
+      "status": "PASS",
+      "durationMs": 3402
+    },
+    {
+      "id": "B-payment-and-customer",
+      "console": [
+        "No `HydrateFallback` element provided to render during initial hydration"
+      ],
+      "network": [
+        {
+          "action": "account:session",
+          "status": 200,
+          "requestBytes": 0
+        },
+        {
+          "action": "history:v1:session",
+          "status": 200,
+          "requestBytes": 2
+        },
+        {
+          "action": "history:v1:sales",
+          "status": 200,
+          "requestBytes": 2
+        },
+        {
+          "action": "history:v1:customers",
+          "status": 200,
+          "requestBytes": 62
+        },
+        {
+          "action": "history:v1:sales",
+          "status": 200,
+          "requestBytes": 35
+        },
+        {
+          "action": "history:v1:payments",
+          "status": 200,
+          "requestBytes": 35
+        },
+        {
+          "action": "history:v1:payments",
+          "status": 200,
+          "requestBytes": 55
+        },
+        {
+          "action": "history:v1:payments",
+          "status": 200,
+          "requestBytes": 73
+        },
+        {
+          "action": "history:v1:invoice",
+          "status": 200,
+          "requestBytes": 34
+        },
+        {
+          "action": "history:v1:payments",
+          "status": 200,
+          "requestBytes": 33
+        }
+      ],
+      "status": "PASS",
+      "durationMs": 1577
+    },
+    {
+      "id": "B-stock-imei-and-serial",
+      "console": [
+        "No `HydrateFallback` element provided to render during initial hydration"
+      ],
+      "network": [
+        {
+          "action": "account:session",
+          "status": 200,
+          "requestBytes": 0
+        },
+        {
+          "action": "history:v1:session",
+          "status": 200,
+          "requestBytes": 2
+        },
+        {
+          "action": "history:v1:sales",
+          "status": 200,
+          "requestBytes": 2
+        },
+        {
+          "action": "history:v1:units",
+          "status": 200,
+          "requestBytes": 38
+        },
+        {
+          "action": "history:v1:units",
+          "status": 200,
+          "requestBytes": 33
+        },
+        {
+          "action": "history:v1:units",
+          "status": 200,
+          "requestBytes": 43
+        },
+        {
+          "action": "history:v1:sales",
+          "status": 200,
+          "requestBytes": 26
+        }
+      ],
+      "status": "PASS",
+      "durationMs": 1247
+    },
+    {
+      "id": "B-role-and-legacy-server",
+      "console": [
+        "No `HydrateFallback` element provided to render during initial hydration",
+        "Failed to load resource: the server responded with a status of 403 (Forbidden)",
+        "Failed to load resource: the server responded with a status of 403 (Forbidden)",
+        "Failed to load resource: the server responded with a status of 403 (Forbidden)",
+        "No `HydrateFallback` element provided to render during initial hydration",
+        "Failed to load resource: the server responded with a status of 400 (Bad Request)"
+      ],
+      "network": [
+        {
+          "action": "account:session",
+          "status": 200,
+          "requestBytes": 0
+        },
+        {
+          "action": "history:v1:session",
+          "status": 200,
+          "requestBytes": 2
+        },
+        {
+          "action": "history:v1:sales",
+          "status": 200,
+          "requestBytes": 2
+        },
+        {
+          "action": "history:v1:payments",
+          "status": 403,
+          "requestBytes": 2
+        },
+        {
+          "action": "history:v1:customers",
+          "status": 403,
+          "requestBytes": 2
+        },
+        {
+          "action": "history:v1:units",
+          "status": 403,
+          "requestBytes": 2
+        },
+        {
+          "action": "account:session",
+          "status": 200,
+          "requestBytes": 0
+        },
+        {
+          "action": "history:v1:session",
+          "status": 400,
+          "requestBytes": 2
+        }
+      ],
+      "status": "PASS",
+      "durationMs": 1602
+    },
+    {
+      "id": "B-search-race-and-retry",
+      "console": [
+        "No `HydrateFallback` element provided to render during initial hydration",
+        "Failed to load resource: net::ERR_FAILED"
+      ],
+      "network": [
+        {
+          "action": "account:session",
+          "status": 200,
+          "requestBytes": 0
+        },
+        {
+          "action": "history:v1:session",
+          "status": 200,
+          "requestBytes": 2
+        },
+        {
+          "action": "history:v1:sales",
+          "status": 200,
+          "requestBytes": 2
+        },
+        {
+          "action": "history:v1:sales",
+          "status": 200,
+          "requestBytes": 28
+        },
+        {
+          "action": "history:v1:sales",
+          "status": 200,
+          "requestBytes": 23
+        }
+      ],
+      "status": "PASS",
+      "durationMs": 1915
+    },
+    {
+      "id": "B-responsive-tamil",
+      "console": [
+        "No `HydrateFallback` element provided to render during initial hydration",
+        "No `HydrateFallback` element provided to render during initial hydration",
+        "No `HydrateFallback` element provided to render during initial hydration"
+      ],
+      "network": [
+        {
+          "action": "account:session",
+          "status": 200,
+          "requestBytes": 0
+        },
+        {
+          "action": "history:v1:session",
+          "status": 200,
+          "requestBytes": 2
+        },
+        {
+          "action": "history:v1:sales",
+          "status": 200,
+          "requestBytes": 2
+        },
+        {
+          "action": "account:session",
+          "status": 200,
+          "requestBytes": 0
+        },
+        {
+          "action": "history:v1:session",
+          "status": 200,
+          "requestBytes": 2
+        },
+        {
+          "action": "history:v1:sales",
+          "status": 200,
+          "requestBytes": 2
+        },
+        {
+          "action": "account:session",
+          "status": 200,
+          "requestBytes": 0
+        },
+        {
+          "action": "history:v1:session",
+          "status": 200,
+          "requestBytes": 2
+        },
+        {
+          "action": "history:v1:sales",
+          "status": 200,
+          "requestBytes": 2
+        }
+      ],
+      "measurement": {
+        "viewports": [
+          {
+            "viewport": 320,
+            "document": 305
+          },
+          {
+            "viewport": 375,
+            "document": 360
+          },
+          {
+            "viewport": 768,
+            "document": 753
+          },
+          {
+            "viewport": 1024,
+            "document": 1009
+          },
+          {
+            "viewport": 1440,
+            "document": 1425
+          }
+        ],
+        "extraScales": [
+          {
+            "displaySize": "normal",
+            "viewport": 320,
+            "document": 305
+          },
+          {
+            "displaySize": "large",
+            "viewport": 320,
+            "document": 305
+          }
+        ],
+        "displaySize": "130%",
+        "locale": "ta-LK"
+      },
+      "status": "PASS",
+      "durationMs": 2169
+    },
+    {
+      "id": "B-historical-print",
+      "console": [
+        "No `HydrateFallback` element provided to render during initial hydration",
+        "No `HydrateFallback` element provided to render during initial hydration"
+      ],
+      "network": [
+        {
+          "action": "account:session",
+          "status": 200,
+          "requestBytes": 0
+        },
+        {
+          "action": "history:v1:session",
+          "status": 200,
+          "requestBytes": 2
+        },
+        {
+          "action": "history:v1:sales",
+          "status": 200,
+          "requestBytes": 2
+        },
+        {
+          "action": "history:v1:invoice",
+          "status": 200,
+          "requestBytes": 34
+        },
+        {
+          "action": "history:v1:invoice",
+          "status": 200,
+          "requestBytes": 23
+        },
+        {
+          "action": "history:v1:invoice",
+          "status": 200,
+          "requestBytes": 32
+        },
+        {
+          "action": "history:v1:invoice",
+          "status": 200,
+          "requestBytes": 30
+        },
+        {
+          "action": "account:session",
+          "status": 200,
+          "requestBytes": 0
+        },
+        {
+          "action": "history:v1:session",
+          "status": 200,
+          "requestBytes": 2
+        },
+        {
+          "action": "history:v1:sales",
+          "status": 200,
+          "requestBytes": 2
+        },
+        {
+          "action": "history:v1:invoice",
+          "status": 200,
+          "requestBytes": 34
+        }
+      ],
+      "status": "PASS",
+      "durationMs": 3575
+    }
+  ],
+  "measurements": [],
+  "environment": "Loopback only. Actual built app and checkout handlers. Synthetic Firebase identity and serial transactional in-memory adapter.",
+  "chromium": "149.0.7827.55",
+  "headed": true,
+  "workers": 1
+}

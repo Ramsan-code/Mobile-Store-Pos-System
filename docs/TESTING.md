@@ -1,5 +1,9 @@
 # Testing
 
+## Phase 09B Stage B
+
+Stage B passed 152 Vitest checks, eight headed Stage B cases, eight Stage A cases and five targeted demo cases. TypeScript and Vite passed. Local MongoDB verified query behavior and browser receipt PDFs were checked. Atlas, hosted and physical device results remain unverified for Stage B. [Evidence](../QA_REPORTS/bounded-workspace/stage-b/08_REGRESSION_RESULTS.md)
+
 ## Phase 09B Stage A
 
 Stage A passed 137 Vitest tests, eight headed connected-mode simulated cases, 16 headed demo cases, TypeScript and Vite. Physical scanner and printer and live provider operations were untested. Benchmarks used synthetic loopback data. [Evidence](../QA_REPORTS/bounded-workspace/10_REGRESSION_RESULTS.md)

@@ -2,3 +2,15 @@
 @media(max-width:1100px){.finance-stat-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.inventory-grid{grid-template-columns:1fr}.reload-layout{grid-template-columns:1fr}.reload-form-panel{max-width:none}.backup-grid{grid-template-columns:1fr 1fr}.backup-card:last-child{grid-column:1/-1}}
 @media(max-width:760px){.finance-ledgers{grid-template-columns:1fr}.backup-grid{grid-template-columns:1fr 1fr}.employee-stat-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.module-page .page-heading{align-items:flex-start}.finance-actions{flex-direction:column}.finance-actions button{height:31px!important}}
 @media(max-width:540px){.finance-stat-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.finance-metric{min-height:79px;padding:9px}.finance-metric strong{font-size:var(--text-body)}.finance-metric small{font-size:7px}.period-toolbar{gap:7px}.period-switch button{padding:7px;font-size:var(--text-small)}.date-picker{padding:0 5px}.date-picker input{max-width:112px;font-size:var(--text-small)}.module-form{grid-template-columns:1fr;padding:14px 16px 0}.module-form .form-wide{grid-column:auto}.module-form .modal-footer{grid-column:auto}.employee-stat-grid{grid-template-columns:1fr 1fr}.finance-actions{gap:5px}.finance-actions button{font-size:var(--text-small)!important;padding:0 7px}.backup-grid{grid-template-columns:1fr}.backup-card:last-child{grid-column:auto}.reload-search input{width:75px}.report-panel .table-wrap{max-height:400px}.invoice-search{width:60vw}.inventory-table .table-wrap,.movement-panel .table-wrap{max-height:360px}.employee-actions{flex-wrap:wrap}.backup-warning{align-items:flex-start}}
+
+.history-filters { padding: 1rem; display: grid; gap: .75rem; margin-bottom: 1rem; }
+.history-fields { padding: 0; gap: .75rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr)); align-items: end; }
+.history-exact { grid-column: 1 / -1; display: flex; gap: .5rem; flex-wrap: wrap; align-items: end; }
+.history-exact > label { flex: 1 1 12rem; min-width: 0; }
+.history-lookup { min-width: 0; }
+.history-lookup summary { cursor: pointer; padding-block: .4rem; }
+.history-lookup label { display: grid; gap: .35rem; margin-block: .5rem; }
+.history-lookup input { max-width: 100%; }
+.history-lookup ul { padding-inline-start: 1rem; }
+.history-lookup .subtle-button { white-space: normal; overflow-wrap: anywhere; text-align: start; }
+.history-pagination { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: .5rem; padding: .75rem; }

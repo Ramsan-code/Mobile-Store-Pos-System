@@ -1,5 +1,9 @@
 # Roadmap
 
+## Phase 09B Stage B
+
+Stage B is locally verified and Phase 09B remains **IN PROGRESS** at the owner checkpoint. History uses bounded sales and payment pages, exact invoice lookup and supported customer and IMEI/serial search. Stage C begins only after owner approval. Phase 08 remains deferred and deployment and handover remain NO-GO. [Evidence](../QA_REPORTS/bounded-workspace/stage-b/10_OWNER_CHECKPOINT.md)
+
 ## Phase 09B Stage A
 
 Phase 09B is **IN PROGRESS**. Stage A adds and locally verifies bounded counter bootstrap, checkout and recovery. Stop at the owner review checkpoint before Stage B. Legacy history, saves, reports and backup still require later stages. Phase 08 remains deferred and production promotion and handover remain NO-GO. [Evidence](../QA_REPORTS/bounded-workspace/00_PROGRESS.md)

@@ -1,0 +1,363 @@
+{
+  "timestamp": "2026-12-16T10:38:52.701Z",
+  "node": "v24.19.0",
+  "cases": [
+    {
+      "id": "B-volume-32400",
+      "console": [
+        "No `HydrateFallback` element provided to render during initial hydration"
+      ],
+      "network": [
+        {
+          "action": "account:session",
+          "status": 200,
+          "requestBytes": 0
+        },
+        {
+          "action": "history:v1:session",
+          "status": 200,
+          "requestBytes": 2
+        },
+        {
+          "action": "history:v1:sales",
+          "status": 200,
+          "requestBytes": 2
+        },
+        {
+          "action": "history:v1:sales",
+          "status": 200,
+          "requestBytes": 120
+        },
+        {
+          "action": "history:v1:sales",
+          "status": 200,
+          "requestBytes": 2
+        },
+        {
+          "action": "history:v1:sales",
+          "status": 200,
+          "requestBytes": 21
+        },
+        {
+          "action": "history:v1:sales",
+          "status": 200,
+          "requestBytes": 39
+        }
+      ],
+      "status": "FAIL",
+      "error": "Expected values to be strictly deep-equal: + actual - expected    [     'INV-20240229-003', +   'INV-HISTORY-30179',",
+      "durationMs": 2325
+    },
+    {
+      "id": "B-volume-54000",
+      "console": [
+        "No `HydrateFallback` element provided to render during initial hydration"
+      ],
+      "network": [
+        {
+          "action": "account:session",
+          "status": 200,
+          "requestBytes": 0
+        },
+        {
+          "action": "history:v1:session",
+          "status": 200,
+          "requestBytes": 2
+        },
+        {
+          "action": "history:v1:sales",
+          "status": 200,
+          "requestBytes": 2
+        },
+        {
+          "action": "history:v1:sales",
+          "status": 200,
+          "requestBytes": 120
+        },
+        {
+          "action": "history:v1:sales",
+          "status": 200,
+          "requestBytes": 2
+        },
+        {
+          "action": "history:v1:sales",
+          "status": 200,
+          "requestBytes": 21
+        },
+        {
+          "action": "history:v1:sales",
+          "status": 200,
+          "requestBytes": 39
+        }
+      ],
+      "status": "FAIL",
+      "error": "Expected values to be strictly deep-equal: + actual - expected    [     'INV-20240229-003', +   'INV-HISTORY-30179',",
+      "durationMs": 2595
+    },
+    {
+      "id": "B-payment-and-customer",
+      "console": [
+        "No `HydrateFallback` element provided to render during initial hydration"
+      ],
+      "network": [
+        {
+          "action": "account:session",
+          "status": 200,
+          "requestBytes": 0
+        },
+        {
+          "action": "history:v1:session",
+          "status": 200,
+          "requestBytes": 2
+        },
+        {
+          "action": "history:v1:sales",
+          "status": 200,
+          "requestBytes": 2
+        }
+      ],
+      "status": "FAIL",
+      "error": "locator.fill: Error: strict mode violation: getByLabel('Find customer', { exact: true }) resolved to 2 elements:     1) <section aria-label=\"Find customer\">…</section> aka getByRole('region', { name: 'Find customer' })     2) <input value=\"\" maxlength=\"120\"/> aka getByRole('textbox', { name: 'Find customer' })  Call log: \u001b[2m  - waiting for getByLabel('Find customer', { exact: true })\u001b[22m",
+      "durationMs": 931
+    },
+    {
+      "id": "B-stock-imei-and-serial",
+      "console": [
+        "No `HydrateFallback` element provided to render during initial hydration"
+      ],
+      "network": [
+        {
+          "action": "account:session",
+          "status": 200,
+          "requestBytes": 0
+        },
+        {
+          "action": "history:v1:session",
+          "status": 200,
+          "requestBytes": 2
+        },
+        {
+          "action": "history:v1:sales",
+          "status": 200,
+          "requestBytes": 2
+        }
+      ],
+      "status": "FAIL",
+      "error": "locator.fill: Error: strict mode violation: getByLabel('Find IMEI or serial number', { exact: true }) resolved to 2 elements:     1) <section aria-label=\"Find IMEI or serial number\">…</section> aka getByRole('region', { name: 'Find IMEI or serial number' })     2) <input value=\"\" maxlength=\"150\"/> aka getByRole('textbox', { name: 'Find IMEI or serial number' })  Call log: \u001b[2m  - waiting for getByLabel('Find IMEI or serial number', { exact: true })\u001b[22m",
+      "durationMs": 778
+    },
+    {
+      "id": "B-role-and-legacy-server",
+      "console": [
+        "No `HydrateFallback` element provided to render during initial hydration",
+        "Failed to load resource: the server responded with a status of 403 (Forbidden)",
+        "Failed to load resource: the server responded with a status of 403 (Forbidden)",
+        "Failed to load resource: the server responded with a status of 403 (Forbidden)",
+        "No `HydrateFallback` element provided to render during initial hydration",
+        "Failed to load resource: the server responded with a status of 400 (Bad Request)"
+      ],
+      "network": [
+        {
+          "action": "account:session",
+          "status": 200,
+          "requestBytes": 0
+        },
+        {
+          "action": "history:v1:session",
+          "status": 200,
+          "requestBytes": 2
+        },
+        {
+          "action": "history:v1:sales",
+          "status": 200,
+          "requestBytes": 2
+        },
+        {
+          "action": "history:v1:payments",
+          "status": 403,
+          "requestBytes": 2
+        },
+        {
+          "action": "history:v1:customers",
+          "status": 403,
+          "requestBytes": 2
+        },
+        {
+          "action": "history:v1:units",
+          "status": 403,
+          "requestBytes": 2
+        },
+        {
+          "action": "account:session",
+          "status": 200,
+          "requestBytes": 0
+        },
+        {
+          "action": "history:v1:session",
+          "status": 400,
+          "requestBytes": 2
+        }
+      ],
+      "status": "PASS",
+      "durationMs": 1592
+    },
+    {
+      "id": "B-search-race-and-retry",
+      "console": [
+        "No `HydrateFallback` element provided to render during initial hydration",
+        "Failed to load resource: net::ERR_FAILED"
+      ],
+      "network": [
+        {
+          "action": "account:session",
+          "status": 200,
+          "requestBytes": 0
+        },
+        {
+          "action": "history:v1:session",
+          "status": 200,
+          "requestBytes": 2
+        },
+        {
+          "action": "history:v1:sales",
+          "status": 200,
+          "requestBytes": 2
+        },
+        {
+          "action": "history:v1:sales",
+          "status": 200,
+          "requestBytes": 28
+        },
+        {
+          "action": "history:v1:sales",
+          "status": 200,
+          "requestBytes": 23
+        }
+      ],
+      "status": "PASS",
+      "durationMs": 1906
+    },
+    {
+      "id": "B-responsive-tamil",
+      "console": [
+        "No `HydrateFallback` element provided to render during initial hydration"
+      ],
+      "network": [
+        {
+          "action": "account:session",
+          "status": 200,
+          "requestBytes": 0
+        },
+        {
+          "action": "history:v1:session",
+          "status": 200,
+          "requestBytes": 2
+        },
+        {
+          "action": "history:v1:sales",
+          "status": 200,
+          "requestBytes": 2
+        }
+      ],
+      "measurement": {
+        "viewports": [
+          {
+            "viewport": 320,
+            "document": 305
+          },
+          {
+            "viewport": 375,
+            "document": 360
+          },
+          {
+            "viewport": 768,
+            "document": 753
+          },
+          {
+            "viewport": 1024,
+            "document": 1009
+          },
+          {
+            "viewport": 1440,
+            "document": 1425
+          }
+        ],
+        "displaySize": "130%",
+        "locale": "ta-LK"
+      },
+      "status": "PASS",
+      "durationMs": 1184
+    },
+    {
+      "id": "B-historical-print",
+      "console": [
+        "No `HydrateFallback` element provided to render during initial hydration",
+        "No `HydrateFallback` element provided to render during initial hydration"
+      ],
+      "network": [
+        {
+          "action": "account:session",
+          "status": 200,
+          "requestBytes": 0
+        },
+        {
+          "action": "history:v1:session",
+          "status": 200,
+          "requestBytes": 2
+        },
+        {
+          "action": "history:v1:sales",
+          "status": 200,
+          "requestBytes": 2
+        },
+        {
+          "action": "history:v1:invoice",
+          "status": 200,
+          "requestBytes": 34
+        },
+        {
+          "action": "history:v1:invoice",
+          "status": 200,
+          "requestBytes": 23
+        },
+        {
+          "action": "history:v1:invoice",
+          "status": 200,
+          "requestBytes": 32
+        },
+        {
+          "action": "history:v1:invoice",
+          "status": 200,
+          "requestBytes": 30
+        },
+        {
+          "action": "account:session",
+          "status": 200,
+          "requestBytes": 0
+        },
+        {
+          "action": "history:v1:session",
+          "status": 200,
+          "requestBytes": 2
+        },
+        {
+          "action": "history:v1:sales",
+          "status": 200,
+          "requestBytes": 2
+        },
+        {
+          "action": "history:v1:invoice",
+          "status": 200,
+          "requestBytes": 34
+        }
+      ],
+      "status": "PASS",
+      "durationMs": 4260
+    }
+  ],
+  "measurements": [],
+  "environment": "Loopback only. Actual built app and checkout handlers. Synthetic Firebase identity and serial transactional in-memory adapter.",
+  "chromium": "149.0.7827.55",
+  "headed": true,
+  "workers": 1
+}

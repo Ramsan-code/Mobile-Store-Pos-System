@@ -11,3 +11,7 @@
 | Production and handover | **NO-GO.** Phase 08 acceptance remains 3 historical PASS and 15 BLOCKED. |
 
 [Baseline](01_BASELINE.md) · [Local acceptance](03_CHECKOUT_BOOTSTRAP.md) · [Final Stage A checkpoint](11_FINAL_READINESS.md)
+
+## Stage B owner checkpoint
+
+**IN PROGRESS.** The owner approved Stage B after Stage A. Locally verified paginated sale and payment history, exact historical reprint, search and authorization, with sizing at 32,400 and 54,000 sales. Stage C has not started and needs separate approval. Phase 08 remains deferred. [Stage B evidence](stage-b/10_OWNER_CHECKPOINT.md)

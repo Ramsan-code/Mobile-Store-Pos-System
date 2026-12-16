@@ -1,5 +1,11 @@
 # Tasks
 
+## Phase 09B Stage B
+
+- [x] Implement and locally verify Stage B bounded history and exact invoice lookup.
+- [ ] Obtain owner approval before Stage C narrow authenticated mutations.
+- [ ] Resolve remaining release gates before connected testing, deployment or client handover. [Evidence](../QA_REPORTS/bounded-workspace/stage-b/10_OWNER_CHECKPOINT.md)
+
 ## Phase 09B Stage A
 
 - [x] Implement and verify bounded counter bootstrap, checkout, recovery and compatibility.

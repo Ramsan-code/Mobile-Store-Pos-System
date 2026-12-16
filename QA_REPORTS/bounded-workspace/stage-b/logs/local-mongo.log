@@ -1,0 +1,81 @@
+{
+  "scope": "Disposable local replica set bound to loopback. No existing MongoDB service or provider accessed.",
+  "version": "7.0.29",
+  "addedSales": 3000,
+  "checks": [
+    "inclusive Colombo date",
+    "cross-page order",
+    "exact invoice",
+    "linked payment",
+    "case-insensitive serial",
+    "historical IMEI"
+  ],
+  "plans": {
+    "exact": {
+      "stages": [
+        "FETCH",
+        "IXSCAN"
+      ],
+      "indexes": [
+        "invoiceNumberKey_1"
+      ]
+    },
+    "serial": {
+      "stages": [
+        "FETCH",
+        "IXSCAN"
+      ],
+      "indexes": [
+        "history_unit_serial"
+      ]
+    },
+    "date": {
+      "stages": [
+        "PROJECTION_DEFAULT",
+        "COLLSCAN"
+      ],
+      "indexes": []
+    },
+    "payment": {
+      "stages": [
+        "PROJECTION_DEFAULT",
+        "FETCH",
+        "IXSCAN"
+      ],
+      "indexes": [
+        "history_payment_sale_date"
+      ]
+    },
+    "imei": {
+      "stages": [
+        "PROJECTION_DEFAULT",
+        "FETCH",
+        "IXSCAN"
+      ],
+      "indexes": [
+        "history_sale_imei"
+      ]
+    }
+  },
+  "indexSizes": {
+    "sales": {
+      "_id_": 4096,
+      "invoiceNumberKey_1": 4096,
+      "record.soldAt_1": 4096,
+      "history_sales_customer_date": 4096,
+      "history_sale_imei": 4096,
+      "history_sale_unit": 4096
+    },
+    "payments": {
+      "_id_": 4096,
+      "record.customerId_1_record.receivedAt_1": 4096,
+      "history_payment_sale_date": 4096
+    },
+    "stock_units": {
+      "_id_": 4096,
+      "imeiKey_1": 4096,
+      "history_unit_imei": 4096,
+      "history_unit_serial": 4096
+    }
+  }
+}

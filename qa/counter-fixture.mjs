@@ -105,20 +105,51 @@ export function counterFixture({ sales = 0, catalog = 0, nameLength = 0 } = {}) 
 }
 
 const field = (row, path) => path.split('.').reduce((value, key) => value?.[key], row);
+const scalar = (value) => value instanceof Date ? +value : value;
+function valuesAt(value, [key, ...tail]) {
+  if (!key) return [value];
+  return Array.isArray(value) ? value.flatMap((entry) => valuesAt(entry, [key, ...tail])) : valuesAt(value?.[key], tail);
+}
 function matches(row, filter) {
   return Object.entries(filter).every(([key, condition]) => {
-    const value = field(row, key);
-    if (condition === null || typeof condition !== 'object') return value === condition;
-    if ('$in' in condition) return condition.$in.includes(value);
-    if ('$gt' in condition) return value > condition.$gt;
-    if ('$regex' in condition) return typeof value === 'string' && new RegExp(condition.$regex).test(value);
-    throw new Error('Unexpected fixture query');
+    if (key === '$or') return condition.some((entry) => matches(row, entry));
+    if (key === '$and') return condition.every((entry) => matches(row, entry));
+    return valuesAt(row, key.split('.')).some((value) => {
+      if (condition === null || typeof condition !== 'object' || condition instanceof Date) return scalar(value) === scalar(condition);
+      return Object.entries(condition).every(([operator, operand]) => {
+        if (operator === '$in') return operand.includes(value);
+        if (operator === '$eq') return scalar(value) === scalar(operand);
+        if (operator === '$gt') return scalar(value) > scalar(operand);
+        if (operator === '$lt') return scalar(value) < scalar(operand);
+        if (operator === '$gte') return scalar(value) >= scalar(operand);
+        if (operator === '$exists') return (value !== undefined) === operand;
+        if (operator === '$type') return typeof value === operand;
+        if (operator === '$regex') return typeof value === 'string' && new RegExp(operand, condition.$options).test(value);
+        if (operator === '$options') return true;
+        throw new Error('Unexpected fixture query');
+      });
+    });
   });
 }
 
-export function counterBackend(snapshot, origin, { failCollection, onlyLegacy = false, local = false } = {}) {
+function project(row, projection) {
+  if (!projection) return row;
+  const result = { _id: row._id };
+  for (const [key, expression] of Object.entries(projection)) {
+    const value = field(row, key);
+    if (expression === 1 && value !== undefined) {
+      if (key.startsWith('record.')) (result.record ??= {})[key.slice(7)] = value;
+      else result[key] = value;
+    } else if (expression?.$cond) result[key] = Array.isArray(row.record.items) ? row.record.items.length : null;
+  }
+  return result;
+}
+
+export function counterBackend(snapshot, origin, { failCollection, onlyLegacy = false, noHistory = false, local = false } = {}) {
   const documents = new Map(Object.entries(collections).map(([key, name]) => [name,
-    new Map(snapshot[key].map((record, order) => [record.id, { _id: record.id, record, order }]))]));
+    new Map(snapshot[key].map((record, order) => [record.id, { _id: record.id, record, order,
+      ...(key === 'sales' && { invoiceNumberKey: record.invoiceNumber.toLowerCase() }),
+    }]))]));
   const root = { _id: 'shop', revision: snapshot.revision, schemaVersion: snapshot.schemaVersion, settings: snapshot.settings };
   documents.set('shop_settings', new Map([['shop', root]]));
   documents.set('checkout_requests', new Map());
@@ -152,8 +183,8 @@ export function counterBackend(snapshot, origin, { failCollection, onlyLegacy = 
       : [...rows.values()].filter((row) => matches(row, filter));
     const sorted = (values, sort) => values.sort((a, b) => {
       for (const [key, direction] of Object.entries(sort)) {
-        const left = field(a, key);
-        const right = field(b, key);
+        const left = scalar(field(a, key));
+        const right = scalar(field(b, key));
         if (left !== right) return direction * (left < right ? -1 : 1);
       }
       return 0;
@@ -182,16 +213,37 @@ export function counterBackend(snapshot, origin, { failCollection, onlyLegacy = 
     }
     return {
       countDocuments: () => rows.size,
-      findOne: (filter, options) => typeof filter._id === 'string' ? rows.get(filter._id) :
-        sorted(select(filter), options?.sort ?? {})[0],
-      find: (filter) => {
+      findOne: (filter, options) => {
+        const row = typeof filter._id === 'string' ? rows.get(filter._id) : sorted(select(filter), options?.sort ?? {})[0];
+        return row && matches(row, filter) ? project(row, options?.projection) : undefined;
+      },
+      find: (filter, options) => {
         queries.push({ collection: name, filter });
         let sort = {}, limit = Infinity;
+        const useCollation = options?.collation?.strength === 2 && typeof filter['record.serialNumber'] === 'string';
+        const serial = useCollation ? new Intl.Collator(options.collation.locale, { sensitivity: 'accent' }) : undefined;
+        const selected = () => serial ? [...rows.values()].filter((row) =>
+          serial.compare(row.record.serialNumber, filter['record.serialNumber']) === 0) : select(filter);
         return {
           sort(value) { sort = value; return this; },
           limit(value) { limit = value; return this; },
-          toArray: () => sorted(select(filter), sort).slice(0, limit),
+          toArray: () => sorted(selected(), sort).slice(0, limit).map((row) => project(row, options?.projection)),
         };
+      },
+      aggregate: (pipeline) => {
+        queries.push({ collection: name, pipeline });
+        return { toArray: () => pipeline.reduce((list, step) => {
+          if (step.$match) return list.filter((row) => matches(row, step.$match));
+          if (step.$set) return list.map((row) => {
+            const { input, onError } = step.$set.historyDate.$convert;
+            const time = Date.parse(field(row, input.slice(1)));
+            return { ...row, historyDate: Number.isFinite(time) ? new Date(time) : onError };
+          });
+          if (step.$sort) return sorted(list, step.$sort);
+          if (step.$limit) return list.slice(0, step.$limit);
+          if (step.$project) return list.map((row) => project(row, step.$project));
+          throw new Error('Unexpected fixture aggregation');
+        }, [...rows.values()]) };
       },
       updateOne, insertOne,
       bulkWrite: (operations) => {
@@ -207,7 +259,7 @@ export function counterBackend(snapshot, origin, { failCollection, onlyLegacy = 
       },
     };
   } };
-  const handler = atlasHandler({ POS_AUTH_MODE: 'firebase', POS_ALLOWED_ORIGIN: origin }, {
+  const handler = atlasHandler({ POS_AUTH_MODE: 'firebase', POS_ALLOWED_ORIGIN: origin, HISTORY_CURSOR_SECRET: 'synthetic-counter-history-fixture' }, {
     local,
     identity: {
       getAdmin: () => ({ verifyIdToken: (token) => {
@@ -222,7 +274,8 @@ export function counterBackend(snapshot, origin, { failCollection, onlyLegacy = 
   return {
     documents, queries,
     async handle(req, res) {
-      if (onlyLegacy && req.headers['x-atlas-action']?.startsWith('counter:v1:')) {
+      const action = req.headers['x-atlas-action'];
+      if ((onlyLegacy && action?.startsWith('counter:v1:')) || (noHistory && action?.startsWith('history:v1:'))) {
         res.writeHead(400, { 'Content-Type': 'application/json' });
         return res.end(JSON.stringify({ error: 'action' }));
       }

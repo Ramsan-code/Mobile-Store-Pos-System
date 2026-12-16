@@ -1,0 +1,7 @@
+# History compatibility and rollback
+
+History v1 adds actions on the same authenticated Atlas handler. Stage A counter actions and existing legacy reads, saves, checkout, lookup, accounts and backup contracts remain intact. Older clients continue to use their previous routes and retain their known payload limits. A new history client shows the existing localized compatibility message on an older server instead of falling back to a full-workspace request. This failure mode was verified against the old-action fixture.
+
+Direct entry into Invoices uses a narrow history session, and switching from POS to Invoices does not request legacy or counter collections. The customer history modal is new inside a legacy editing route. The Owner dashboard, catalog and inventory editing, customer management totals and edits, repairs, reloads, finance, payroll, reports, backups and other legacy route work remain for Stages C–E. Development-token and demo profiles keep their existing workflows.
+
+Rollback requires a matched previously approved app and API revision. Reload stale tabs to restore the matching client, and leave financial records and checkout keys intact. Pending checkout storage was preserved and a Stage A regression rechecked lost-response recovery. If an approved index installation occurred later, leave the additive indexes in place during a code rollback until their use can be reviewed. There was no provider access, live data migration or irreversible operation in this phase.

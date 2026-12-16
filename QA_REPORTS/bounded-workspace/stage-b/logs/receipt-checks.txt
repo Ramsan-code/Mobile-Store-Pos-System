@@ -1,0 +1,7 @@
+history-INV-20240301-001.pdf · Pages:           1 · Page size:       227.04 x 498.96 pts · Card, 1,500
+history-INV-20261215-001.pdf · Pages:           1 · Page size:       227.04 x 498.96 pts · Cash, 1,500
+history-QA-LARGE-RECEIPT.pdf · Pages:           3 · Page size:       227.04 x 498.96 pts · 40 item lines in extracted text
+history-en-58.pdf · Pages:           1 · Page size:       165.12 x 498.96 pts · subtotal 27,000, discount and due 1,000, total 26,000, received 25,000, IMEI and serial present
+history-en-80.pdf · Pages:           1 · Page size:       227.04 x 498.96 pts · subtotal 27,000, discount and due 1,000, total 26,000, received 25,000, IMEI and serial present
+history-ta-58.pdf · Pages:           1 · Page size:       165.12 x 498.96 pts · subtotal 27,000, discount and due 1,000, total 26,000, received 25,000, IMEI and serial present
+history-ta-80.pdf · Pages:           1 · Page size:       227.04 x 498.96 pts · subtotal 27,000, discount and due 1,000, total 26,000, received 25,000, IMEI and serial present
