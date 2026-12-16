@@ -57,6 +57,17 @@ describe('database customization', () => {
     expect(loadDatabase()).toEqual(flat);
   });
 
+  it('imports an archived customer with its transactions and rejects an archived outstanding balance', () => {
+    const old = loadDatabase();
+    const customer = old.customers[0];
+    const newSnapshot = { ...old, customers: [{ ...customer, active: false, outstanding: 0 }, ...old.customers.slice(1)] };
+    const imported = prepareImportedDatabase(JSON.parse(JSON.stringify(newSnapshot)));
+    expect(imported?.customers[0]).toMatchObject({ id: customer.id, active: false, outstanding: 0 });
+    expect(imported?.sales).toEqual(old.sales);
+    expect(imported?.payments).toEqual(old.payments);
+    expect(prepareImportedDatabase({ ...newSnapshot, customers: [{ ...newSnapshot.customers[0], outstanding: 1 }] })).toBeNull();
+  });
+
   it('captures invoice contact visibility and logo independently of later settings', () => {
     const { settings } = loadDatabase();
     settings.branding.logoId = 'original';

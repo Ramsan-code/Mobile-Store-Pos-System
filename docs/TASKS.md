@@ -1,5 +1,11 @@
 # Tasks
 
+## CRUD audit and safe removal
+
+- [x] Audit the record actions, implement safe local removal and verify the role and data-integrity rules.
+- [ ] Review the local evidence and approve the connected acceptance scope.
+- [ ] Approve the required financial correction workflows before implementing reversals, refunds or posted repair cancellation. [QA evidence](../QA_REPORTS/crud-audit/06_FINAL_READINESS.md)
+
 ## Product image viewer
 
 - [x] Implement and verify uncropped product previews, zoom, keyboard focus and POS scanner handoff locally.

@@ -20,7 +20,7 @@ A new mobile reload uses a positive whole-LKR face value, a whole-LKR charge at 
 - Do not contact telecom providers or payment services; reload and payment activity is locally simulated.
 
 - Product edits change future sales and leave existing sale amounts, prices, costs and stock quantities intact. Archive products to remove them from checkout and retain their identity for reports.
-- Categories can be archived after active products are moved or archived. Stock tracking stays linked to the product and its stock history.
+- Move all assigned products and archive active children before archiving a category. Empty categories with no dependencies can be deleted. Products with stock, device records or history are retained and may be archived. An eligible device removal records a minus-one stock movement. Customers with history are retained and may be archived after their balance is settled.
 - Keep at least one active administrator. Disabling an account does not remove its linked employee or salary records.
 - New sales capture the invoice header, visible contact fields, text and logo reference at checkout.
 

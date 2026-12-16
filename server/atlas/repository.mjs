@@ -269,7 +269,18 @@ export function atlasRepository({ client, db }) {
         if (!receipt) throw new AtlasError(403,'forbidden');
       }) : { next: snapshot, actions: ['workspace_saved'] };
       validateUpdate(current,next,{requireLegacyAdmin: !profile});
-      if (profile) for (const action of actions) await recordActivity(db, profile._id, action, 'shop', session);
+      if (profile) {
+        for (const action of actions) await recordActivity(db, profile._id, action, 'shop', session);
+        for (const key of ['products', 'categories', 'customers', 'employees', 'stockUnits']) {
+          const updates = new Map(next[key].map((row) => [row.id, row]));
+          for (const previous of current[key]) {
+            const update = updates.get(previous.id);
+            const action = !update ? 'record_deleted' : (previous.active === false) !== (update.active === false)
+              ? update.active === false ? 'record_archived' : 'record_restored' : undefined;
+            if (action) await recordActivity(db, profile._id, action, `${key}/${previous.id}`, session);
+          }
+        }
+      }
       const saved = await store(current,next,session,actions,profile?._id);
       return profile ? visibleWorkspace(saved, profile.role) : saved;
     }),

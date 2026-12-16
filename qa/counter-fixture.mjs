@@ -253,7 +253,12 @@ export function counterBackend(snapshot, origin, { failCollection, onlyLegacy = 
           if (operation.insertOne) insertOne(operation.insertOne.document);
           else if (operation.updateOne) matchedCount += updateOne(operation.updateOne.filter, operation.updateOne.update).matchedCount;
           else if (operation.replaceOne) put(operation.replaceOne.filter._id, operation.replaceOne.replacement);
-          else throw new Error('Unexpected fixture bulk operation');
+          else if (operation.deleteOne) {
+            const id = operation.deleteOne.filter._id;
+            const previous = rows.get(id);
+            if (previous) undo?.push(() => rows.set(id, previous));
+            rows.delete(id);
+          } else throw new Error('Unexpected fixture bulk operation');
         }
         return { matchedCount };
       },

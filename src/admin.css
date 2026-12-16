@@ -91,3 +91,14 @@
     padding-block: .35rem;
   }
 }
+
+.secondary-button.record-danger { color: var(--error); border-color: var(--error); }
+.secondary-button.record-danger:hover { color: var(--error); background: var(--error-soft); }
+.primary-button.record-danger-confirm { color: var(--surface); background: var(--error); }
+.primary-button.record-danger-confirm:hover { color: var(--surface); background: color-mix(in srgb, var(--error), #000 15%); }
+.repair-modal.record-action-dialog { width: min(29rem, 100%); overflow-wrap: anywhere; }
+.record-action-copy { padding: .85rem; }
+.record-action-copy p { margin-block: .5rem 0; }
+.record-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem; }
+.record-cell .record-actions { margin-block-start: .35rem; max-inline-size: min(18rem, 72vw); }
+.record-cell .table-product strong { white-space: normal; overflow-wrap: anywhere; }

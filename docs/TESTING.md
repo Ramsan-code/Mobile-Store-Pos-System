@@ -1,5 +1,9 @@
 # Testing
 
+## CRUD audit and safe removal
+
+The local audit covered 29 surfaces and 290 matrix slots. Headed Chromium passed seven focused workflows, ten confirmation layout checks and 42 distinct regression cases. The Firebase-style Accounts browser used simulated lifecycle responses. The complete Vitest suite, forced TypeScript and the production build passed. [Verification results](../QA_REPORTS/crud-audit/05_TEST_RESULTS.md)
+
 ## Product image viewer
 
 Headed Chromium covered five focused image workflows and ten responsive checks in English and Tamil at 130%. Tested the real file control, IndexedDB replacement, barcode input after closing the viewer, and simulated Cloudinary sizing, slow delivery and missing-image responses. Six existing browser regressions and 157 Vitest tests passed. TypeScript and the production build passed. [QA evidence](../QA_REPORTS/product-image-viewer/README.md)

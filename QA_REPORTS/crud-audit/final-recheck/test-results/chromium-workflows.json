@@ -1,0 +1,414 @@
+{
+  "engine": "chromium",
+  "version": "149.0.7827.55",
+  "suite": "workflows",
+  "headed": true,
+  "workers": 1,
+  "cases": [
+    {
+      "id": "F07",
+      "description": "Reject repair overpayment, create ticket and advance status",
+      "status": "PASS",
+      "durationMs": 1646
+    },
+    {
+      "id": "F11",
+      "description": "Portable backup download and UI restore",
+      "status": "PASS",
+      "durationMs": 1095
+    }
+  ],
+  "actions": [
+    {
+      "case": "F07",
+      "page": "/login",
+      "control": "Demo profile",
+      "interaction": "select"
+    },
+    {
+      "case": "F07",
+      "page": "/",
+      "control": "Enter workspace",
+      "interaction": "click"
+    },
+    {
+      "case": "F07",
+      "page": "/repairs",
+      "control": "Repairs",
+      "interaction": "click"
+    },
+    {
+      "case": "F07",
+      "page": "/repairs",
+      "control": "New repair job",
+      "interaction": "click"
+    },
+    {
+      "case": "F07",
+      "page": "/repairs",
+      "control": "Device model",
+      "interaction": "fill"
+    },
+    {
+      "case": "F07",
+      "page": "/repairs",
+      "control": "Reported issue",
+      "interaction": "fill"
+    },
+    {
+      "case": "F07",
+      "page": "/repairs",
+      "control": "Customer charge (LKR)",
+      "interaction": "fill"
+    },
+    {
+      "case": "F07",
+      "page": "/repairs",
+      "control": "Amount received (LKR)",
+      "interaction": "fill"
+    },
+    {
+      "case": "F07",
+      "page": "/repairs",
+      "control": "Create repair ticket",
+      "interaction": "click"
+    },
+    {
+      "case": "F07",
+      "page": "/repairs",
+      "control": "Amount received (LKR)",
+      "interaction": "fill"
+    },
+    {
+      "case": "F07",
+      "page": "/repairs",
+      "control": "Create repair ticket",
+      "interaction": "click"
+    },
+    {
+      "case": "F07",
+      "page": "/repairs",
+      "control": "Update RPR-202612-001 status",
+      "interaction": "select"
+    },
+    {
+      "case": "F11",
+      "page": "/login",
+      "control": "Demo profile",
+      "interaction": "select"
+    },
+    {
+      "case": "F11",
+      "page": "/",
+      "control": "Enter workspace",
+      "interaction": "click"
+    },
+    {
+      "case": "F11",
+      "page": "/backup",
+      "control": "Backup",
+      "interaction": "click"
+    },
+    {
+      "case": "F11",
+      "page": "/backup",
+      "control": "Download backup",
+      "interaction": "click"
+    }
+  ],
+  "inventory": [
+    {
+      "route": "/repairs",
+      "state": "new repair",
+      "title": "Repairs",
+      "lang": "en-LK",
+      "controls": [
+        {
+          "kind": "a",
+          "name": "Gunam Mobile QA ONLY",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Dashboard",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Point of Sale",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Products",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Customers",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Repairs",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Mobile Reloads",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Inventory",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Finance",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Invoices",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Employees",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Reports",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Users",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Backup",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Settings",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Switch demo profile. QA Owner Administrator",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Skip to main content",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "button",
+          "name": "Collapse navigation",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "input",
+          "name": "Search Repairs",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "1 low stock alerts",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Switch demo profile",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "button",
+          "name": "New repair job",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "button",
+          "name": "All jobs 1",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "button",
+          "name": "Received 0",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "button",
+          "name": "Diagnosing 1",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "button",
+          "name": "Waiting for parts 0",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "button",
+          "name": "In progress 0",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "button",
+          "name": "Ready for pickup 0",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "button",
+          "name": "Collected 0",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "button",
+          "name": "QA-REP-001",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "select",
+          "name": "Update QA-REP-001 status",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "button",
+          "name": "Edit QA-REP-001",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "button",
+          "name": "Close form",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "select",
+          "name": "Customer",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "input",
+          "name": "Device model",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "input",
+          "name": "IMEI / serial Optional",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "textarea",
+          "name": "Reported issue",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "select",
+          "name": "Status Received Diagnosing Waiting for parts In progress Ready for pickup Collected",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "date",
+          "name": "Target date",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "number",
+          "name": "Estimated parts / cost (LKR)",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "number",
+          "name": "Actual parts / cost (LKR)",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "number",
+          "name": "Customer charge (LKR)",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "number",
+          "name": "Amount received (LKR)",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "textarea",
+          "name": "Technician notes Optional",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "button",
+          "name": "Cancel",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "submit",
+          "name": "Create repair ticket",
+          "disabled": false,
+          "count": 1
+        }
+      ],
+      "brokenImages": 0,
+      "duplicateIds": [],
+      "missingAlt": 0,
+      "viewport": 1440,
+      "pageWidth": 1440
+    }
+  ],
+  "layout": [],
+  "console": [],
+  "network": [],
+  "perf": []
+}

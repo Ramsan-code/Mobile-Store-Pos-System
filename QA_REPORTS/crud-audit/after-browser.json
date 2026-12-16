@@ -1,0 +1,97 @@
+{
+  "cases": [
+    "Product create and edit, cancel deletion, block stocked deletion, archive, restore and delete an unused product",
+    "Category dependency block, child delete, parent archive and restore, and persistence",
+    "Customer create and edit, protected balances, archive/restore affecting new checkout and safe deletion",
+    "Employee archive and restore while retaining salary and advance entries",
+    "IMEI removal is paired with a stock movement, sold and repair history are protected, business ledgers match fixture",
+    "Concurrent second-tab edit prevents stale deletion and shows an error",
+    "Keyboard confirmation and focus restoration across five sizes in English and Tamil at 130%"
+  ],
+  "errors": [],
+  "layout": [
+    {
+      "language": "en",
+      "width": 320,
+      "dialog": 304,
+      "doc": 320,
+      "dialogWidth": 288,
+      "scrollWidth": 288
+    },
+    {
+      "language": "en",
+      "width": 375,
+      "dialog": 359,
+      "doc": 375,
+      "dialogWidth": 343,
+      "scrollWidth": 343
+    },
+    {
+      "language": "en",
+      "width": 768,
+      "dialog": 685.59375,
+      "doc": 768,
+      "dialogWidth": 603,
+      "scrollWidth": 603
+    },
+    {
+      "language": "en",
+      "width": 1024,
+      "dialog": 813.59375,
+      "doc": 1024,
+      "dialogWidth": 603,
+      "scrollWidth": 603
+    },
+    {
+      "language": "en",
+      "width": 1440,
+      "dialog": 1021.59375,
+      "doc": 1440,
+      "dialogWidth": 603,
+      "scrollWidth": 603
+    },
+    {
+      "language": "ta",
+      "width": 320,
+      "dialog": 304,
+      "doc": 320,
+      "dialogWidth": 288,
+      "scrollWidth": 288
+    },
+    {
+      "language": "ta",
+      "width": 375,
+      "dialog": 359,
+      "doc": 375,
+      "dialogWidth": 343,
+      "scrollWidth": 343
+    },
+    {
+      "language": "ta",
+      "width": 768,
+      "dialog": 685.59375,
+      "doc": 768,
+      "dialogWidth": 603,
+      "scrollWidth": 603
+    },
+    {
+      "language": "ta",
+      "width": 1024,
+      "dialog": 813.59375,
+      "doc": 1024,
+      "dialogWidth": 603,
+      "scrollWidth": 603
+    },
+    {
+      "language": "ta",
+      "width": 1440,
+      "dialog": 1021.59375,
+      "doc": 1440,
+      "dialogWidth": 603,
+      "scrollWidth": 603
+    }
+  ],
+  "browser": "149.0.7827.55",
+  "headed": true,
+  "workers": 1
+}

@@ -1,3 +1,4 @@
+import RecordAction from '../components/RecordAction';
 import { useEffect, useState } from 'react';
 import { usePreferences } from '../locales/Preferences';
 import { atlasMessage } from '../repositories/atlasRepository';
@@ -9,6 +10,7 @@ type Activity = { actor: string; action: string; target: string; at: string };
 type AccountList = { profiles: AccountProfile[]; events: Activity[] };
 const empty = { fullName: '', email: '', phoneNumber: '', employeeId: '', role: 'cashier' as AccountProfile['role'] };
 const activityLabels: Record<string, string> = {
+  record_deleted: 'Record removed', record_archived: 'Record archived', record_restored: 'Record restored',
   owner_initialized: 'Owner initialized', account_edited: 'Account updated', role_changed: 'Role changed',
   account_created: 'Account created', account_activated: 'Account activated', account_disabled: 'Account disabled',
   password_reset_requested: 'Password reset requested', shop_profile_changed: 'Shop profile updated',
@@ -35,18 +37,23 @@ export default function Accounts({ connection, employees }: { connection: AtlasC
     return () => { active = false; };
   }, [connection]);
 
-  async function perform(action: string, input: object, success: string) {
+  async function perform(action: string, input: object, success: string, confirmAction = false) {
     setBusy(true);
     setError('');
     setMessage('');
+    let failed: { reason: unknown } | undefined;
     try {
       await connection.request('account:' + action, input);
       setMessage(success);
       if (action === 'edit' || action === 'create') { setEdit(undefined); setForm(empty); }
-    } catch (failure) { setError(atlasMessage(failure)); }
+    } catch (failure) {
+      if (confirmAction) failed = { reason: failure };
+      else setError(atlasMessage(failure));
+    }
     try { setList(await connection.request<AccountList>('account:list')); }
     catch (failure) { setError(atlasMessage(failure)); }
     finally { setBusy(false); }
+    if (failed) throw failed.reason;
   }
 
   async function reload() {
@@ -100,10 +107,14 @@ export default function Accounts({ connection, employees }: { connection: AtlasC
             setForm({ fullName: profile.fullName, email: profile.email, role: profile.role,
               employeeId: profile.employeeId ?? '', phoneNumber: profile.phoneNumber ?? '' });
           }}>{t('Edit')}</button>
-          <button type="button" className="secondary-button" disabled={busy} onClick={() => {
-            const active = profile.status === 'active';
-            void perform(active ? 'disable' : 'activate', { uid: profile.firebaseUid }, active ? 'Account disabled' : 'Account activated');
-          }}>{t(profile.status === 'active' ? 'Disable account' : 'Activate account')}</button>
+          <RecordAction action={profile.status === 'active' ? 'Disable account' : 'Activate account'} recordType="Login account"
+            name={profile.fullName} disabled={busy}
+            details={profile.status === 'active' ? 'This account will lose access to the POS. Employee records and audit history are retained.'
+              : 'This account will regain POS access under its existing role.'}
+            onConfirm={() => {
+              const active = profile.status === 'active';
+              return perform(active ? 'disable' : 'activate', { uid: profile.firebaseUid }, active ? 'Account disabled' : 'Account activated', true);
+            }}/>
           <button type="button" className="secondary-button" disabled={busy || profile.status !== 'active'}
             onClick={() => void perform('reset', { uid: profile.firebaseUid }, 'Password reset requested')}>{t('Send password reset')}</button>
         </div>}

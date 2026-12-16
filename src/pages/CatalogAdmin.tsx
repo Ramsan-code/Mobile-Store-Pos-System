@@ -1,3 +1,5 @@
+import RecordAction from '../components/RecordAction';
+import { removalBlock } from '../../shared/record-removal.mjs';
 import { useId, useRef, useState } from 'react';
 import { ChevronDown, ChevronRight, Pencil, Plus, Save } from 'lucide-react';
 import ModalBackdrop from '../components/ModalBackdrop';
@@ -64,7 +66,6 @@ function ProductEditor({ db, onSave, product, onClose }: CatalogProps & { produc
       (next.barcode && item.barcode.toLowerCase() === next.barcode.toLowerCase())))) {
       setError(t('That SKU or barcode is already in use.')); return;
     }
-    if (product.active && !next.active && exists && !window.confirm(t('Archive this product?'))) return;
     const products = exists ? db.products.map((item) => item.id === next.id ? { ...next, stock: item.stock } : item) : [...db.products, next];
     try {
       const saved = uploads.records().filter((item) => item.id === next.imageId);
@@ -98,7 +99,7 @@ function ProductEditor({ db, onSave, product, onClose }: CatalogProps & { produc
           onChange={(e) => patch({ [key]: e.target.valueAsNumber })}/>
       </label>)}
       <label className="checkbox-line"><input type="checkbox" checked={tracksUnits(draft)} disabled={trackingLocked} onChange={(e) => patch({ serialized: e.target.checked })}/>{label('Track individual IMEIs')}</label>
-      <label className="checkbox-line"><input type="checkbox" checked={draft.active} onChange={(e) => patch({ active: e.target.checked })}/>{label('Active')}</label>
+      {!exists && <label className="checkbox-line"><input type="checkbox" checked={draft.active} onChange={(e) => patch({ active: e.target.checked })}/>{label('Active')}</label>}
       <ImageUpload title="Upload product image" purpose="product" replacing={draft.imageId} onBusy={setBusy} onUpload={(item) => {
         uploads.stage(item); patch({ imageId: item.id });
       }}/>
@@ -155,12 +156,6 @@ function CategoryEditor({ db, onSave, onClose }: CatalogProps & { onClose: () =>
       (parent.active || (!item.active && parent.id === previous?.parentId)))) {
       setError(t('Choose an active parent category.')); return;
     }
-    if (previous?.active && !item.active) {
-      if (count(item.id) || categories.some((child) => child.parentId === item.id && (child.active || count(child.id)))) {
-        setError(t('Move products and archive active subcategories before archiving this category.')); return;
-      }
-      if (!window.confirm(t('Archive this category?'))) return;
-    }
     setBusy(true);
     try {
       const updated = previous ? db.categories.map((other) => other.id === item.id ? item : other) : [...db.categories, item];
@@ -173,9 +168,32 @@ function CategoryEditor({ db, onSave, onClose }: CatalogProps & { onClose: () =>
   const edit = (item: Category) => <button type="button" className="secondary-button category-control"
     aria-pressed={draft.id === item.id} data-category-color={catalogCategoryColor(item)}
     disabled={busy} onClick={() => pick(item, true)}><Pencil size={18} aria-hidden="true"/>{categoryLabel(item, preferences.language)}{!item.active && ` · ${t('Inactive')}`}</button>;
-  const archive = (item: Category) => item.active && <button type="button" className="subtle-button"
-    disabled={busy} aria-label={t('Archive category {name}', { name: categoryLabel(item, preferences.language) })}
-    onClick={() => { pick(item); void save({ ...item, active: false }); }}>{t('Archive')}</button>;
+  const actions = (item: Category) => {
+    const name = categoryLabel(item, preferences.language);
+    const recordType = item.parentId ? 'Subcategory' : 'Category';
+    const archiveBlocked = count(item.id) || categories.some((child) => child.parentId === item.id && (child.active || count(child.id)));
+    const restoreBlocked = !!item.parentId && !parents.find((parent) => parent.id === item.parentId)?.active;
+    const update = async (active?: boolean) => {
+      const updated = active === undefined ? db.categories.filter((other) => other.id !== item.id)
+        : db.categories.map((other) => other.id === item.id ? { ...other, active } : other);
+      const action = active === undefined ? 'Category deleted.' : active ? 'Category restored.' : 'Category archived.';
+      setBusy(true);
+      try {
+        await onSave(audited({ ...db, categories: updated }, action, item.id));
+        if (draft.id === item.id) setDraft(active === undefined ? fresh(item.parentId) : { ...draft, active });
+        setMessage(t(action));
+      } finally { setBusy(false); }
+    };
+    return <>
+      <RecordAction action={item.active ? 'Archive' : 'Restore'} name={name} recordType={recordType} disabled={busy}
+        details={item.active ? 'This category will be hidden in POS. You can restore it.' : 'This category will return to the POS catalogue.'}
+        blocked={item.active && archiveBlocked ? 'Move products and archive active subcategories before archiving this category.'
+          : !item.active && restoreBlocked ? 'Restore the parent category first.' : undefined}
+        onConfirm={() => update(!item.active)}/>
+      <RecordAction action="Delete" name={name} recordType={recordType} disabled={busy}
+        details="Permanently delete this empty category." blocked={removalBlock(db, 'categories', item)} onConfirm={() => update()}/>
+    </>;
+  };
 
   return <ModalBackdrop onClose={() => { if (!busy) onClose(); }}><section className="repair-modal module-modal" role="dialog" aria-modal="true" aria-labelledby="category-editor-title">
     <header className="modal-header"><h2 id="category-editor-title">{label('Manage categories')}</h2>
@@ -199,11 +217,11 @@ function CategoryEditor({ db, onSave, onClose }: CatalogProps & { onClose: () =>
               <span>{t('{count} products', { count: count(parent.id) + children.reduce((sum, item) => sum + count(item.id), 0) })} · {t('{count} subcategories', { count: children.length })}</span>
               {parent.active && <button type="button" className="subtle-button" disabled={busy}
                 aria-label={t('Add subcategory to {name}', { name })} onClick={() => pick(fresh(parent.id), true)}><Plus size={18}/>{t('Add subcategory')}</button>}
-              {archive(parent)}
+              {actions(parent)}
             </div>
             {children.length > 0 && <ul id={branchId} className="category-children" hidden={!open}>
               {children.map((child) => <li key={child.id} className="category-tree-row">
-                {edit(child)}<span>{t('{count} products', { count: count(child.id) })}</span>{archive(child)}
+                {edit(child)}<span>{t('{count} products', { count: count(child.id) })}</span>{actions(child)}
               </li>)}
             </ul>}
           </li>;
@@ -219,7 +237,7 @@ function CategoryEditor({ db, onSave, onClose }: CatalogProps & { onClose: () =>
       <label>{label('English category name')}<input required ref={nameField} value={draft.en} onChange={(e) => setDraft({ ...draft, en: e.target.value })}/></label>
       <label>{label('Tamil category name')}<input required value={draft.ta} onChange={(e) => setDraft({ ...draft, ta: e.target.value })}/></label>
       <label>{label('Display order')}<input type="number" required min={0} value={draft.order} onChange={(e) => setDraft({ ...draft, order: Number(e.target.value) })}/></label>
-      <label className="checkbox-line"><input type="checkbox" checked={draft.active} onChange={(e) => setDraft({ ...draft, active: e.target.checked })}/>{label('Active')}</label>
+      {!categories.some((item) => item.id === draft.id) && <label className="checkbox-line"><input type="checkbox" checked={draft.active} onChange={(e) => setDraft({ ...draft, active: e.target.checked })}/>{label('Active')}</label>}
       {error && <p role="alert" className="form-wide form-error">{error}</p>}
       {message && <p role="status" className="form-wide">{message}</p>}
       <footer className="modal-footer form-wide"><button type="submit" className="primary-button" disabled={busy}><Save size={24}/>{label('Save category')}</button></footer>

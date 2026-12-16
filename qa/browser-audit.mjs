@@ -628,10 +628,13 @@ try {
       assert.equal((await db()).stockUnits.find(({imei}) => imei === fresh).costPrice, 12345);
       await choose('Set IMEI ' + fresh + ' status', 'Reserved', dialog());
       assert.equal((await db()).stockUnits.find(({imei}) => imei === fresh).status, 'Reserved');
-      assert.equal(await b('Remove IMEI ' + fresh, dialog()).count(), 0);
+      const removal = page.locator('.record-action-dialog');
+      await click(b('Remove ' + fresh, dialog()), 'Explain why the reserved device cannot be removed');
+      assert.equal(await b('Confirm Remove', removal).count(), 0);
+      await click(b('Close', removal), 'Close the dependency explanation');
       await choose('Set IMEI ' + fresh + ' status', 'In stock', dialog());
-      page.once('dialog', (prompt) => prompt.accept());
-      await click(b('Remove IMEI ' + fresh, dialog()), 'Confirm removal of received IMEI');
+      await click(b('Remove ' + fresh, dialog()), 'Open removal for received IMEI');
+      await click(b('Confirm Remove', removal), 'Confirm removal of received IMEI');
       await status.waitFor({state:'hidden'});
       assert.deepEqual((await db()).stockUnits, before.stockUnits);
       assert.deepEqual((await db()).sales, before.sales);
@@ -717,10 +720,9 @@ try {
       const before = await db();
       const product = row('QA-CAB-01');
       for (const desired of [false, true]) {
-        await click(product.getByRole('button', {name:/^Edit QA USB-C cable/}), 'Edit cable listing');
-        await dialog().getByRole('checkbox', {name:'Active',exact:true}).setChecked(desired);
-        if (!desired) page.once('dialog', (prompt) => prompt.accept());
-        await click(b('Save',dialog()), 'Save listing active state ' + desired);
+        const action = desired ? 'Restore' : 'Archive';
+        await click(product.getByRole('button', {name:new RegExp('^' + action + ' QA USB-C cable')}), 'Open listing action');
+        await click(b('Confirm ' + action, dialog()), 'Confirm ' + action);
         await dialog().waitFor({state:'hidden'});
         assert.equal((await db()).products.find(({sku}) => sku === 'QA-CAB-01').active, desired);
       }
@@ -857,27 +859,25 @@ try {
       await enter();
       await navigate('Products', '/products');
       const before = await db();
-      await click(page.getByRole('button', { name: /^Edit QA USB-C cable/ }), 'Edit cable archive target');
-      await dialog().getByRole('checkbox', { name: 'Active', exact: true }).uncheck();
-      results.actions.push({ case: activeCase, page: current(), control: 'Active', interaction: 'uncheck' });
-      page.once('dialog', (prompt) => prompt.accept());
-      await click(b('Save', dialog()), 'Archive product');
+      await click(page.getByRole('button', { name: /^Archive QA USB-C cable/ }), 'Open cable archive');
+      await click(b('Confirm Archive', dialog()), 'Archive product');
       await dialog().waitFor({ state: 'hidden' });
       const after = await db();
       assert.equal(after.products.find(({ sku }) => sku === 'QA-CAB-01').active, false);
       assert.deepEqual(after.sales, before.sales);
     });
-    await run('C06', 'Repair filters and confirmed deletion of the synthetic repair', async () => {
+    await run('C06', 'Repair filters retain the synthetic repair and its recorded payment', async () => {
       await enter();
       await navigate('Repairs', '/repairs');
       await click(page.getByRole('button', { name: /^Ready for pickup/ }), 'Ready for pickup filter');
       assert.equal(await b('QA-REP-001').count(), 0);
       await click(page.getByRole('button', { name: /^All jobs/ }), 'All jobs filter');
       await b('QA-REP-001').waitFor();
-      page.once('dialog', (prompt) => prompt.accept());
-      await click(b('Delete QA-REP-001'), 'Delete QA-REP-001');
-      await b('QA-REP-001').waitFor({ state: 'hidden' });
-      assert.equal((await db()).repairs.some(({ ticketNumber }) => ticketNumber === 'QA-REP-001'), false);
+      const before = await db();
+      assert.equal(await b('Delete QA-REP-001').count(), 0);
+      await click(b('QA-REP-001'), 'Inspect retained repair');
+      await dialog().waitFor();
+      assert.deepEqual((await db()).repairs, before.repairs);
     });
     await run('C07', 'Change display toggles and restore defaults', async () => {
       await enter();
@@ -1106,11 +1106,8 @@ try {
       await choose('Role', 'cashier', dialog());
       await click(b('Save profile', dialog()), 'Save profile');
       await includes(page.getByRole('status'), 'Demo account saved');
-      await click(b('Edit', row('QA New Clerk')), 'Edit demo clerk');
-      await dialog().getByRole('checkbox', { name: 'Active profile' }).uncheck();
-      results.actions.push({ case: activeCase, page: current(), control: 'Active profile', interaction: 'uncheck' });
-      page.once('dialog', (prompt) => prompt.accept());
-      await click(b('Save profile', dialog()), 'Disable demo clerk');
+      await click(b('Disable account QA New Clerk', row('QA New Clerk')), 'Open disable dialog');
+      await click(b('Confirm Disable account', dialog()), 'Disable demo clerk');
       await dialog().waitFor({ state: 'hidden' });
       assert.equal((await db()).users.find(({ username }) => username === 'qa-browser-clerk').active, false);
     });

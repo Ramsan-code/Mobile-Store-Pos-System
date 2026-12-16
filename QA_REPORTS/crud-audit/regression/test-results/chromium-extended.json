@@ -1,0 +1,528 @@
+{
+  "engine": "chromium",
+  "version": "149.0.7827.55",
+  "suite": "extended",
+  "headed": true,
+  "workers": 1,
+  "cases": [
+    {
+      "id": "F14",
+      "description": "Catalog search, empty state, price edit and history preservation",
+      "status": "PASS",
+      "durationMs": 1626
+    },
+    {
+      "id": "F15",
+      "description": "Create demo account, reject duplicate and disable the disposable profile",
+      "status": "PASS",
+      "durationMs": 1584
+    },
+    {
+      "id": "F16",
+      "description": "Download report CSV and search an invoice",
+      "status": "PASS",
+      "durationMs": 1429
+    },
+    {
+      "id": "F17",
+      "description": "Reject invalid restore and rehearse simulated backup copy",
+      "status": "PASS",
+      "durationMs": 1247
+    },
+    {
+      "id": "F18",
+      "description": "Use all four local image controls and reject a non-image",
+      "status": "PASS",
+      "durationMs": 2168
+    }
+  ],
+  "actions": [
+    {
+      "case": "F14",
+      "page": "/login",
+      "control": "Demo profile",
+      "interaction": "select"
+    },
+    {
+      "case": "F14",
+      "page": "/",
+      "control": "Enter workspace",
+      "interaction": "click"
+    },
+    {
+      "case": "F14",
+      "page": "/products",
+      "control": "Products",
+      "interaction": "click"
+    },
+    {
+      "case": "F14",
+      "page": "/products",
+      "control": "Search Products",
+      "interaction": "fill"
+    },
+    {
+      "case": "F14",
+      "page": "/products",
+      "control": "Search Products",
+      "interaction": "fill"
+    },
+    {
+      "case": "F14",
+      "page": "/products",
+      "control": "Edit cable",
+      "interaction": "click"
+    },
+    {
+      "case": "F14",
+      "page": "/products",
+      "control": "Selling price",
+      "interaction": "fill"
+    },
+    {
+      "case": "F14",
+      "page": "/products",
+      "control": "Save product edit",
+      "interaction": "click"
+    },
+    {
+      "case": "F15",
+      "page": "/login",
+      "control": "Demo profile",
+      "interaction": "select"
+    },
+    {
+      "case": "F15",
+      "page": "/",
+      "control": "Enter workspace",
+      "interaction": "click"
+    },
+    {
+      "case": "F15",
+      "page": "/users",
+      "control": "Users",
+      "interaction": "click"
+    },
+    {
+      "case": "F15",
+      "page": "/users",
+      "control": "Add user",
+      "interaction": "click"
+    },
+    {
+      "case": "F15",
+      "page": "/users",
+      "control": "Name",
+      "interaction": "fill"
+    },
+    {
+      "case": "F15",
+      "page": "/users",
+      "control": "Username",
+      "interaction": "fill"
+    },
+    {
+      "case": "F15",
+      "page": "/users",
+      "control": "Save profile",
+      "interaction": "click"
+    },
+    {
+      "case": "F15",
+      "page": "/users",
+      "control": "Username",
+      "interaction": "fill"
+    },
+    {
+      "case": "F15",
+      "page": "/users",
+      "control": "Role",
+      "interaction": "select"
+    },
+    {
+      "case": "F15",
+      "page": "/users",
+      "control": "Save profile",
+      "interaction": "click"
+    },
+    {
+      "case": "F15",
+      "page": "/users",
+      "control": "Open disable dialog",
+      "interaction": "click"
+    },
+    {
+      "case": "F15",
+      "page": "/users",
+      "control": "Disable demo clerk",
+      "interaction": "click"
+    },
+    {
+      "case": "F16",
+      "page": "/login",
+      "control": "Demo profile",
+      "interaction": "select"
+    },
+    {
+      "case": "F16",
+      "page": "/",
+      "control": "Enter workspace",
+      "interaction": "click"
+    },
+    {
+      "case": "F16",
+      "page": "/reports",
+      "control": "Reports",
+      "interaction": "click"
+    },
+    {
+      "case": "F16",
+      "page": "/reports",
+      "control": "Report date",
+      "interaction": "fill"
+    },
+    {
+      "case": "F16",
+      "page": "/reports",
+      "control": "Export CSV",
+      "interaction": "click"
+    },
+    {
+      "case": "F16",
+      "page": "/invoices",
+      "control": "Invoices",
+      "interaction": "click"
+    },
+    {
+      "case": "F16",
+      "page": "/invoices",
+      "control": "Search invoice, customer or IMEI",
+      "interaction": "fill"
+    },
+    {
+      "case": "F17",
+      "page": "/login",
+      "control": "Demo profile",
+      "interaction": "select"
+    },
+    {
+      "case": "F17",
+      "page": "/",
+      "control": "Enter workspace",
+      "interaction": "click"
+    },
+    {
+      "case": "F17",
+      "page": "/backup",
+      "control": "Backup",
+      "interaction": "click"
+    },
+    {
+      "case": "F17",
+      "page": "/backup",
+      "control": "Choose backup file",
+      "interaction": "select invalid file"
+    },
+    {
+      "case": "F17",
+      "page": "/backup",
+      "control": "Save simulated copy",
+      "interaction": "click"
+    },
+    {
+      "case": "F17",
+      "page": "/backup",
+      "control": "Restore copy",
+      "interaction": "click"
+    },
+    {
+      "case": "F18",
+      "page": "/login",
+      "control": "Demo profile",
+      "interaction": "select"
+    },
+    {
+      "case": "F18",
+      "page": "/",
+      "control": "Enter workspace",
+      "interaction": "click"
+    },
+    {
+      "case": "F18",
+      "page": "/settings",
+      "control": "Settings",
+      "interaction": "click"
+    },
+    {
+      "case": "F18",
+      "page": "/settings",
+      "control": "Upload shop logo",
+      "interaction": "select file"
+    },
+    {
+      "case": "F18",
+      "page": "/settings",
+      "control": "Add background photo",
+      "interaction": "select file"
+    },
+    {
+      "case": "F18",
+      "page": "/settings",
+      "control": "Use shop logo",
+      "interaction": "uncheck"
+    },
+    {
+      "case": "F18",
+      "page": "/settings",
+      "control": "Upload invoice logo",
+      "interaction": "select file"
+    },
+    {
+      "case": "F18",
+      "page": "/settings",
+      "control": "Save changes",
+      "interaction": "click"
+    },
+    {
+      "case": "F18",
+      "page": "/products",
+      "control": "Products",
+      "interaction": "click"
+    },
+    {
+      "case": "F18",
+      "page": "/products",
+      "control": "Edit cable",
+      "interaction": "click"
+    },
+    {
+      "case": "F18",
+      "page": "/products",
+      "control": "Upload product image",
+      "interaction": "select file"
+    },
+    {
+      "case": "F18",
+      "page": "/products",
+      "control": "Save product edit",
+      "interaction": "click"
+    }
+  ],
+  "inventory": [
+    {
+      "route": "/users",
+      "state": "add demo user",
+      "title": "Demo accounts",
+      "lang": "en-LK",
+      "controls": [
+        {
+          "kind": "a",
+          "name": "Gunam Mobile QA ONLY",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Dashboard",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Point of Sale",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Products",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Customers",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Repairs",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Mobile Reloads",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Inventory",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Finance",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Invoices",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Employees",
+          "disabled": false,
+          "count": 2
+        },
+        {
+          "kind": "a",
+          "name": "Reports",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Users",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Backup",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Settings",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Switch demo profile. QA Owner Administrator",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Skip to main content",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "button",
+          "name": "Collapse navigation",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "1 low stock alerts",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Switch demo profile",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "button",
+          "name": "Add user",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "button",
+          "name": "Edit",
+          "disabled": false,
+          "count": 3
+        },
+        {
+          "kind": "button",
+          "name": "Disable account QA Owner",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "button",
+          "name": "Disable account QA Manager",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "button",
+          "name": "Disable account QA Cashier",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "button",
+          "name": "Close",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "select",
+          "name": "Employee No employee linked QA Staff",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "input",
+          "name": "Name",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "input",
+          "name": "Username",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "select",
+          "name": "Role Administrator Manager Cashier",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "checkbox",
+          "name": "Active profile",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "button",
+          "name": "Cancel",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "submit",
+          "name": "Save profile",
+          "disabled": false,
+          "count": 1
+        }
+      ],
+      "brokenImages": 0,
+      "duplicateIds": [],
+      "missingAlt": 0,
+      "viewport": 1440,
+      "pageWidth": 1440
+    }
+  ],
+  "layout": [],
+  "console": [],
+  "network": [],
+  "perf": []
+}

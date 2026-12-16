@@ -1,0 +1,80 @@
+{
+  "phase": "accounts",
+  "areas": {},
+  "rules": {},
+  "layout": [],
+  "checks": {
+    "confirmation": true,
+    "cancelWithoutWrite": true,
+    "simulatedFailureAndRetry": true,
+    "activation": true,
+    "ownerProtected": true
+  },
+  "requests": [
+    {
+      "action": "account:session",
+      "status": 200
+    },
+    {
+      "action": "counter:v1:bootstrap",
+      "status": 200
+    },
+    {
+      "action": "counter:v1:page",
+      "status": 200
+    },
+    {
+      "action": "counter:v1:page",
+      "status": 200
+    },
+    {
+      "action": "counter:v1:page",
+      "status": 200
+    },
+    {
+      "action": "counter:v1:page",
+      "status": 200
+    },
+    {
+      "action": "counter:v1:page",
+      "status": 200
+    },
+    {
+      "action": "read",
+      "status": 200
+    },
+    {
+      "action": "account:list",
+      "status": 200
+    },
+    {
+      "action": "account:disable",
+      "status": 503
+    },
+    {
+      "action": "account:list",
+      "status": 200
+    },
+    {
+      "action": "account:disable",
+      "status": 200
+    },
+    {
+      "action": "account:list",
+      "status": 200
+    },
+    {
+      "action": "account:activate",
+      "status": 200
+    },
+    {
+      "action": "account:list",
+      "status": 200
+    }
+  ],
+  "errors": [
+    "Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
+  ],
+  "browser": "149.0.7827.55",
+  "headed": true
+}

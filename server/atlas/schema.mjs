@@ -1,3 +1,4 @@
+import { removalBlock } from '../../shared/record-removal.mjs';
 import { duplicateCategoryName, validCategoryHierarchy } from '../../shared/catalog-categories.mjs';
 import { cloudinaryDeliveryUrl } from '../../shared/cloudinary-folders.mjs';
 import { isDeepStrictEqual } from 'node:util';
@@ -24,7 +25,7 @@ const amounts = {
   reloads: 'amount providerCost chargedAmount', salaryPayments: 'amount',
 };
 const optional = {
-  users: 'employeeId', categories: 'parentId', media: 'syncStatus cloudinaryPublicId secureUrl', employees: 'email', customers: 'address',
+  users: 'employeeId', categories: 'parentId', media: 'syncStatus cloudinaryPublicId secureUrl', employees: 'email', customers: 'address active',
   products: 'serialized description brand model warranty imageId', stockMovements: 'unitId quantityChange',
   sales: 'customerId items subtotal discount invoiceBrand', payments: 'saleId customerId', repairs: 'imei paidAt',
   reloads: 'customerId employeeId', auditLogs: 'action target at actor', suppliers: 'name phone email address active',
@@ -167,17 +168,28 @@ export function validateUpdate(current, next, options) {
     }
     if (old?.active && !item.active && assignedCategories.has(item.id)) fail('category_in_use');
   }
+  const removable = new Set(['products', 'categories', 'customers', 'stockUnits']);
+  const removedUnits = new Map();
   const immutable = new Set(['sales','payments','stockMovements','incomes','expenses','reloads','salaryPayments','auditLogs','returns']);
   for (const key of Object.keys(collections)) {
     const old = new Map(current[key].map((row) => [row.id,row]));
     const updated = new Map(next[key].map((row) => [row.id,row]));
     for (const [id, row] of old) {
-      if (!updated.has(id) && key !== 'stockUnits') fail('delete');
-      if (!updated.has(id) && (row.status !== 'In stock' || current.sales.some((sale) => sale.items?.some((line) => line.unitId === id)))) fail('delete');
+      if (!updated.has(id)) {
+        if (!removable.has(key)) fail('delete');
+        if (removalBlock(current, key, row)) fail('record_in_use');
+        if (key === 'stockUnits') removedUnits.set(id, row);
+        continue;
+      }
       if (immutable.has(key) && !isDeepStrictEqual(row,updated.get(id))) fail('history');
       if (key === 'stockUnits' && row.status === 'Sold' && !isDeepStrictEqual(row,updated.get(id))) fail('history');
-      if (key === 'repairs' && row.amountPaid > 0 && (minor(updated.get(id).amountPaid) < minor(row.amountPaid) ||
-          minor(updated.get(id).charge) < minor(row.amountPaid))) fail('history');
+      if (key === 'repairs' && row.amountPaid > 0) {
+        const updatedRepair = updated.get(id);
+        if (minor(updatedRepair.amountPaid) < minor(row.amountPaid) || minor(updatedRepair.charge) < minor(row.amountPaid) ||
+            updatedRepair.customerId !== row.customerId || updatedRepair.customerName !== row.customerName ||
+            updatedRepair.customerPhone !== row.customerPhone || updatedRepair.ticketNumber !== row.ticketNumber ||
+            updatedRepair.receivedAt !== row.receivedAt) fail('history');
+      }
     }
     if (key === 'sales' || key === 'returns') { if (old.size !== updated.size) fail('checkout'); }
   }
@@ -186,8 +198,23 @@ export function validateUpdate(current, next, options) {
     return next[key].filter((row) => !old.has(row.id));
   };
   if (next.stockUnits.some((unit) => unit.status === 'Sold' && !current.stockUnits.some((old) => old.id === unit.id && old.status === 'Sold'))) fail('checkout');
+  const oldUnits = new Map(current.stockUnits.map((unit) => [unit.id, unit]));
+  const serialCounts = new Map();
+  for (const unit of next.stockUnits) {
+    const serial = unit.serialNumber.trim().toLowerCase();
+    if (serial) serialCounts.set(serial, (serialCounts.get(serial) ?? 0) + 1);
+  }
+  for (const unit of next.stockUnits) {
+    if (oldUnits.get(unit.id)?.serialNumber !== unit.serialNumber &&
+        serialCounts.get(unit.serialNumber.trim().toLowerCase()) > 1) fail('serial');
+  }
   const movements = added('stockMovements');
   if (movements.some((row) => row.type === 'Sold' || !Number.isSafeInteger(row.quantityChange))) fail('stock');
+  const removals = movements.filter((row) => row.type === 'Stock removed');
+  if (removals.length !== removedUnits.size ||
+      new Set(removals.map((row) => row.unitId)).size !== removals.length ||
+      removals.some((row) => removedUnits.get(row.unitId)?.productId !== row.productId || row.quantityChange !== -1)) fail('stock');
+
   for (const product of next.products) {
     const old = current.products.find((row) => row.id === product.id);
     const change = movements.filter((row) => row.productId === product.id).reduce((sum,row) => sum+row.quantityChange,0);
@@ -203,14 +230,21 @@ export function validateUpdate(current, next, options) {
   const repayments = added('payments');
   if (repayments.some((row) => row.kind !== 'Credit repayment' || row.saleId || minor(row.amount) <= 0 ||
     !next.customers.some((customer) => customer.id === row.customerId))) fail('credit');
+  const customerById = new Map(next.customers.map((row) => [row.id, row]));
+  const oldRepairs = new Map(current.repairs.map((row) => [row.id, row]));
+  for (const repair of next.repairs) {
+    if (repair.customerId !== oldRepairs.get(repair.id)?.customerId && (!customerById.has(repair.customerId) ||
+        customerById.get(repair.customerId).active === false)) fail('customer_inactive');
+  }
   const reloads = added('reloads');
   if (reloads.some(({ amount, providerCost, chargedAmount }) =>
     ![amount, providerCost, chargedAmount].every(Number.isInteger) ||
     amount <= 0 || chargedAmount < amount || providerCost > chargedAmount)) fail('money');
   if (reloads.some((row) => minor(row.profit) !== minor(row.chargedAmount)-minor(row.providerCost) ||
-      (row.paymentMethod === 'Credit' && (row.status !== 'Completed' || !next.customers.some((customer) => customer.id === row.customerId))))) fail('credit');
+      (row.paymentMethod === 'Credit' && (row.status !== 'Completed' || (!customerById.has(row.customerId) || customerById.get(row.customerId).active === false))))) fail('credit');
   for (const customer of next.customers) {
     const previous = current.customers.find((row) => row.id === customer.id);
+    if (customer.active === false && minor(customer.outstanding) !== 0) fail('record_in_use');
     const received = repayments.filter((row) => row.customerId === customer.id).reduce((sum,row) => sum+minor(row.amount),0);
     const charged = reloads.filter((row) => row.customerId === customer.id && row.paymentMethod === 'Credit').reduce((sum,row) => sum+minor(row.chargedAmount),0);
     if (minor(customer.outstanding) !== minor(previous?.outstanding ?? 0)-received+charged ||

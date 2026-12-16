@@ -193,9 +193,12 @@ export function atlasMessage(error: unknown) {
     case 'history_date': return 'Enter a valid date range.';
     case 'invoice_missing': return 'No matching invoice was found.';
     case 'size': return 'These records exceed the size limit. Narrow your search and retry.';
+    case 'record_in_use': return 'This record is in use and cannot be removed or archived.';
+    case 'delete': return 'This record must be retained.';
+    case 'customer_inactive': return 'Choose an active customer.';
     case 'stock': return 'Stock changed or the item is unavailable.';
     case 'credit': return 'The credit balance or limit would be invalid.';
-    case 'duplicate': case 'barcode': case 'imei': case 'sku': return 'A record already uses this unique identifier.';
+    case 'duplicate': case 'serial': case 'barcode': case 'imei': case 'sku': return 'A record already uses this unique identifier.';
     case 'unavailable': return 'Atlas is unavailable. The operation was not confirmed.';
     default: return 'Atlas rejected this change. Check the entered values.';
   }

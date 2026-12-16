@@ -1,5 +1,9 @@
 # Changelog
 
+## CRUD audit and safe removal
+
+Added confirmed safe deletion, visible archive and restore controls, and record-level audit targets. Customers can be archived after settlement while their history stays available. Inventory removal validates the matching stock movement. Demo repair history is retained, including tickets with recorded payments.
+
 ## Product image viewer
 
 Added an uncropped photo dialog with zoom and category details. POS has a separate preview control that preserves cart and filter state. Product thumbnails request a smaller Cloudinary delivery size, with the larger version requested when the viewer opens. [QA evidence](../QA_REPORTS/product-image-viewer/README.md)

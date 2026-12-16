@@ -52,7 +52,9 @@ export function validateDatabase(value: unknown): value is Database {
     Number.isSafeInteger(db.revision) && typeof db.settings?.shopName === 'string' &&
     (db.schemaVersion !== 4 || validCustomization(db)) &&
     collections.every((key) => Array.isArray(db[key]) || (Number(db.schemaVersion) < 3 && db[key] === undefined && legacyOptional.has(key))) &&
-    (db.schemaVersion !== 4 || validProductCategories(db.categories!, db.products!));
+    (db.schemaVersion !== 4 || (validProductCategories(db.categories!, db.products!) &&
+      db.customers!.every((customer) => customer && (customer.active === undefined || customer.active === true ||
+        (customer.active === false && customer.outstanding === 0)))));
 }
 
 function migrateDatabase(database: Database): Database {
@@ -107,10 +109,14 @@ export function loadDatabase(): Database {
   return structuredClone(seedDatabase);
 }
 
+export class DatabaseConflictError extends Error {
+  constructor() { super('The saved database changed in another tab. Reload before saving.'); }
+}
+
 export function saveDatabase(database: Database, expectedRevision = database.revision): Database {
   const current: unknown = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? 'null');
   if (validateDatabase(current) && current.revision !== expectedRevision) {
-    throw new Error('The saved database changed in another tab. Reload before saving.');
+    throw new DatabaseConflictError();
   }
   const next = { ...database, revision: expectedRevision + 1 };
   localStorage.setItem(STORAGE_KEY, JSON.stringify(next));

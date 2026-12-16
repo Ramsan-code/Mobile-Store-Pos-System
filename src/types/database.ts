@@ -13,7 +13,7 @@ export interface IncomeRecord { id: string; date: string; category: string; desc
 export interface ReloadRecord { id: string; provider: 'Dialog' | 'Mobitel' | 'Hutch' | 'Airtel'; mobileNumber: string; amount: number; providerCost: number; chargedAmount: number; profit: number; status: 'Completed' | 'Failed'; createdAt: string; reference: string; paymentMethod: PaymentMethod; customerId?: string }
 export interface Employee { id: string; name: string; phone: string; position: string; email?: string; monthlySalary: number; startDate: string; active: boolean }
 export interface SalaryPayment { id: string; employeeId: string; employeeName: string; type: 'Salary' | 'Advance' | 'Advance repayment'; amount: number; date: string; note: string }
-export interface Customer { id: string; name: string; phone: string; email: string; address?: string; creditLimit: number; outstanding: number }
+export interface Customer { id: string; active?: boolean; name: string; phone: string; email: string; address?: string; creditLimit: number; outstanding: number }
 export type RepairStatus = 'Received' | 'Diagnosing' | 'Waiting for parts' | 'In progress' | 'Ready for pickup' | 'Collected';
 export interface RepairJob { id: string; ticketNumber: string; customerId: string; customerName: string; customerPhone: string; device: string; imei?: string; issue: string; status: RepairStatus; receivedAt: string; dueDate: string; estimatedCost: number; actualCost: number; charge: number; amountPaid: number; paidAt?: string; notes: string }
 export interface Category { id: string; parentId?: string; en: string; ta: string; order: number; active: boolean }

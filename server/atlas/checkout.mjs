@@ -59,7 +59,7 @@ export function checkout(current, request, now = new Date()) {
   if (discountCents < 0 || total <= 0 || paidCents < 0 || paidCents > total || (method !== 'Credit' && paidCents !== total)) fail('payment');
   const customer = current.customers.find((item) => item.id === customerId);
   const due = total - paidCents;
-  if ((customerId && !customer) || (method === 'Credit' && (!customer || minor(customer.outstanding) + due > minor(customer.creditLimit)))) fail('credit');
+  if ((customerId && (!customer || customer.active === false)) || (method === 'Credit' && (!customer || minor(customer.outstanding) + due > minor(customer.creditLimit)))) fail('credit');
 
   const settings = current.settings;
   const invoice = settings.invoice;

@@ -1,3 +1,4 @@
+import RecordAction from '../components/RecordAction';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { KeyRound, Plus, Save, X } from 'lucide-react';
@@ -12,6 +13,7 @@ export default function UsersPage({ db, onSave }: { db: Database; onSave: (datab
   const { t, label } = usePreferences();
   const [editing, setEditing] = useState<User | null>(null);
   const [message, setMessage] = useState('');
+  const activeAdmins = db.users.filter((user) => user.active && user.role === 'admin').length;
   const save = async (user: User) => {
     if (!user.name || !user.username) return t('Enter a name and username.');
     if (db.users.some((item) => item.id !== user.id && item.username.toLowerCase() === user.username.toLowerCase())) {
@@ -23,7 +25,6 @@ export default function UsersPage({ db, onSave }: { db: Database; onSave: (datab
     const current = db.users.find((item) => item.id === user.id);
     const users = current ? db.users.map((item) => item.id === user.id ? user : item) : [...db.users, user];
     if (!users.some((item) => item.role === 'admin' && item.active)) return t('Keep at least one active administrator profile.');
-    if (current?.active && !user.active && !window.confirm(t('Disable this demo account?'))) return '';
     try {
       await onSave(audited({ ...db, users }, 'Demo account saved', user.id));
       setEditing(null);
@@ -39,13 +40,18 @@ export default function UsersPage({ db, onSave }: { db: Database; onSave: (datab
     </div>
     <div className="admin-links"><Link className="secondary-button" to="/employees">{label('Employees')}</Link></div>
     <section className="panel table-panel"><div className="table-wrap" tabIndex={0} role="region" aria-label={t('Scrollable table')}>
-      <table><thead><tr>{['User', 'Username', 'Employee', 'Role', 'Status', 'Action'].map((key) => <th key={key}>{t(key)}</th>)}</tr></thead>
+      <table><thead><tr>{['User', 'Username', 'Employee', 'Role', 'Status'].map((key) => <th key={key}>{t(key)}</th>)}</tr></thead>
         <tbody>{db.users.map((user) => <tr key={user.id}>
-          <td><strong>{user.name}</strong></td><td>{user.username}</td>
+          <td className="record-cell"><strong>{user.name}</strong><div className="record-actions">
+            <button className="subtle-button" onClick={() => setEditing(user)}>{label('Edit')}</button>
+            <RecordAction action={user.active ? 'Disable account' : 'Activate account'} recordType="Demo account" name={user.name}
+              details={user.active ? 'This demo profile will no longer be available to sign in.' : 'This demo profile will be available to sign in again.'}
+              blocked={user.active && user.role === 'admin' && activeAdmins === 1 ? 'Keep at least one active administrator profile.' : undefined}
+              onConfirm={async () => { const issue = await save({ ...user, active: !user.active }); if (issue) throw new Error(issue); }}/>
+          </div></td><td>{user.username}</td>
           <td>{db.employees.find((item) => item.id === user.employeeId)?.name ?? '—'}</td>
           <td>{t(roles[user.role])}</td>
           <td><span className={`status ${user.active ? 'status-green' : 'status-red'}`}><i/>{t(user.active ? 'Active' : 'Inactive')}</span></td>
-          <td><button className="subtle-button" onClick={() => setEditing(user)}>{label('Edit')}</button></td>
         </tr>)}</tbody>
       </table>
     </div></section>
@@ -76,7 +82,7 @@ function UserForm({ user, db, onClose, onSave }: { user: User; db: Database; onC
       <label>{label('Role')}<select value={draft.role} onChange={(event) => patch({ role: event.target.value as UserRole })}>
         {(Object.keys(roles) as UserRole[]).map((role) => <option key={role} value={role}>{t(roles[role])}</option>)}
       </select></label>
-      <label className="checkbox-line"><input type="checkbox" checked={draft.active} onChange={(event) => patch({ active: event.target.checked })}/>{label('Active profile')}</label>
+      <label className="checkbox-line"><input type="checkbox" checked={draft.active} disabled={title === 'Edit user'} onChange={(event) => patch({ active: event.target.checked })}/>{label('Active profile')}</label>
       {error && <p role="alert" className="form-error form-wide">{error}</p>}
       <footer className="modal-footer form-wide"><button type="button" className="secondary-button" onClick={onClose}>{label('Cancel')}</button>
         <button type="submit" className="primary-button"><Save size={24}/>{label('Save profile')}</button></footer>

@@ -1,5 +1,9 @@
 # Progress
 
+## CRUD audit and safe removal
+
+Audited 29 module and record surfaces against the existing role model and ledger protections. Added guarded deletion for unused products, categories and customers and clearer lifecycle actions for records that should remain. Reviewed database, backup, accessibility, localization and administrator guidance. Hosted acceptance and financial correction remain separate approval gates. [QA evidence](../QA_REPORTS/crud-audit/06_FINAL_READINESS.md)
+
 ## Product image viewer
 
 Added focused product photo viewing in Products, Inventory, the editor and POS. Reviewed the image storage, Cloudinary delivery, style, brand, asset, accessibility and localization guidance. Local evidence separates the real browser and IndexedDB checks from simulated provider results. [QA evidence](../QA_REPORTS/product-image-viewer/README.md)
