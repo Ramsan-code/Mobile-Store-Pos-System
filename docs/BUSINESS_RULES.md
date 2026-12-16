@@ -1,5 +1,9 @@
 # Business Rules
 
+## Finance transaction statements
+
+Shop summary and profit use the selected Colombo dates. Individual statement cash totals use the complete matching ledger. Customer credit issued appears separately from recorded receipts. Employee advances and repayments appear as money movements, and salary alone enters the salary line of profit. Repair costs and reload provider costs are recorded costs. They contribute to the shop outflow-and-costs card and carry no inferred payment method. A bank transfer on a manual entry identifies its payment method. Internal business account transfers require their own approved accounting event.
+
 ## Phase 09A local validation and capacity
 
 A new mobile reload uses a positive whole-LKR face value, a whole-LKR charge at or above the face value and a whole-LKR provider cost from zero through the charge. The margin equals the charge less provider cost. These existing form rules now apply when Atlas validates newly added reloads. Historical amounts remain intact. [Phase 09A evidence](../QA_REPORTS/capacity-remediation/01_FINANCIAL_VALIDATION_FIX.md)

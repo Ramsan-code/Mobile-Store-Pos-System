@@ -1,3 +1,4 @@
+import type { FinancePage, FinancePerson, FinanceQuery } from '../../shared/finance-ledger.mjs';
 import type { Customer, Database, MediaRecord, PaymentMethod, PriceType, Product, SaleRecord, StockUnit } from '../types/database';
 
 export class AtlasRequestError extends Error {
@@ -152,6 +153,14 @@ export function atlasConnection(credential: string | (() => Promise<string>), ui
       return { database, cloudName: backupMediaCloud };
     },
     read: (signal?: AbortSignal) => send<Database>('read', undefined, signal),
+    financeSession: async (signal?: AbortSignal) => {
+      const session = await send<WorkspaceRoot & { version: 1; parties: FinancePerson[] }>('finance:v1:session', {}, signal);
+      return { database: emptyWorkspace(session), parties: session.parties };
+    },
+    financePage: (query: FinanceQuery, signal?: AbortSignal) =>
+      send<FinancePage & { selectedParty: FinancePerson | null }>('finance:v1:page', query, signal),
+    financeWrite: (operation: 'create' | 'edit', command: unknown) =>
+      send<{ revision: number }>('finance:v1:' + operation, command),
     historySession: async (signal?: AbortSignal): Promise<Database> => {
       const session = await historyRequest<WorkspaceRoot & { version: 1; media: MediaRecord[] }>('session', {}, signal);
       return { ...emptyWorkspace(session), media: session.media };

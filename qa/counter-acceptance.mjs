@@ -19,7 +19,7 @@ const type = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css
 const results = { timestamp: new Date().toISOString(), node: process.version, cases: [], measurements: [],
   environment: 'Loopback only. Actual built app and checkout handlers. Synthetic Firebase identity and serial transactional in-memory adapter.' };
 for (const folder of ['test-results', 'screenshots', 'traces', 'receipts']) await mkdir(resolve(report, folder), { recursive: true });
-const file = resolve(report, 'test-results', (mode?.startsWith('history-') ? 'stage-b-' : 'stage-a-') + (mode?.endsWith('benchmark') ? 'capacity' : 'browser') + '.json');
+const file = resolve(report, 'test-results', (mode === 'finance-browser' ? 'finance-' : mode?.startsWith('history-') ? 'stage-b-' : 'stage-a-') + (mode?.endsWith('benchmark') ? 'capacity' : 'browser') + '.json');
 const persist = () => writeFile(file, JSON.stringify(results, null, 2) + '\n');
 let backend;
 const server = createServer(async (req, res) => {
@@ -586,6 +586,58 @@ async function historyBrowser() {
   if (results.cases.some(({ status }) => status === 'FAIL')) process.exitCode = 1;
 }
 
+async function financeBrowser() {
+  await launchBrowser();
+  await checkCase('finance-owner-bounded', async () => {
+    const fixture = counterFixture({ sales: 300 });
+    const day = new Intl.DateTimeFormat('en-CA', { timeZone:'Asia/Colombo' }).format(new Date());
+    fixture.incomes = Array.from({ length:12 }, (_, index) => ({
+      id:'fixture-income-'+index, date:day, amount:25, paymentMethod:'Cash', category:'Test income',
+      description:'QA hosted fixture '+index,
+    }));
+    reset(fixture);
+    const page = await openCounter('owner','/finance');
+    await heading(page,'Finance').waitFor();
+    await page.getByText('Atlas records',{ exact:true }).waitFor();
+    await page.getByText('Page 1 of 2 · 12 matching',{ exact:true }).waitFor();
+    await button(page,'Add expense').click();
+    const form = page.getByRole('dialog');
+    await form.getByLabel('Description').fill('QA loopback expense');
+    await form.getByLabel('Transaction reference').fill('LOOPBACK-ONLY');
+    await form.getByLabel('Amount (LKR)').fill('75');
+    await button(form,'Save').click();
+    await form.waitFor({ state:'hidden' });
+    await page.getByText('Page 1 of 2 · 13 matching',{ exact:true }).waitFor();
+    await page.getByRole('searchbox').fill('LOOPBACK-ONLY');
+    const row = tableRow(page,'LOOPBACK-ONLY');
+    await button(row,'Edit').click();
+    await form.getByLabel('Description').fill('QA edited loopback expense');
+    await button(form,'Save').click();
+    await form.waitFor({ state:'hidden' });
+    await page.reload();
+    await page.getByRole('searchbox').fill('LOOPBACK-ONLY');
+    await row.getByText('QA edited loopback expense',{ exact:true }).waitFor();
+    const actions = active.network.map(({ action }) => action);
+    for (const action of ['finance:v1:session','finance:v1:page','finance:v1:create','finance:v1:edit']) assert.ok(actions.includes(action));
+    assert.ok(actions.every((action) => action === 'account:session' || action.startsWith('finance:v1:')));
+    assert.ok(active.network.every(({status})=>status === 200));
+    assert.ok(!active.console.some((message)=>/Uncaught|TypeError|ReferenceError/.test(message)));
+    const documents = [...backend.documents.get('expenses').values()];
+    const posted = documents.find(({ record })=>record.reference==='LOOPBACK-ONLY').record;
+    assert.equal(Number(posted.amount.toString()),75);
+    assert.equal(backend.documents.get('sales').size,fixture.sales.length);
+  });
+  await checkCase('finance-manager-blocked', async () => {
+    reset(counterFixture());
+    const page = await openCounter('manager','/finance');
+    await page.waitForURL(origin+'/');
+    const response = await api('finance:v1:session',{},'manager');
+    assert.equal(response.status,403);
+    assert.ok(active.network.every(({action})=>!action.startsWith('finance:v1:')));
+  });
+  if (results.cases.some(({status})=>status==='FAIL')) process.exitCode=1;
+}
+
 async function historyBenchmark() {
   for (const addedSales of [100,500,1000,2500,4500,5000,10000,25000,32400,50000,54000]) {
     reset(historyFixture({ sales: addedSales }));
@@ -618,7 +670,8 @@ async function historyBenchmark() {
 }
 
 try {
-  if (mode === 'history-browser') await historyBrowser();
+  if (mode === 'finance-browser') await financeBrowser();
+  else if (mode === 'history-browser') await historyBrowser();
   else if (mode === 'history-benchmark') await historyBenchmark();
   else if (mode === 'benchmark') {
     for (const sales of [100, 500, 1000, 2500, 4500, 5000, 10000, 25000, 32400, 50000, 54000]) {

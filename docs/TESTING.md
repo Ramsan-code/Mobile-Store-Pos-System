@@ -1,5 +1,9 @@
 # Testing
 
+## Finance transaction ledger QA
+
+Run the Node 24 automated suite, forced TypeScript checks and Firebase-mode production build. `qa/finance-browser.cjs` tests the demo against local fixtures. `qa/counter-acceptance.mjs finance-browser` exercises the authenticated UI and Atlas handler loopback with simulated providers. The final local run passed 175 automated tests, the production build, the focused demo and simulated-Atlas suites and six existing browser regression cases. Record hosted acceptance separately. [Screenshots and executed results](../QA_REPORTS/finance-enhancement/README.md)
+
 ## Client business enhancement regression
 
 Run `npm test -- --run`, `npx tsc -b --force`, and the Firebase-mode build. The focused headed harness `qa/client-business-browser.cjs` requires a credential-free Vite preview and a supplied Playwright installation. It records evidence separately for pricing, reloads, repair intake, repair inventory, backup reimport and installment preview. Simulated Atlas and identity tests use an in-memory transaction adapter. The latest run passed 171 automated tests, the TypeScript check, the Firebase-mode build, five focused headed browser stages and 12 existing selected browser cases. See the [evidence and rerun commands](../QA_REPORTS/client-business-enhancements/README.md) for exact outcomes.

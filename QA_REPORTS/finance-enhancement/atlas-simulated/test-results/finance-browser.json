@@ -1,0 +1,122 @@
+{
+  "timestamp": "2026-12-16T21:01:07.118Z",
+  "node": "v24.19.0",
+  "cases": [
+    {
+      "id": "finance-owner-bounded",
+      "console": [
+        "No `HydrateFallback` element provided to render during initial hydration",
+        "No `HydrateFallback` element provided to render during initial hydration"
+      ],
+      "network": [
+        {
+          "action": "account:session",
+          "status": 200,
+          "requestBytes": 0
+        },
+        {
+          "action": "finance:v1:session",
+          "status": 200,
+          "requestBytes": 2
+        },
+        {
+          "action": "finance:v1:page",
+          "status": 200,
+          "requestBytes": 121
+        },
+        {
+          "action": "finance:v1:create",
+          "status": 200,
+          "requestBytes": 238
+        },
+        {
+          "action": "finance:v1:page",
+          "status": 200,
+          "requestBytes": 121
+        },
+        {
+          "action": "finance:v1:page",
+          "status": 200,
+          "requestBytes": 134
+        },
+        {
+          "action": "finance:v1:edit",
+          "status": 200,
+          "requestBytes": 190
+        },
+        {
+          "action": "account:session",
+          "status": 200,
+          "requestBytes": 0
+        },
+        {
+          "action": "finance:v1:session",
+          "status": 200,
+          "requestBytes": 2
+        },
+        {
+          "action": "finance:v1:page",
+          "status": 200,
+          "requestBytes": 134
+        }
+      ],
+      "status": "PASS",
+      "durationMs": 3258
+    },
+    {
+      "id": "finance-manager-blocked",
+      "console": [
+        "No `HydrateFallback` element provided to render during initial hydration"
+      ],
+      "network": [
+        {
+          "action": "account:session",
+          "status": 200,
+          "requestBytes": 0
+        },
+        {
+          "action": "counter:v1:bootstrap",
+          "status": 200,
+          "requestBytes": 0
+        },
+        {
+          "action": "counter:v1:page",
+          "status": 200,
+          "requestBytes": 37
+        },
+        {
+          "action": "counter:v1:page",
+          "status": 200,
+          "requestBytes": 35
+        },
+        {
+          "action": "counter:v1:page",
+          "status": 200,
+          "requestBytes": 37
+        },
+        {
+          "action": "counter:v1:page",
+          "status": 200,
+          "requestBytes": 36
+        },
+        {
+          "action": "counter:v1:page",
+          "status": 200,
+          "requestBytes": 32
+        },
+        {
+          "action": "read",
+          "status": 200,
+          "requestBytes": 0
+        }
+      ],
+      "status": "PASS",
+      "durationMs": 1189
+    }
+  ],
+  "measurements": [],
+  "environment": "Loopback only. Actual built app and checkout handlers. Synthetic Firebase identity and serial transactional in-memory adapter.",
+  "chromium": "149.0.7827.55",
+  "headed": true,
+  "workers": 1
+}

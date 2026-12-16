@@ -19,7 +19,8 @@ export function removalBlock(database, collection, row) {
   if (collection === 'customers') {
     if (row.outstanding !== 0) return 'Settle the outstanding balance before removing this customer.';
     const name = row.name.trim().toLowerCase();
-    if ([database.sales, database.payments, database.reloads, database.repairs, database.returns].some((rows) => has(rows, row.id, 'customerId')) ||
+    if ([database.incomes, database.expenses].some((rows) => rows?.some((item) => item.party?.type === 'customer' && item.party.id === row.id)) ||
+        [database.sales, database.payments, database.reloads, database.repairs, database.returns].some((rows) => has(rows, row.id, 'customerId')) ||
         database.sales.some((sale) => !sale.customerId && sale.customerName.trim().toLowerCase() === name)) {
       return 'This customer has transaction or repair history. Archive them instead.';
     }

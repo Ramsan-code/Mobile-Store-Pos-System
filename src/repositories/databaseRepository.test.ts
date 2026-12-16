@@ -41,6 +41,19 @@ describe('database customization', () => {
     expect(prepareImportedDatabase({ ...original, settings: { ...original.settings, branding: null } })).toBeNull();
   });
 
+  it('retains linked finance metadata in a portable v4 snapshot and rejects malformed party references', () => {
+    const original = loadDatabase();
+    const customer = original.customers[0];
+    const snapshot = { ...original, incomes: [{
+      id: 'qa-linked-income', date: '2026-12-15', category: 'Service', description: 'Fixture',
+      amount: 500, paymentMethod: 'Cash', reference: 'QA-1', notes: 'Fixture notes',
+      party: { type: 'customer', id: customer.id, name: customer.name },
+    }] };
+    expect(prepareImportedDatabase(JSON.parse(JSON.stringify(snapshot)))?.incomes).toEqual(snapshot.incomes);
+    expect(prepareImportedDatabase({ ...snapshot, incomes: [{ ...snapshot.incomes[0],party: { type:'free text',name:customer.name } }] })).toBeNull();
+    expect(loadDatabase()).toEqual(original);
+  });
+
   it('imports hierarchical v4 JSON and rejects orphaned subcategories without replacing local data', () => {
     const flat = loadDatabase();
     const parent = flat.categories[0];

@@ -1,5 +1,9 @@
 # Changelog
 
+## Finance ledger enhancement
+
+Added dated transaction filters, ID-linked individual statements, signed cash movement, period profit, bounded authenticated pages and CSV statements. Owner metadata edits are audited. Existing finance amounts and balances remain intact.
+
 ## Client business enhancements
 
 Added optional catalog price presets, auditable Owner loss approval, per-network reload settlement, deferred commission receipts, repair intake accessories and collection deadlines, repair receipts, and inventory-backed repair part recording. Added a standalone installment schedule preview.

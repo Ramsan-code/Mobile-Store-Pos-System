@@ -1,3 +1,4 @@
+import type { FinancePerson } from '../shared/finance-ledger.mjs';
 import CloudMediaPanel from './components/CloudMediaPanel';
 import ModalBackdrop from './components/ModalBackdrop';
 import { usePreferences } from './locales/Preferences';
@@ -61,16 +62,17 @@ const manageItems = [
   { label: 'Backup', path: '/backup', icon: DatabaseBackup },
 ];
 
-type WorkspaceScope = 'counter' | 'history' | 'full';
+type WorkspaceScope = 'counter' | 'history' | 'finance' | 'full';
 
-export default function App({ atlas, initialDatabase, initialCounterSaleCount, initialHistory, account, onLogout, accountError }: {
+export default function App({ atlas, initialDatabase, initialCounterSaleCount, initialHistory, initialFinance, account, onLogout, accountError }: {
   atlas?: AtlasConnection; initialDatabase?: Database; initialCounterSaleCount?: number;
-  initialHistory?: boolean; account?: AccountProfile; onLogout?: () => Promise<void>; accountError?: string;
+  initialHistory?: boolean; initialFinance?: FinancePerson[]; account?: AccountProfile; onLogout?: () => Promise<void>; accountError?: string;
 }) {
   const { t } = usePreferences();
 
   const [db, setDb] = useState<Database>(() => initialDatabase ?? loadDatabase());
-  const [scope, setScope] = useState<WorkspaceScope>(initialHistory ? 'history' : initialCounterSaleCount === undefined ? 'full' : 'counter');
+  const [scope, setScope] = useState<WorkspaceScope>(initialFinance ? 'finance' : initialHistory ? 'history' : initialCounterSaleCount === undefined ? 'full' : 'counter');
+  const [financeDirectory, setFinanceDirectory] = useState(initialFinance);
   const [counterSaleCount, setCounterSaleCount] = useState(initialCounterSaleCount ?? 0);
   const [activeUserId, setActiveUserId] = useState(() => sessionStorage.getItem('mobile-store-demo-profile') ?? 'usr-admin');
   const [online, setOnline] = useState(navigator.onLine);
@@ -120,7 +122,7 @@ export default function App({ atlas, initialDatabase, initialCounterSaleCount, i
   const home = account?.role === 'cashier' ? '/pos' : '/';
   const currentScopePath = allowed(pathname) ? pathname : home;
   const targetScope: WorkspaceScope = initialCounterSaleCount === undefined ? 'full'
-    : /^\/pos\/*$/i.test(currentScopePath) ? 'counter' : /^\/invoices\/*$/i.test(currentScopePath) ? 'history' : 'full';
+    : account && /^\/finance\/*$/i.test(currentScopePath) ? 'finance' : /^\/pos\/*$/i.test(currentScopePath) ? 'counter' : /^\/invoices\/*$/i.test(currentScopePath) ? 'history' : 'full';
   const scopeReady = scope === targetScope;
   const [loadingScope, setLoadingScope] = useState(false);
   const loadAtlasWorkspace = useCallback(async (target: WorkspaceScope, signal?: AbortSignal) => {
@@ -130,6 +132,11 @@ export default function App({ atlas, initialDatabase, initialCounterSaleCount, i
       signal?.throwIfAborted();
       setDb(result.database);
       setCounterSaleCount(result.saleCount);
+    } else if (target === 'finance') {
+      const finance = await atlas.financeSession(signal);
+      signal?.throwIfAborted();
+      setDb(finance.database);
+      setFinanceDirectory(finance.parties);
     } else {
       const database = target === 'history' ? await atlas.historySession(signal) : await atlas.read(signal);
       signal?.throwIfAborted();
@@ -294,7 +301,9 @@ export default function App({ atlas, initialDatabase, initialCounterSaleCount, i
         {!account && <a className="secondary-button" href="/?mode=demo">{t('Open browser demo')}</a>}
       </section>}
       <div inert={!!atlas && (!online || saving || conflict)}>
-      {!allowed(pathname) ? <Navigate to={account ? home : demoEntered ? '/' : '/login'} replace/> : scopeReady && <Routes><Route path="/login" element={<Navigate to={home} replace/>}/><Route path="/" element={<Dashboard db={db} canManage={allowed("/products")} excludePayroll={account?.role === "manager"} />} /><Route path="/pos" element={<Pos canApproveLoss={account ? account.role === 'admin' : atlas ? true : activeUser?.role === 'admin'} canSeeCost={!atlas || account?.role !== 'cashier' && activeUser?.role !== 'cashier'} db={db} onSave={persist} atlasCheckout={checkout} savedSaleCount={scope === 'counter' ? counterSaleCount : undefined} authenticated={!!account} recoverCheckout={atlas?.hasPendingCheckout() ? recoverCheckout : undefined} />} /><Route path="/products" element={<Products db={db} search={search} onSave={persist} />} /><Route path="/inventory" element={<Inventory db={db} search={search} onSave={persist} />} /><Route path="/customers" element={<CustomerManager db={db} search={search} onSave={persist} historyConnection={initialCounterSaleCount === undefined ? undefined : atlas} />} /><Route path="/repairs" element={<Repairs canManageParts={allowed("/inventory")} db={db} search={search} onSave={persist} preserveRecords={!!atlas} hideCosts={account?.role === "cashier"} />} /><Route path="/finance" element={<Finance db={db} onSave={persist} />} /><Route path="/reloads" element={<Reloads canConfigure={account ? permits(account.role, "shop") : activeUser?.role === "admin"} db={db} onSave={persist} authenticated={!!account} hideProfit={account?.role === "cashier"} />} /><Route path="/employees" element={<Employees db={db} onSave={persist} />} /><Route path="/reports" element={<Reports db={db} excludePayroll={account?.role === "manager"} authenticated={!!account} />} /><Route path="/invoices" element={<Invoices db={db} authenticated={!!account} connection={initialCounterSaleCount === undefined ? undefined : atlas} canReadLedger={allowed("/customers")} canFindStock={allowed("/inventory")} />} /><Route path="/users" element={account && atlas ? <Accounts connection={atlas} employees={db.employees}/> : <UsersPage db={db} onSave={persist} />} /><Route path="/backup" element={<Backup db={db} onSave={persist} atlas={!!atlas} serverExport={account ? atlas?.backup : undefined} />} /><Route path="/settings" element={<Settings db={db} onSave={persist} admin={activeUser?.role === "admin"} atlas={!!atlas}/>} /><Route path="*" element={<ComingSoon />} /></Routes>}
+      {!allowed(pathname) ? <Navigate to={account ? home : demoEntered ? '/' : '/login'} replace/> : scopeReady && <Routes><Route path="/login" element={<Navigate to={home} replace/>}/><Route path="/" element={<Dashboard db={db} canManage={allowed("/products")} excludePayroll={account?.role === "manager"} />} /><Route path="/pos" element={<Pos canApproveLoss={account ? account.role === 'admin' : atlas ? true : activeUser?.role === 'admin'} canSeeCost={!atlas || account?.role !== 'cashier' && activeUser?.role !== 'cashier'} db={db} onSave={persist} atlasCheckout={checkout} savedSaleCount={scope === 'counter' ? counterSaleCount : undefined} authenticated={!!account} recoverCheckout={atlas?.hasPendingCheckout() ? recoverCheckout : undefined} />} /><Route path="/products" element={<Products db={db} search={search} onSave={persist} />} /><Route path="/inventory" element={<Inventory db={db} search={search} onSave={persist} />} /><Route path="/customers" element={<CustomerManager db={db} search={search} onSave={persist} historyConnection={initialCounterSaleCount === undefined ? undefined : atlas} />} /><Route path="/repairs" element={<Repairs canManageParts={allowed("/inventory")} db={db} search={search} onSave={persist} preserveRecords={!!atlas} hideCosts={account?.role === "cashier"} />} /><Route path="/finance" element={<Finance db={db} onSave={persist} connection={scope === 'finance' ? atlas : undefined}
+    directory={scope === 'finance' ? financeDirectory : undefined} connected={!!atlas}
+    canCreate={activeUser?.role === 'admin'} canEdit={activeUser?.role === 'admin' && (!atlas || scope === 'finance')}/>} /><Route path="/reloads" element={<Reloads canConfigure={account ? permits(account.role, "shop") : activeUser?.role === "admin"} db={db} onSave={persist} authenticated={!!account} hideProfit={account?.role === "cashier"} />} /><Route path="/employees" element={<Employees db={db} onSave={persist} />} /><Route path="/reports" element={<Reports db={db} excludePayroll={account?.role === "manager"} authenticated={!!account} />} /><Route path="/invoices" element={<Invoices db={db} authenticated={!!account} connection={initialCounterSaleCount === undefined ? undefined : atlas} canReadLedger={allowed("/customers")} canFindStock={allowed("/inventory")} />} /><Route path="/users" element={account && atlas ? <Accounts connection={atlas} employees={db.employees}/> : <UsersPage db={db} onSave={persist} />} /><Route path="/backup" element={<Backup db={db} onSave={persist} atlas={!!atlas} serverExport={account ? atlas?.backup : undefined} />} /><Route path="/settings" element={<Settings db={db} onSave={persist} admin={activeUser?.role === "admin"} atlas={!!atlas}/>} /><Route path="*" element={<ComingSoon />} /></Routes>}
         {scopeReady && scope === 'full' && (account ? permits(account.role, 'media:product') : activeUser?.role === 'admin') && <div className="page-content settings-page" hidden={pathname !== '/settings'}>
           <CloudMediaPanel db={db} onSave={persist} atlas={!!atlas} paused={saving || conflict} getToken={account ? atlas?.getToken : undefined} productOnly={account?.role === "manager"}/>
         </div>}

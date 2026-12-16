@@ -1,5 +1,9 @@
 # Atlas development API
 
+## Finance v1
+
+Owner-only POST actions are `finance:v1:session`, `page`, `create` and `edit`. Session returns the shop root and party directory. Page validates an inclusive Colombo date range, exact person key, filters and 10, 25 or 50 rows. It returns the exact count, page, revision and complete filtered totals. Subsequent pages and CSV export use the initial revision. Create requires a stable ID, whole positive LKR and the expected shop revision. Edit accepts category, description, reference and notes for manual entries. Transaction date, method, person and amount remain immutable. Finance requests use a 16 KiB limit. Read responses use a 1 MiB limit. [Local API evidence](../QA_REPORTS/finance-enhancement/README.md)
+
 ## Phase 09B Stage B
 
 Stage B adds authenticated `history:v1:session`, `sales`, `payments`, `invoice`, `customers` and `units` actions on the Atlas endpoint. The request cap is 256 KiB and response cap is 1 MiB. History cursors bind the workspace revision, identity and filter. Legacy actions are retained. [Evidence](../QA_REPORTS/bounded-workspace/stage-b/02_API_CONTRACTS.md)

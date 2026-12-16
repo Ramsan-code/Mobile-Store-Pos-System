@@ -1,8 +1,9 @@
+import { partyTypes } from '../../shared/finance-ledger.mjs';
 import { validCategoryHierarchy } from '../../shared/catalog-categories.mjs';
 import { defaultBranding, defaultInvoice, defaultProfile, legacyInvoiceBrand, tracksUnits } from './shopSettings';
 import { packMedia } from './mediaRepository';
 import seed from '../data/db.json';
-import type { Database } from '../types/database';
+import type { Database, FinanceMetadata } from '../types/database';
 
 const STORAGE_KEY = 'mobile-store-pos-db-v1';
 const seedDatabase = seed as Database;
@@ -51,6 +52,15 @@ function validProductCategories(categories: Database['categories'], products: Da
     validOptionalPrice(product.creditPrice) && validOptionalPrice(product.discountPrice));
 }
 
+function validFinanceMetadata(entry: FinanceMetadata | null) {
+  if (!entry) return false;
+  const person = entry.party;
+  return (entry.reference === undefined || typeof entry.reference === 'string') &&
+    (entry.notes === undefined || typeof entry.notes === 'string') &&
+    (person === undefined || (person !== null && partyTypes.includes(person.type) &&
+      typeof person.id === 'string' && person.id.length > 0 && typeof person.name === 'string' && !!person.name.trim()));
+}
+
 export function validateDatabase(value: unknown): value is Database {
   if (!value || typeof value !== 'object') return false;
   const db = value as Partial<Database>;
@@ -58,7 +68,8 @@ export function validateDatabase(value: unknown): value is Database {
     Number.isSafeInteger(db.revision) && typeof db.settings?.shopName === 'string' &&
     (db.schemaVersion !== 4 || validCustomization(db)) &&
     collections.every((key) => Array.isArray(db[key]) || (Number(db.schemaVersion) < 3 && db[key] === undefined && legacyOptional.has(key))) &&
-    (db.schemaVersion !== 4 || (validProductCategories(db.categories!, db.products!) &&
+    (db.schemaVersion !== 4 || (db.incomes!.every(validFinanceMetadata) && db.expenses!.every(validFinanceMetadata) &&
+      validProductCategories(db.categories!, db.products!) &&
       db.repairs!.every((repair) => repair && (repair.parts === undefined || (Array.isArray(repair.parts) &&
         repair.parts.every((part) => part && typeof part.productId === 'string' && typeof part.productName === 'string' &&
           Number.isSafeInteger(part.quantity) && part.quantity > 0 && typeof part.unitCost === 'number' &&

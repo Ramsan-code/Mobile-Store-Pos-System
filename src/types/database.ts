@@ -15,8 +15,10 @@ export interface LossApproval {
 export interface SaleRecord { lossApproval?: LossApproval; id: string; invoiceNumber: string; soldAt: string; invoiceBrand?: InvoiceBrand; customerName: string; customerId?: string; items?: SaleLine[]; subtotal?: number; discount?: number; total: number; amountPaid: number; paymentMethod: PaymentMethod }
 export interface PaymentRecord { id: string; saleId?: string; customerId?: string; amount: number; method: Exclude<PaymentMethod, 'Credit'>; kind: 'Sale payment' | 'Credit repayment'; receivedAt: string }
 export interface StockMovement { repairId?: string; id: string; productId: string; unitId?: string; type: 'Stock received' | 'Status changed' | 'Stock removed' | 'Sold' | 'Quantity adjusted' | 'Repair part consumed'; quantityChange?: number; occurredAt: string; note: string }
-export interface ExpenseRecord { id: string; date: string; category: string; description: string; amount: number; paymentMethod: 'Cash' | 'Card' | 'Bank transfer' }
-export interface IncomeRecord { reloadId?: string; id: string; date: string; category: string; description: string; amount: number; paymentMethod: 'Cash' | 'Card' | 'Bank transfer' }
+export interface FinancePartyRef { type: 'customer' | 'employee' | 'supplier'; id: string; name: string }
+export interface FinanceMetadata { party?: FinancePartyRef; reference?: string; notes?: string }
+export interface ExpenseRecord extends FinanceMetadata { id: string; date: string; category: string; description: string; amount: number; paymentMethod: 'Cash' | 'Card' | 'Bank transfer' }
+export interface IncomeRecord extends FinanceMetadata { reloadId?: string; id: string; date: string; category: string; description: string; amount: number; paymentMethod: 'Cash' | 'Card' | 'Bank transfer' }
 export interface ReloadRecord extends Partial<CommissionQuote> { commissionNote?: string; id: string; provider: ReloadNetwork; mobileNumber: string; amount: number; providerCost: number; chargedAmount: number; profit: number; status: 'Completed' | 'Failed'; createdAt: string; reference: string; paymentMethod: PaymentMethod; customerId?: string }
 export interface Employee { id: string; name: string; phone: string; position: string; email?: string; monthlySalary: number; startDate: string; active: boolean }
 export interface SalaryPayment { id: string; employeeId: string; employeeName: string; type: 'Salary' | 'Advance' | 'Advance repayment'; amount: number; date: string; note: string }

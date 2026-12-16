@@ -1,3 +1,4 @@
+import type { FinancePerson } from '../../shared/finance-ledger.mjs';
 import { useEffect, useRef, useState } from 'react';
 import { onAuthStateChanged, sendPasswordResetEmail, signInWithEmailAndPassword, signOut } from '@firebase/auth';
 import type { User } from '@firebase/auth';
@@ -28,6 +29,7 @@ interface Session {
   connection: AtlasConnection;
   counter: CounterWorkspace;
   initialHistory: boolean;
+  initialFinance?: FinancePerson[];
 }
 
 export default function FirebaseGate() {
@@ -82,10 +84,12 @@ export default function FirebaseGate() {
           setChecking(true);
           connection.expectRole(profile.role);
           const initialHistory = /^\/invoices\/*$/i.test(currentPath.current);
-          const counter = initialHistory
+          const finance = profile.role === 'admin' && /^\/finance\/*$/i.test(currentPath.current)
+            ? await connection.financeSession(signal) : undefined;
+          const counter = finance ? { database: finance.database, saleCount: 0 } : initialHistory
             ? { database: await connection.historySession(signal), saleCount: 0 }
             : await connection.counter(signal);
-          return { profile, connection, counter, initialHistory };
+          return { profile, connection, counter, initialHistory, initialFinance: finance?.parties };
         };
         const cancelled = new Promise<never>((_, reject) => {
           // The deadline also covers a Firebase token refresh that never resolves.
@@ -176,7 +180,7 @@ export default function FirebaseGate() {
     if (pathname === '/login') return <Navigate to={session.profile.role === 'cashier' ? '/pos' : '/'} replace/>;
     return <App key={session.profile.firebaseUid + session.profile.role} atlas={session.connection}
       initialDatabase={session.counter.database} initialCounterSaleCount={session.counter.saleCount}
-      initialHistory={session.initialHistory}
+      initialHistory={session.initialHistory} initialFinance={session.initialFinance}
       account={session.profile} onLogout={logout} accountError={error}/>;
   }
   if ((!auth || user === null) && pathname !== '/login') return <Navigate to="/login" replace/>;

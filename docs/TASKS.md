@@ -1,5 +1,12 @@
 # Tasks
 
+## Finance review checkpoint
+
+- [x] Verify the Finance transaction table, individual statements and scoped Atlas commands locally.
+- [ ] Owner to review the Finance layout, statement export and proposed safeguards for posted entries.
+- [ ] Confirm accounting treatment for internal transfers, multi-payment repair receipts and financial reversals before extending the ledger.
+- [ ] Confirm the selected date-range query and index behavior in an approved isolated Atlas environment before promoting the feature.
+
 ## Client business enhancements
 
 - [x] Implement the confirmed pricing, reload and repair rules locally.

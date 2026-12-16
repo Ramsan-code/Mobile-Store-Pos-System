@@ -5,6 +5,7 @@ import { AtlasError } from './connection.mjs';
 import { collections, minor, validateSnapshot, validateUpdate } from './schema.mjs';
 import { visibleWorkspace, visibleSale, authorizedUpdate } from '../auth/access.mjs';
 import { ensureAuthIndexes, recordActivity } from '../auth/accounts.mjs';
+import { financeActions, financeIndexes } from './finance.mjs';
 import { historyQueries, historyIndexes } from './history.mjs';
 import { checkout, checkoutInvoicePrefix, validateCheckoutRequest } from './checkout.mjs';
 
@@ -61,6 +62,7 @@ export async function ensureCollections(db, { firebase = false } = {}) {
   await db.collection('stock_movements').createIndex({ 'record.productId': 1, 'record.occurredAt': 1 });
   if (firebase) {
     for (const [name, fields, index, options] of historyIndexes) await db.collection(name).createIndex(fields, { ...options, name: index });
+    for (const [name, field] of financeIndexes) await db.collection(name).createIndex({ ['record.'+field]: 1 }, { name: 'finance_'+field.replaceAll('.', '_') });
     await ensureAuthIndexes(db);
   }
 }
@@ -166,6 +168,8 @@ export function atlasRepository({ client, db }) {
   }
 
   return {
+    finance: financeActions({ db, transaction, readRoot, decode: (value) => transform(value,false),
+      encode: (value) => transform(value,true), advanceRevision, appendRecords, recordActivity }),
     history: historyQueries({ db, transaction, readRoot, decode: (value) => transform(value, false) }),
     counterBootstrap: () => transaction(async (session) => counterResponse({
       version: 1, ...await readRoot(session),

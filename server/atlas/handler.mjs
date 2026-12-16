@@ -63,6 +63,10 @@ export function atlasHandler(env, { local = false, identity, repository = async 
           const key = env.HISTORY_CURSOR_SECRET || env.FIREBASE_PRIVATE_KEY;
           return reply(res, 200, await repo.history(action.slice('history:v1:'.length), input, context.profile, key));
         }
+        if (typeof action === 'string' && action.startsWith('finance:v1:')) {
+          requirePermission(context.profile, 'finance');
+          return reply(res, 200, await repo.finance(action.slice('finance:v1:'.length), await payload(req, 16 * 1024), context.profile));
+        }
         if (action === 'read') return reply(res,200,await repo.read(context.profile));
         if (action === 'backup') {
           requirePermission(context.profile, 'backup');

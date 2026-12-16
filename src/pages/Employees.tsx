@@ -1,3 +1,4 @@
+import { advanceBalances } from '../../shared/finance-ledger.mjs';
 import RecordAction from '../components/RecordAction';
 import { audited, validPhone } from '../repositories/shopSettings';
 import ModalBackdrop from '../components/ModalBackdrop';
@@ -8,19 +9,6 @@ import type { Database, Employee, SalaryPayment } from '../types/database';
 
 const dateToday=()=>new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Colombo'}).format(new Date());
 const money=(n:number)=>new Intl.NumberFormat('en-LK',{style:'currency',currency:'LKR',maximumFractionDigits:0}).format(n);
-
-function advanceBalances(payments: SalaryPayment[]) {
-  // New records are prepended. Process same-date entries in their original entry order.
-  const chronological = [...payments].reverse().sort((a, b) => a.date.localeCompare(b.date));
-  const balances = new Map<string, number>();
-  for (const payment of chronological) {
-    if (payment.type === 'Salary') continue;
-    const outstanding = balances.get(payment.employeeId) ?? 0;
-    const change = payment.type === 'Advance' ? payment.amount : -payment.amount;
-    balances.set(payment.employeeId, Math.max(0, outstanding + change));
-  }
-  return balances;
-}
 
 export default function Employees({db,onSave}:{db:Database;onSave:(database:Database)=>Promise<void>}){
   const { t, label } = usePreferences();

@@ -31,7 +31,7 @@ const optional = {
   users: 'employeeId', categories: 'parentId', media: 'syncStatus cloudinaryPublicId secureUrl', employees: 'email', customers: 'address active',
   products: 'serialized description brand model warranty imageId creditPrice discountPrice', stockMovements: 'unitId quantityChange repairId',
   sales: 'customerId items subtotal discount invoiceBrand lossApproval', payments: 'saleId customerId', repairs: 'imei paidAt batteryReceived memoryCardReceived receivedAccessories collectedOn parts',
-  incomes: 'reloadId', reloads: 'customerId employeeId commissionMethod commissionRateBps expectedCommission commissionNote', auditLogs: 'action target at actor', suppliers: 'name phone email address active',
+  incomes: 'reloadId party reference notes', expenses: 'party reference notes', reloads: 'customerId employeeId commissionMethod commissionRateBps expectedCommission commissionNote', auditLogs: 'action target at actor', suppliers: 'name phone email address active',
   returns: 'saleId date amount note items',
 };
 const extra = {
@@ -123,8 +123,12 @@ export function validateSnapshot(data, { migration = false, requireLegacyAdmin =
         if (['subtotal','discount','profit'].includes(field)) minor(value);
         if (['creditPrice','discountPrice'].includes(field) && minor(value) < 0) fail('price');
         if (!requiredMoney.includes(field) && !boolFields.has(field) && !integerFields.has(field) &&
-            !['subtotal','discount','profit','items','invoiceBrand','creditPrice','discountPrice','lossApproval','commissionRateBps','expectedCommission','parts'].includes(field) && !text(value)) fail(key);
+            !['subtotal','discount','profit','items','invoiceBrand','creditPrice','discountPrice','lossApproval','commissionRateBps','expectedCommission','parts','party'].includes(field) && !text(value)) fail(key);
       }
+      if ((key === 'incomes' || key === 'expenses') && row.party !== undefined &&
+          (!isObject(row.party) || Object.keys(row.party).some((field) => !['type','id','name'].includes(field)) ||
+            !['customer','employee','supplier'].includes(row.party.type) || !validId(row.party.id) ||
+            !text(row.party.name) || !row.party.name.trim())) fail('relationship');
       if (key === 'reloads' && ['expectedCommission','commissionRateBps','commissionMethod','commissionNote'].some((field) => Object.hasOwn(row,field))) {
         const quote = reloadQuote({ rateBps: row.commissionRateBps, settlement: row.commissionMethod }, row.amount);
         if (!quote || quote.expectedCommission !== row.expectedCommission ||
@@ -287,6 +291,14 @@ export function validateUpdate(current, next, options) {
     const old = new Set(current[key].map((row) => row.id));
     return next[key].filter((row) => !old.has(row.id));
   };
+  for (const key of ['incomes','expenses']) {
+    for (const row of added(key)) {
+      if (!row.party) continue;
+      const collection = { customer: 'customers', employee: 'employees', supplier: 'suppliers' }[row.party.type];
+      const person = next[collection].find(({ id }) => id === row.party.id);
+      if (!person || person.active === false || person.name !== row.party.name) fail('relationship');
+    }
+  }
   if (next.stockUnits.some((unit) => unit.status === 'Sold' && !current.stockUnits.some((old) => old.id === unit.id && old.status === 'Sold'))) fail('checkout');
   const oldUnits = new Map(current.stockUnits.map((unit) => [unit.id, unit]));
   const serialCounts = new Map();

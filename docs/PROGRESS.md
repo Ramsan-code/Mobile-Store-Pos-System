@@ -1,5 +1,9 @@
 # Progress
 
+## Finance transaction ledger
+
+Added searchable transactions, stable pagination, individual statements, CSV export, period profit and guarded metadata corrections. Reviewed the existing v4 model, accounting rules, role authorization, backup compatibility, accessibility and localization. Evidence separates actual localhost behavior from simulated Firebase and Atlas. [Finance QA](../QA_REPORTS/finance-enhancement/README.md)
+
 ## Client pricing, reloads and repairs
 
 Implemented optional price presets with audited Owner below-cost approval, configurable reload commission, repair intake and inventory-linked parts. The standalone installment calculator is available for owner review. Reviewed data compatibility, backup, role permissions, accessibility, localization and hosted acceptance. The 18-workflow production matrix and production handover decision retain their recorded status. [Local verification](../QA_REPORTS/client-business-enhancements/README.md)

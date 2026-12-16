@@ -1,0 +1,12 @@
+{
+  "browser": "149.0.7827.55",
+  "headed": true,
+  "workers": 1,
+  "cases": [
+    "10/25/50 and stable totals, duplicate names isolated by IDs, complete export, combined filters, empty and negative/zero period states",
+    "Owner creates income and general expense, views entry, corrects metadata without changing amount, opens statement from row and verifies refresh",
+    "Month preset, semantic positive state and no page overflow on desktop, laptop, tablet and Tamil 130% mobile"
+  ],
+  "errors": [],
+  "apiRequests": []
+}

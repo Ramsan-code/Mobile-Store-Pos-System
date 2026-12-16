@@ -1,5 +1,9 @@
 # Database Schema
 
+## Optional v4 finance metadata
+
+General income and expense records support optional `reference`, `notes` and `party`. The party object stores an existing customer, employee or supplier `type`, its stable `id` and the saved display `name`. Missing party references remain unassigned. New transactions verify existing active records, and customers linked to a posted finance entry cannot be hard-deleted. Opening balances, supplier payables and internal account transfers have no independent ledger in v4. Finance date indexes are registered by workspace setup. Keep schema and read compatibility when rolling back the UI after new fields have been written.
+
 ## Optional v4 business fields
 
 Existing product `unitPrice` remains the cash price. `creditPrice` and `discountPrice` are optional. New sale lines can store `priceType`; the transaction keeps the actual `unitPrice` and `unitCost`. Owner approval when approving a loss is stored in `sales.lossApproval` and authenticated audit history.
