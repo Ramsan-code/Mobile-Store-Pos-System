@@ -1,5 +1,9 @@
 # Changelog
 
+## Phase 09 commercial review · 2026-12-16
+
+Added the Phase 09 commercial comparison, offline security findings, daily recovery procedure and evidence-backed release checklist. Documented the owner’s Phase 08 deferral. Application and provider settings were unchanged. [Phase 09 evidence](../QA_REPORTS/commercial-review/10_FINAL_COMMERCIAL_READINESS.md)
+
 ## Phase 08 operator setup
 
 Documented the Firebase-first connected QA setup and read-only service account scope. [Firebase operator steps](../QA_REPORTS/connected-acceptance/01_ENVIRONMENT_READINESS.md#firebase-operator-setup--awaiting-confirmation)

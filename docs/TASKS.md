@@ -1,5 +1,11 @@
 # Tasks
 
+## Phase 09 commercial review · 2026-12-16
+
+- [x] Complete the Phase 09 offline commercial hosting, security and recovery review.
+- [ ] Obtain approval for server-side reload validation remediation and shop-scale workspace sizing.
+- [ ] Obtain separate Pro/Flex account approval and effective grants readback, then resume Phase 08 only after the owner reopens it. [Phase 09 evidence](../QA_REPORTS/commercial-review/10_FINAL_COMMERCIAL_READINESS.md)
+
 ## Phase 08 operator setup
 
 - [ ] Confirm the isolated Firebase project, registered web app, Email/Password, localhost domain and IAM readback before moving to Atlas. [Firebase operator steps](../QA_REPORTS/connected-acceptance/01_ENVIRONMENT_READINESS.md#firebase-operator-setup--awaiting-confirmation)

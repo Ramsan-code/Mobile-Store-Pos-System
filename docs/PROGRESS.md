@@ -1,5 +1,9 @@
 # Progress
 
+## Phase 09 commercial review · 2026-12-16
+
+Completed ten commercial review reports, a redacted historical secret scan, an offline production dependency audit and synthetic workspace sizing. Reviewed deployment, security, backups and release priorities. The oldest evidence remains separately dated. Phase 08 remains deferred and deployment and handover remain NO-GO. [Phase 09 evidence](../QA_REPORTS/commercial-review/10_FINAL_COMMERCIAL_READINESS.md)
+
 ## Phase 08 operator setup
 
 Confirmed the separate source archive is still available without active dotenv configuration. Prepared the Firebase Console setup and Viewer scope for the operator. Firebase configuration, isolation and connectivity are awaiting confirmation. [Firebase operator steps](../QA_REPORTS/connected-acceptance/01_ENVIRONMENT_READINESS.md#firebase-operator-setup--awaiting-confirmation)

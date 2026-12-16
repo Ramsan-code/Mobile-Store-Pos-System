@@ -1,5 +1,9 @@
 # Roadmap
 
+## Phase 09 commercial review · 2026-12-16
+
+Phase 08 connected QA is deferred by the owner and retains its 3 historical PASS and 15 BLOCKED. The Phase 09 offline commercial and security review is complete. Next seek approval for focused reload validation remediation and shop-scale capacity verification, then commercial plan approval and a resumed isolated Phase 08. Client acceptance, hardware testing, training and handover remain open. [Phase 09 evidence](../QA_REPORTS/commercial-review/10_FINAL_COMMERCIAL_READINESS.md)
+
 ## Phase 08 connected QA · 2026-12-16
 
 Phase 08 remains incomplete at isolated target confirmation. Complete read-only preflight, then approved connected functional testing, protected Preview acceptance and cleanup. Commercial hosting, client acceptance, counter hardware, training and handover remain open.

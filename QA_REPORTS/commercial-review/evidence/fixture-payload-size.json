@@ -1,0 +1,24 @@
+{
+  "scope": "Bundled synthetic seed only, UTF-8 compact JSON",
+  "workspaceBytes": 10054,
+  "collections": {
+    "sales": {
+      "count": 2,
+      "medianRowBytes": 394
+    },
+    "payments": {
+      "count": 2,
+      "medianRowBytes": 158
+    },
+    "stockMovements": {
+      "count": 0,
+      "medianRowBytes": null
+    },
+    "auditLogs": {
+      "count": 0,
+      "medianRowBytes": null
+    }
+  },
+  "applicationRequestLimitBytes": 4194304,
+  "vercelPublishedRequestAndResponseLimitMB": 4.5
+}

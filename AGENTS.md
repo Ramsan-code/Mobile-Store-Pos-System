@@ -1,5 +1,9 @@
 # Mobile Store POS — Development Instructions
 
+## Phase 09 release review · 2026-12-16
+
+The owner deferred Phase 08 connected testing and isolated cloud preparation. Preserve its evidence and resume only with owner approval. The [commercial review](QA_REPORTS/commercial-review/10_FINAL_COMMERCIAL_READINESS.md) documents the local remediation and capacity gates. Production promotion and client handover remain NO-GO. Provider purchases, access, configuration changes and live data operations require separate authorization.
+
 ## Final single-shop acceptance scope
 
 Keep React, Vite, TypeScript and Node 24 on the existing Vercel/GitHub path with Atlas, Firebase Auth, Cloudinary and IndexedDB. Finish existing shop workflows before adding features. Use credential-free localhost fixtures first, report local and simulated evidence separately from hosted browser and device evidence, and maintain the [feature review](docs/FEATURE_REVIEW.md) and [client checklist](docs/TESTING.md#client-acceptance-checklist). Use only approved isolated test credentials and exact scoped cleanup before connected writes. No purchases, production changes, credential rotation, migration or automatic deployment are approved.

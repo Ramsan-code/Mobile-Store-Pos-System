@@ -1,5 +1,9 @@
 # Deployment
 
+## Phase 09 commercial review · 2026-12-16
+
+Recommended baseline is one Vercel Pro deploying seat and Atlas Flex with existing Firebase, Cloudinary and GitHub services, estimated at $28–$50/month within the published usage assumptions. Verify account eligibility and capacity before release. No plan change or deployment is authorized. [Phase 09 evidence](../QA_REPORTS/commercial-review/03_MONTHLY_COST_ESTIMATION.md)
+
 ## Single-shop deployment plan
 
 Keep the existing Vercel project, GitHub repository, React/Vite SPA and two Node 24 API functions with Firebase Auth, Atlas and Cloudinary. One shop and a small set of staff do not currently justify a migration, additional application services or a dedicated network. The code uses a single shop root and server-managed roles. Measure production errors, snapshot size and checkout response times before changing capacity.

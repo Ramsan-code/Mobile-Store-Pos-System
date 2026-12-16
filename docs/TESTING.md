@@ -1,5 +1,9 @@
 # Testing
 
+## Phase 09 commercial review · 2026-12-16
+
+Phase 09 used existing regression results. New checks covered redacted historical Git patterns, cached dependency advisories and synthetic JSON byte sizes. No connected or hosted acceptance ran. The previous matrix remains 3 historical PASS and 15 BLOCKED. [Phase 09 evidence](../QA_REPORTS/commercial-review/07_TECHNICAL_DEBT_REVIEW.md)
+
 ## Phase 08 connected QA · 2026-12-16
 
 The changed `src/App.acceptance.test.tsx` suite passed 20 tests under Node 24.19.0 in a clean archive of `68b16c2`. Prior independent full-suite and browser results are retained by revision. No connected Playwright, live provider or physical device checks ran in this phase.

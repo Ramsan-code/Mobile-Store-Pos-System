@@ -1,5 +1,9 @@
 # Backup and restore
 
+## Phase 09 commercial review · 2026-12-16
+
+The Phase 09 recovery plan proposes an encrypted daily close backup, weekly verification and monthly archive plus isolated recovery drills. The proposed 24-hour RPO and four-business-hour RTO require measured evidence before handover. [Phase 09 evidence](../QA_REPORTS/commercial-review/06_BACKUP_DISASTER_RECOVERY.md)
+
 Use **Backup & restore → Download backup** for a portable JSON file. It includes business settings, image metadata, sync state, public Cloudinary references and the bytes for every referenced image, including historical invoice logos. A same-browser demo copy continues to use IndexedDB. Treat portable files as private shop records.
 
 ## Connected export and cloud recovery

@@ -1,5 +1,9 @@
 # Security and Privacy
 
+## Phase 09 commercial review · 2026-12-16
+
+The Phase 09 source audit identifies missing server-side reload amount constraints, browser-header declarations to verify at the host, and process-local upload throttling. The reported broad Atlas access rule remains subject to owner review and verification of a working scoped alternative. [Phase 09 evidence](../QA_REPORTS/commercial-review/04_SECURITY_AUDIT.md)
+
 ## Firebase security boundary
 
 The Vercel Node 24 loader option lets the locked Firebase Admin stack load JOSE. The SDK still verifies token signatures, revocation and email verification before the application resolves roles.

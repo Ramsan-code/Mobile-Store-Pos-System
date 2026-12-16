@@ -1,0 +1,47 @@
+{
+  "method": "Serialize synthetic workspace based on docs/fixtures/practical-qa.json. Each added sale uses one of two fixture shapes, one payment, one or two stock movements and one synthetic audit row. Owner workspace response omits audit rows, represented by the second byte column. No provider, production data, transport timing or actual transaction exercised.",
+  "results": [
+    {
+      "addedSales": 250,
+      "equivalentDaysAt50SalesPerDay": 5,
+      "workspaceWithAuditBytes": 354790,
+      "ownerWorkspaceWithoutAuditRowsBytes": 330291
+    },
+    {
+      "addedSales": 1000,
+      "equivalentDaysAt50SalesPerDay": 20,
+      "workspaceWithAuditBytes": 1399915,
+      "ownerWorkspaceWithoutAuditRowsBytes": 1301916
+    },
+    {
+      "addedSales": 2000,
+      "equivalentDaysAt50SalesPerDay": 40,
+      "workspaceWithAuditBytes": 2793415,
+      "ownerWorkspaceWithoutAuditRowsBytes": 2597416
+    },
+    {
+      "addedSales": 3000,
+      "equivalentDaysAt50SalesPerDay": 60,
+      "workspaceWithAuditBytes": 4186915,
+      "ownerWorkspaceWithoutAuditRowsBytes": 3892916
+    },
+    {
+      "addedSales": 4500,
+      "equivalentDaysAt50SalesPerDay": 90,
+      "workspaceWithAuditBytes": 6277165,
+      "ownerWorkspaceWithoutAuditRowsBytes": 5836166
+    },
+    {
+      "addedSales": 9000,
+      "equivalentDaysAt50SalesPerDay": 180,
+      "workspaceWithAuditBytes": 12547915,
+      "ownerWorkspaceWithoutAuditRowsBytes": 11665916
+    },
+    {
+      "addedSales": 18000,
+      "equivalentDaysAt50SalesPerDay": 360,
+      "workspaceWithAuditBytes": 25089415,
+      "ownerWorkspaceWithoutAuditRowsBytes": 23325416
+    }
+  ]
+}

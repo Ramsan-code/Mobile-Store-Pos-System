@@ -1,0 +1,40 @@
+{
+  "timestamp": "2026-12-16T06:26:29.949204+00:00",
+  "method": "git rev-list --objects --all with batched historical blob reads; output contains aggregate counts only",
+  "local_reachable_commits": 38,
+  "unique_blobs": 1069,
+  "scanned_blobs": 1068,
+  "skipped_blobs_over_16_MiB": 1,
+  "matching_blobs": {
+    "private_key_armor": 1,
+    "mongodb_userinfo_syntax": 3,
+    "cloudinary_userinfo_syntax": 0,
+    "github_token_shape": 0,
+    "aws_access_id_shape": 0,
+    "google_api_key_shape": 1
+  },
+  "matching_blob_context": {
+    "private_key_armor": {
+      "test or example": 1
+    },
+    "mongodb_userinfo_syntax": {
+      "test or example": 3
+    },
+    "google_api_key_shape": {
+      "other tracked file": 1
+    }
+  },
+  "google_key_context": {
+    "firebase_web_config": 1,
+    "other_or_unknown": 0
+  },
+  "pattern_occurrences": {
+    "private_key_armor": 1,
+    "mongodb_userinfo_syntax": 3,
+    "cloudinary_userinfo_syntax": 0,
+    "github_token_shape": 0,
+    "aws_access_id_shape": 0,
+    "google_api_key_shape": 1
+  },
+  "limitations": "Heuristics only. Does not classify matches, decode archives or base64, inspect ignored files, or retrieve unreachable remote history."
+}
