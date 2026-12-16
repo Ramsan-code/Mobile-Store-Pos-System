@@ -9,6 +9,7 @@ import type { Category, Database, Product } from '../types/database';
 import { audited, tracksUnits } from '../repositories/shopSettings';
 import { useStagedMedia } from '../components/useStagedMedia';
 import { useDraftGuard } from '../components/useDraftGuard';
+import { categoryColor } from '../utils/categoryColors';
 
 export function categoryLabel(category: Category, language: Language) {
   if (language === 'en' || !category.ta) return category.en;
@@ -80,7 +81,8 @@ function ProductEditor({ db, onSave, product, onClose }: CatalogProps & { produc
           <input required={key === 'name' || key === 'sku'} value={draft[key] ?? ''} onChange={(e) => patch({ [key]: e.target.value })}/>
         </label>)}
       <label className="form-wide">{label('Description')}<textarea value={draft.description ?? ''} onChange={(e) => patch({ description: e.target.value })}/></label>
-      <label>{label('Category')}<select required value={draft.category} onChange={(e) => patch({ category: e.target.value })}>
+      <label>{label('Category')}<select required className="category-select"
+        data-category-color={draft.category ? categoryColor(draft.category) : undefined} value={draft.category} onChange={(e) => patch({ category: e.target.value })}>
         <option value="" disabled>{t('Choose a category')}</option>
         {[...db.categories].sort((a, b) => a.order - b.order).filter((item) => item.active || item.id === draft.category)
           .map((item) => <option value={item.id} key={item.id}>{categoryLabel(item, preferences.language)}</option>)}
@@ -135,7 +137,8 @@ function CategoryEditor({ db, onSave, onClose }: CatalogProps & { onClose: () =>
     <header className="modal-header"><h2 id="category-editor-title">{label('Manage categories')}</h2>
       <button className="secondary-button" onClick={onClose}>{label('Close')}</button></header>
     <div className="category-list">
-      {[...db.categories].sort((a, b) => a.order - b.order).map((item) => <button className="secondary-button" key={item.id}
+      {[...db.categories].sort((a, b) => a.order - b.order).map((item) => <button className="secondary-button category-control" key={item.id}
+        aria-pressed={draft.id === item.id} data-category-color={categoryColor(item.id)}
         onClick={() => { setDraft(item); setMessage(''); setError(''); }}>{categoryLabel(item, preferences.language)}{!item.active && ` · ${t('Inactive')}`}</button>)}
       <button className="secondary-button" onClick={() => { setDraft(fresh()); setMessage(''); setError(''); }}><Plus size={24}/>{label('New category')}</button>
     </div>

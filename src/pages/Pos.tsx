@@ -7,6 +7,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { Banknote, Check, CreditCard, Minus, Plus, Printer, ScanBarcode, Search, ShoppingCart, Smartphone, Trash2, UserRound, X } from 'lucide-react';
 import { tracksUnits, invoiceBrand, legacyInvoiceBrand } from '../repositories/shopSettings';
 import { categoryLabel } from './CatalogAdmin';
+import { categoryColor } from '../utils/categoryColors';
 import MediaImage from '../components/MediaImage';
 import { counterLogo } from '../components/StoreBrand';
 import type { Database, PaymentMethod, PaymentRecord, Product, SaleLine, SaleRecord, StockMovement, StockUnit } from '../types/database';
@@ -146,7 +147,13 @@ export default function Pos({ db, onSave, atlasCheckout, recoverCheckout, savedS
     <div className="pos-layout">
       <section className="panel catalog-panel"><div className="pos-catalog-head"><div><h2>{t("Products")}</h2><p>{t("Choose an item or scan its barcode")}</p></div><span className="pos-count"><PackageCount/> {visibleProducts.length} {t("items")}</span></div>
         <label className="pos-search"><ScanBarcode size={18}/><input aria-label={t("Scan barcode or search products")} ref={searchRef} value={term} onChange={(event) => { setTerm(event.target.value); setError(''); }} onKeyDown={scanProduct} placeholder={t("Scan barcode or search name / SKU")}/><kbd>{t("ENTER")}</kbd></label>
-        <div className="pos-categories"><button className={category === 'All' ? 'active' : ''} onClick={() => setCategory('All')}>{t('All')}</button>{categories.map((item) => <button key={item.id} className={category === item.id ? 'active' : ''} onClick={() => setCategory(item.id)}>{categoryLabel(item, preferences.language)}</button>)}</div>
+        <div className="pos-categories">
+          <button className={category === 'All' ? 'category-control active' : 'category-control'}
+            aria-pressed={category === 'All'} onClick={() => setCategory('All')}>{t('All')}</button>
+          {categories.map((item) => <button key={item.id} className="category-control"
+            aria-pressed={category === item.id} data-category-color={categoryColor(item.id)}
+            onClick={() => setCategory(item.id)}>{categoryLabel(item, preferences.language)}</button>)}
+        </div>
         {error && !checkoutOpen && <div className="pos-error" role="alert">{error}</div>}
         <div className="pos-product-grid">{visibleProducts.map((product) => {
           const isPhone = tracksUnits(product);

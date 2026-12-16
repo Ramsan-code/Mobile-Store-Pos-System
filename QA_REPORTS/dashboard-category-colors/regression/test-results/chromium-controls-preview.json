@@ -1,0 +1,64 @@
+{
+  "engine": "chromium",
+  "version": "149.0.7827.55",
+  "suite": "controls",
+  "headed": true,
+  "workers": 1,
+  "cases": [
+    {
+      "id": "C13",
+      "description": "Select both category drafts and clear them with New category",
+      "status": "PASS",
+      "durationMs": 1294
+    }
+  ],
+  "actions": [
+    {
+      "case": "C13",
+      "page": "/login",
+      "control": "Demo profile",
+      "interaction": "select"
+    },
+    {
+      "case": "C13",
+      "page": "/",
+      "control": "Enter workspace",
+      "interaction": "click"
+    },
+    {
+      "case": "C13",
+      "page": "/products",
+      "control": "Products",
+      "interaction": "click"
+    },
+    {
+      "case": "C13",
+      "page": "/products",
+      "control": "Manage categories",
+      "interaction": "click"
+    },
+    {
+      "case": "C13",
+      "page": "/products",
+      "control": "QA Accessories",
+      "interaction": "click"
+    },
+    {
+      "case": "C13",
+      "page": "/products",
+      "control": "QA Phones",
+      "interaction": "click"
+    },
+    {
+      "case": "C13",
+      "page": "/products",
+      "control": "New category",
+      "interaction": "click"
+    }
+  ],
+  "inventory": [],
+  "layout": [],
+  "console": [],
+  "network": [],
+  "perf": []
+}

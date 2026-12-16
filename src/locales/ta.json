@@ -505,6 +505,8 @@
   "profiles": "பயனர்கள்",
   "profiles simulate roles. no password is required.": "இவை மாதிரிப் பயனர்கள். கடவுச்சொல் தேவையில்லை.",
   "profiles, sale history, credit balances and repayments.": "வாடிக்கையாளர் விவரம், பழைய பில்கள், கடன் மற்றும் கடன் செலுத்தல்.",
+  "break-even": "இலாபமும் நட்டமும் இல்லை",
+  "loss": "நட்டம்",
   "profit": "இலாபம்",
   "profit calculation": "இலாபக் கணக்கு",
   "provider": "நிறுவனம்",

@@ -1,5 +1,10 @@
 # Tasks
 
+## Dashboard and category colors
+
+- [x] Apply and locally verify the dashboard palette and stable category colors.
+- [ ] Review the before and after evidence with the owner. Obtain separate release authorization before deployment. [Evidence](../QA_REPORTS/dashboard-category-colors/README.md)
+
 ## Phase 09B Stage B
 
 - [x] Implement and locally verify Stage B bounded history and exact invoice lookup.

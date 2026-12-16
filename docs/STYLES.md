@@ -10,6 +10,10 @@ Use the Gunam Mobile palette and photography guidance in [BRAND_GUIDELINES.md](B
 
 Use the dark green sidebar and contextual top bar, with white cards, readable table headers and compact actions. Keep payment, stock, repair, customer and staff workflows on plain surfaces. Show text next to status indicators. Provider selection uses labeled letter marks and semantic accent colors. Reload remains a local simulation.
 
+## Dashboard and category colors
+
+Dashboard financial cards use the semantic backgrounds in `src/brand.css` with white labels, values and supporting text. The existing net profit value selects a localized profit, loss or break-even label and matching icon. Category identifiers use the shared ten-color palette. The original category IDs have distinct fixed colors, and later IDs map deterministically to a palette entry. Category controls pair the active color with a check and a pressed state. Category labels wrap, and stock statuses retain their own text and indicators.
+
 ## Responsive and keyboard behavior
 
 Use the sidebar collapse control on desktop and the drawer on screens 820px wide or narrower. The drawer can close through its control, the backdrop or Escape. Keep page layouts within the viewport and scroll wide tables inside their panels. Icon-only buttons require accessible names. Preserve visible focus and usable target sizes. Show chart values through accessible text.

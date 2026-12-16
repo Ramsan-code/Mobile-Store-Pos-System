@@ -1,5 +1,9 @@
 # Changelog
 
+## Dashboard and category colors
+
+Applied semantic financial card colors and localized profit, loss and break-even indicators. Added stable category colors and accessible selection indicators across Products, POS and category management. Recovered the original bundled counter logo required by the existing build. [Evidence](../QA_REPORTS/dashboard-category-colors/README.md)
+
 ## Phase 09B Stage B
 
 Added history v1 with bounded sales/payment pages, exact historical reprint, scoped customer and IMEI/serial search, and localized page and failure states. Existing financial records and legacy contracts remain compatible. [Evidence](../QA_REPORTS/bounded-workspace/stage-b/10_OWNER_CHECKPOINT.md)

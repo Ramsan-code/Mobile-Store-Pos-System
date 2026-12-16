@@ -1,5 +1,9 @@
 # Testing
 
+## Dashboard and category colors
+
+Node 24 passed 152 Vitest tests across 11 files, forced TypeScript checking and the production-mode Vite build. Six headed Chromium workflow regressions passed. A separate headed Chromium visual run verified the dashboard, Products and POS at 320, 375, 768, 1024 and 1440 px in English and in Tamil at 130%. Used synthetic localhost data. [Visual results and screenshots](../QA_REPORTS/dashboard-category-colors/README.md)
+
 ## Phase 09B Stage B
 
 Stage B passed 152 Vitest checks, eight headed Stage B cases, eight Stage A cases and five targeted demo cases. TypeScript and Vite passed. Local MongoDB verified query behavior and browser receipt PDFs were checked. Atlas, hosted and physical device results remain unverified for Stage B. [Evidence](../QA_REPORTS/bounded-workspace/stage-b/08_REGRESSION_RESULTS.md)

@@ -1,0 +1,164 @@
+{
+  "browser": "149.0.7827.55",
+  "headed": true,
+  "widths": [],
+  "charts": {
+    "positive": [
+      {
+        "value": "LKR 0",
+        "bg": "rgb(255, 255, 255)",
+        "children": [
+          "rgb(81, 100, 90)",
+          "rgb(24, 42, 35)",
+          "rgb(81, 100, 90)"
+        ],
+        "note": "Colombo business date"
+      },
+      {
+        "value": "LKR 10,000",
+        "bg": "rgb(255, 255, 255)",
+        "children": [
+          "rgb(81, 100, 90)",
+          "rgb(24, 42, 35)",
+          "rgb(81, 100, 90)"
+        ],
+        "note": "Recorded revenue · all time"
+      },
+      {
+        "value": "LKR 6,000",
+        "bg": "rgb(255, 255, 255)",
+        "children": [
+          "rgb(81, 100, 90)",
+          "rgb(24, 42, 35)",
+          "rgb(81, 100, 90)"
+        ],
+        "note": "Recorded costs · all time"
+      },
+      {
+        "value": "LKR 4,000",
+        "bg": "rgb(255, 255, 255)",
+        "children": [
+          "rgb(81, 100, 90)",
+          "rgb(24, 42, 35)",
+          "rgb(81, 100, 90)"
+        ],
+        "note": "All time"
+      },
+      {
+        "value": "LKR 1,000",
+        "bg": "rgb(255, 255, 255)",
+        "children": [
+          "rgb(81, 100, 90)",
+          "rgb(24, 42, 35)",
+          "rgb(81, 100, 90)"
+        ],
+        "note": "Outstanding balance"
+      }
+    ],
+    "negative": [
+      {
+        "value": "LKR 0",
+        "bg": "rgb(255, 255, 255)",
+        "children": [
+          "rgb(81, 100, 90)",
+          "rgb(24, 42, 35)",
+          "rgb(81, 100, 90)"
+        ],
+        "note": "Colombo business date"
+      },
+      {
+        "value": "LKR 10,000",
+        "bg": "rgb(255, 255, 255)",
+        "children": [
+          "rgb(81, 100, 90)",
+          "rgb(24, 42, 35)",
+          "rgb(81, 100, 90)"
+        ],
+        "note": "Recorded revenue · all time"
+      },
+      {
+        "value": "LKR 14,000",
+        "bg": "rgb(255, 255, 255)",
+        "children": [
+          "rgb(81, 100, 90)",
+          "rgb(24, 42, 35)",
+          "rgb(81, 100, 90)"
+        ],
+        "note": "Recorded costs · all time"
+      },
+      {
+        "value": "-LKR 4,000",
+        "bg": "rgb(255, 255, 255)",
+        "children": [
+          "rgb(81, 100, 90)",
+          "rgb(24, 42, 35)",
+          "rgb(81, 100, 90)"
+        ],
+        "note": "All time"
+      },
+      {
+        "value": "LKR 1,000",
+        "bg": "rgb(255, 255, 255)",
+        "children": [
+          "rgb(81, 100, 90)",
+          "rgb(24, 42, 35)",
+          "rgb(81, 100, 90)"
+        ],
+        "note": "Outstanding balance"
+      }
+    ],
+    "zero": [
+      {
+        "value": "LKR 0",
+        "bg": "rgb(255, 255, 255)",
+        "children": [
+          "rgb(81, 100, 90)",
+          "rgb(24, 42, 35)",
+          "rgb(81, 100, 90)"
+        ],
+        "note": "Colombo business date"
+      },
+      {
+        "value": "LKR 10,000",
+        "bg": "rgb(255, 255, 255)",
+        "children": [
+          "rgb(81, 100, 90)",
+          "rgb(24, 42, 35)",
+          "rgb(81, 100, 90)"
+        ],
+        "note": "Recorded revenue · all time"
+      },
+      {
+        "value": "LKR 10,000",
+        "bg": "rgb(255, 255, 255)",
+        "children": [
+          "rgb(81, 100, 90)",
+          "rgb(24, 42, 35)",
+          "rgb(81, 100, 90)"
+        ],
+        "note": "Recorded costs · all time"
+      },
+      {
+        "value": "LKR 0",
+        "bg": "rgb(255, 255, 255)",
+        "children": [
+          "rgb(81, 100, 90)",
+          "rgb(24, 42, 35)",
+          "rgb(81, 100, 90)"
+        ],
+        "note": "All time"
+      },
+      {
+        "value": "LKR 1,000",
+        "bg": "rgb(255, 255, 255)",
+        "children": [
+          "rgb(81, 100, 90)",
+          "rgb(24, 42, 35)",
+          "rgb(81, 100, 90)"
+        ],
+        "note": "Outstanding balance"
+      }
+    ]
+  },
+  "errors": []
+}

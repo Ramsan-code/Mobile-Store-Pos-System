@@ -1,6 +1,7 @@
 import { usePreferences } from '../locales/Preferences';
 import { Link } from 'react-router-dom';
-import { ArrowDownRight, ArrowRight, ArrowUpRight, Banknote, Boxes, CalendarDays, CircleDollarSign, FileText, Plus, RotateCw, ShoppingCart, Wallet, Wrench } from 'lucide-react';
+import { ArrowRight, ArrowUpRight, Banknote, Boxes, CalendarDays, CircleDollarSign, FileText, Minus, Plus, Receipt, RotateCw, ShoppingCart, TrendingDown, TrendingUp, Users, Wallet, Wrench } from 'lucide-react';
+import type { LucideIcon } from 'lucide-react';
 import interior from '../assets/shop/interior.webp';
 import BrandPhoto from '../components/BrandPhoto';
 import SalesChart from '../components/SalesChart';
@@ -34,12 +35,17 @@ export default function Dashboard({ db, canManage, excludePayroll }: { db: Datab
   const recentRepairs = [...db.repairs].sort((a, b) => b.receivedAt.localeCompare(a.receivedAt)).slice(0, 3);
   const lowStock = db.products.filter((product) => product.stock <= product.lowStockAt);
   const recent = [...db.sales].sort((a, b) => b.soldAt.localeCompare(a.soldAt)).slice(0, 5);
-  const metrics = [
-    { label: 'Sales today', value: salesByDay.get(today) ?? 0, icon: ShoppingCart, note: 'Colombo business date', tone: 'primary' },
-    { label: 'Total income', value: finance.salesRevenue + finance.repairRevenue + finance.otherIncome + reloads.reduce((sum, reload) => sum + reload.chargedAmount, 0), icon: ArrowUpRight, note: 'Recorded revenue · all time', tone: 'primary' },
-    { label: 'Expenses & costs', value: finance.operatingExpenses + finance.salaryExpenses + finance.repairCost + finance.costOfGoodsSold + reloads.reduce((sum, reload) => sum + reload.providerCost, 0), icon: ArrowDownRight, note: excludePayroll ? 'Costs before payroll · all time' : 'Recorded costs · all time', tone: 'warning' },
-    { label: excludePayroll ? 'Estimated profit before payroll' : 'Estimated net profit', value: finance.netProfit, icon: CircleDollarSign, note: 'All time', tone: finance.netProfit < 0 ? 'warning' : 'primary' },
-    { label: 'Customer credit', value: db.customers.reduce((sum, customer) => sum + customer.outstanding, 0), icon: Wallet, note: 'Outstanding balance', tone: 'neutral' },
+  const profit = finance.netProfit > 0
+    ? { tone: 'profit', icon: TrendingUp, status: 'Profit' }
+    : finance.netProfit < 0
+      ? { tone: 'loss', icon: TrendingDown, status: 'Loss' }
+      : { tone: 'break-even', icon: Minus, status: 'Break-even' };
+  const metrics: { label: string; value: number; icon: LucideIcon; note: string; tone: string; status?: string }[] = [
+    { label: 'Sales today', value: salesByDay.get(today) ?? 0, icon: ShoppingCart, note: 'Colombo business date', tone: 'sales' },
+    { label: 'Total income', value: finance.salesRevenue + finance.repairRevenue + finance.otherIncome + reloads.reduce((sum, reload) => sum + reload.chargedAmount, 0), icon: Wallet, note: 'Recorded revenue · all time', tone: 'income' },
+    { label: 'Expenses & costs', value: finance.operatingExpenses + finance.salaryExpenses + finance.repairCost + finance.costOfGoodsSold + reloads.reduce((sum, reload) => sum + reload.providerCost, 0), icon: Receipt, note: excludePayroll ? 'Costs before payroll · all time' : 'Recorded costs · all time', tone: 'expenses' },
+    { label: excludePayroll ? 'Estimated profit before payroll' : 'Estimated net profit', value: finance.netProfit, note: 'All time', ...profit },
+    { label: 'Customer credit', value: db.customers.reduce((sum, customer) => sum + customer.outstanding, 0), icon: Users, note: 'Outstanding balance', tone: 'credit' },
   ];
 
   return <div className="page-content dashboard">
@@ -54,9 +60,9 @@ export default function Dashboard({ db, canManage, excludePayroll }: { db: Datab
     </section>
 
     <div className="dashboard-metrics">
-      {metrics.map(({ label, value, icon: Icon, note, tone }) => <section className="stat-card dashboard-metric" key={label}>
-        <div className="stat-top"><h2>{t(label)}</h2><span className={`dashboard-icon ${tone}`}><Icon size={18} aria-hidden="true" /></span></div>
-        <strong className="stat-value">{money(value)}</strong><p>{t(note)}</p>
+      {metrics.map(({ label, value, icon: Icon, note, tone, status }) => <section className="stat-card dashboard-metric" data-metric-tone={tone} key={label}>
+        <div className="stat-top"><h2>{t(label)}</h2><span className="dashboard-icon"><Icon size={18} aria-hidden="true" /></span></div>
+        <strong className="stat-value">{money(value)}</strong><p>{status && `${t(status)} · `}{t(note)}</p>
       </section>)}
     </div>
 
