@@ -1,5 +1,9 @@
 # Progress
 
+## Form input visibility
+
+Reproduced the missing form boundaries with Chromium computed styles and added shared field styling. Reviewed the Settings, style, accessibility and localization guidance. Local screenshots and workflow evidence are available for owner visual review. [Evidence](../QA_REPORTS/form-input-visibility/README.md)
+
 ## Dashboard and category colors
 
 Completed the client-requested local visual update and restored the existing counter logo asset after a source import failed to build. Reviewed the style, brand, asset, accessibility and localization guides. Headed Chromium covered English and Tamil, all three profit states, and category workflows with disposable data. Owner visual review is pending. [Evidence](../QA_REPORTS/dashboard-category-colors/README.md)

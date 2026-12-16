@@ -34,6 +34,7 @@
   --action-icon: calc(1.5rem * var(--icon-ratio, 1));
   --quick-icon: calc(1.75rem * var(--icon-ratio, 1));
   --space: .75rem;
+  --field-border: #738378;
 }
 :root:lang(ta) { --font-ui: 'Noto Sans Tamil', Inter, 'Nirmala UI', system-ui, sans-serif; }
 :root[data-contrast='high'] {
@@ -48,6 +49,7 @@
   --surface: #fff;
   --canvas: #fff;
   --border: #5c7264;
+  --field-border: var(--border);
   --focus: #8a4200;
   --warning: #642d00;
   --error: #8b1519;
@@ -132,7 +134,6 @@ html[data-motion='reduce'] *, html[data-motion='reduce'] *::before, html[data-mo
   .settings-panel p { font-size: var(--text-small); color: var(--muted-ink); margin-top: 1rem; }
   .settings-grid { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(min(15rem, 100%), 1fr)); }
   .settings-grid label { display: grid; gap: .35rem; align-content: start; }
-  .settings-grid select { border: 1px solid var(--border); border-radius: 7px; padding-inline: .5rem; color: var(--ink); background: var(--surface); }
   .settings-grid label.settings-check { display: flex; align-items: center; min-height: var(--target); gap: .65rem; }
   .settings-check input { inline-size: 1.25rem; block-size: 1.25rem; flex: none; accent-color: var(--primary); }
   .pos-layout { grid-template-columns: minmax(0, 1fr) minmax(0, .8fr); }
@@ -313,3 +314,66 @@ html[data-motion='reduce'] *, html[data-motion='reduce'] *::before, html[data-mo
 }
 
 .entry-copy form:has([autocomplete="current-password"]) > label { margin-bottom: 0; }
+
+@media screen {
+  /* Composite search and amount fields use their wrapper as the visible boundary. */
+  :where(input:not([type]), input[type="text"], input[type="search"], input[type="email"],
+    input[type="tel"], input[type="number"], input[type="date"], input[type="month"], input[type="password"], textarea, select):not(:where(
+      .searchbox input, .pos-search input, .reload-input-wrap input, .reload-search input,
+      .invoice-search input, .date-picker input, .profile select)) {
+    border: 1px solid var(--field-border);
+    border-radius: 7px;
+    padding: .4rem .55rem;
+    background: var(--surface);
+    color: var(--ink);
+  }
+
+  .settings-grid :is(input:not([type="checkbox"], [type="range"], [type="color"], [type="file"]), textarea, select) {
+    border-radius: 7px;
+    padding: .4rem .55rem;
+  }
+
+  :is(.app-shell, .entry-page)
+    :is(input:not([type="hidden"], :where([type="checkbox"], [type="radio"], [type="range"], [type="color"], [type="file"])), textarea, select):not(:where(
+      .searchbox input, .pos-search input, .reload-input-wrap input, .reload-search input,
+      .invoice-search input, .date-picker input, .profile select)) {
+    border-color: var(--field-border);
+    border-inline-start-color: var(--category-accent, var(--field-border));
+
+    &:hover:not(:disabled, [readonly]) { --field-border: var(--muted-ink); }
+
+    &:is(:disabled, [readonly]) {
+      background: var(--canvas);
+      color: var(--muted-ink);
+    }
+
+    &[readonly] { border-style: dashed; }
+    &:disabled { cursor: not-allowed; }
+
+    &:is(:user-invalid, [aria-invalid="true"]) { --field-border: var(--error); }
+
+    &:focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+      box-shadow: none;
+    }
+  }
+
+  :is(.searchbox, .pos-search, .reload-input-wrap, .reload-search, .invoice-search, .date-picker) {
+    border-color: var(--field-border);
+
+    &:hover { border-color: var(--muted-ink); }
+
+    &:focus-within {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+      box-shadow: none;
+    }
+  }
+}
+
+@media screen and (max-width: 420px) {
+  .settings-grid select { min-height: calc(2lh + .8rem + 2px); }
+  .admin-brand-preview { grid-template-columns: minmax(0, 1fr); }
+  .admin-brand-preview .store-brand { white-space: normal; }
+}

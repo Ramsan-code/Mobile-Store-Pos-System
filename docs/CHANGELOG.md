@@ -1,5 +1,9 @@
 # Changelog
 
+## Form input visibility
+
+Restored visible text field and textarea boundaries with a shared accessible form border color. Aligned Settings inputs with dropdowns and styled existing focus, hover, disabled, read-only and invalid states. Improved wrapping in narrow Settings layouts. [Evidence](../QA_REPORTS/form-input-visibility/README.md)
+
 ## Dashboard and category colors
 
 Applied semantic financial card colors and localized profit, loss and break-even indicators. Added stable category colors and accessible selection indicators across Products, POS and category management. Recovered the original bundled counter logo required by the existing build. [Evidence](../QA_REPORTS/dashboard-category-colors/README.md)

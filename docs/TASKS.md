@@ -1,5 +1,10 @@
 # Tasks
 
+## Form input visibility
+
+- [x] Restore clear field boundaries and keyboard focus on the Business profile and shared forms.
+- [ ] Review local screenshots with the owner before any release activity. [Evidence](../QA_REPORTS/form-input-visibility/README.md)
+
 ## Dashboard and category colors
 
 - [x] Apply and locally verify the dashboard palette and stable category colors.

@@ -1,5 +1,9 @@
 # Testing
 
+## Form input visibility
+
+Headed Chromium compared computed styles for 67 controls across 14 areas and passed 36 Settings layout checks across English, Tamil, all existing display scales, default and high contrast. Verified native validation and saved synthetic edits to all six business profile fields through refresh. Ten existing Playwright workflow cases, all 152 Vitest tests, forced TypeScript and the production build passed. [Browser evidence](../QA_REPORTS/form-input-visibility/README.md)
+
 ## Dashboard and category colors
 
 Node 24 passed 152 Vitest tests across 11 files, forced TypeScript checking and the production-mode Vite build. Six headed Chromium workflow regressions passed. A separate headed Chromium visual run verified the dashboard, Products and POS at 320, 375, 768, 1024 and 1440 px in English and in Tamil at 130%. Used synthetic localhost data. [Visual results and screenshots](../QA_REPORTS/dashboard-category-colors/README.md)

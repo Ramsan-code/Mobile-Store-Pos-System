@@ -14,6 +14,10 @@ Use the dark green sidebar and contextual top bar, with white cards, readable ta
 
 Dashboard financial cards use the semantic backgrounds in `src/brand.css` with white labels, values and supporting text. The existing net profit value selects a localized profit, loss or break-even label and matching icon. Category identifiers use the shared ten-color palette. The original category IDs have distinct fixed colors, and later IDs map deterministically to a palette entry. Category controls pair the active color with a check and a pressed state. Category labels wrap, and stock statuses retain their own text and indicators.
 
+## Form controls
+
+Use the shared `--field-border` token for editable control boundaries. Keep input and textarea backgrounds on the existing surface and use the same sizing and spacing as nearby selects. Composite search and amount controls draw a single visible boundary around the wrapper. Use the focus outline for keyboard navigation and retain the existing readable validation messages. Keep long, single-line values in their native scrollable inputs.
+
 ## Responsive and keyboard behavior
 
 Use the sidebar collapse control on desktop and the drawer on screens 820px wide or narrower. The drawer can close through its control, the backdrop or Escape. Keep page layouts within the viewport and scroll wide tables inside their panels. Icon-only buttons require accessible names. Preserve visible focus and usable target sizes. Show chart values through accessible text.
