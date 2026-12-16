@@ -1,5 +1,9 @@
 # Tasks
 
+## Phase 08 operator setup
+
+- [ ] Confirm the isolated Firebase project, registered web app, Email/Password, localhost domain and IAM readback before moving to Atlas. [Firebase operator steps](../QA_REPORTS/connected-acceptance/01_ENVIRONMENT_READINESS.md#firebase-operator-setup--awaiting-confirmation)
+
 ## Phase 08 connected QA · 2026-12-16
 
 - [x] Compare provider bindings offline and prepare the isolated source candidate.

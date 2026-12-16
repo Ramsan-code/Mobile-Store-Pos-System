@@ -1,5 +1,9 @@
 # Progress
 
+## Phase 08 operator setup
+
+Confirmed the separate source archive is still available without active dotenv configuration. Prepared the Firebase Console setup and Viewer scope for the operator. Firebase configuration, isolation and connectivity are awaiting confirmation. [Firebase operator steps](../QA_REPORTS/connected-acceptance/01_ENVIRONMENT_READINESS.md#firebase-operator-setup--awaiting-confirmation)
+
 ## Phase 08 connected QA · 2026-12-16
 
 Phase 08 prepared a separate archive of `68b16c2` and passed 20 tests in the changed acceptance suite. Offline comparison found mismatched QA provider bindings. Conditional read-only approval remains gated on confirmed isolated resources and securely installed test bindings. No new provider calls or hosted results.

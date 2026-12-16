@@ -1,5 +1,9 @@
 # Changelog
 
+## Phase 08 operator setup
+
+Documented the Firebase-first connected QA setup and read-only service account scope. [Firebase operator steps](../QA_REPORTS/connected-acceptance/01_ENVIRONMENT_READINESS.md#firebase-operator-setup--awaiting-confirmation)
+
 ## Phase 08 connected QA · 2026-12-16
 
 Added Phase 08 readiness, per-provider acceptance and cleanup records. The historical hosted matrix remains 3 PASS and 15 BLOCKED.
