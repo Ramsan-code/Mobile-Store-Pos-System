@@ -1,0 +1,3 @@
+npm run lint 1
+Biome baseline 1
+Biome current 1

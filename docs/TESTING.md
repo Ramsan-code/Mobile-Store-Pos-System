@@ -1,5 +1,9 @@
 # Testing
 
+## Approved defect verification follow-up
+
+The approved follow-up covered 63 payroll combinations, a same-day repayment sequence with refresh, and masked synthetic token entry by keyboard. The full 93-test suite, 66 Playwright cases, TypeScript and Vite builds passed. [Regression report](../QA_REPORTS/post-fix/approved-implementation/03_REGRESSION_REPORT.md)
+
 ## Independent release verification · 2026-12-16
 
 The independent release run checked a clean export of a3915eb. Vitest passed all 93 tests, all 66 scripted Playwright cases passed, and the default build and forced TypeScript check passed. The [NO-GO decision and evidence](../QA_REPORTS/release-verification/RELEASE_READINESS.md) record the remaining release-target gates.

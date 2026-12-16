@@ -1,5 +1,9 @@
 # Changelog
 
+## Approved defect verification follow-up
+
+- Expanded regression coverage for full and excess payroll repayments, all requested payroll widths, and long keyboard-submitted development tokens.
+
 ## Independent release verification · 2026-12-16
 
 - Recorded the independent local release verification and production NO-GO recommendation for a3915eb. [Release readiness report](../QA_REPORTS/release-verification/RELEASE_READINESS.md).

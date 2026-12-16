@@ -1,0 +1,464 @@
+{
+  "C01": {
+    "id": "C01",
+    "description": "Keyboard skip link moves focus to main on all workspace routes",
+    "status": "PASS",
+    "durationMs": 19734,
+    "evidence": "test-results/chromium-controls.json"
+  },
+  "C02": {
+    "id": "C02",
+    "description": "Cart quantity, discount, removal and payment controls",
+    "status": "PASS",
+    "durationMs": 3682,
+    "evidence": "test-results/chromium-controls.json"
+  },
+  "C03": {
+    "id": "C03",
+    "description": "Receipt actions call browser print and return to a new cart",
+    "status": "PASS",
+    "durationMs": 2572,
+    "evidence": "test-results/chromium-controls.json"
+  },
+  "C04": {
+    "id": "C04",
+    "description": "Table regions accept focus and keyboard scrolling when columns overflow",
+    "status": "PASS",
+    "durationMs": 15688,
+    "evidence": "retry/test-results/chromium-controls.json"
+  },
+  "C05": {
+    "id": "C05",
+    "description": "Archive a disposable catalog listing while preserving its historical sale",
+    "status": "PASS",
+    "durationMs": 2228,
+    "evidence": "retry/test-results/chromium-controls.json"
+  },
+  "C06": {
+    "id": "C06",
+    "description": "Repair filters and confirmed deletion of the synthetic repair",
+    "status": "PASS",
+    "durationMs": 2318,
+    "evidence": "retry/test-results/chromium-controls.json"
+  },
+  "C07": {
+    "id": "C07",
+    "description": "Change display toggles and restore defaults",
+    "status": "PASS",
+    "durationMs": 2758,
+    "evidence": "retry/test-results/chromium-controls.json"
+  },
+  "C08": {
+    "id": "C08",
+    "description": "Toggle every report disclosure and inspect its corresponding content",
+    "status": "PASS",
+    "durationMs": 2667,
+    "evidence": "retry/test-results/chromium-controls.json"
+  },
+  "C09": {
+    "id": "C09",
+    "description": "Exercise unconfigured localhost cloud and Atlas forms with a synthetic placeholder",
+    "status": "PASS",
+    "durationMs": 5265,
+    "evidence": "retry/test-results/chromium-controls.json"
+  },
+  "C10": {
+    "id": "C10",
+    "description": "Discard shop draft and verify named color presets",
+    "status": "PASS",
+    "durationMs": 2073,
+    "evidence": "retry/test-results/chromium-controls.json"
+  },
+  "C11": {
+    "id": "C11",
+    "description": "Add, select, replace and remove a disposable background image",
+    "status": "PASS",
+    "durationMs": 2568,
+    "evidence": "retry/test-results/chromium-controls.json"
+  },
+  "C12": {
+    "id": "C12",
+    "description": "Verify default filter controls and disabled checkout and out-of-stock states",
+    "status": "PASS",
+    "durationMs": 3889,
+    "evidence": "retry/test-results/chromium-controls.json"
+  },
+  "C13": {
+    "id": "C13",
+    "description": "Select both category drafts and clear them with New category",
+    "status": "PASS",
+    "durationMs": 1918,
+    "evidence": "retry/test-results/chromium-controls.json"
+  },
+  "C14": {
+    "id": "C14",
+    "description": "Restore business and invoice draft defaults with the original records preserved",
+    "status": "PASS",
+    "durationMs": 1889,
+    "evidence": "retry/test-results/chromium-controls.json"
+  },
+  "C15": {
+    "id": "C15",
+    "description": "Check draft protection after activating the Settings skip link",
+    "status": "PASS",
+    "durationMs": 2001,
+    "evidence": "retry/test-results/chromium-controls.json"
+  },
+  "F14": {
+    "id": "F14",
+    "description": "Catalog search, empty state, price edit and history preservation",
+    "status": "PASS",
+    "durationMs": 2226,
+    "evidence": "test-results/chromium-extended.json"
+  },
+  "F15": {
+    "id": "F15",
+    "description": "Create demo account, reject duplicate and disable the disposable profile",
+    "status": "PASS",
+    "durationMs": 1993,
+    "evidence": "test-results/chromium-extended.json"
+  },
+  "F16": {
+    "id": "F16",
+    "description": "Download report CSV and search an invoice",
+    "status": "PASS",
+    "durationMs": 2229,
+    "evidence": "test-results/chromium-extended.json"
+  },
+  "F17": {
+    "id": "F17",
+    "description": "Reject invalid restore and rehearse simulated backup copy",
+    "status": "PASS",
+    "durationMs": 2119,
+    "evidence": "test-results/chromium-extended.json"
+  },
+  "F18": {
+    "id": "F18",
+    "description": "Use all four local image controls and reject a non-image",
+    "status": "PASS",
+    "durationMs": 3194,
+    "evidence": "test-results/chromium-extended.json"
+  },
+  "R01": {
+    "id": "R01",
+    "description": "Viewport and overflow sweep",
+    "status": "PASS",
+    "durationMs": 36501,
+    "evidence": "test-results/chromium-layout.json"
+  },
+  "R02": {
+    "id": "R02",
+    "description": "Drawer keyboard dismissal and mobile POS scan",
+    "status": "PASS",
+    "durationMs": 3066,
+    "evidence": "test-results/chromium-layout.json"
+  },
+  "R03": {
+    "id": "R03",
+    "description": "Drawer keyboard dismissal and mobile POS scan",
+    "status": "PASS",
+    "durationMs": 2911,
+    "evidence": "test-results/chromium-layout.json"
+  },
+  "R04": {
+    "id": "R04",
+    "description": "Drawer keyboard dismissal and mobile POS scan",
+    "status": "PASS",
+    "durationMs": 2282,
+    "evidence": "test-results/chromium-layout.json"
+  },
+  "R05": {
+    "id": "R05",
+    "description": "Read the complete monthly payroll amount at 320 px",
+    "status": "PASS",
+    "durationMs": 2944,
+    "evidence": "test-results/chromium-layout.json"
+  },
+  "R06": {
+    "id": "R06",
+    "description": "Keep the invoice preview table inside its card at 130% Tamil display size",
+    "status": "PASS",
+    "durationMs": 2560,
+    "evidence": "test-results/chromium-layout.json"
+  },
+  "R07": {
+    "id": "R07",
+    "description": "Preserve all employee summary values in English, Tamil and bilingual display sizes",
+    "status": "PASS",
+    "durationMs": 31678,
+    "evidence": "test-results/chromium-layout.json"
+  },
+  "R08": {
+    "id": "R08",
+    "description": "Contain invoice preview text across languages and display sizes",
+    "status": "PASS",
+    "durationMs": 6965,
+    "evidence": "test-results/chromium-layout.json"
+  },
+  "R09": {
+    "id": "R09",
+    "description": "Render historical invoice in English and Tamil at 58 mm and 80 mm",
+    "status": "PASS",
+    "durationMs": 6636,
+    "evidence": "test-results/chromium-print-regression.json"
+  },
+  "D15": {
+    "id": "D15",
+    "description": "Reject backup with corrupt image bytes and preserve the current image and records",
+    "status": "PASS",
+    "durationMs": 1252,
+    "evidence": "test-results/chromium-resume-edge-preview.json"
+  },
+  "D16": {
+    "id": "D16",
+    "description": "Guard a dirty Settings form when using browser Back after a skip link",
+    "status": "PASS",
+    "durationMs": 975,
+    "evidence": "test-results/chromium-resume-edge-preview.json"
+  },
+  "D14": {
+    "id": "D14",
+    "description": "Show salary payments only in the selected month",
+    "status": "PASS",
+    "durationMs": 2624,
+    "evidence": "test-results/chromium-resume-edge.json"
+  },
+  "D01": {
+    "id": "D01",
+    "description": "Verify full demo navigation allowlist and denied direct routes by role",
+    "status": "PASS",
+    "durationMs": 12645,
+    "evidence": "test-results/chromium-resume-preview.json"
+  },
+  "D02": {
+    "id": "D02",
+    "description": "Hold Enter on Complete sale and verify one sale and one stock decrement",
+    "status": "PASS",
+    "durationMs": 960,
+    "evidence": "test-results/chromium-resume-preview.json"
+  },
+  "D03": {
+    "id": "D03",
+    "description": "Reject a stale second-tab sale without overwriting the committed transaction",
+    "status": "PASS",
+    "durationMs": 2073,
+    "evidence": "test-results/chromium-resume-preview.json"
+  },
+  "D04": {
+    "id": "D04",
+    "description": "Receive, reserve and remove a disposable IMEI and reject duplicates",
+    "status": "PASS",
+    "durationMs": 1389,
+    "evidence": "test-results/chromium-resume-preview.json"
+  },
+  "D06": {
+    "id": "D06",
+    "description": "Edit customer details and inspect linked invoice history after reload",
+    "status": "PASS",
+    "durationMs": 1104,
+    "evidence": "test-results/chromium-resume-preview.json"
+  },
+  "D07": {
+    "id": "D07",
+    "description": "Archive and reactivate a catalog listing without rewriting historical sales",
+    "status": "PASS",
+    "durationMs": 1252,
+    "evidence": "test-results/chromium-resume-preview.json"
+  },
+  "D08": {
+    "id": "D08",
+    "description": "Restore a downloaded image-inclusive backup into a fresh browser profile",
+    "status": "PASS",
+    "durationMs": 1695,
+    "evidence": "test-results/chromium-resume-preview.json"
+  },
+  "D13": {
+    "id": "D13",
+    "description": "Measure one cold throttled POS navigation against the local production build",
+    "status": "PASS",
+    "durationMs": 4195,
+    "evidence": "test-results/chromium-resume-ui-preview.json"
+  },
+  "D09": {
+    "id": "D09",
+    "description": "Use touch navigation, cart jump and rotation in an emulated mobile viewport",
+    "status": "PASS",
+    "durationMs": 2587,
+    "evidence": "test-results/chromium-resume-ui.json"
+  },
+  "D10": {
+    "id": "D10",
+    "description": "Keep Tab and Shift+Tab within product modal and restore focus on Escape",
+    "status": "PASS",
+    "durationMs": 2304,
+    "evidence": "test-results/chromium-resume-ui.json"
+  },
+  "D11": {
+    "id": "D11",
+    "description": "Identify the off-screen Settings control at 320 px and check visible form controls",
+    "status": "PASS",
+    "durationMs": 3060,
+    "evidence": "test-results/chromium-resume-ui.json"
+  },
+  "D12": {
+    "id": "D12",
+    "description": "Read browser accessibility roles for checkout and Settings and toggle high contrast",
+    "status": "PASS",
+    "durationMs": 3631,
+    "evidence": "test-results/chromium-resume-ui.json"
+  },
+  "D18": {
+    "id": "D18",
+    "description": "Keep focused cloud authorization input within its card and receive the safe local response",
+    "status": "PASS",
+    "durationMs": 4925,
+    "evidence": "test-results/chromium-resume-ui.json"
+  },
+  "D05": {
+    "id": "D05",
+    "description": "Record employee advance and repayment without changing salary paid",
+    "status": "PASS",
+    "durationMs": 5014,
+    "evidence": "test-results/chromium-resume.json"
+  },
+  "D17": {
+    "id": "D17",
+    "description": "Apply backdated advances and cap repayments at the balance on their date",
+    "status": "PASS",
+    "durationMs": 3954,
+    "evidence": "test-results/chromium-resume.json"
+  },
+  "S01": {
+    "id": "S01",
+    "description": "Entry, desktop navigation and screenshots for each Owner route",
+    "status": "PASS",
+    "durationMs": 7437,
+    "evidence": "test-results/chromium-workflows.json"
+  },
+  "A01": {
+    "id": "A01",
+    "description": "Cashier POS access, hidden Users, direct route redirect",
+    "status": "PASS",
+    "durationMs": 3120,
+    "evidence": "test-results/chromium-workflows.json"
+  },
+  "A02": {
+    "id": "A02",
+    "description": "Manager authorized Products and Owner-only routes hidden",
+    "status": "PASS",
+    "durationMs": 3042,
+    "evidence": "test-results/chromium-workflows.json"
+  },
+  "F01": {
+    "id": "F01",
+    "description": "Cash barcode sale, sequential keyboard, refresh and persisted records",
+    "status": "PASS",
+    "durationMs": 4580,
+    "evidence": "test-results/chromium-workflows.json"
+  },
+  "F02": {
+    "id": "F02",
+    "description": "Select serialized phone and finish card sale",
+    "status": "PASS",
+    "durationMs": 2776,
+    "evidence": "test-results/chromium-workflows.json"
+  },
+  "F03": {
+    "id": "F03",
+    "description": "Credit validation and partial payment",
+    "status": "PASS",
+    "durationMs": 2651,
+    "evidence": "test-results/chromium-workflows.json"
+  },
+  "F04": {
+    "id": "F04",
+    "description": "Accessory quantity validation and adjustment",
+    "status": "PASS",
+    "durationMs": 2091,
+    "evidence": "test-results/chromium-workflows.json"
+  },
+  "F05": {
+    "id": "F05",
+    "description": "Create bilingual category and disposable product",
+    "status": "PASS",
+    "durationMs": 2740,
+    "evidence": "test-results/chromium-workflows.json"
+  },
+  "F06": {
+    "id": "F06",
+    "description": "Create customer and record separate repayment",
+    "status": "PASS",
+    "durationMs": 2246,
+    "evidence": "test-results/chromium-workflows.json"
+  },
+  "F07": {
+    "id": "F07",
+    "description": "Reject repair overpayment, create ticket and advance status",
+    "status": "PASS",
+    "durationMs": 2488,
+    "evidence": "test-results/chromium-workflows.json"
+  },
+  "F08": {
+    "id": "F08",
+    "description": "Income, expenses and report period controls",
+    "status": "PASS",
+    "durationMs": 2692,
+    "evidence": "test-results/chromium-workflows.json"
+  },
+  "F09": {
+    "id": "F09",
+    "description": "Record synthetic mobile reload and staff salary",
+    "status": "PASS",
+    "durationMs": 2436,
+    "evidence": "test-results/chromium-workflows.json"
+  },
+  "F10": {
+    "id": "F10",
+    "description": "Save shop profile and persist Tamil and display preferences",
+    "status": "PASS",
+    "durationMs": 3934,
+    "evidence": "test-results/chromium-workflows.json"
+  },
+  "F11": {
+    "id": "F11",
+    "description": "Portable backup download and UI restore",
+    "status": "PASS",
+    "durationMs": 1862,
+    "evidence": "test-results/chromium-workflows.json"
+  },
+  "F12": {
+    "id": "F12",
+    "description": "Offline checkout without network call",
+    "status": "PASS",
+    "durationMs": 2568,
+    "evidence": "test-results/chromium-workflows.json"
+  },
+  "F13": {
+    "id": "F13",
+    "description": "Local image upload and IndexedDB persistence",
+    "status": "PASS",
+    "durationMs": 3505,
+    "evidence": "test-results/chromium-workflows.json"
+  },
+  "E01": {
+    "id": "E01",
+    "description": "Browser history navigation and direct unknown URL",
+    "status": "PASS",
+    "durationMs": 3095,
+    "evidence": "test-results/chromium-workflows.json"
+  },
+  "X01": {
+    "id": "X01",
+    "description": "Keyboard modal Escape and focus restoration",
+    "status": "PASS",
+    "durationMs": 1843,
+    "evidence": "test-results/chromium-workflows.json"
+  },
+  "P01": {
+    "id": "P01",
+    "description": "Local browser navigation timings",
+    "status": "PASS",
+    "durationMs": 3440,
+    "evidence": "test-results/chromium-workflows.json"
+  }
+}

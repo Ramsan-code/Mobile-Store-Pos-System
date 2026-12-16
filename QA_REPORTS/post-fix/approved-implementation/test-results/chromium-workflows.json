@@ -1,0 +1,5440 @@
+{
+  "engine": "chromium",
+  "version": "149.0.7827.55",
+  "suite": "workflows",
+  "headed": false,
+  "workers": 1,
+  "cases": [
+    {
+      "id": "S01",
+      "description": "Entry, desktop navigation and screenshots for each Owner route",
+      "status": "PASS",
+      "durationMs": 7437
+    },
+    {
+      "id": "A01",
+      "description": "Cashier POS access, hidden Users, direct route redirect",
+      "status": "PASS",
+      "durationMs": 3120
+    },
+    {
+      "id": "A02",
+      "description": "Manager authorized Products and Owner-only routes hidden",
+      "status": "PASS",
+      "durationMs": 3042
+    },
+    {
+      "id": "F01",
+      "description": "Cash barcode sale, sequential keyboard, refresh and persisted records",
+      "status": "PASS",
+      "durationMs": 4580
+    },
+    {
+      "id": "F02",
+      "description": "Select serialized phone and finish card sale",
+      "status": "PASS",
+      "durationMs": 2776
+    },
+    {
+      "id": "F03",
+      "description": "Credit validation and partial payment",
+      "status": "PASS",
+      "durationMs": 2651
+    },
+    {
+      "id": "F04",
+      "description": "Accessory quantity validation and adjustment",
+      "status": "PASS",
+      "durationMs": 2091
+    },
+    {
+      "id": "F05",
+      "description": "Create bilingual category and disposable product",
+      "status": "PASS",
+      "durationMs": 2740
+    },
+    {
+      "id": "F06",
+      "description": "Create customer and record separate repayment",
+      "status": "PASS",
+      "durationMs": 2246
+    },
+    {
+      "id": "F07",
+      "description": "Reject repair overpayment, create ticket and advance status",
+      "status": "PASS",
+      "durationMs": 2488
+    },
+    {
+      "id": "F08",
+      "description": "Income, expenses and report period controls",
+      "status": "PASS",
+      "durationMs": 2692
+    },
+    {
+      "id": "F09",
+      "description": "Record synthetic mobile reload and staff salary",
+      "status": "PASS",
+      "durationMs": 2436
+    },
+    {
+      "id": "F10",
+      "description": "Save shop profile and persist Tamil and display preferences",
+      "status": "PASS",
+      "durationMs": 3934
+    },
+    {
+      "id": "F11",
+      "description": "Portable backup download and UI restore",
+      "status": "PASS",
+      "durationMs": 1862
+    },
+    {
+      "id": "F12",
+      "description": "Offline checkout without network call",
+      "status": "PASS",
+      "durationMs": 2568
+    },
+    {
+      "id": "F13",
+      "description": "Local image upload and IndexedDB persistence",
+      "status": "PASS",
+      "durationMs": 3505
+    },
+    {
+      "id": "E01",
+      "description": "Browser history navigation and direct unknown URL",
+      "status": "PASS",
+      "durationMs": 3095
+    },
+    {
+      "id": "X01",
+      "description": "Keyboard modal Escape and focus restoration",
+      "status": "PASS",
+      "durationMs": 1843
+    },
+    {
+      "id": "P01",
+      "description": "Local browser navigation timings",
+      "status": "PASS",
+      "durationMs": 3440
+    }
+  ],
+  "actions": [
+    {
+      "case": "S01",
+      "page": "/login",
+      "control": "Demo profile",
+      "interaction": "select"
+    },
+    {
+      "case": "S01",
+      "page": "/",
+      "control": "Enter workspace",
+      "interaction": "click"
+    },
+    {
+      "case": "S01",
+      "page": "/pos",
+      "control": "Point of Sale",
+      "interaction": "click"
+    },
+    {
+      "case": "S01",
+      "page": "/products",
+      "control": "Products",
+      "interaction": "click"
+    },
+    {
+      "case": "S01",
+      "page": "/inventory",
+      "control": "Inventory",
+      "interaction": "click"
+    },
+    {
+      "case": "S01",
+      "page": "/customers",
+      "control": "Customers",
+      "interaction": "click"
+    },
+    {
+      "case": "S01",
+      "page": "/repairs",
+      "control": "Repairs",
+      "interaction": "click"
+    },
+    {
+      "case": "S01",
+      "page": "/finance",
+      "control": "Finance",
+      "interaction": "click"
+    },
+    {
+      "case": "S01",
+      "page": "/reloads",
+      "control": "Mobile Reloads",
+      "interaction": "click"
+    },
+    {
+      "case": "S01",
+      "page": "/employees",
+      "control": "Employees",
+      "interaction": "click"
+    },
+    {
+      "case": "S01",
+      "page": "/reports",
+      "control": "Reports",
+      "interaction": "click"
+    },
+    {
+      "case": "S01",
+      "page": "/invoices",
+      "control": "Invoices",
+      "interaction": "click"
+    },
+    {
+      "case": "S01",
+      "page": "/users",
+      "control": "Users",
+      "interaction": "click"
+    },
+    {
+      "case": "S01",
+      "page": "/backup",
+      "control": "Backup",
+      "interaction": "click"
+    },
+    {
+      "case": "S01",
+      "page": "/settings",
+      "control": "Settings",
+      "interaction": "click"
+    },
+    {
+      "case": "S01",
+      "page": "/settings",
+      "control": "Collapse navigation",
+      "interaction": "click"
+    },
+    {
+      "case": "A01",
+      "page": "/login",
+      "control": "Demo profile",
+      "interaction": "select"
+    },
+    {
+      "case": "A01",
+      "page": "/",
+      "control": "Enter workspace",
+      "interaction": "click"
+    },
+    {
+      "case": "A01",
+      "page": "/pos",
+      "control": "Point of Sale",
+      "interaction": "click"
+    },
+    {
+      "case": "A02",
+      "page": "/login",
+      "control": "Demo profile",
+      "interaction": "select"
+    },
+    {
+      "case": "A02",
+      "page": "/",
+      "control": "Enter workspace",
+      "interaction": "click"
+    },
+    {
+      "case": "A02",
+      "page": "/products",
+      "control": "Products",
+      "interaction": "click"
+    },
+    {
+      "case": "F01",
+      "page": "/login",
+      "control": "Demo profile",
+      "interaction": "select"
+    },
+    {
+      "case": "F01",
+      "page": "/",
+      "control": "Enter workspace",
+      "interaction": "click"
+    },
+    {
+      "case": "F01",
+      "page": "/pos",
+      "control": "Point of Sale",
+      "interaction": "click"
+    },
+    {
+      "case": "F01",
+      "page": "/pos",
+      "control": "Scan barcode or search products",
+      "interaction": "Enter"
+    },
+    {
+      "case": "F01",
+      "page": "/pos",
+      "control": "Empty scanner field",
+      "interaction": "Enter"
+    },
+    {
+      "case": "F01",
+      "page": "/pos",
+      "control": "Scan barcode or search products",
+      "interaction": "Enter"
+    },
+    {
+      "case": "F01",
+      "page": "/pos",
+      "control": "Checkout",
+      "interaction": "click"
+    },
+    {
+      "case": "F01",
+      "page": "/pos",
+      "control": "Complete sale",
+      "interaction": "click"
+    },
+    {
+      "case": "F01",
+      "page": "/invoices",
+      "control": "Reprint",
+      "interaction": "click"
+    },
+    {
+      "case": "F02",
+      "page": "/login",
+      "control": "Demo profile",
+      "interaction": "select"
+    },
+    {
+      "case": "F02",
+      "page": "/",
+      "control": "Enter workspace",
+      "interaction": "click"
+    },
+    {
+      "case": "F02",
+      "page": "/pos",
+      "control": "Point of Sale",
+      "interaction": "click"
+    },
+    {
+      "case": "F02",
+      "page": "/pos",
+      "control": "Scan barcode or search products",
+      "interaction": "Enter"
+    },
+    {
+      "case": "F02",
+      "page": "/pos",
+      "control": "Available IMEI",
+      "interaction": "click"
+    },
+    {
+      "case": "F02",
+      "page": "/pos",
+      "control": "Checkout",
+      "interaction": "click"
+    },
+    {
+      "case": "F02",
+      "page": "/pos",
+      "control": "Card",
+      "interaction": "click"
+    },
+    {
+      "case": "F02",
+      "page": "/pos",
+      "control": "Complete sale",
+      "interaction": "click"
+    },
+    {
+      "case": "F03",
+      "page": "/login",
+      "control": "Demo profile",
+      "interaction": "select"
+    },
+    {
+      "case": "F03",
+      "page": "/",
+      "control": "Enter workspace",
+      "interaction": "click"
+    },
+    {
+      "case": "F03",
+      "page": "/pos",
+      "control": "Point of Sale",
+      "interaction": "click"
+    },
+    {
+      "case": "F03",
+      "page": "/pos",
+      "control": "Scan barcode or search products",
+      "interaction": "Enter"
+    },
+    {
+      "case": "F03",
+      "page": "/pos",
+      "control": "Checkout",
+      "interaction": "click"
+    },
+    {
+      "case": "F03",
+      "page": "/pos",
+      "control": "Credit",
+      "interaction": "click"
+    },
+    {
+      "case": "F03",
+      "page": "/pos",
+      "control": "Complete sale",
+      "interaction": "click"
+    },
+    {
+      "case": "F03",
+      "page": "/pos",
+      "control": "Customer",
+      "interaction": "select"
+    },
+    {
+      "case": "F03",
+      "page": "/pos",
+      "control": "Complete sale",
+      "interaction": "click"
+    },
+    {
+      "case": "F04",
+      "page": "/login",
+      "control": "Demo profile",
+      "interaction": "select"
+    },
+    {
+      "case": "F04",
+      "page": "/",
+      "control": "Enter workspace",
+      "interaction": "click"
+    },
+    {
+      "case": "F04",
+      "page": "/inventory",
+      "control": "Inventory",
+      "interaction": "click"
+    },
+    {
+      "case": "F04",
+      "page": "/inventory",
+      "control": "Product",
+      "interaction": "select"
+    },
+    {
+      "case": "F04",
+      "page": "/inventory",
+      "control": "Unit change",
+      "interaction": "fill"
+    },
+    {
+      "case": "F04",
+      "page": "/inventory",
+      "control": "Save stock movement",
+      "interaction": "click"
+    },
+    {
+      "case": "F04",
+      "page": "/inventory",
+      "control": "Unit change",
+      "interaction": "fill"
+    },
+    {
+      "case": "F04",
+      "page": "/inventory",
+      "control": "Reason",
+      "interaction": "fill"
+    },
+    {
+      "case": "F04",
+      "page": "/inventory",
+      "control": "Save stock movement",
+      "interaction": "click"
+    },
+    {
+      "case": "F05",
+      "page": "/login",
+      "control": "Demo profile",
+      "interaction": "select"
+    },
+    {
+      "case": "F05",
+      "page": "/",
+      "control": "Enter workspace",
+      "interaction": "click"
+    },
+    {
+      "case": "F05",
+      "page": "/products",
+      "control": "Products",
+      "interaction": "click"
+    },
+    {
+      "case": "F05",
+      "page": "/products",
+      "control": "Manage categories",
+      "interaction": "click"
+    },
+    {
+      "case": "F05",
+      "page": "/products",
+      "control": "English category name",
+      "interaction": "fill"
+    },
+    {
+      "case": "F05",
+      "page": "/products",
+      "control": "Tamil category name",
+      "interaction": "fill"
+    },
+    {
+      "case": "F05",
+      "page": "/products",
+      "control": "Save category",
+      "interaction": "click"
+    },
+    {
+      "case": "F05",
+      "page": "/products",
+      "control": "Close category dialog",
+      "interaction": "click"
+    },
+    {
+      "case": "F05",
+      "page": "/products",
+      "control": "Add product",
+      "interaction": "click"
+    },
+    {
+      "case": "F05",
+      "page": "/products",
+      "control": "Name",
+      "interaction": "fill"
+    },
+    {
+      "case": "F05",
+      "page": "/products",
+      "control": "SKU",
+      "interaction": "fill"
+    },
+    {
+      "case": "F05",
+      "page": "/products",
+      "control": "Category",
+      "interaction": "select"
+    },
+    {
+      "case": "F05",
+      "page": "/products",
+      "control": "Selling price",
+      "interaction": "fill"
+    },
+    {
+      "case": "F05",
+      "page": "/products",
+      "control": "Save product",
+      "interaction": "click"
+    },
+    {
+      "case": "F06",
+      "page": "/login",
+      "control": "Demo profile",
+      "interaction": "select"
+    },
+    {
+      "case": "F06",
+      "page": "/",
+      "control": "Enter workspace",
+      "interaction": "click"
+    },
+    {
+      "case": "F06",
+      "page": "/customers",
+      "control": "Customers",
+      "interaction": "click"
+    },
+    {
+      "case": "F06",
+      "page": "/customers",
+      "control": "Add customer",
+      "interaction": "click"
+    },
+    {
+      "case": "F06",
+      "page": "/customers",
+      "control": "Name",
+      "interaction": "fill"
+    },
+    {
+      "case": "F06",
+      "page": "/customers",
+      "control": "Phone",
+      "interaction": "fill"
+    },
+    {
+      "case": "F06",
+      "page": "/customers",
+      "control": "Credit limit (LKR)",
+      "interaction": "fill"
+    },
+    {
+      "case": "F06",
+      "page": "/customers",
+      "control": "Save customer",
+      "interaction": "click"
+    },
+    {
+      "case": "F06",
+      "page": "/customers",
+      "control": "Repay",
+      "interaction": "click"
+    },
+    {
+      "case": "F06",
+      "page": "/customers",
+      "control": "Amount (LKR)",
+      "interaction": "fill"
+    },
+    {
+      "case": "F06",
+      "page": "/customers",
+      "control": "Record repayment",
+      "interaction": "click"
+    },
+    {
+      "case": "F07",
+      "page": "/login",
+      "control": "Demo profile",
+      "interaction": "select"
+    },
+    {
+      "case": "F07",
+      "page": "/",
+      "control": "Enter workspace",
+      "interaction": "click"
+    },
+    {
+      "case": "F07",
+      "page": "/repairs",
+      "control": "Repairs",
+      "interaction": "click"
+    },
+    {
+      "case": "F07",
+      "page": "/repairs",
+      "control": "New repair job",
+      "interaction": "click"
+    },
+    {
+      "case": "F07",
+      "page": "/repairs",
+      "control": "Device model",
+      "interaction": "fill"
+    },
+    {
+      "case": "F07",
+      "page": "/repairs",
+      "control": "Reported issue",
+      "interaction": "fill"
+    },
+    {
+      "case": "F07",
+      "page": "/repairs",
+      "control": "Customer charge (LKR)",
+      "interaction": "fill"
+    },
+    {
+      "case": "F07",
+      "page": "/repairs",
+      "control": "Amount received (LKR)",
+      "interaction": "fill"
+    },
+    {
+      "case": "F07",
+      "page": "/repairs",
+      "control": "Create repair ticket",
+      "interaction": "click"
+    },
+    {
+      "case": "F07",
+      "page": "/repairs",
+      "control": "Amount received (LKR)",
+      "interaction": "fill"
+    },
+    {
+      "case": "F07",
+      "page": "/repairs",
+      "control": "Create repair ticket",
+      "interaction": "click"
+    },
+    {
+      "case": "F07",
+      "page": "/repairs",
+      "control": "Update RPR-202612-001 status",
+      "interaction": "select"
+    },
+    {
+      "case": "F08",
+      "page": "/login",
+      "control": "Demo profile",
+      "interaction": "select"
+    },
+    {
+      "case": "F08",
+      "page": "/",
+      "control": "Enter workspace",
+      "interaction": "click"
+    },
+    {
+      "case": "F08",
+      "page": "/finance",
+      "control": "Finance",
+      "interaction": "click"
+    },
+    {
+      "case": "F08",
+      "page": "/finance",
+      "control": "Add income",
+      "interaction": "click"
+    },
+    {
+      "case": "F08",
+      "page": "/finance",
+      "control": "Description",
+      "interaction": "fill"
+    },
+    {
+      "case": "F08",
+      "page": "/finance",
+      "control": "Amount (LKR)",
+      "interaction": "fill"
+    },
+    {
+      "case": "F08",
+      "page": "/finance",
+      "control": "Save income",
+      "interaction": "click"
+    },
+    {
+      "case": "F08",
+      "page": "/finance",
+      "control": "Add expense",
+      "interaction": "click"
+    },
+    {
+      "case": "F08",
+      "page": "/finance",
+      "control": "Description",
+      "interaction": "fill"
+    },
+    {
+      "case": "F08",
+      "page": "/finance",
+      "control": "Amount (LKR)",
+      "interaction": "fill"
+    },
+    {
+      "case": "F08",
+      "page": "/finance",
+      "control": "Save expense",
+      "interaction": "click"
+    },
+    {
+      "case": "F08",
+      "page": "/reports",
+      "control": "Reports",
+      "interaction": "click"
+    },
+    {
+      "case": "F08",
+      "page": "/reports",
+      "control": "Monthly report",
+      "interaction": "click"
+    },
+    {
+      "case": "F08",
+      "page": "/reports",
+      "control": "Daily report",
+      "interaction": "click"
+    },
+    {
+      "case": "F09",
+      "page": "/login",
+      "control": "Demo profile",
+      "interaction": "select"
+    },
+    {
+      "case": "F09",
+      "page": "/",
+      "control": "Enter workspace",
+      "interaction": "click"
+    },
+    {
+      "case": "F09",
+      "page": "/reloads",
+      "control": "Mobile Reloads",
+      "interaction": "click"
+    },
+    {
+      "case": "F09",
+      "page": "/reloads",
+      "control": "Reload value (LKR)",
+      "interaction": "fill"
+    },
+    {
+      "case": "F09",
+      "page": "/reloads",
+      "control": "Provider cost",
+      "interaction": "fill"
+    },
+    {
+      "case": "F09",
+      "page": "/reloads",
+      "control": "Record reload",
+      "interaction": "click"
+    },
+    {
+      "case": "F09",
+      "page": "/employees",
+      "control": "Employees",
+      "interaction": "click"
+    },
+    {
+      "case": "F09",
+      "page": "/employees",
+      "control": "Pay",
+      "interaction": "click"
+    },
+    {
+      "case": "F09",
+      "page": "/employees",
+      "control": "Amount (LKR)",
+      "interaction": "fill"
+    },
+    {
+      "case": "F09",
+      "page": "/employees",
+      "control": "Save payment",
+      "interaction": "click"
+    },
+    {
+      "case": "F10",
+      "page": "/login",
+      "control": "Demo profile",
+      "interaction": "select"
+    },
+    {
+      "case": "F10",
+      "page": "/",
+      "control": "Enter workspace",
+      "interaction": "click"
+    },
+    {
+      "case": "F10",
+      "page": "/settings",
+      "control": "Settings",
+      "interaction": "click"
+    },
+    {
+      "case": "F10",
+      "page": "/settings",
+      "control": "Shop name",
+      "interaction": "fill"
+    },
+    {
+      "case": "F10",
+      "page": "/settings",
+      "control": "Primary phone",
+      "interaction": "fill"
+    },
+    {
+      "case": "F10",
+      "page": "/settings",
+      "control": "Email",
+      "interaction": "fill"
+    },
+    {
+      "case": "F10",
+      "page": "/settings",
+      "control": "Shop address",
+      "interaction": "fill"
+    },
+    {
+      "case": "F10",
+      "page": "/settings",
+      "control": "Save changes",
+      "interaction": "click"
+    },
+    {
+      "case": "F10",
+      "page": "/settings",
+      "control": "Display size",
+      "interaction": "select"
+    },
+    {
+      "case": "F10",
+      "page": "/settings",
+      "control": "Icon size",
+      "interaction": "select"
+    },
+    {
+      "case": "F10",
+      "page": "/settings",
+      "control": "Language",
+      "interaction": "select"
+    },
+    {
+      "case": "F11",
+      "page": "/login",
+      "control": "Demo profile",
+      "interaction": "select"
+    },
+    {
+      "case": "F11",
+      "page": "/",
+      "control": "Enter workspace",
+      "interaction": "click"
+    },
+    {
+      "case": "F11",
+      "page": "/backup",
+      "control": "Backup",
+      "interaction": "click"
+    },
+    {
+      "case": "F11",
+      "page": "/backup",
+      "control": "Download backup",
+      "interaction": "click"
+    },
+    {
+      "case": "F12",
+      "page": "/login",
+      "control": "Demo profile",
+      "interaction": "select"
+    },
+    {
+      "case": "F12",
+      "page": "/",
+      "control": "Enter workspace",
+      "interaction": "click"
+    },
+    {
+      "case": "F12",
+      "page": "/pos",
+      "control": "Point of Sale",
+      "interaction": "click"
+    },
+    {
+      "case": "F12",
+      "page": "/pos",
+      "control": "Scan barcode or search products",
+      "interaction": "Enter"
+    },
+    {
+      "case": "F12",
+      "page": "/pos",
+      "control": "Checkout",
+      "interaction": "click"
+    },
+    {
+      "case": "F12",
+      "page": "/pos",
+      "control": "Complete sale",
+      "interaction": "click"
+    },
+    {
+      "case": "F13",
+      "page": "/login",
+      "control": "Demo profile",
+      "interaction": "select"
+    },
+    {
+      "case": "F13",
+      "page": "/",
+      "control": "Enter workspace",
+      "interaction": "click"
+    },
+    {
+      "case": "F13",
+      "page": "/settings",
+      "control": "Settings",
+      "interaction": "click"
+    },
+    {
+      "case": "F13",
+      "page": "/settings",
+      "control": "Upload shop logo",
+      "interaction": "select file"
+    },
+    {
+      "case": "F13",
+      "page": "/settings",
+      "control": "Save changes after image selection",
+      "interaction": "click"
+    },
+    {
+      "case": "E01",
+      "page": "/login",
+      "control": "Demo profile",
+      "interaction": "select"
+    },
+    {
+      "case": "E01",
+      "page": "/",
+      "control": "Enter workspace",
+      "interaction": "click"
+    },
+    {
+      "case": "E01",
+      "page": "/products",
+      "control": "Products",
+      "interaction": "click"
+    },
+    {
+      "case": "E01",
+      "page": "/customers",
+      "control": "Customers",
+      "interaction": "click"
+    },
+    {
+      "case": "X01",
+      "page": "/login",
+      "control": "Demo profile",
+      "interaction": "select"
+    },
+    {
+      "case": "X01",
+      "page": "/",
+      "control": "Enter workspace",
+      "interaction": "click"
+    },
+    {
+      "case": "X01",
+      "page": "/products",
+      "control": "Products",
+      "interaction": "click"
+    },
+    {
+      "case": "X01",
+      "page": "/products",
+      "control": "Add product",
+      "interaction": "Enter"
+    },
+    {
+      "case": "X01",
+      "page": "/products",
+      "control": "Product modal",
+      "interaction": "Escape"
+    }
+  ],
+  "inventory": [
+    {
+      "route": "/login",
+      "state": "entry",
+      "title": "Open your workspace",
+      "lang": "en-LK",
+      "controls": [
+        {
+          "kind": "a",
+          "name": "Settings",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "select",
+          "name": "Demo profile Choose a profile QA Owner · Administrator QA Manager · Manager QA Cashier · Cashier",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "submit",
+          "name": "Enter workspace",
+          "disabled": false,
+          "count": 1
+        }
+      ],
+      "brokenImages": 0,
+      "duplicateIds": [],
+      "missingAlt": 0,
+      "viewport": 1440,
+      "pageWidth": 1440
+    },
+    {
+      "route": "/",
+      "state": "desktop default",
+      "title": "Open your workspace",
+      "lang": "en-LK",
+      "controls": [
+        {
+          "kind": "a",
+          "name": "Settings",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "select",
+          "name": "Demo profile Choose a profile QA Owner · Administrator QA Manager · Manager QA Cashier · Cashier",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "submit",
+          "name": "Enter workspace",
+          "disabled": false,
+          "count": 1
+        }
+      ],
+      "brokenImages": 0,
+      "duplicateIds": [],
+      "missingAlt": 0,
+      "viewport": 1440,
+      "pageWidth": 1440
+    },
+    {
+      "route": "/pos",
+      "state": "desktop default",
+      "title": "Point of Sale",
+      "lang": "en-LK",
+      "controls": [
+        {
+          "kind": "a",
+          "name": "Gunam Mobile QA ONLY",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Dashboard",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Point of Sale",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Products",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Customers",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Repairs",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Mobile Reloads",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Inventory",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Finance",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Invoices",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Employees",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Reports",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Users",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Backup",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Settings",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Switch demo profile. QA Owner Administrator",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Skip to main content",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "button",
+          "name": "Collapse navigation",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "1 low stock alerts",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Switch demo profile",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "input",
+          "name": "Scan barcode or search products",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "button",
+          "name": "All",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "button",
+          "name": "QA Accessories",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "button",
+          "name": "QA Phones",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "button",
+          "name": "QA USB-C cable – நீளமான உபகரணப் பெயர் QA-CAB-01 LKR 1,500 8 Available",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "button",
+          "name": "QA Android handset QA-PHN-01 LKR 25,000 2 Available IMEI selection",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "button",
+          "name": "QA Out-of-stock adapter QA-ZERO-01 LKR 1,000 0 Available",
+          "disabled": true,
+          "count": 1
+        },
+        {
+          "kind": "number",
+          "name": "Discount (LKR)",
+          "disabled": true,
+          "count": 1
+        },
+        {
+          "kind": "button",
+          "name": "Continue to payment LKR 0",
+          "disabled": true,
+          "count": 1
+        }
+      ],
+      "brokenImages": 0,
+      "duplicateIds": [],
+      "missingAlt": 0,
+      "viewport": 1440,
+      "pageWidth": 1440
+    },
+    {
+      "route": "/products",
+      "state": "desktop default",
+      "title": "Products",
+      "lang": "en-LK",
+      "controls": [
+        {
+          "kind": "a",
+          "name": "Gunam Mobile QA ONLY",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Dashboard",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Point of Sale",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Products",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Customers",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Repairs",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Mobile Reloads",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Inventory",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Finance",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Invoices",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Employees",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Reports",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Users",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Backup",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Settings",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Switch demo profile. QA Owner Administrator",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Skip to main content",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "button",
+          "name": "Collapse navigation",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "input",
+          "name": "Search Products",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "1 low stock alerts",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Switch demo profile",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "button",
+          "name": "Add product",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "button",
+          "name": "Manage categories",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "button",
+          "name": "All products",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "button",
+          "name": "QA Accessories",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "button",
+          "name": "QA Phones",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "button",
+          "name": "Edit QA USB-C cable – நீளமான உபகரணப் பெயர்",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "button",
+          "name": "Edit QA Android handset",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "button",
+          "name": "3 Devices",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "button",
+          "name": "Edit QA Out-of-stock adapter",
+          "disabled": false,
+          "count": 1
+        }
+      ],
+      "brokenImages": 0,
+      "duplicateIds": [],
+      "missingAlt": 0,
+      "viewport": 1440,
+      "pageWidth": 1440
+    },
+    {
+      "route": "/inventory",
+      "state": "desktop default",
+      "title": "Inventory",
+      "lang": "en-LK",
+      "controls": [
+        {
+          "kind": "a",
+          "name": "Gunam Mobile QA ONLY",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Dashboard",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Point of Sale",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Products",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Customers",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Repairs",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Mobile Reloads",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Inventory",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Finance",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Invoices",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Employees",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Reports",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Users",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Backup",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Settings",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Switch demo profile. QA Owner Administrator",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Skip to main content",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "button",
+          "name": "Collapse navigation",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "1 low stock alerts",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Switch demo profile",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "button",
+          "name": "Manage phone IMEIs",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "select",
+          "name": "Product QA USB-C cable – நீளமான உபகரணப் பெயர் · 8 On hand QA Out-of-stock adapter · 0 On hand",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "number",
+          "name": "Unit change",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "input",
+          "name": "Reason",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "submit",
+          "name": "Save stock movement",
+          "disabled": false,
+          "count": 1
+        }
+      ],
+      "brokenImages": 0,
+      "duplicateIds": [],
+      "missingAlt": 0,
+      "viewport": 1440,
+      "pageWidth": 1440
+    },
+    {
+      "route": "/customers",
+      "state": "desktop default",
+      "title": "Customers",
+      "lang": "en-LK",
+      "controls": [
+        {
+          "kind": "a",
+          "name": "Gunam Mobile QA ONLY",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Dashboard",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Point of Sale",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Products",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Customers",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Repairs",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Mobile Reloads",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Inventory",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Finance",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Invoices",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Employees",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Reports",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Users",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Backup",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Settings",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Switch demo profile. QA Owner Administrator",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Skip to main content",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "button",
+          "name": "Collapse navigation",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "input",
+          "name": "Search Customers",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "1 low stock alerts",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Switch demo profile",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "button",
+          "name": "Add customer",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "button",
+          "name": "History",
+          "disabled": false,
+          "count": 2
+        },
+        {
+          "kind": "button",
+          "name": "Edit QA Cash Customer",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "button",
+          "name": "Repay",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "button",
+          "name": "Edit QA Credit Customer",
+          "disabled": false,
+          "count": 1
+        }
+      ],
+      "brokenImages": 0,
+      "duplicateIds": [],
+      "missingAlt": 0,
+      "viewport": 1440,
+      "pageWidth": 1440
+    },
+    {
+      "route": "/repairs",
+      "state": "desktop default",
+      "title": "Repairs",
+      "lang": "en-LK",
+      "controls": [
+        {
+          "kind": "a",
+          "name": "Gunam Mobile QA ONLY",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Dashboard",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Point of Sale",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Products",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Customers",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Repairs",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Mobile Reloads",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Inventory",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Finance",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Invoices",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Employees",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Reports",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Users",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Backup",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Settings",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Switch demo profile. QA Owner Administrator",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Skip to main content",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "button",
+          "name": "Collapse navigation",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "input",
+          "name": "Search Repairs",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "1 low stock alerts",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Switch demo profile",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "button",
+          "name": "New repair job",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "button",
+          "name": "All jobs 1",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "button",
+          "name": "Received 0",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "button",
+          "name": "Diagnosing 1",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "button",
+          "name": "Waiting for parts 0",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "button",
+          "name": "In progress 0",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "button",
+          "name": "Ready for pickup 0",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "button",
+          "name": "Collected 0",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "button",
+          "name": "QA-REP-001",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "select",
+          "name": "Update QA-REP-001 status",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "button",
+          "name": "Edit QA-REP-001",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "button",
+          "name": "Delete QA-REP-001",
+          "disabled": false,
+          "count": 1
+        }
+      ],
+      "brokenImages": 0,
+      "duplicateIds": [],
+      "missingAlt": 0,
+      "viewport": 1440,
+      "pageWidth": 1440
+    },
+    {
+      "route": "/finance",
+      "state": "desktop default",
+      "title": "Repairs",
+      "lang": "en-LK",
+      "controls": [
+        {
+          "kind": "a",
+          "name": "Gunam Mobile QA ONLY",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Dashboard",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Point of Sale",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Products",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Customers",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Repairs",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Mobile Reloads",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Inventory",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Finance",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Invoices",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Employees",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Reports",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Users",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Backup",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Settings",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Switch demo profile. QA Owner Administrator",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Skip to main content",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "button",
+          "name": "Collapse navigation",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "input",
+          "name": "Search Repairs",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "1 low stock alerts",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Switch demo profile",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "button",
+          "name": "New repair job",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "button",
+          "name": "All jobs 1",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "button",
+          "name": "Received 0",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "button",
+          "name": "Diagnosing 1",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "button",
+          "name": "Waiting for parts 0",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "button",
+          "name": "In progress 0",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "button",
+          "name": "Ready for pickup 0",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "button",
+          "name": "Collected 0",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "button",
+          "name": "QA-REP-001",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "select",
+          "name": "Update QA-REP-001 status",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "button",
+          "name": "Edit QA-REP-001",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "button",
+          "name": "Delete QA-REP-001",
+          "disabled": false,
+          "count": 1
+        }
+      ],
+      "brokenImages": 0,
+      "duplicateIds": [],
+      "missingAlt": 0,
+      "viewport": 1440,
+      "pageWidth": 1440
+    },
+    {
+      "route": "/reloads",
+      "state": "desktop default",
+      "title": "Mobile Reloads",
+      "lang": "en-LK",
+      "controls": [
+        {
+          "kind": "a",
+          "name": "Gunam Mobile QA ONLY",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Dashboard",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Point of Sale",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Products",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Customers",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Repairs",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Mobile Reloads",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Inventory",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Finance",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Invoices",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Employees",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Reports",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Users",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Backup",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Settings",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Switch demo profile. QA Owner Administrator",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Skip to main content",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "button",
+          "name": "Collapse navigation",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "1 low stock alerts",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Switch demo profile",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "button",
+          "name": "D Dialog",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "button",
+          "name": "M Mobitel",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "button",
+          "name": "H Hutch",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "button",
+          "name": "A Airtel",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "input",
+          "name": "Mobile number",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "number",
+          "name": "Reload value (LKR)",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "number",
+          "name": "Provider cost",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "number",
+          "name": "Charge customer",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "select",
+          "name": "Received by Cash Card Credit",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "button",
+          "name": "Record Dialog reload",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "input",
+          "name": "Search",
+          "disabled": false,
+          "count": 1
+        }
+      ],
+      "brokenImages": 0,
+      "duplicateIds": [],
+      "missingAlt": 0,
+      "viewport": 1440,
+      "pageWidth": 1440
+    },
+    {
+      "route": "/employees",
+      "state": "desktop default",
+      "title": "Employees",
+      "lang": "en-LK",
+      "controls": [
+        {
+          "kind": "a",
+          "name": "Gunam Mobile QA ONLY",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Dashboard",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Point of Sale",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Products",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Customers",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Repairs",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Mobile Reloads",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Inventory",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Finance",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Invoices",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Employees",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Reports",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Users",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Backup",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Settings",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Switch demo profile. QA Owner Administrator",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Skip to main content",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "button",
+          "name": "Collapse navigation",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "1 low stock alerts",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Switch demo profile",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "button",
+          "name": "Add employee",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "month",
+          "name": "Select a month",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "button",
+          "name": "Pay",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "button",
+          "name": "Edit QA Staff",
+          "disabled": false,
+          "count": 1
+        }
+      ],
+      "brokenImages": 0,
+      "duplicateIds": [],
+      "missingAlt": 0,
+      "viewport": 1440,
+      "pageWidth": 1440
+    },
+    {
+      "route": "/reports",
+      "state": "desktop default",
+      "title": "Reports",
+      "lang": "en-LK",
+      "controls": [
+        {
+          "kind": "a",
+          "name": "Gunam Mobile QA ONLY",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Dashboard",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Point of Sale",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Products",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Customers",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Repairs",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Mobile Reloads",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Inventory",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Finance",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Invoices",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Employees",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Reports",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Users",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Backup",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Settings",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Switch demo profile. QA Owner Administrator",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Skip to main content",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "button",
+          "name": "Collapse navigation",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "1 low stock alerts",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Switch demo profile",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "button",
+          "name": "Export CSV",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "button",
+          "name": "Daily report",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "button",
+          "name": "Monthly report",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "date",
+          "name": "Report date",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Inventory 1 Low-stock products",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Customer credit LKR 1,000 Outstanding",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "summary",
+          "name": "Inventory levels 3",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "summary",
+          "name": "Outstanding customer credit 1",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "summary",
+          "name": "Repair receipts in period 0",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "summary",
+          "name": "Completed reloads in period 0",
+          "disabled": false,
+          "count": 1
+        }
+      ],
+      "brokenImages": 0,
+      "duplicateIds": [],
+      "missingAlt": 0,
+      "viewport": 1440,
+      "pageWidth": 1440
+    },
+    {
+      "route": "/invoices",
+      "state": "desktop default",
+      "title": "Invoices",
+      "lang": "en-LK",
+      "controls": [
+        {
+          "kind": "a",
+          "name": "Gunam Mobile QA ONLY",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Dashboard",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Point of Sale",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Products",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Customers",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Repairs",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Mobile Reloads",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Inventory",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Finance",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Invoices",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Employees",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Reports",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Users",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Backup",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Settings",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Switch demo profile. QA Owner Administrator",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Skip to main content",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "button",
+          "name": "Collapse navigation",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "1 low stock alerts",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Switch demo profile",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "input",
+          "name": "Search invoice, customer or IMEI",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "button",
+          "name": "Reprint",
+          "disabled": false,
+          "count": 2
+        }
+      ],
+      "brokenImages": 0,
+      "duplicateIds": [],
+      "missingAlt": 0,
+      "viewport": 1440,
+      "pageWidth": 1440
+    },
+    {
+      "route": "/users",
+      "state": "desktop default",
+      "title": "Demo accounts",
+      "lang": "en-LK",
+      "controls": [
+        {
+          "kind": "a",
+          "name": "Gunam Mobile QA ONLY",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Dashboard",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Point of Sale",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Products",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Customers",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Repairs",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Mobile Reloads",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Inventory",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Finance",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Invoices",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Employees",
+          "disabled": false,
+          "count": 2
+        },
+        {
+          "kind": "a",
+          "name": "Reports",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Users",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Backup",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Settings",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Switch demo profile. QA Owner Administrator",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Skip to main content",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "button",
+          "name": "Collapse navigation",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "1 low stock alerts",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Switch demo profile",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "button",
+          "name": "Add user",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "button",
+          "name": "Edit",
+          "disabled": false,
+          "count": 3
+        }
+      ],
+      "brokenImages": 0,
+      "duplicateIds": [],
+      "missingAlt": 0,
+      "viewport": 1440,
+      "pageWidth": 1440
+    },
+    {
+      "route": "/backup",
+      "state": "desktop default",
+      "title": "Backup & restore",
+      "lang": "en-LK",
+      "controls": [
+        {
+          "kind": "a",
+          "name": "Gunam Mobile QA ONLY",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Dashboard",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Point of Sale",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Products",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Customers",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Repairs",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Mobile Reloads",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Inventory",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Finance",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Invoices",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Employees",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Reports",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Users",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Backup",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Settings",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Switch demo profile. QA Owner Administrator",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Skip to main content",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "button",
+          "name": "Collapse navigation",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "1 low stock alerts",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Switch demo profile",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "button",
+          "name": "Download backup",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "button",
+          "name": "Choose backup file",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "button",
+          "name": "Save simulated copy",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "button",
+          "name": "Restore copy",
+          "disabled": false,
+          "count": 1
+        }
+      ],
+      "brokenImages": 0,
+      "duplicateIds": [],
+      "missingAlt": 0,
+      "viewport": 1440,
+      "pageWidth": 1440
+    },
+    {
+      "route": "/settings",
+      "state": "desktop default",
+      "title": "Settings",
+      "lang": "en-LK",
+      "controls": [
+        {
+          "kind": "a",
+          "name": "Gunam Mobile QA ONLY",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Dashboard",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Point of Sale",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Products",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Customers",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Repairs",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Mobile Reloads",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Inventory",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Finance",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Invoices",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Employees",
+          "disabled": false,
+          "count": 2
+        },
+        {
+          "kind": "a",
+          "name": "Reports",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Users",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Backup",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Settings",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Switch demo profile. QA Owner Administrator",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Skip to main content",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "button",
+          "name": "Collapse navigation",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "1 low stock alerts",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Switch demo profile",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "select",
+          "name": "Language தமிழ் English தமிழ் + English",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "select",
+          "name": "Display size Normal · 100% Large · 115% Extra large · 130%",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "select",
+          "name": "Icon size Normal Large Extra large",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "checkbox",
+          "name": "High contrast",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "checkbox",
+          "name": "Reduce motion",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "button",
+          "name": "Restore display defaults",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Open Atlas workspace",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Products & categories",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Demo accounts",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "input",
+          "name": "Shop name",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "tel",
+          "name": "Primary phone",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "tel",
+          "name": "Secondary phone",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "textarea",
+          "name": "Additional phones (one per line)",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "email",
+          "name": "Email",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "textarea",
+          "name": "Shop address",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "button",
+          "name": "Restore default business profile",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "file",
+          "name": "Upload shop logo",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "file",
+          "name": "Add background photo",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "checkbox",
+          "name": "Show background photos",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "select",
+          "name": "Image position Center Top Bottom",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "range",
+          "name": "Image opacity",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "range",
+          "name": "Image blur",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "range",
+          "name": "Overlay intensity",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "color",
+          "name": "Primary color",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "color",
+          "name": "Secondary color",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "color",
+          "name": "Accent color",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "button",
+          "name": "Restore original background",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "button",
+          "name": "Default colors",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "button",
+          "name": "Blue preset",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "checkbox",
+          "name": "Use shop logo",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "checkbox",
+          "name": "Show phones",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "checkbox",
+          "name": "Show email",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "checkbox",
+          "name": "Show address",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "textarea",
+          "name": "Invoice footer",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "textarea",
+          "name": "Thank-you message",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "button",
+          "name": "Restore default invoice settings",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "submit",
+          "name": "Save changes",
+          "disabled": true,
+          "count": 1
+        },
+        {
+          "kind": "button",
+          "name": "Cancel",
+          "disabled": true,
+          "count": 1
+        },
+        {
+          "kind": "password",
+          "name": "Development access token",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "submit",
+          "name": "Connect cloud sync",
+          "disabled": false,
+          "count": 1
+        }
+      ],
+      "brokenImages": 0,
+      "duplicateIds": [],
+      "missingAlt": 0,
+      "viewport": 1440,
+      "pageWidth": 1440
+    },
+    {
+      "route": "/",
+      "state": "cashier dashboard",
+      "title": "Gunam Mobile QA ONLY Overview",
+      "lang": "en-LK",
+      "controls": [
+        {
+          "kind": "a",
+          "name": "Gunam Mobile QA ONLY",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Dashboard",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Point of Sale",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Customers",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Repairs",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Mobile Reloads",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Invoices",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Settings",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Switch demo profile. QA Cashier Cashier",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Skip to main content",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "button",
+          "name": "Collapse navigation",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Switch demo profile",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "New sale",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Low stock alerts 1 Products at or below threshold",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Pending repairs 1 Uncollected · 0 Ready",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Simulated mobile reloads 0 Completed · LKR 0 Margin",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Reports",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Open checkout",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Adjust inventory",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "See today's profit",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Record income or expense",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Find an invoice",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "All invoices",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "All repairs",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "QA training handset Diagnosing",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "View products",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "QA Out-of-stock adapter Out of stock",
+          "disabled": false,
+          "count": 1
+        }
+      ],
+      "brokenImages": 0,
+      "duplicateIds": [],
+      "missingAlt": 0,
+      "viewport": 1440,
+      "pageWidth": 1440
+    },
+    {
+      "route": "/pos",
+      "state": "cash checkout",
+      "title": "Point of Sale",
+      "lang": "en-LK",
+      "controls": [
+        {
+          "kind": "a",
+          "name": "Gunam Mobile QA ONLY",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Dashboard",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Point of Sale",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Products",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Customers",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Repairs",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Mobile Reloads",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Inventory",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Finance",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Invoices",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Employees",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Reports",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Users",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Backup",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Settings",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Switch demo profile. QA Owner Administrator",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Skip to main content",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "button",
+          "name": "Collapse navigation",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "1 low stock alerts",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Switch demo profile",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "input",
+          "name": "Scan barcode or search products",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "button",
+          "name": "All",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "button",
+          "name": "QA Accessories",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "button",
+          "name": "QA Phones",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "button",
+          "name": "Clear",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "button",
+          "name": "Decrease quantity",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "button",
+          "name": "Increase quantity",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "number",
+          "name": "Discount (LKR)",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "button",
+          "name": "Continue to payment LKR 1,500",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "button",
+          "name": "Close checkout",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "select",
+          "name": "Customer",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "button",
+          "name": "Cash",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "button",
+          "name": "Card",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "button",
+          "name": "Credit",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "number",
+          "name": "Amount received (LKR)",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "button",
+          "name": "Back to sale",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "button",
+          "name": "Complete sale",
+          "disabled": false,
+          "count": 1
+        }
+      ],
+      "brokenImages": 0,
+      "duplicateIds": [],
+      "missingAlt": 0,
+      "viewport": 1440,
+      "pageWidth": 1440
+    },
+    {
+      "route": "/pos",
+      "state": "IMEI picker",
+      "title": "Point of Sale",
+      "lang": "en-LK",
+      "controls": [
+        {
+          "kind": "a",
+          "name": "Gunam Mobile QA ONLY",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Dashboard",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Point of Sale",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Products",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Customers",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Repairs",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Mobile Reloads",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Inventory",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Finance",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Invoices",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Employees",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Reports",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Users",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Backup",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Settings",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Switch demo profile. QA Owner Administrator",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Skip to main content",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "button",
+          "name": "Collapse navigation",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "1 low stock alerts",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Switch demo profile",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "input",
+          "name": "Scan barcode or search products",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "button",
+          "name": "All",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "button",
+          "name": "QA Accessories",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "button",
+          "name": "QA Phones",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "button",
+          "name": "QA USB-C cable – நீளமான உபகரணப் பெயர் QA-CAB-01 LKR 1,500 8 Available",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "button",
+          "name": "QA Android handset QA-PHN-01 LKR 25,000 2 Available IMEI selection",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "button",
+          "name": "QA Out-of-stock adapter QA-ZERO-01 LKR 1,000 0 Available",
+          "disabled": true,
+          "count": 1
+        },
+        {
+          "kind": "number",
+          "name": "Discount (LKR)",
+          "disabled": true,
+          "count": 1
+        },
+        {
+          "kind": "button",
+          "name": "Continue to payment LKR 0",
+          "disabled": true,
+          "count": 1
+        },
+        {
+          "kind": "button",
+          "name": "Close device selector",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "button",
+          "name": "IMEI 990000000000001 Black · New · S/N QA-PHN-UNIT-1 Select",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "button",
+          "name": "IMEI 990000000000002 Black · New · S/N QA-PHN-UNIT-2 Select",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "button",
+          "name": "Cancel",
+          "disabled": false,
+          "count": 1
+        }
+      ],
+      "brokenImages": 0,
+      "duplicateIds": [],
+      "missingAlt": 0,
+      "viewport": 1440,
+      "pageWidth": 1440
+    },
+    {
+      "route": "/products",
+      "state": "manage categories",
+      "title": "Products",
+      "lang": "en-LK",
+      "controls": [
+        {
+          "kind": "a",
+          "name": "Gunam Mobile QA ONLY",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Dashboard",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Point of Sale",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Products",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Customers",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Repairs",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Mobile Reloads",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Inventory",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Finance",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Invoices",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Employees",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Reports",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Users",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Backup",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Settings",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Switch demo profile. QA Owner Administrator",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Skip to main content",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "button",
+          "name": "Collapse navigation",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "input",
+          "name": "Search Products",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "1 low stock alerts",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Switch demo profile",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "button",
+          "name": "Add product",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "button",
+          "name": "Manage categories",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "button",
+          "name": "Close",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "button",
+          "name": "QA Accessories",
+          "disabled": false,
+          "count": 2
+        },
+        {
+          "kind": "button",
+          "name": "QA Phones",
+          "disabled": false,
+          "count": 2
+        },
+        {
+          "kind": "button",
+          "name": "New category",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "input",
+          "name": "English category name",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "input",
+          "name": "Tamil category name",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "number",
+          "name": "Display order",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "checkbox",
+          "name": "Active",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "submit",
+          "name": "Save category",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "button",
+          "name": "All products",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "button",
+          "name": "Edit QA USB-C cable – நீளமான உபகரணப் பெயர்",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "button",
+          "name": "Edit QA Android handset",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "button",
+          "name": "3 Devices",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "button",
+          "name": "Edit QA Out-of-stock adapter",
+          "disabled": false,
+          "count": 1
+        }
+      ],
+      "brokenImages": 0,
+      "duplicateIds": [],
+      "missingAlt": 0,
+      "viewport": 1440,
+      "pageWidth": 1440
+    },
+    {
+      "route": "/products",
+      "state": "add product",
+      "title": "Products",
+      "lang": "en-LK",
+      "controls": [
+        {
+          "kind": "a",
+          "name": "Gunam Mobile QA ONLY",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Dashboard",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Point of Sale",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Products",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Customers",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Repairs",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Mobile Reloads",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Inventory",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Finance",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Invoices",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Employees",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Reports",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Users",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Backup",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Settings",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Switch demo profile. QA Owner Administrator",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Skip to main content",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "button",
+          "name": "Collapse navigation",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "input",
+          "name": "Search Products",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "1 low stock alerts",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Switch demo profile",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "button",
+          "name": "Add product",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "button",
+          "name": "Manage categories",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "input",
+          "name": "Name",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "input",
+          "name": "SKU",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "input",
+          "name": "Barcode",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "input",
+          "name": "Brand",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "input",
+          "name": "Model",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "input",
+          "name": "Warranty",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "textarea",
+          "name": "Description",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "select",
+          "name": "Category Choose a category QA Accessories QA Phones QA cases",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "number",
+          "name": "Purchase cost",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "number",
+          "name": "Selling price",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "number",
+          "name": "Low stock threshold",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "checkbox",
+          "name": "Track individual IMEIs",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "checkbox",
+          "name": "Active",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "file",
+          "name": "Upload product image",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "button",
+          "name": "Cancel",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "submit",
+          "name": "Save",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "button",
+          "name": "All products",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "button",
+          "name": "QA Accessories",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "button",
+          "name": "QA Phones",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "button",
+          "name": "QA cases",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "button",
+          "name": "Edit QA USB-C cable – நீளமான உபகரணப் பெயர்",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "button",
+          "name": "Edit QA Android handset",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "button",
+          "name": "3 Devices",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "button",
+          "name": "Edit QA Out-of-stock adapter",
+          "disabled": false,
+          "count": 1
+        }
+      ],
+      "brokenImages": 0,
+      "duplicateIds": [],
+      "missingAlt": 0,
+      "viewport": 1440,
+      "pageWidth": 1440
+    },
+    {
+      "route": "/customers",
+      "state": "add customer",
+      "title": "Customers",
+      "lang": "en-LK",
+      "controls": [
+        {
+          "kind": "a",
+          "name": "Gunam Mobile QA ONLY",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Dashboard",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Point of Sale",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Products",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Customers",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Repairs",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Mobile Reloads",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Inventory",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Finance",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Invoices",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Employees",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Reports",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Users",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Backup",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Settings",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Switch demo profile. QA Owner Administrator",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Skip to main content",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "button",
+          "name": "Collapse navigation",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "input",
+          "name": "Search Customers",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "1 low stock alerts",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Switch demo profile",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "button",
+          "name": "Add customer",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "button",
+          "name": "History",
+          "disabled": false,
+          "count": 2
+        },
+        {
+          "kind": "button",
+          "name": "Edit QA Cash Customer",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "button",
+          "name": "Repay",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "button",
+          "name": "Edit QA Credit Customer",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "button",
+          "name": "Close",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "input",
+          "name": "Name",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "input",
+          "name": "Phone",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "email",
+          "name": "Email",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "input",
+          "name": "Address",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "number",
+          "name": "Credit limit (LKR)",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "button",
+          "name": "Cancel",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "submit",
+          "name": "Save customer",
+          "disabled": false,
+          "count": 1
+        }
+      ],
+      "brokenImages": 0,
+      "duplicateIds": [],
+      "missingAlt": 0,
+      "viewport": 1440,
+      "pageWidth": 1440
+    },
+    {
+      "route": "/repairs",
+      "state": "new repair",
+      "title": "Repairs",
+      "lang": "en-LK",
+      "controls": [
+        {
+          "kind": "a",
+          "name": "Gunam Mobile QA ONLY",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Dashboard",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Point of Sale",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Products",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Customers",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Repairs",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Mobile Reloads",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Inventory",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Finance",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Invoices",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Employees",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Reports",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Users",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Backup",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Settings",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Switch demo profile. QA Owner Administrator",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Skip to main content",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "button",
+          "name": "Collapse navigation",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "input",
+          "name": "Search Repairs",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "1 low stock alerts",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Switch demo profile",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "button",
+          "name": "New repair job",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "button",
+          "name": "All jobs 1",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "button",
+          "name": "Received 0",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "button",
+          "name": "Diagnosing 1",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "button",
+          "name": "Waiting for parts 0",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "button",
+          "name": "In progress 0",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "button",
+          "name": "Ready for pickup 0",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "button",
+          "name": "Collected 0",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "button",
+          "name": "QA-REP-001",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "select",
+          "name": "Update QA-REP-001 status",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "button",
+          "name": "Edit QA-REP-001",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "button",
+          "name": "Delete QA-REP-001",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "button",
+          "name": "Close form",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "select",
+          "name": "Customer",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "input",
+          "name": "Device model",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "input",
+          "name": "IMEI / serial Optional",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "textarea",
+          "name": "Reported issue",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "select",
+          "name": "Status Received Diagnosing Waiting for parts In progress Ready for pickup Collected",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "date",
+          "name": "Target date",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "number",
+          "name": "Estimated parts / cost (LKR)",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "number",
+          "name": "Actual parts / cost (LKR)",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "number",
+          "name": "Customer charge (LKR)",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "number",
+          "name": "Amount received (LKR)",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "textarea",
+          "name": "Technician notes Optional",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "button",
+          "name": "Cancel",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "submit",
+          "name": "Create repair ticket",
+          "disabled": false,
+          "count": 1
+        }
+      ],
+      "brokenImages": 0,
+      "duplicateIds": [],
+      "missingAlt": 0,
+      "viewport": 1440,
+      "pageWidth": 1440
+    },
+    {
+      "route": "/qa-unrecognized-page",
+      "state": "unknown route resolution",
+      "title": "Point of Sale",
+      "lang": "en-LK",
+      "controls": [
+        {
+          "kind": "a",
+          "name": "Gunam Mobile QA ONLY",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Dashboard",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Point of Sale",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Products",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Customers",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Repairs",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Mobile Reloads",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Inventory",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Finance",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Invoices",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Employees",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Reports",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Users",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Backup",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Settings",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Switch demo profile. QA Owner Administrator",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Skip to main content",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "button",
+          "name": "Collapse navigation",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "1 low stock alerts",
+          "disabled": false,
+          "count": 1
+        },
+        {
+          "kind": "a",
+          "name": "Switch demo profile",
+          "disabled": false,
+          "count": 1
+        }
+      ],
+      "brokenImages": 0,
+      "duplicateIds": [],
+      "missingAlt": 0,
+      "viewport": 1440,
+      "pageWidth": 1440
+    }
+  ],
+  "layout": [],
+  "console": [
+    {
+      "case": "F12",
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_INTERNET_DISCONNECTED"
+    },
+    {
+      "case": "F12",
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_INTERNET_DISCONNECTED"
+    }
+  ],
+  "network": [],
+  "perf": [
+    {
+      "ttfbMs": 8.899999999906868,
+      "loadMs": 1151.3000000000466,
+      "fcpMs": 1284,
+      "transferBytes": 885
+    },
+    {
+      "ttfbMs": 8,
+      "loadMs": 961.1999999999534,
+      "fcpMs": 996,
+      "transferBytes": 885
+    },
+    {
+      "ttfbMs": 9.699999999953434,
+      "loadMs": 926.5999999998603,
+      "fcpMs": 976,
+      "transferBytes": 885
+    }
+  ]
+}

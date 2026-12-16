@@ -253,7 +253,7 @@ try {
           await preferences.nth(0).selectOption(language);
           await preferences.nth(1).selectOption(size);
           await open('/employees');
-          for (const width of [320, 430, 1440]) {
+          for (const width of [320, 375, 390, 768, 1024, 1440, 1920]) {
             await page.setViewportSize({ width, height: 900 });
             const values = await page.locator('.employee-stat-grid strong').evaluateAll((nodes) =>
               nodes.map((node) => ({
@@ -529,10 +529,19 @@ try {
       }
       await preferences.nth(0).selectOption('en');
       await page.setViewportSize({width:320,height:900});
-      await token.fill('qa-only-placeholder-with-no-provider-access');
+      const placeholder = 'qa-only-placeholder-with-no-provider-access-'.repeat(8);
+      await token.fill(placeholder);
+      assert.equal(await token.inputValue(), placeholder);
+      assert.equal(await token.getAttribute('type'), 'password');
+      const submit = b('Connect cloud sync');
+      await token.press('Tab');
+      assert.equal(await submit.evaluate((node) => node === document.activeElement), true);
+      await submit.press('Shift+Tab');
+      assert.equal(await token.evaluate((node) => node === document.activeElement), true);
+      await token.press('Tab');
       const [reply] = await Promise.all([
         page.waitForResponse((response) => new URL(response.url()).pathname === '/api/cloudinary'),
-        click(b('Connect cloud sync'),'Submit the synthetic token to the local guard'),
+        press(submit, 'Enter', 'Submit the synthetic token to the local guard'),
       ]);
       assert.equal(reply.status(),503);
       assert.equal((await reply.json()).error,'unconfigured');
@@ -644,6 +653,26 @@ try {
       assert.equal(after.salaryPayments.filter(({type}) => type === 'Salary').length, 0);
       assert.match(await employee.getByRole('cell').nth(5).innerText(), /1,750/, 'Advance balance after same-day repayment');
       await shot('D05-payroll-advance-fixed');
+      const balance = employee.getByRole('cell').nth(5);
+      for (const [kind, amount, expected] of [
+        ['Advance repayment', '1750', '0'],
+        ['Advance repayment', '100', '0'],
+        ['Advance', '525', '525'],
+      ]) {
+        await click(b('Pay', employee), `Open payroll record for ${kind}`);
+        await choose('Payment type', kind, dialog());
+        await fill('Amount (LKR)', amount, dialog());
+        await click(b('Save payment', dialog()), `Save ${kind}`);
+        await dialog().waitFor({state:'hidden'});
+        assert.equal((await balance.innerText()).replace(/\s+/g,' '), `LKR ${expected}`);
+      }
+      const recorded = (await db()).salaryPayments;
+      assert.equal(recorded.length, after.salaryPayments.length + 3);
+      assert.deepEqual(recorded.slice(-after.salaryPayments.length), after.salaryPayments);
+      await page.reload();
+      assert.equal((await balance.innerText()).replace(/\s+/g,' '), 'LKR 525');
+      assert.deepEqual((await db()).salaryPayments, recorded);
+      await shot('D05-payroll-advance-reload');
     });
     await run('D17', 'Apply backdated advances and cap repayments at the balance on their date', async () => {
       await enter();

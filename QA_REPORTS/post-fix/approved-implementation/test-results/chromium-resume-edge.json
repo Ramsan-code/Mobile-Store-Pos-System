@@ -1,0 +1,100 @@
+{
+  "engine": "chromium",
+  "version": "149.0.7827.55",
+  "suite": "resume-edge",
+  "headed": true,
+  "workers": 1,
+  "cases": [
+    {
+      "id": "D14",
+      "description": "Show salary payments only in the selected month",
+      "status": "PASS",
+      "durationMs": 2624
+    }
+  ],
+  "actions": [
+    {
+      "case": "D14",
+      "page": "/login",
+      "control": "Demo profile",
+      "interaction": "select"
+    },
+    {
+      "case": "D14",
+      "page": "/",
+      "control": "Enter workspace",
+      "interaction": "click"
+    },
+    {
+      "case": "D14",
+      "page": "/employees",
+      "control": "Employees",
+      "interaction": "click"
+    },
+    {
+      "case": "D14",
+      "page": "/employees",
+      "control": "Record salary on 2026-11-30",
+      "interaction": "click"
+    },
+    {
+      "case": "D14",
+      "page": "/employees",
+      "control": "Date",
+      "interaction": "fill"
+    },
+    {
+      "case": "D14",
+      "page": "/employees",
+      "control": "Amount (LKR)",
+      "interaction": "fill"
+    },
+    {
+      "case": "D14",
+      "page": "/employees",
+      "control": "Save salary for 2026-11-30",
+      "interaction": "click"
+    },
+    {
+      "case": "D14",
+      "page": "/employees",
+      "control": "Record salary on 2026-12-01",
+      "interaction": "click"
+    },
+    {
+      "case": "D14",
+      "page": "/employees",
+      "control": "Date",
+      "interaction": "fill"
+    },
+    {
+      "case": "D14",
+      "page": "/employees",
+      "control": "Amount (LKR)",
+      "interaction": "fill"
+    },
+    {
+      "case": "D14",
+      "page": "/employees",
+      "control": "Save salary for 2026-12-01",
+      "interaction": "click"
+    },
+    {
+      "case": "D14",
+      "page": "/employees",
+      "control": "Select a month",
+      "interaction": "fill"
+    },
+    {
+      "case": "D14",
+      "page": "/employees",
+      "control": "Select a month",
+      "interaction": "fill"
+    }
+  ],
+  "inventory": [],
+  "layout": [],
+  "console": [],
+  "network": [],
+  "perf": []
+}

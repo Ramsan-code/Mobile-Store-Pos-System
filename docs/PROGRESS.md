@@ -1,5 +1,9 @@
 # Progress
 
+## Approved defect verification follow-up
+
+- Expanded the approved payroll, display and token-form acceptance checks. Verified all four original reproductions, 93 Vitest tests and 66 Playwright cases. The production recommendation remains NO-GO. [QA evidence](../QA_REPORTS/post-fix/approved-implementation/05_FINAL_RELEASE_READINESS.md)
+
 ## Independent release verification · 2026-12-16
 
 - Independently retested release candidate a3915eb. All four original defect cases, 93 Vitest tests, 66 scripted Playwright cases, and two additional browser checks passed. Production promotion remains NO-GO while connected provider and hardware checks are open. [Release verification](../QA_REPORTS/release-verification/RELEASE_READINESS.md)

@@ -1,0 +1,8 @@
+# Before and after evidence
+
+| Defect | Original behavior and capture | Corrected behavior and capture |
+|---|---|---|
+| QA-03 | Both ledger entries were saved, and the advance balance stayed at LKR 2,500. [Before](../../resume/followup/screenshots/chromium-D05-failure.png) | The original repayment shows LKR 1,750. The additional transactions preserve the LKR 0 floor and a later advance remains LKR 525 after refresh. [After original reproduction](screenshots/chromium-D05-payroll-advance-fixed.png) · [After refresh](screenshots/chromium-D05-payroll-advance-reload.png) |
+| QA-01 | The 320 px card displayed an ellipsis in place of the full number. [Before](../../screenshots/chromium-R05-failure.png) | The full LKR 20,000 is visible. [320 px](screenshots/chromium-R05-payroll-320-fixed.png) · [320 px Tamil at 130%](screenshots/chromium-R07-payroll-ta-320.png) · [Desktop at 130%](screenshots/chromium-R07-payroll-en-1440.png) |
+| QA-02 | The 130% Tamil preview overflowed its card. [Before](../../screenshots/chromium-R06-failure.png) | The table stays within the desktop card, with a bounded keyboard-scroll region on narrow screens. [Desktop](screenshots/chromium-R06-tamil-preview-fixed.png) · [Narrow table detail](screenshots/chromium-R08-tamil-preview-320-right.png) |
+| QA-04 | The token input extended about 46 px past the 320 px viewport. [Before](../../resume/visual/screenshots/chromium-D11-token-field.png) | The focused input fits and the form responds to keyboard submission. [Focused field](screenshots/chromium-D11-token-field-fixed.png) · [Local response](screenshots/chromium-D18-cloud-guard-320.png) |

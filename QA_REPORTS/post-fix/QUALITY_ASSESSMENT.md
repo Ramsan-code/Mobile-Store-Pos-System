@@ -1,5 +1,7 @@
 # Post-fix quality assessment · 2026-12-16
 
+The [approved implementation follow-up](approved-implementation/05_FINAL_RELEASE_READINESS.md) records the expanded, most recent verification. This assessment preserves the original post-fix run.
+
 All four verified defects in the approved fix plan passed their original localhost reproductions. The prior audit contained no verified P0 or P1 issues. Historical screenshots, failed traces, and the earlier hosted matrix remain available.
 
 | Defect | Verified outcome | Evidence |

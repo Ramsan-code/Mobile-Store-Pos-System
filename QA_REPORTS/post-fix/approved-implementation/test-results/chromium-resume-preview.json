@@ -1,0 +1,406 @@
+{
+  "engine": "chromium",
+  "version": "149.0.7827.55",
+  "suite": "resume",
+  "headed": false,
+  "workers": 1,
+  "cases": [
+    {
+      "id": "D01",
+      "description": "Verify full demo navigation allowlist and denied direct routes by role",
+      "status": "PASS",
+      "durationMs": 12645
+    },
+    {
+      "id": "D02",
+      "description": "Hold Enter on Complete sale and verify one sale and one stock decrement",
+      "status": "PASS",
+      "durationMs": 960
+    },
+    {
+      "id": "D03",
+      "description": "Reject a stale second-tab sale without overwriting the committed transaction",
+      "status": "PASS",
+      "durationMs": 2073
+    },
+    {
+      "id": "D04",
+      "description": "Receive, reserve and remove a disposable IMEI and reject duplicates",
+      "status": "PASS",
+      "durationMs": 1389
+    },
+    {
+      "id": "D06",
+      "description": "Edit customer details and inspect linked invoice history after reload",
+      "status": "PASS",
+      "durationMs": 1104
+    },
+    {
+      "id": "D07",
+      "description": "Archive and reactivate a catalog listing without rewriting historical sales",
+      "status": "PASS",
+      "durationMs": 1252
+    },
+    {
+      "id": "D08",
+      "description": "Restore a downloaded image-inclusive backup into a fresh browser profile",
+      "status": "PASS",
+      "durationMs": 1695
+    }
+  ],
+  "actions": [
+    {
+      "case": "D01",
+      "page": "/login",
+      "control": "Demo profile",
+      "interaction": "select"
+    },
+    {
+      "case": "D01",
+      "page": "/",
+      "control": "Enter workspace",
+      "interaction": "click"
+    },
+    {
+      "case": "D01",
+      "page": "/login",
+      "control": "Demo profile",
+      "interaction": "select"
+    },
+    {
+      "case": "D01",
+      "page": "/",
+      "control": "Enter workspace",
+      "interaction": "click"
+    },
+    {
+      "case": "D01",
+      "page": "/login",
+      "control": "Demo profile",
+      "interaction": "select"
+    },
+    {
+      "case": "D01",
+      "page": "/",
+      "control": "Enter workspace",
+      "interaction": "click"
+    },
+    {
+      "case": "D02",
+      "page": "/login",
+      "control": "Demo profile",
+      "interaction": "select"
+    },
+    {
+      "case": "D02",
+      "page": "/",
+      "control": "Enter workspace",
+      "interaction": "click"
+    },
+    {
+      "case": "D02",
+      "page": "/pos",
+      "control": "Point of Sale",
+      "interaction": "click"
+    },
+    {
+      "case": "D02",
+      "page": "/pos",
+      "control": "Scan barcode or search products",
+      "interaction": "Enter"
+    },
+    {
+      "case": "D02",
+      "page": "/pos",
+      "control": "Checkout",
+      "interaction": "click"
+    },
+    {
+      "case": "D03",
+      "page": "/login",
+      "control": "Demo profile",
+      "interaction": "select"
+    },
+    {
+      "case": "D03",
+      "page": "/",
+      "control": "Enter workspace",
+      "interaction": "click"
+    },
+    {
+      "case": "D03",
+      "page": "/pos",
+      "control": "Point of Sale",
+      "interaction": "click"
+    },
+    {
+      "case": "D03",
+      "page": "/pos",
+      "control": "Scan barcode or search products",
+      "interaction": "Enter"
+    },
+    {
+      "case": "D03",
+      "page": "/pos",
+      "control": "Checkout",
+      "interaction": "click"
+    },
+    {
+      "case": "D03",
+      "page": "/login",
+      "control": "Demo profile",
+      "interaction": "select"
+    },
+    {
+      "case": "D03",
+      "page": "/",
+      "control": "Enter workspace",
+      "interaction": "click"
+    },
+    {
+      "case": "D03",
+      "page": "/pos",
+      "control": "Point of Sale",
+      "interaction": "click"
+    },
+    {
+      "case": "D03",
+      "page": "/pos",
+      "control": "Scan barcode or search products",
+      "interaction": "Enter"
+    },
+    {
+      "case": "D03",
+      "page": "/pos",
+      "control": "Checkout",
+      "interaction": "click"
+    },
+    {
+      "case": "D03",
+      "page": "/pos",
+      "control": "Complete sale in first tab",
+      "interaction": "click"
+    },
+    {
+      "case": "D03",
+      "page": "/pos",
+      "control": "Attempt stale sale in second tab",
+      "interaction": "click"
+    },
+    {
+      "case": "D04",
+      "page": "/login",
+      "control": "Demo profile",
+      "interaction": "select"
+    },
+    {
+      "case": "D04",
+      "page": "/",
+      "control": "Enter workspace",
+      "interaction": "click"
+    },
+    {
+      "case": "D04",
+      "page": "/products",
+      "control": "Products",
+      "interaction": "click"
+    },
+    {
+      "case": "D04",
+      "page": "/products",
+      "control": "Open phone devices",
+      "interaction": "click"
+    },
+    {
+      "case": "D04",
+      "page": "/products",
+      "control": "IMEI",
+      "interaction": "fill"
+    },
+    {
+      "case": "D04",
+      "page": "/products",
+      "control": "Unit cost (LKR)",
+      "interaction": "fill"
+    },
+    {
+      "case": "D04",
+      "page": "/products",
+      "control": "Reject duplicate IMEI",
+      "interaction": "click"
+    },
+    {
+      "case": "D04",
+      "page": "/products",
+      "control": "IMEI",
+      "interaction": "fill"
+    },
+    {
+      "case": "D04",
+      "page": "/products",
+      "control": "Receive new IMEI",
+      "interaction": "click"
+    },
+    {
+      "case": "D04",
+      "page": "/products",
+      "control": "Set IMEI 356789012345674 status",
+      "interaction": "select"
+    },
+    {
+      "case": "D04",
+      "page": "/products",
+      "control": "Set IMEI 356789012345674 status",
+      "interaction": "select"
+    },
+    {
+      "case": "D04",
+      "page": "/products",
+      "control": "Confirm removal of received IMEI",
+      "interaction": "click"
+    },
+    {
+      "case": "D06",
+      "page": "/login",
+      "control": "Demo profile",
+      "interaction": "select"
+    },
+    {
+      "case": "D06",
+      "page": "/",
+      "control": "Enter workspace",
+      "interaction": "click"
+    },
+    {
+      "case": "D06",
+      "page": "/customers",
+      "control": "Customers",
+      "interaction": "click"
+    },
+    {
+      "case": "D06",
+      "page": "/customers",
+      "control": "Edit customer with unpaid sale",
+      "interaction": "click"
+    },
+    {
+      "case": "D06",
+      "page": "/customers",
+      "control": "Name",
+      "interaction": "fill"
+    },
+    {
+      "case": "D06",
+      "page": "/customers",
+      "control": "Save renamed customer",
+      "interaction": "click"
+    },
+    {
+      "case": "D06",
+      "page": "/customers",
+      "control": "Open purchase history",
+      "interaction": "click"
+    },
+    {
+      "case": "D07",
+      "page": "/login",
+      "control": "Demo profile",
+      "interaction": "select"
+    },
+    {
+      "case": "D07",
+      "page": "/",
+      "control": "Enter workspace",
+      "interaction": "click"
+    },
+    {
+      "case": "D07",
+      "page": "/products",
+      "control": "Products",
+      "interaction": "click"
+    },
+    {
+      "case": "D07",
+      "page": "/products",
+      "control": "Edit cable listing",
+      "interaction": "click"
+    },
+    {
+      "case": "D07",
+      "page": "/products",
+      "control": "Save listing active state false",
+      "interaction": "click"
+    },
+    {
+      "case": "D07",
+      "page": "/products",
+      "control": "Edit cable listing",
+      "interaction": "click"
+    },
+    {
+      "case": "D07",
+      "page": "/products",
+      "control": "Save listing active state true",
+      "interaction": "click"
+    },
+    {
+      "case": "D08",
+      "page": "/login",
+      "control": "Demo profile",
+      "interaction": "select"
+    },
+    {
+      "case": "D08",
+      "page": "/",
+      "control": "Enter workspace",
+      "interaction": "click"
+    },
+    {
+      "case": "D08",
+      "page": "/settings",
+      "control": "Settings",
+      "interaction": "click"
+    },
+    {
+      "case": "D08",
+      "page": "/settings",
+      "control": "Save staged PNG",
+      "interaction": "click"
+    },
+    {
+      "case": "D08",
+      "page": "/backup",
+      "control": "Backup",
+      "interaction": "click"
+    },
+    {
+      "case": "D08",
+      "page": "/backup",
+      "control": "Download portable image backup",
+      "interaction": "click"
+    },
+    {
+      "case": "D08",
+      "page": "/login",
+      "control": "Demo profile",
+      "interaction": "select"
+    },
+    {
+      "case": "D08",
+      "page": "/",
+      "control": "Enter workspace",
+      "interaction": "click"
+    },
+    {
+      "case": "D08",
+      "page": "/backup",
+      "control": "Backup",
+      "interaction": "click"
+    }
+  ],
+  "inventory": [],
+  "layout": [],
+  "console": [],
+  "network": [],
+  "perf": []
+}

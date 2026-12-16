@@ -458,19 +458,28 @@ describe('localhost demo acceptance', () => {
     saveDatabase({ ...before, salaryPayments: [] });
     await open('/employees');
 
-    for (const [type, amount] of [['Advance', '2500'], ['Advance repayment', '750']]) {
+    const entries = [
+      { type: 'Advance', amount: 2500, remaining: 2500 },
+      { type: 'Advance repayment', amount: 750, remaining: 1750 },
+      { type: 'Advance repayment', amount: 1750, remaining: 0 },
+      { type: 'Advance repayment', amount: 100, remaining: 0 },
+      { type: 'Advance', amount: 525, remaining: 525 },
+    ];
+    for (const { type, amount, remaining } of entries) {
       await act(() => button('Pay', rowContaining(employee.name)).click());
       await fill(field('Payment type'), type);
-      await fill(field('Amount (LKR)'), amount);
+      await fill(field('Amount (LKR)'), String(amount));
       await act(() => button('Save payment').click());
+      expect(rowContaining(employee.name).cells[5].textContent).toBe(money(remaining));
     }
 
     const payments = loadDatabase().salaryPayments;
-    expect(payments.map(({ type, amount }) => ({ type, amount }))).toEqual([
-      { type: 'Advance repayment', amount: 750 },
-      { type: 'Advance', amount: 2500 },
-    ]);
-    expect(rowContaining(employee.name).cells[5].textContent).toBe(money(1750));
+    expect(payments.map(({ type, amount }) => ({ type, amount }))).toEqual(
+      [...entries].reverse().map(({ type, amount }) => ({ type, amount })),
+    );
+    await open('/employees');
+    expect(rowContaining(employee.name).cells[5].textContent).toBe(money(525));
+    expect(loadDatabase().salaryPayments).toEqual(payments);
   });
 
   it('stages all four image controls and preserves historical references when a logo is replaced', async () => {

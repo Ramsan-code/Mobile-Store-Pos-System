@@ -1,5 +1,10 @@
 # Tasks
 
+## Approved defect verification follow-up
+
+- [x] Verify the full approved scope for QA-03, QA-01, QA-02 and QA-04. [Verification](../QA_REPORTS/post-fix/approved-implementation/02_DEFECT_VERIFICATION.md)
+- [ ] Complete approved hosted and hardware acceptance.
+
 ## Independent release verification · 2026-12-16
 
 - [x] Complete independent local release verification for a3915eb. [Release evidence](../QA_REPORTS/release-verification/RELEASE_READINESS.md)

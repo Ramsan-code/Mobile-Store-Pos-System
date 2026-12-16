@@ -1,0 +1,38 @@
+[
+  {
+    "receipt": "receipt-en-58",
+    "checkedTotals": [
+      "26,000",
+      "25,000",
+      "1,000"
+    ],
+    "pass": true
+  },
+  {
+    "receipt": "receipt-en-80",
+    "checkedTotals": [
+      "26,000",
+      "25,000",
+      "1,000"
+    ],
+    "pass": true
+  },
+  {
+    "receipt": "receipt-ta-58",
+    "checkedTotals": [
+      "26,000",
+      "25,000",
+      "1,000"
+    ],
+    "pass": true
+  },
+  {
+    "receipt": "receipt-ta-80",
+    "checkedTotals": [
+      "26,000",
+      "25,000",
+      "1,000"
+    ],
+    "pass": true
+  }
+]

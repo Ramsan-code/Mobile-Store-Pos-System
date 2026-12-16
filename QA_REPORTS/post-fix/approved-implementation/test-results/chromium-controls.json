@@ -1,0 +1,640 @@
+{
+  "engine": "chromium",
+  "version": "149.0.7827.55",
+  "suite": "controls",
+  "headed": false,
+  "workers": 1,
+  "cases": [
+    {
+      "id": "C01",
+      "description": "Keyboard skip link moves focus to main on all workspace routes",
+      "status": "PASS",
+      "durationMs": 19734
+    },
+    {
+      "id": "C02",
+      "description": "Cart quantity, discount, removal and payment controls",
+      "status": "PASS",
+      "durationMs": 3682
+    },
+    {
+      "id": "C03",
+      "description": "Receipt actions call browser print and return to a new cart",
+      "status": "PASS",
+      "durationMs": 2572
+    },
+    {
+      "id": "C04",
+      "description": "Table regions accept focus and keyboard scrolling when columns overflow",
+      "status": "FAIL",
+      "message": "locator.waitFor: Timeout 5000ms exceeded. Call log: \u001b[2m  - waiting for locator('h1').first() to be visible\u001b[22m ",
+      "durationMs": 17683
+    },
+    {
+      "id": "C05",
+      "description": "Archive a disposable catalog listing while preserving its historical sale",
+      "status": "FAIL",
+      "message": "page.goto: net::ERR_CONNECTION_REFUSED at http://127.0.0.1:4188/login Call log: \u001b[2m  - navigating to \"http://127.0.0.1:4188/login\", waiting until \"domcontentloaded\"\u001b[22m ",
+      "durationMs": 51
+    },
+    {
+      "id": "C06",
+      "description": "Repair filters and confirmed deletion of the synthetic repair",
+      "status": "FAIL",
+      "message": "page.goto: net::ERR_CONNECTION_REFUSED at http://127.0.0.1:4188/login Call log: \u001b[2m  - navigating to \"http://127.0.0.1:4188/login\", waiting until \"domcontentloaded\"\u001b[22m ",
+      "durationMs": 46
+    },
+    {
+      "id": "C07",
+      "description": "Change display toggles and restore defaults",
+      "status": "FAIL",
+      "message": "page.goto: net::ERR_CONNECTION_REFUSED at http://127.0.0.1:4188/login Call log: \u001b[2m  - navigating to \"http://127.0.0.1:4188/login\", waiting until \"domcontentloaded\"\u001b[22m ",
+      "durationMs": 45
+    },
+    {
+      "id": "C08",
+      "description": "Toggle every report disclosure and inspect its corresponding content",
+      "status": "FAIL",
+      "message": "page.goto: net::ERR_CONNECTION_REFUSED at http://127.0.0.1:4188/login Call log: \u001b[2m  - navigating to \"http://127.0.0.1:4188/login\", waiting until \"domcontentloaded\"\u001b[22m ",
+      "durationMs": 44
+    },
+    {
+      "id": "C09",
+      "description": "Exercise unconfigured localhost cloud and Atlas forms with a synthetic placeholder",
+      "status": "FAIL",
+      "message": "page.goto: net::ERR_CONNECTION_REFUSED at http://127.0.0.1:4188/login Call log: \u001b[2m  - navigating to \"http://127.0.0.1:4188/login\", waiting until \"domcontentloaded\"\u001b[22m ",
+      "durationMs": 42
+    },
+    {
+      "id": "C10",
+      "description": "Discard shop draft and verify named color presets",
+      "status": "FAIL",
+      "message": "page.goto: net::ERR_CONNECTION_REFUSED at http://127.0.0.1:4188/login Call log: \u001b[2m  - navigating to \"http://127.0.0.1:4188/login\", waiting until \"domcontentloaded\"\u001b[22m ",
+      "durationMs": 41
+    },
+    {
+      "id": "C11",
+      "description": "Add, select, replace and remove a disposable background image",
+      "status": "FAIL",
+      "message": "page.goto: net::ERR_CONNECTION_REFUSED at http://127.0.0.1:4188/login Call log: \u001b[2m  - navigating to \"http://127.0.0.1:4188/login\", waiting until \"domcontentloaded\"\u001b[22m ",
+      "durationMs": 50
+    },
+    {
+      "id": "C12",
+      "description": "Verify default filter controls and disabled checkout and out-of-stock states",
+      "status": "FAIL",
+      "message": "page.goto: net::ERR_CONNECTION_REFUSED at http://127.0.0.1:4188/login Call log: \u001b[2m  - navigating to \"http://127.0.0.1:4188/login\", waiting until \"domcontentloaded\"\u001b[22m ",
+      "durationMs": 44
+    },
+    {
+      "id": "C13",
+      "description": "Select both category drafts and clear them with New category",
+      "status": "FAIL",
+      "message": "page.goto: net::ERR_CONNECTION_REFUSED at http://127.0.0.1:4188/login Call log: \u001b[2m  - navigating to \"http://127.0.0.1:4188/login\", waiting until \"domcontentloaded\"\u001b[22m ",
+      "durationMs": 42
+    },
+    {
+      "id": "C14",
+      "description": "Restore business and invoice draft defaults with the original records preserved",
+      "status": "FAIL",
+      "message": "page.goto: net::ERR_CONNECTION_REFUSED at http://127.0.0.1:4188/login Call log: \u001b[2m  - navigating to \"http://127.0.0.1:4188/login\", waiting until \"domcontentloaded\"\u001b[22m ",
+      "durationMs": 42
+    },
+    {
+      "id": "C15",
+      "description": "Check draft protection after activating the Settings skip link",
+      "status": "FAIL",
+      "message": "page.goto: net::ERR_CONNECTION_REFUSED at http://127.0.0.1:4188/login Call log: \u001b[2m  - navigating to \"http://127.0.0.1:4188/login\", waiting until \"domcontentloaded\"\u001b[22m ",
+      "durationMs": 43
+    }
+  ],
+  "actions": [
+    {
+      "case": "C01",
+      "page": "/login",
+      "control": "Demo profile",
+      "interaction": "select"
+    },
+    {
+      "case": "C01",
+      "page": "/",
+      "control": "Enter workspace",
+      "interaction": "click"
+    },
+    {
+      "case": "C01",
+      "page": "/",
+      "control": "Skip to main content",
+      "interaction": "Enter"
+    },
+    {
+      "case": "C01",
+      "page": "/pos",
+      "control": "Skip to main content",
+      "interaction": "Enter"
+    },
+    {
+      "case": "C01",
+      "page": "/products",
+      "control": "Skip to main content",
+      "interaction": "Enter"
+    },
+    {
+      "case": "C01",
+      "page": "/inventory",
+      "control": "Skip to main content",
+      "interaction": "Enter"
+    },
+    {
+      "case": "C01",
+      "page": "/customers",
+      "control": "Skip to main content",
+      "interaction": "Enter"
+    },
+    {
+      "case": "C01",
+      "page": "/repairs",
+      "control": "Skip to main content",
+      "interaction": "Enter"
+    },
+    {
+      "case": "C01",
+      "page": "/finance",
+      "control": "Skip to main content",
+      "interaction": "Enter"
+    },
+    {
+      "case": "C01",
+      "page": "/reloads",
+      "control": "Skip to main content",
+      "interaction": "Enter"
+    },
+    {
+      "case": "C01",
+      "page": "/employees",
+      "control": "Skip to main content",
+      "interaction": "Enter"
+    },
+    {
+      "case": "C01",
+      "page": "/reports",
+      "control": "Skip to main content",
+      "interaction": "Enter"
+    },
+    {
+      "case": "C01",
+      "page": "/invoices",
+      "control": "Skip to main content",
+      "interaction": "Enter"
+    },
+    {
+      "case": "C01",
+      "page": "/users",
+      "control": "Skip to main content",
+      "interaction": "Enter"
+    },
+    {
+      "case": "C01",
+      "page": "/backup",
+      "control": "Skip to main content",
+      "interaction": "Enter"
+    },
+    {
+      "case": "C01",
+      "page": "/settings",
+      "control": "Skip to main content",
+      "interaction": "Enter"
+    },
+    {
+      "case": "C02",
+      "page": "/login",
+      "control": "Demo profile",
+      "interaction": "select"
+    },
+    {
+      "case": "C02",
+      "page": "/",
+      "control": "Enter workspace",
+      "interaction": "click"
+    },
+    {
+      "case": "C02",
+      "page": "/pos",
+      "control": "Point of Sale",
+      "interaction": "click"
+    },
+    {
+      "case": "C02",
+      "page": "/pos",
+      "control": "Scan barcode or search products",
+      "interaction": "Enter"
+    },
+    {
+      "case": "C02",
+      "page": "/pos",
+      "control": "Increase quantity",
+      "interaction": "click"
+    },
+    {
+      "case": "C02",
+      "page": "/pos",
+      "control": "Decrease quantity",
+      "interaction": "click"
+    },
+    {
+      "case": "C02",
+      "page": "/pos",
+      "control": "Discount (LKR)",
+      "interaction": "fill"
+    },
+    {
+      "case": "C02",
+      "page": "/pos",
+      "control": "Checkout",
+      "interaction": "click"
+    },
+    {
+      "case": "C02",
+      "page": "/pos",
+      "control": "Card",
+      "interaction": "click"
+    },
+    {
+      "case": "C02",
+      "page": "/pos",
+      "control": "Credit",
+      "interaction": "click"
+    },
+    {
+      "case": "C02",
+      "page": "/pos",
+      "control": "Cash",
+      "interaction": "click"
+    },
+    {
+      "case": "C02",
+      "page": "/pos",
+      "control": "Back to sale",
+      "interaction": "click"
+    },
+    {
+      "case": "C02",
+      "page": "/pos",
+      "control": "Checkout",
+      "interaction": "click"
+    },
+    {
+      "case": "C02",
+      "page": "/pos",
+      "control": "Close checkout",
+      "interaction": "click"
+    },
+    {
+      "case": "C02",
+      "page": "/pos",
+      "control": "Scan barcode or search products",
+      "interaction": "Enter"
+    },
+    {
+      "case": "C02",
+      "page": "/pos",
+      "control": "Close device selector",
+      "interaction": "click"
+    },
+    {
+      "case": "C02",
+      "page": "/pos",
+      "control": "Scan barcode or search products",
+      "interaction": "Enter"
+    },
+    {
+      "case": "C02",
+      "page": "/pos",
+      "control": "Cancel device selection",
+      "interaction": "click"
+    },
+    {
+      "case": "C02",
+      "page": "/pos",
+      "control": "Scan barcode or search products",
+      "interaction": "Enter"
+    },
+    {
+      "case": "C02",
+      "page": "/pos",
+      "control": "Select phone IMEI",
+      "interaction": "click"
+    },
+    {
+      "case": "C02",
+      "page": "/pos",
+      "control": "Remove QA Android handset",
+      "interaction": "click"
+    },
+    {
+      "case": "C02",
+      "page": "/pos",
+      "control": "Clear",
+      "interaction": "click"
+    },
+    {
+      "case": "C03",
+      "page": "/login",
+      "control": "Demo profile",
+      "interaction": "select"
+    },
+    {
+      "case": "C03",
+      "page": "/",
+      "control": "Enter workspace",
+      "interaction": "click"
+    },
+    {
+      "case": "C03",
+      "page": "/pos",
+      "control": "Point of Sale",
+      "interaction": "click"
+    },
+    {
+      "case": "C03",
+      "page": "/pos",
+      "control": "Scan barcode or search products",
+      "interaction": "Enter"
+    },
+    {
+      "case": "C03",
+      "page": "/pos",
+      "control": "Checkout",
+      "interaction": "click"
+    },
+    {
+      "case": "C03",
+      "page": "/pos",
+      "control": "Complete sale",
+      "interaction": "click"
+    },
+    {
+      "case": "C03",
+      "page": "/pos",
+      "control": "Print invoice",
+      "interaction": "click"
+    },
+    {
+      "case": "C03",
+      "page": "/pos",
+      "control": "Start another sale",
+      "interaction": "click"
+    },
+    {
+      "case": "C03",
+      "page": "/invoices",
+      "control": "Invoices",
+      "interaction": "click"
+    },
+    {
+      "case": "C03",
+      "page": "/invoices",
+      "control": "Reprint",
+      "interaction": "click"
+    },
+    {
+      "case": "C03",
+      "page": "/invoices",
+      "control": "Print invoice",
+      "interaction": "click"
+    },
+    {
+      "case": "C04",
+      "page": "/login",
+      "control": "Demo profile",
+      "interaction": "select"
+    },
+    {
+      "case": "C04",
+      "page": "/",
+      "control": "Enter workspace",
+      "interaction": "click"
+    },
+    {
+      "case": "C04",
+      "page": "/",
+      "control": "Scrollable table",
+      "interaction": "ArrowRight"
+    },
+    {
+      "case": "C04",
+      "page": "/products",
+      "control": "Scrollable table",
+      "interaction": "ArrowRight"
+    },
+    {
+      "case": "C04",
+      "page": "/inventory",
+      "control": "Scrollable table",
+      "interaction": "ArrowRight"
+    },
+    {
+      "case": "C04",
+      "page": "/inventory",
+      "control": "Scrollable table",
+      "interaction": "ArrowRight"
+    },
+    {
+      "case": "C04",
+      "page": "/customers",
+      "control": "Scrollable table",
+      "interaction": "ArrowRight"
+    },
+    {
+      "case": "C04",
+      "page": "/reloads",
+      "control": "Scrollable table",
+      "interaction": "ArrowRight"
+    },
+    {
+      "case": "C04",
+      "page": "/employees",
+      "control": "Scrollable table",
+      "interaction": "ArrowRight"
+    },
+    {
+      "case": "C04",
+      "page": "/employees",
+      "control": "Scrollable table",
+      "interaction": "ArrowRight"
+    },
+    {
+      "case": "C04",
+      "page": "/reports",
+      "control": "Scrollable table",
+      "interaction": "ArrowRight"
+    },
+    {
+      "case": "C04",
+      "page": "/invoices",
+      "control": "Scrollable table",
+      "interaction": "ArrowRight"
+    }
+  ],
+  "inventory": [],
+  "layout": [],
+  "console": [
+    {
+      "case": "C01",
+      "type": "warning",
+      "text": "You are trying to use a blocker on a POP navigation to a location that was not created by @remix-run/router. This will fail silently in production. This can happen if you are navigating outside the router via `window.history.pushState`/`window.location.hash` instead of using router navigation APIs.  This can also happen if you are using createHashR"
+    },
+    {
+      "case": "C04",
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_CONNECTION_RESET"
+    },
+    {
+      "case": "C04",
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_CONNECTION_RESET"
+    },
+    {
+      "case": "C04",
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_SOCKET_NOT_CONNECTED"
+    },
+    {
+      "case": "C04",
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_SOCKET_NOT_CONNECTED"
+    },
+    {
+      "case": "C04",
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_SOCKET_NOT_CONNECTED"
+    },
+    {
+      "case": "C04",
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_CONNECTION_REFUSED"
+    },
+    {
+      "case": "C04",
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_CONNECTION_REFUSED"
+    },
+    {
+      "case": "C04",
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_CONNECTION_REFUSED"
+    },
+    {
+      "case": "C04",
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_CONNECTION_REFUSED"
+    },
+    {
+      "case": "C04",
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_CONNECTION_REFUSED"
+    },
+    {
+      "case": "C04",
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_CONNECTION_REFUSED"
+    },
+    {
+      "case": "C04",
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_CONNECTION_REFUSED"
+    },
+    {
+      "case": "C04",
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_CONNECTION_REFUSED"
+    },
+    {
+      "case": "C04",
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_CONNECTION_REFUSED"
+    },
+    {
+      "case": "C04",
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_CONNECTION_REFUSED"
+    },
+    {
+      "case": "C04",
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_CONNECTION_REFUSED"
+    },
+    {
+      "case": "C04",
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_CONNECTION_REFUSED"
+    },
+    {
+      "case": "C04",
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_CONNECTION_REFUSED"
+    },
+    {
+      "case": "C04",
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_CONNECTION_REFUSED"
+    },
+    {
+      "case": "C05",
+      "type": "pageerror",
+      "text": "Failed to read the 'localStorage' property from 'Window': Access is denied for this document."
+    },
+    {
+      "case": "C06",
+      "type": "pageerror",
+      "text": "Failed to read the 'localStorage' property from 'Window': Access is denied for this document."
+    },
+    {
+      "case": "C07",
+      "type": "pageerror",
+      "text": "Failed to read the 'localStorage' property from 'Window': Access is denied for this document."
+    },
+    {
+      "case": "C08",
+      "type": "pageerror",
+      "text": "Failed to read the 'localStorage' property from 'Window': Access is denied for this document."
+    },
+    {
+      "case": "C09",
+      "type": "pageerror",
+      "text": "Failed to read the 'localStorage' property from 'Window': Access is denied for this document."
+    },
+    {
+      "case": "C10",
+      "type": "pageerror",
+      "text": "Failed to read the 'localStorage' property from 'Window': Access is denied for this document."
+    },
+    {
+      "case": "C11",
+      "type": "pageerror",
+      "text": "Failed to read the 'localStorage' property from 'Window': Access is denied for this document."
+    },
+    {
+      "case": "C12",
+      "type": "pageerror",
+      "text": "Failed to read the 'localStorage' property from 'Window': Access is denied for this document."
+    },
+    {
+      "case": "C13",
+      "type": "pageerror",
+      "text": "Failed to read the 'localStorage' property from 'Window': Access is denied for this document."
+    },
+    {
+      "case": "C14",
+      "type": "pageerror",
+      "text": "Failed to read the 'localStorage' property from 'Window': Access is denied for this document."
+    },
+    {
+      "case": "C15",
+      "type": "pageerror",
+      "text": "Failed to read the 'localStorage' property from 'Window': Access is denied for this document."
+    }
+  ],
+  "network": [],
+  "perf": []
+}

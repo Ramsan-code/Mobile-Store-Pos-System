@@ -47,3 +47,8 @@ Audit baseline `41718af`. The working tree was clean. Started a credential-free 
 ## Independent release verification · 2026-12-16
 
 - Retested a3915eb from a clean export. All four original failure cases passed. Recorded 93 Vitest tests, 66 scripted Playwright cases, and two independent browser trials. Production recommendation is NO-GO while approved provider and hardware gates are open. [Release decision and evidence](release-verification/RELEASE_READINESS.md)
+
+## Approved implementation follow-up · 2026-12-16
+
+- The approved application fixes already existed on the current branch. Expanded the payroll and browser automation for the attachment's full and excess repayments, browser refresh, complete viewport matrix, and keyboard submission of a long synthetic token. All four original reproductions passed again.
+- The ordered retest captured 63 payroll layout combinations, 18 preview combinations, and four browser-rendered receipts. Historical evidence remains available. [Implementation summary](post-fix/approved-implementation/01_IMPLEMENTATION_SUMMARY.md) · [Before and after](post-fix/approved-implementation/04_BEFORE_AFTER_COMPARISON.md)

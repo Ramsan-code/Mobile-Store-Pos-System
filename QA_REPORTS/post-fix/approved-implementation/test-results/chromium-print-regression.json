@@ -1,0 +1,34 @@
+{
+  "engine": "chromium",
+  "version": "149.0.7827.55",
+  "suite": "print-regression",
+  "headed": false,
+  "workers": 1,
+  "cases": [
+    {
+      "id": "R09",
+      "description": "Render historical invoice in English and Tamil at 58 mm and 80 mm",
+      "status": "PASS",
+      "durationMs": 6636
+    }
+  ],
+  "actions": [
+    {
+      "case": "R09",
+      "page": "/login",
+      "control": "Demo profile",
+      "interaction": "select"
+    },
+    {
+      "case": "R09",
+      "page": "/",
+      "control": "Enter workspace",
+      "interaction": "click"
+    }
+  ],
+  "inventory": [],
+  "layout": [],
+  "console": [],
+  "network": [],
+  "perf": []
+}
