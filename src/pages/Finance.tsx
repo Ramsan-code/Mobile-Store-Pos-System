@@ -182,6 +182,7 @@ export default function Finance({ db, onSave, connection, directory, connected, 
         <option value="">{t('All payment methods')}</option>
         {financeMethods.map((method)=><option key={method} value={method}>{t(method)}</option>)}
         <option value="Credit">{t("Credit")}</option>
+        <option value="Lease">{t("Lease")}</option>
         <option value="unrecorded">{t('Not recorded')}</option>
       </select></label>
       <button className="secondary-button" onClick={clear}>{t('Clear filters')}</button>
@@ -192,7 +193,7 @@ export default function Finance({ db, onSave, connection, directory, connected, 
     {current && profit && !person && <>
       <p className="finance-period">{t('Shop totals for {from} to {to}',{ from:query.from, to:query.to })} · {t('Based on dates only')}</p>
       <div className="finance-stat-grid">
-        <Metric icon={<Banknote size={18}/>} title={t('Money received')} value={current.received} tone="positive"/>
+        <Metric icon={<Banknote size={18}/>} title={t('Money received')} value={current.received} tone={sign(current.received)}/>
         <Metric icon={<ArrowDownRight size={18}/>} title={t('Recorded outflow and costs')} value={current.outflow} tone="outflow"/>
         <Metric icon={<TrendingUp size={18}/>} title={t('Estimated net profit')} value={profit.netProfit} tone={sign(profit.netProfit)}/>
         <Metric icon={<CircleDollarSign size={18}/>} title={t('Gross product profit')} value={profit.productGrossProfit} tone={sign(profit.productGrossProfit)}/>
@@ -206,6 +207,8 @@ export default function Finance({ db, onSave, connection, directory, connected, 
           <ProfitRow title={t('Repair payments received')} value={profit.repairRevenue}/>
           <ProfitRow title={t('Repair actual costs')} value={-profit.repairCost}/>
           <ProfitRow title={t('Mobile reload profit')} value={profit.reloadProfit}/>
+          <ProfitRow title={t('Lease service charge collected')} value={profit.leaseServiceIncome}/>
+          <ProfitRow title={t('Lease interest collected')} value={profit.leaseInterestIncome}/>
           <ProfitRow title={t('Other income')} value={profit.otherIncome}/>
           <ProfitRow title={t('Operating expenses')} value={-profit.operatingExpenses}/>
           <ProfitRow title={t('Salary paid')} value={-profit.salaryExpenses}/>

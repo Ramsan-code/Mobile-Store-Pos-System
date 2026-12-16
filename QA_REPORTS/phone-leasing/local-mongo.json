@@ -1,0 +1,13 @@
+{
+  "environment": "Disposable loopback replica set, generated data, repository calls only",
+  "version": "7.0.29",
+  "cases": [
+    "Concurrent handover protects stock and IMEI",
+    "Repayment commits and replays once",
+    "Completed lease reopens on exact audited reversal",
+    "MongoDB persists sale, receipt allocations, stock movements and revision",
+    "Customer credit remains unchanged",
+    "Read-only list and restoration validation"
+  ],
+  "reopenedBalance": 53295.2
+}

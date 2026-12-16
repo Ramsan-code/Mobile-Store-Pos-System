@@ -1,5 +1,9 @@
 # Role-based access control
 
+## Phone Leasing
+
+The Owner’s existing finance permission governs lease list, details and all lease write operations. Managers and Cashiers do not access the lease module. Existing customer and invoice permissions still apply to their existing views. Hosted posting is disabled pending separate approval.
+
 `shared/permissions.mjs` defines permissions and maps routes to permissions. The API derives permission from the MongoDB profile linked to the verified Firebase UID. The current implementation is for one shop.
 
 - **Owner / Administrator** can manage all approved POS modules, operating finance, payroll, shop and invoice settings, employee login accounts, image purposes and business backup exports.

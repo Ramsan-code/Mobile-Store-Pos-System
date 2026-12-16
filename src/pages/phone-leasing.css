@@ -1,0 +1,34 @@
+.lease-page { min-width: 0; }
+.lease-detail, .lease-records { margin-block: .8rem; }
+.lease-detail { padding: 1rem; }
+.lease-records > h2 { padding-inline: 1rem; }
+.lease-filters { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(12rem,100%),1fr)); gap: .7rem; padding: .85rem; }
+.lease-filters label, .lease-pagination label { display: grid; gap: .25rem; min-width: 0; }
+.lease-filters :is(input,select) { width: 100%; max-width: 100%; min-width: 0; }
+.lease-filters button { align-self: end; justify-content: center; }
+.lease-detail-heading { margin-top: .85rem; }
+.lease-metrics .finance-metric { border-block-start: 3px solid var(--primary); }
+.lease-metrics .lease-metric-red { border-color: #a62538; }
+.lease-metrics .lease-metric-amber { border-color: #a05911; }
+.lease-metrics .lease-metric-green { border-color: #176457; }
+.lease-metrics .lease-metric-red strong { color: #a62538; }
+.lease-metrics strong, .lease-terms dd, .lease-table td { overflow-wrap: anywhere; }
+.lease-pagination, .lease-actions { display: flex; flex-wrap: wrap; gap: .65rem; align-items: center; }
+.lease-pagination { padding: .8rem; }
+.lease-pagination p { margin-inline-end: auto; }
+.lease-table { max-width: 100%; overflow-x: auto; }
+.lease-table table { min-width: 49rem; }
+.lease-table td, .lease-table th { white-space: normal; }
+.lease-terms { display: grid; gap: .65rem; grid-template-columns: repeat(auto-fit,minmax(min(10rem,100%),1fr)); }
+.lease-terms dt { color: var(--muted-ink); }
+.lease-terms dd { margin: .2rem 0 0; font-weight: 650; }
+.lease-modal { width: min(48rem,100%); }
+.lease-preview-schedule { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(10rem,100%),1fr)); }
+.lease-contact { align-self: end; }
+@media print {
+  .lease-print { overflow-wrap: anywhere; }
+  .lease-print p,.lease-print dl div { break-inside: avoid; }
+  .lease-print dl { margin: 0; }
+  .lease-print dt { font-weight: 600; }
+  .lease-print dd { margin: 0 0 .35rem; }
+}

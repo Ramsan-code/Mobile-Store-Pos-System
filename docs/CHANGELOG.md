@@ -1,5 +1,9 @@
 # Changelog
 
+## Phone Leasing
+
+Added workspace navigation, lease creation, searchable statements, installment schedules, repayment allocation, full Owner reversals, thermal documents, and links from Customers and Invoices. Lease cash and realized service and interest now reconcile in Finance and Reports.
+
 ## Finance ledger enhancement
 
 Added dated transaction filters, ID-linked individual statements, signed cash movement, period profit, bounded authenticated pages and CSV statements. Owner metadata edits are audited. Existing finance amounts and balances remain intact.

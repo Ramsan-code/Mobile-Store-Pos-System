@@ -1,5 +1,12 @@
 # Tasks
 
+## Phone Leasing approval checkpoint
+
+- [x] Implement the integrated Owner workflow, audited reversals and POS financial reconciliation locally.
+- [ ] Obtain final client approval for the interest formula and installment allocation and confirm applicable accounting and customer disclosure requirements.
+- [ ] Verify printer hardware and confirm the approved isolated host setup before any hosted acceptance testing.
+- [ ] Obtain express authorization for production posting and deployment after acceptance.
+
 ## Finance review checkpoint
 
 - [x] Verify the Finance transaction table, individual statements and scoped Atlas commands locally.

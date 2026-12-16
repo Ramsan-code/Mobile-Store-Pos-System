@@ -1,3 +1,5 @@
+import { Link } from 'react-router-dom';
+import { leaseReceipt,paymentMovement } from '../../shared/phone-leasing.mjs';
 import { useEffect, useMemo, useState } from 'react';
 import { FileText, Printer, Search } from 'lucide-react';
 import ModalBackdrop from '../components/ModalBackdrop';
@@ -15,8 +17,8 @@ type HistorySale = SaleRecord & { lineCount?: number | null };
 type InvoiceTarget = { invoice: string; snapshot?: SaleRecord };
 const formatDate = (value: string) => new Date(value).toLocaleString('en-LK', { timeZone: 'Asia/Colombo' });
 
-export default function Invoices({ db, authenticated, connection, canReadLedger = false, canFindStock = false }: {
-  db: Database; authenticated?: boolean; connection?: AtlasConnection; canReadLedger?: boolean; canFindStock?: boolean;
+export default function Invoices({ db, authenticated, connection, canReadLedger = false, canFindStock = false, canManageLeases = false }: {
+  db: Database; authenticated?: boolean; canManageLeases?:boolean; connection?: AtlasConnection; canReadLedger?: boolean; canFindStock?: boolean;
 }) {
   const { t, label } = usePreferences();
   const [query, setQuery] = useState('');
@@ -62,7 +64,8 @@ export default function Invoices({ db, authenticated, connection, canReadLedger 
         <label>{t('To date')}<input type="date" value={to} onChange={(event) => setTo(event.target.value)}/></label>
         <label>{t('Payment method')}<select value={method} onChange={(event) => setMethod(event.target.value)}>
           <option value="">{t('All methods')}</option><option value="Cash">{t('Cash')}</option><option value="Card">{t('Card')}</option>
-          {!ledger && <option value="Credit">{t('Credit')}</option>}
+          {!ledger && <><option value="Credit">{t('Credit')}</option><option value="Lease">{t('Lease')}</option></>}
+          {ledger&&<option value="Bank transfer">{t('Bank transfer')}</option>}
         </select></label>
         {!ledger && <form className="history-exact" onSubmit={(event) => {
           event.preventDefault();
@@ -97,7 +100,8 @@ export default function Invoices({ db, authenticated, connection, canReadLedger 
             <td className="mono">{sale.invoiceNumber}</td><td>{formatDate(sale.soldAt)}</td><td>{customerName(sale)}</td>
             <td>{sale.lineCount ?? sale.items?.length ?? '—'}</td><td className="price-cell">{money(sale.total)}</td>
             <td>{money(sale.amountPaid)}</td><td>{t(sale.paymentMethod)}</td>
-            <td><button type="button" className="subtle-button" onClick={() => setSelected({
+            <td>{sale.paymentMethod==='Lease'&&canManageLeases&&<Link className="subtle-button" to={'/leases/'+sale.id}>{t('Open lease')}</Link>}
+            <button type="button" className="subtle-button" onClick={() => setSelected({
               invoice: connection ? sale.id : sale.invoiceNumber, snapshot: connection ? undefined : sale,
             })}><Printer size={13}/> {t('Reprint')}</button></td>
           </tr>)}</tbody>
@@ -126,7 +130,7 @@ function PaymentHistory({ history, open }: {
       <table><thead><tr>{['DATE / TIME', 'REFERENCE', 'PAYMENT', 'METHOD', 'AMOUNT', 'ACTION']
         .map((key) => <th key={key} scope="col">{t(key)}</th>)}</tr></thead>
         <tbody>{history.records.map((row) => <tr key={row.id}><td>{formatDate(row.receivedAt)}</td>
-          <td className="mono">{row.id}</td><td>{t(row.kind)}</td><td>{t(row.method)}</td><td>{money(row.amount)}</td>
+          <td className="mono">{row.kind.startsWith('Lease ')?leaseReceipt(row):row.id}</td><td>{t(row.kind)}</td><td>{t(row.method)}</td><td>{money(paymentMovement(row))}</td>
           <td>{row.saleId && <button type="button" className="subtle-button" onClick={() => open(row.saleId!)}>{t('Open invoice')}</button>}</td>
         </tr>)}</tbody>
       </table>

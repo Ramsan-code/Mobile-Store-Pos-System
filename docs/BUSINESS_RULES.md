@@ -1,5 +1,9 @@
 # Business Rules
 
+## Phone leasing local approval
+
+A handset sale records price and COGS once at handover. The down payment goes to the handset principal first and may cover service only after the handset portion is paid. Monthly flat interest uses the financed amount after the down payment and agreed term. Each installment carries a proportional share of remaining handset principal, service charge and interest. Payments fill oldest unpaid installments and pay principal, service, then interest within each. Only collected service and interest affect POS profit. The ordinary customer credit field excludes lease receivables. Full repayment reversals use a new dated event and the exact original allocation. Keep production posting disabled until client and accounting approval.
+
 ## Finance transaction statements
 
 Shop summary and profit use the selected Colombo dates. Individual statement cash totals use the complete matching ledger. Customer credit issued appears separately from recorded receipts. Employee advances and repayments appear as money movements, and salary alone enters the salary line of profit. Repair costs and reload provider costs are recorded costs. They contribute to the shop outflow-and-costs card and carry no inferred payment method. A bank transfer on a manual entry identifies its payment method. Internal business account transfers require their own approved accounting event.

@@ -30,7 +30,7 @@ function validateQuery(query) {
       !isLedgerDate(query.from) || !isLedgerDate(query.to) || query.from > query.to ||
       !Number.isSafeInteger(query.page) || query.page < 1 || !pageSizes.includes(query.pageSize) ||
       !['','income','expense'].includes(query.type) || !text(query.search,200) ||
-      !text(query.party,160) || !text(query.category,5000) || !['','unrecorded','Credit',...financeMethods].includes(query.method) ||
+      !text(query.party,160) || !text(query.category,5000) || !['','unrecorded','Credit','Lease',...financeMethods].includes(query.method) ||
       (query.revision !== undefined && (!Number.isSafeInteger(query.revision) || query.revision < 0))) invalid();
 }
 

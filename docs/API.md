@@ -1,5 +1,9 @@
 # Atlas development API
 
+## Phone Leasing v1
+
+Owner-only `lease:v1:list`, `detail`, `create`, `pay` and `reverse` actions use the existing `POST /api/atlas` endpoint. List accepts exact customer ID, date range, text search, status and 10, 25 or 50 rows. Write commands use a stable UUID, explicit input fields and the expected workspace revision. The handlers derive roles from the verified profile and use the existing transaction and request records. Hosted posting is disabled. Local verification uses an explicitly opted-in loopback test handler.
+
 ## Finance v1
 
 Owner-only POST actions are `finance:v1:session`, `page`, `create` and `edit`. Session returns the shop root and party directory. Page validates an inclusive Colombo date range, exact person key, filters and 10, 25 or 50 rows. It returns the exact count, page, revision and complete filtered totals. Subsequent pages and CSV export use the initial revision. Create requires a stable ID, whole positive LKR and the expected shop revision. Edit accepts category, description, reference and notes for manual entries. Transaction date, method, person and amount remain immutable. Finance requests use a 16 KiB limit. Read responses use a 1 MiB limit. [Local API evidence](../QA_REPORTS/finance-enhancement/README.md)

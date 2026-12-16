@@ -1,3 +1,5 @@
+import { Link } from 'react-router-dom';
+import { leaseReceipt,paymentMovement } from '../../shared/phone-leasing.mjs';
 import RecordAction from '../components/RecordAction';
 import { removalBlock } from '../../shared/record-removal.mjs';
 import { audited } from '../repositories/shopSettings';
@@ -10,7 +12,7 @@ import { useHistoryPage } from '../repositories/useHistoryPage';
 import type { AtlasConnection } from '../repositories/atlasRepository';
 import type { Customer, Database, PaymentRecord, SaleRecord } from '../types/database';
 const money=(n:number)=>new Intl.NumberFormat('en-LK',{style:'currency',currency:'LKR',maximumFractionDigits:0}).format(n);
-export default function CustomerManager({db,search,onSave,historyConnection}:{db:Database;search:string;historyConnection?:AtlasConnection;onSave:(database:Database)=>Promise<void>}){
+export default function CustomerManager({db,search,onSave,historyConnection,canManageLeases}:{canManageLeases?:boolean;db:Database;search:string;historyConnection?:AtlasConnection;onSave:(database:Database)=>Promise<void>}){
   const { t, label } = usePreferences();
 
  const [editing,setEditing]=useState<Customer|null|undefined>(undefined);const[history,setHistory]=useState<Customer|null>(null);const[repay,setRepay]=useState<Customer|null>(null);
@@ -27,7 +29,8 @@ export default function CustomerManager({db,search,onSave,historyConnection}:{db
  const saveRepayment=async(customer:Customer,amount:number,method:PaymentRecord['method'])=>{const payment:PaymentRecord={id:`pay-${Date.now()}`,customerId:customer.id,amount,method,kind:'Credit repayment',receivedAt:new Date().toISOString()};await onSave({...db,customers:db.customers.map(c=>c.id===customer.id?{...c,outstanding:Math.max(0,Math.round(c.outstanding*100)-Math.round(amount*100))/100}:c),payments:[payment,...db.payments]});setRepay(null);};
  return <div className="page-content module-page"><div className="page-heading"><div><div className="eyebrow">{t("RELATIONSHIPS")} <span className="live-dot"/> {db.customers.length} {t("CUSTOMERS")}</div><h1>{label("Customers")}</h1><p>{t("Profiles, sale history, credit balances and repayments.")}</p></div><button className="primary-button" onClick={()=>setEditing(null)}><Plus size={16}/> {label("Add customer")}</button></div><div className="finance-stat-grid"><div className="finance-metric"><span className="finance-metric-icon blue"><UserRound size={18}/></span><small>{t("Customer records")}</small><strong>{db.customers.length}</strong></div><div className="finance-metric"><span className="finance-metric-icon amber"><CreditCard size={18}/></span><small>{t("Outstanding credit")}</small><strong>{money(db.customers.reduce((s,c)=>s+c.outstanding,0))}</strong></div><div className="finance-metric"><span className="finance-metric-icon green"><Receipt size={18}/></span><small>{t("Sales linked to customers")}</small><strong>{db.sales.filter(s=>s.customerId).length}</strong></div></div>
  {message && <p role="status">{message}</p>}
- <section className="panel table-panel"><div className="table-toolbar"><div><strong className="toolbar-title">{t("Customer directory")}</strong><p>{t("Search is shared with the top bar.")}</p></div><span className="result-count">{filtered.length} {t("customers")}</span></div><div className="table-wrap" tabIndex={0} role="region" aria-label={t("Scrollable table")}><table><thead><tr><th>{t("CUSTOMER")}</th><th>{t("PHONE")}</th><th>{t("EMAIL")}</th><th>{t("CREDIT LIMIT")}</th><th>{t("OUTSTANDING")}</th></tr></thead><tbody>{filtered.map(customer=><tr key={customer.id}><td className="record-cell"><div className="table-product"><div className="customer-avatar">{customer.name.split(' ').map(p=>p[0]).slice(0,2).join('')}</div><strong>{customer.name}{customer.active === false && <small className="barcode">{t("Archived")}</small>}</strong></div><div className="record-actions"><button className="subtle-button" onClick={()=>setHistory(customer)}><Clock3 size={13}/> {t("History")}</button>{customer.outstanding>0&&<button className="subtle-button" onClick={()=>setRepay(customer)}><CreditCard size={13}/> {t("Repay")}</button>}<button className="icon-button" aria-label={t('Edit {name}', { name: customer.name })} onClick={()=>setEditing(customer)}><Pencil size={24}/>{t("Edit")}</button>
+ <section className="panel table-panel"><div className="table-toolbar"><div><strong className="toolbar-title">{t("Customer directory")}</strong><p>{t("Search is shared with the top bar.")}</p></div><span className="result-count">{filtered.length} {t("customers")}</span></div><div className="table-wrap" tabIndex={0} role="region" aria-label={t("Scrollable table")}><table><thead><tr><th>{t("CUSTOMER")}</th><th>{t("PHONE")}</th><th>{t("EMAIL")}</th><th>{t("CREDIT LIMIT")}</th><th>{t("OUTSTANDING")}</th></tr></thead><tbody>{filtered.map(customer=><tr key={customer.id}><td className="record-cell"><div className="table-product"><div className="customer-avatar">{customer.name.split(' ').map(p=>p[0]).slice(0,2).join('')}</div><strong>{customer.name}{customer.active === false && <small className="barcode">{t("Archived")}</small>}</strong></div><div className="record-actions"><button className="subtle-button" onClick={()=>setHistory(customer)}><Clock3 size={13}/> {t("History")}</button>{canManageLeases&&<Link className="subtle-button" to={'/leases?customer='+encodeURIComponent(customer.id)}>
+   {t("Customer leases")}</Link>}{customer.outstanding>0&&<button className="subtle-button" onClick={()=>setRepay(customer)}><CreditCard size={13}/> {t("Repay")}</button>}<button className="icon-button" aria-label={t('Edit {name}', { name: customer.name })} onClick={()=>setEditing(customer)}><Pencil size={24}/>{t("Edit")}</button>
    <RecordAction action={customer.active === false ? 'Restore' : 'Archive'} recordType="Customer" name={customer.name}
      details={customer.active === false ? 'This customer can be selected for new transactions again.' : 'This customer will be hidden for new sales, reloads and repairs. Their history is retained.'}
      blocked={customer.active !== false && customer.outstanding !== 0 ? 'Settle the outstanding balance before removing this customer.' : undefined}
@@ -58,15 +61,15 @@ function HistoryModal({ customer, db, onClose, connection }: {
   const selectedPage = showPayments ? payments : sales;
   const localSales = connection ? [] : db.sales.filter((sale) => sale.customerId === customer.id ||
     (!sale.customerId && sale.customerName === customer.name));
-  const rows = showPayments ? payments.records.map((payment) => ({
-    id: payment.id, reference: payment.id, date: payment.receivedAt, amount: payment.amount,
+  const rows = showPayments ? (connection?payments.records:db.payments.filter((row)=>row.customerId===customer.id)).map((payment) => ({
+    id: payment.id, reference: payment.kind.startsWith('Lease ')?leaseReceipt(payment):payment.id, date: payment.receivedAt, amount: paymentMovement(payment),
   })) : (connection ? sales.records : localSales).map((sale) => ({
     id: sale.id, reference: sale.invoiceNumber, date: sale.soldAt, amount: sale.total,
   }));
   return <Modal title={t('Purchase history · {name}', { name: customer.name })} onClose={onClose}>
     <div className="history-content">
       <div className="credit-reminder">{t('Current outstanding:')} <strong>{money(customer.outstanding)}</strong></div>
-      {connection && <div className="period-switch">
+      {<div className="period-switch">
         <button type="button" className={!showPayments ? 'selected' : ''} aria-pressed={!showPayments} onClick={() => setShowPayments(false)}>{t('Sales history')}</button>
         <button type="button" className={showPayments ? 'selected' : ''} aria-pressed={showPayments} onClick={() => setShowPayments(true)}>{t('Payment history')}</button>
       </div>}

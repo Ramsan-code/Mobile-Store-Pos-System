@@ -16,6 +16,7 @@ const activityLabels: Record<string, string> = {
   account_created: 'Account created', account_activated: 'Account activated', account_disabled: 'Account disabled',
   password_reset_requested: 'Password reset requested', shop_profile_changed: 'Shop profile updated',
   media_reference_changed: 'Image reference updated', image_uploaded: 'Image uploaded', product_price_changed: 'Product price changed',
+  lease_created: 'Lease created', lease_payment_recorded: 'Lease repayment recorded.', lease_payment_reversed: 'Repayment reversed.',
   finance_entry_created: 'Finance entry recorded', finance_metadata_edited: 'Finance details edited',
   below_cost_sale_approved: 'Below-cost sale approved',
   stock_adjusted: 'Stock adjusted', backup_exported: 'Backup exported', backup_snapshot_issued: 'Backup snapshot issued', workspace_saved: 'Workspace saved',

@@ -1,3 +1,4 @@
+import { validStoredLeases } from '../../shared/phone-leasing.mjs';
 import { reloadNetworks, reloadQuote, settlementMethods } from '../../shared/reload-commission.mjs';
 import { colomboRepairDay, validRepairDay } from '../../shared/repair-dates.mjs';
 import { priceTypes } from '../../shared/pos-pricing.mjs';
@@ -30,7 +31,7 @@ const amounts = {
 const optional = {
   users: 'employeeId', categories: 'parentId', media: 'syncStatus cloudinaryPublicId secureUrl', employees: 'email', customers: 'address active',
   products: 'serialized description brand model warranty imageId creditPrice discountPrice', stockMovements: 'unitId quantityChange repairId',
-  sales: 'customerId items subtotal discount invoiceBrand lossApproval', payments: 'saleId customerId', repairs: 'imei paidAt batteryReceived memoryCardReceived receivedAccessories collectedOn parts',
+  sales: 'customerId items subtotal discount invoiceBrand lossApproval lease', payments: 'saleId customerId actor at sequence reference notes components allocations reverses reason reversalKind', repairs: 'imei paidAt batteryReceived memoryCardReceived receivedAccessories collectedOn parts',
   incomes: 'reloadId party reference notes', expenses: 'party reference notes', reloads: 'customerId employeeId commissionMethod commissionRateBps expectedCommission commissionNote', auditLogs: 'action target at actor', suppliers: 'name phone email address active',
   returns: 'saleId date amount note items',
 };
@@ -69,10 +70,10 @@ const unique = (rows, key, code) => {
   }
 };
 const boolFields = new Set(['active', 'serialized', 'batteryReceived', 'memoryCardReceived']);
-const integerFields = new Set(['stock', 'lowStockAt', 'order', 'size', 'quantityChange']);
+const integerFields = new Set(['stock', 'lowStockAt', 'order', 'size', 'quantityChange','sequence']);
 const enumFields = {
   role: ['admin', 'manager', 'cashier'], storageProvider: ['local', 'hybrid'],
-  paymentMethod: ['Cash', 'Card', 'Credit', 'Bank transfer'], method: ['Cash', 'Card'],
+  paymentMethod: ['Cash', 'Card', 'Credit', 'Bank transfer', 'Lease'], method: ['Cash', 'Card', 'Bank transfer'],
   provider: ['Dialog', 'Mobitel', 'Hutch', 'Airtel'], purpose: ['shop-logo', 'background', 'product', 'invoice-logo'],
 };
 
@@ -123,7 +124,7 @@ export function validateSnapshot(data, { migration = false, requireLegacyAdmin =
         if (['subtotal','discount','profit'].includes(field)) minor(value);
         if (['creditPrice','discountPrice'].includes(field) && minor(value) < 0) fail('price');
         if (!requiredMoney.includes(field) && !boolFields.has(field) && !integerFields.has(field) &&
-            !['subtotal','discount','profit','items','invoiceBrand','creditPrice','discountPrice','lossApproval','commissionRateBps','expectedCommission','parts','party'].includes(field) && !text(value)) fail(key);
+            !['subtotal','discount','profit','items','invoiceBrand','creditPrice','discountPrice','lossApproval','commissionRateBps','expectedCommission','parts','party','lease','components','allocations'].includes(field) && !text(value)) fail(key);
       }
       if ((key === 'incomes' || key === 'expenses') && row.party !== undefined &&
           (!isObject(row.party) || Object.keys(row.party).some((field) => !['type','id','name'].includes(field)) ||
@@ -151,6 +152,11 @@ export function validateSnapshot(data, { migration = false, requireLegacyAdmin =
       if (key === 'stockUnits' && row.imei && !/^\d{14,16}$/.test(row.imei)) fail('imei');
       if (key === 'media' && row.storageProvider === 'hybrid' &&
           !cloudinaryDeliveryUrl(row.cloudinaryPublicId, row.secureUrl)) fail('media');
+      if (key === 'reloads' && !['Cash','Card','Credit'].includes(row.paymentMethod)) fail('reloads');
+      if ((key === 'incomes' || key === 'expenses') && !['Cash','Card','Bank transfer'].includes(row.paymentMethod)) fail(key);
+      if (key === 'payments' && !row.kind.startsWith('Lease ') && (!['Sale payment','Credit repayment'].includes(row.kind) ||
+          row.method==='Bank transfer' || ['components','allocations','reverses','sequence'].some((key)=>Object.hasOwn(row,key)))) fail('payment');
+      if (key === 'sales' && !['Cash','Card','Credit','Lease'].includes(row.paymentMethod)) fail('sales');
       if (key === 'sales' && row.lossApproval !== undefined) {
         const approval = row.lossApproval;
         if (!isObject(approval) || !validId(approval.actor) || !text(approval.reason) ||
@@ -182,6 +188,7 @@ export function validateSnapshot(data, { migration = false, requireLegacyAdmin =
       data.stockMovements.some((row) => !includes('products',row.productId)) ||
       data.sales.some((sale) => sale.items?.some((line) => !includes('products',line.productId))) ||
       data.salaryPayments.some((row) => !includes('employees',row.employeeId))) fail('relationship');
+  if (!validStoredLeases(data.sales,data.payments)) fail('lease_terms');
   validateRepairParts(data);
   validateCommissionReceipts(data);
   const mediaIds = [branding.logoId, branding.activeBackground, ...branding.backgrounds, invoice.logoId,

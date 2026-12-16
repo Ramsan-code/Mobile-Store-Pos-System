@@ -1,5 +1,9 @@
 # Progress
 
+## Phone Leasing
+
+Added the Owner’s in-app lease workflow at `/leases`, exact installment allocation, audited full repayment reversals, invoice and finance integration, and thermal receipt output. Reviewed role checks, business rules, data model, portable backup compatibility, accessibility and localization. Production posting remains disabled pending final commercial approval. [Local and simulated evidence](../QA_REPORTS/phone-leasing/README.md)
+
 ## Finance transaction ledger
 
 Added searchable transactions, stable pagination, individual statements, CSV export, period profit and guarded metadata corrections. Reviewed the existing v4 model, accounting rules, role authorization, backup compatibility, accessibility and localization. Evidence separates actual localhost behavior from simulated Firebase and Atlas. [Finance QA](../QA_REPORTS/finance-enhancement/README.md)

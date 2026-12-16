@@ -36,6 +36,7 @@ export function tracksUnits(product: Product) {
 }
 
 export function canOpen(role: UserRole | undefined, path: string) {
+  if (/^\/leases(?:\/[^/]+)?\/?$/i.test(path)) return role === 'admin';
   if (path === '/settings' || path === '/' || path === '/login') return true;
   if (['/pos', '/customers', '/repairs', '/reloads', '/invoices'].includes(path)) return !!role;
   if (['/products', '/inventory', '/finance', '/reports'].includes(path)) return role === 'admin' || role === 'manager';

@@ -1,3 +1,4 @@
+import { leaseIncome } from '../../shared/phone-leasing.mjs';
 import { profitFromAmounts } from '../../shared/finance-ledger.mjs';
 import { dayInColombo } from './presentation';
 import type { Database, RepairJob, SaleRecord } from '../types/database';
@@ -36,5 +37,7 @@ export function calculateProfit(db: Database) {
   const income = sum(db.incomes, (record) => record.amount);
   const expenses = sum(db.expenses, (record) => record.amount);
   const salary = sum(db.salaryPayments.filter((payment) => payment.type === 'Salary'), (payment) => payment.amount);
-  return profitFromAmounts({ sales, cogs, repairReceipts, repairCosts, reloads, income, expenses, salary });
+  const funding=leaseIncome(db.payments);
+  return profitFromAmounts({ sales,cogs,repairReceipts,repairCosts,reloads,income,expenses,salary,
+    leaseService:funding.service,leaseInterest:funding.interest });
 }

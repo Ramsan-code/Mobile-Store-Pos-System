@@ -302,8 +302,8 @@ export function InvoicePrint({ sale, preview = false, authenticated, legacyBrand
         <p>{t("Subtotal:")} {money(sale.subtotal ?? sale.total)}</p>
         <p>{t("Discount:")} {money(sale.discount ?? 0)}</p>
         <p><strong>{t("Total:")} {money(sale.total)}</strong></p>
-        <p>{t("Received:")} {money(sale.amountPaid)}</p>
-        <p>{t("Balance:")} {money(Math.max(0, sale.total - sale.amountPaid))}</p>
+        <p>{t(sale.paymentMethod === "Lease" ? "Phone amount received at handover:" : "Received:")} {money(sale.amountPaid)}</p>
+        <p>{t(sale.paymentMethod === "Lease" ? "Phone balance at handover:" : "Balance:")} {money(Math.max(0, sale.total - sale.amountPaid))}</p>
         <p>{t("Payment:")} {t(sale.paymentMethod)}</p>
       </div>
       <footer>

@@ -1,3 +1,4 @@
+import { validStoredLeases } from '../../shared/phone-leasing.mjs';
 import { partyTypes } from '../../shared/finance-ledger.mjs';
 import { validCategoryHierarchy } from '../../shared/catalog-categories.mjs';
 import { defaultBranding, defaultInvoice, defaultProfile, legacyInvoiceBrand, tracksUnits } from './shopSettings';
@@ -68,7 +69,7 @@ export function validateDatabase(value: unknown): value is Database {
     Number.isSafeInteger(db.revision) && typeof db.settings?.shopName === 'string' &&
     (db.schemaVersion !== 4 || validCustomization(db)) &&
     collections.every((key) => Array.isArray(db[key]) || (Number(db.schemaVersion) < 3 && db[key] === undefined && legacyOptional.has(key))) &&
-    (db.schemaVersion !== 4 || (db.incomes!.every(validFinanceMetadata) && db.expenses!.every(validFinanceMetadata) &&
+    (db.schemaVersion !== 4 || (validStoredLeases(db.sales!,db.payments!) && db.incomes!.every(validFinanceMetadata) && db.expenses!.every(validFinanceMetadata) &&
       validProductCategories(db.categories!, db.products!) &&
       db.repairs!.every((repair) => repair && (repair.parts === undefined || (Array.isArray(repair.parts) &&
         repair.parts.every((part) => part && typeof part.productId === 'string' && typeof part.productName === 'string' &&

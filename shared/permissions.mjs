@@ -15,11 +15,11 @@ export function permits(role, permission) {
 const routes = new Map([
   ['/', 'dashboard'], ['/pos', 'checkout'], ['/invoices', 'invoices'], ['/repairs', 'repairs'],
   ['/reloads', 'reloads'], ['/products', 'catalog'], ['/inventory', 'catalog'],
-  ['/customers', 'customers'], ['/finance', 'finance'], ['/reports', 'reports'],
+  ['/customers', 'customers'], ['/leases', 'finance'], ['/finance', 'finance'], ['/reports', 'reports'],
   ['/employees', 'staff'], ['/users', 'accounts'], ['/backup', 'backup'],
 ]);
 
 export function canVisit(role, path) {
   const normalized = path.toLowerCase().replace(/\/+$/, '') || '/';
-  return normalized === '/login' || normalized === '/settings' || permits(role, routes.get(normalized));
+  return normalized === '/login' || normalized === '/settings' || permits(role, routes.get(/^\/leases\/[^/]+$/.test(normalized) ? '/leases' : normalized));
 }

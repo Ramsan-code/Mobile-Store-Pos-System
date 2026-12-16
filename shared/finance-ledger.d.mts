@@ -12,9 +12,9 @@ export interface LedgerRow {
   funds: boolean; isCredit?: boolean; editable?: boolean; manual?: boolean;
 }
 export function advanceBalances(payments: SalaryPayment[]): Map<string,number>;
-export function profitFromAmounts(amounts: Record<'sales'|'cogs'|'repairReceipts'|'repairCosts'|'reloads'|'income'|'expenses'|'salary', number>): {
+export function profitFromAmounts(amounts: Record<'sales'|'cogs'|'repairReceipts'|'repairCosts'|'reloads'|'income'|'expenses'|'salary', number> & {leaseService?:number;leaseInterest?:number}): {
   salesRevenue: number; costOfGoodsSold: number; productGrossProfit: number; repairRevenue: number; repairCost: number;
-  reloadProfit: number; otherIncome: number; operatingExpenses: number; salaryExpenses: number; netProfit: number;
+  reloadProfit: number; otherIncome: number; leaseServiceIncome:number;leaseInterestIncome:number; operatingExpenses: number; salaryExpenses: number; netProfit: number;
 };
 export interface FinancePage {
   revision: number; page: number; count: number; records: LedgerRow[]; categories: string[];

@@ -139,7 +139,7 @@ export function historyQueries({ db, transaction, readRoot, decode }) {
         } else matches.push({ 'record.customerId': customerId });
       }
       if (filters.method !== undefined) {
-        if (!(sales ? ['Cash','Card','Credit'] : ['Cash','Card']).includes(filters.method)) reject();
+        if (!(sales ? ['Cash','Card','Credit','Lease'] : ['Cash','Card','Bank transfer']).includes(filters.method)) reject();
         matches.push({ [sales ? 'record.paymentMethod' : 'record.method']: filters.method });
       }
       if (sales && filters.query !== undefined) {

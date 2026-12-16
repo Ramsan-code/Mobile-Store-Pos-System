@@ -35,7 +35,7 @@ async function payload(req, maxBytes = limit) {
   catch { throw new AtlasError(400,'json'); }
 }
 
-export function atlasHandler(env, { local = false, identity, repository = async () => atlasRepository(await connectAtlas(env)) } = {}) {
+export function atlasHandler(env, { local = false, testLeasePosting = false, identity, repository = async () => atlasRepository(await connectAtlas(env)) } = {}) {
   const authenticate = requestProfile(env, identity);
   let windowEnd = 0;
   let attempts = 0;
@@ -62,6 +62,12 @@ export function atlasHandler(env, { local = false, identity, repository = async 
           const input = await payload(req, counterCommandLimit);
           const key = env.HISTORY_CURSOR_SECRET || env.FIREBASE_PRIVATE_KEY;
           return reply(res, 200, await repo.history(action.slice('history:v1:'.length), input, context.profile, key));
+        }
+        if (typeof action === 'string' && action.startsWith('lease:v1:')) {
+          requirePermission(context.profile,'finance');
+          // Hosted Vercel handlers never enable lease posting. Only opted-in loopback QA can exercise writes.
+          const posting=local && testLeasePosting && env.VERCEL_ENV!=='production';
+          return reply(res,200,await repo.lease(action.slice('lease:v1:'.length),await payload(req,16*1024),context.profile,posting));
         }
         if (typeof action === 'string' && action.startsWith('finance:v1:')) {
           requirePermission(context.profile, 'finance');

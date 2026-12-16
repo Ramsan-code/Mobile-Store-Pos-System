@@ -1,5 +1,9 @@
 # Database Schema
 
+## Phone leases in v4 snapshots
+
+Phone leases add optional immutable `sales.lease` terms and `paymentMethod: Lease` on the handset sale. The existing `payments` collection stores a down payment, repayments and dated reversals. Events keep linked sale and customer IDs, sequence, receipt identity, exact installment component allocations, payment amount, dates and recording actor. A reversal adds an event and references the original payment. The original event is immutable. The existing product, stock unit and movement collections record the handover only once. Amounts in the lease terms and component snapshots are integer LKR cents. Existing v4 backups without leasing fields remain supported. [Compatibility and rollout](../QA_REPORTS/phone-leasing/README.md)
+
 ## Optional v4 finance metadata
 
 General income and expense records support optional `reference`, `notes` and `party`. The party object stores an existing customer, employee or supplier `type`, its stable `id` and the saved display `name`. Missing party references remain unassigned. New transactions verify existing active records, and customers linked to a posted finance entry cannot be hard-deleted. Opening balances, supplier payables and internal account transfers have no independent ledger in v4. Finance date indexes are registered by workspace setup. Keep schema and read compatibility when rolling back the UI after new fields have been written.

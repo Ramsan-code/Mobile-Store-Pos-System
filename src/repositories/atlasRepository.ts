@@ -1,3 +1,5 @@
+import type { LeaseCommand, LeaseFilters, LeaseList, LeaseOperation, LeaseSale } from '../../shared/phone-leasing.mjs';
+import type { PaymentRecord } from '../types/database';
 import type { FinancePage, FinancePerson, FinanceQuery } from '../../shared/finance-ledger.mjs';
 import type { Customer, Database, MediaRecord, PaymentMethod, PriceType, Product, SaleRecord, StockUnit } from '../types/database';
 
@@ -153,6 +155,12 @@ export function atlasConnection(credential: string | (() => Promise<string>), ui
       return { database, cloudName: backupMediaCloud };
     },
     read: (signal?: AbortSignal) => send<Database>('read', undefined, signal),
+    leaseList: (filters:LeaseFilters, revision?:number, signal?:AbortSignal) =>
+      send<LeaseList & {revision:number;posting:boolean}>('lease:v1:list',{...filters,revision},signal),
+    leaseDetail: (id:string, signal?:AbortSignal) =>
+      send<{sale:LeaseSale;payments:PaymentRecord[];revision:number;posting:boolean}>('lease:v1:detail',{id},signal),
+    leaseWrite: (operation:LeaseOperation, command:LeaseCommand) =>
+      send<{sale:LeaseSale;payment:PaymentRecord|null;revision:number}>('lease:v1:'+operation,command),
     financeSession: async (signal?: AbortSignal) => {
       const session = await send<WorkspaceRoot & { version: 1; parties: FinancePerson[] }>('finance:v1:session', {}, signal);
       return { database: emptyWorkspace(session), parties: session.parties };
@@ -206,6 +214,15 @@ export function atlasMessage(error: unknown) {
     case 'record_in_use': return 'This record is in use and cannot be removed or archived.';
     case 'delete': return 'This record must be retained.';
     case 'customer_inactive': return 'Choose an active customer.';
+    case 'lease_terms': return 'Check the lease terms and confirm the handover.';
+    case 'lease_stock': return 'Choose an active customer and an available phone with an IMEI.';
+    case 'lease_missing': return 'Lease not found.';
+    case 'lease_payment': return 'Check the lease payment details.';
+    case 'lease_payment_date': return 'The payment date must be between handover and today.';
+    case 'lease_overpayment': return 'Enter an amount within the outstanding balance.';
+    case 'lease_duplicate': return 'This payment reference has already been recorded for this lease.';
+    case 'lease_reversal': return 'This repayment cannot be reversed again.';
+    case 'lease_posting_disabled': return 'Lease posting is disabled in this workspace.';
     case 'loss_approval': return 'A below-cost sale requires owner approval and a reason.';
     case 'price': return 'A selected selling price is no longer available.';
     case 'price_discount': return 'Remove the order discount before using a discount price.';

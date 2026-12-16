@@ -1,3 +1,4 @@
+import type { LeaseContract, LeaseMethod, Parts } from '../../shared/phone-leasing.mjs';
 import type { CommissionConfig, CommissionQuote, ReloadNetwork } from '../../shared/reload-commission.mjs';
 
 export type UserRole = 'admin' | 'manager' | 'cashier';
@@ -12,8 +13,10 @@ export interface LossApproval {
   actor: string; reason: string; at: string;
   lines: { productId: string; unitId?: string; quantity: number; netAmount: number; totalCost: number; lossAmount: number }[];
 }
-export interface SaleRecord { lossApproval?: LossApproval; id: string; invoiceNumber: string; soldAt: string; invoiceBrand?: InvoiceBrand; customerName: string; customerId?: string; items?: SaleLine[]; subtotal?: number; discount?: number; total: number; amountPaid: number; paymentMethod: PaymentMethod }
-export interface PaymentRecord { id: string; saleId?: string; customerId?: string; amount: number; method: Exclude<PaymentMethod, 'Credit'>; kind: 'Sale payment' | 'Credit repayment'; receivedAt: string }
+export interface SaleRecord { lease?: LeaseContract; lossApproval?: LossApproval; id: string; invoiceNumber: string; soldAt: string; invoiceBrand?: InvoiceBrand; customerName: string; customerId?: string; items?: SaleLine[]; subtotal?: number; discount?: number; total: number; amountPaid: number; paymentMethod: PaymentMethod | 'Lease' }
+export interface PaymentRecord { id: string; saleId?: string; customerId?: string; amount: number; method: LeaseMethod; kind: 'Sale payment' | 'Credit repayment' | 'Lease down payment' | 'Lease repayment' | 'Lease reversal'; receivedAt: string;
+  actor?: string; at?: string; sequence?: number; reference?: string; notes?: string;
+  components?: Parts; allocations?: {number:number; parts:Parts}[]; reverses?: string; reason?: string; reversalKind?: 'Correction' | 'Customer refund' }
 export interface StockMovement { repairId?: string; id: string; productId: string; unitId?: string; type: 'Stock received' | 'Status changed' | 'Stock removed' | 'Sold' | 'Quantity adjusted' | 'Repair part consumed'; quantityChange?: number; occurredAt: string; note: string }
 export interface FinancePartyRef { type: 'customer' | 'employee' | 'supplier'; id: string; name: string }
 export interface FinanceMetadata { party?: FinancePartyRef; reference?: string; notes?: string }

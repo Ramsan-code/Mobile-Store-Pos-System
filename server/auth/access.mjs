@@ -11,8 +11,10 @@ const writes = {
 };
 
 export function visibleSale(sale, role) {
-  if (!sale || role !== 'cashier' || !sale.items) return sale;
-  const { lossApproval: _lossApproval, ...visible } = sale;
+  if (!sale || role === 'admin') return sale;
+  const { lease: _lease, ...projection } = sale;
+  if (role !== 'cashier' || !sale.items) return projection;
+  const { lossApproval: _lossApproval, ...visible } = projection;
   return { ...visible, items: sale.items.map(({ unitCost, ...line }) => line) };
 }
 
@@ -20,7 +22,14 @@ export function visibleWorkspace(database, role) {
   const view = { ...database, users: [], auditLogs: [] };
   if (role === 'admin') return view;
   Object.assign(view, { employees: [], salaryPayments: [], suppliers: [], returns: [] });
-  if (role === 'manager') return view;
+  if (role === 'manager') return {
+    ...view, sales:database.sales.map((sale)=>visibleSale(sale,role)),
+    payments:database.payments.map((row)=>{
+      if (!row.components) return row;
+      const { actor,at,reference,notes,reason,allocations,reversalKind,...visible }=row;
+      return visible;
+    }),
+  };
   return {
     ...view, incomes: [], expenses: [], payments: [], stockMovements: [],
     customers: database.customers.map((row) => ({ ...row, email: '', ...(row.address === undefined ? {} : { address: '' }) })),
@@ -92,6 +101,14 @@ export async function authorizedUpdate(current, proposed, profile, verifyMedia) 
             return row;
           }
           return row;
+        });
+      } else if (key==='payments' && profile.role==='manager') {
+        const original=new Map(current.payments.filter((row)=>row.components).map((row)=>[row.id,row]));
+        const projected=new Map(visible.payments.map((row)=>[row.id,row]));
+        next.payments=rows.map((row)=>{
+          if (!original.has(row.id)) return row;
+          if (!isDeepStrictEqual(projected.get(row.id),row)) deny();
+          return original.get(row.id);
         });
       } else next[key] = rows;
       if (key === 'products' && rows.some((row) => {

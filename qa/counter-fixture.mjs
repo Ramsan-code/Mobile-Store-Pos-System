@@ -145,7 +145,7 @@ function project(row, projection) {
   return result;
 }
 
-export function counterBackend(snapshot, origin, { failCollection, onlyLegacy = false, noHistory = false, local = false } = {}) {
+export function counterBackend(snapshot, origin, { failCollection, onlyLegacy = false, noHistory = false, local = false, leasePosting = false, production = false } = {}) {
   const documents = new Map(Object.entries(collections).map(([key, name]) => [name,
     new Map(snapshot[key].map((record, order) => [record.id, { _id: record.id, record, order,
       ...(key === 'sales' && { invoiceNumberKey: record.invoiceNumber.toLowerCase() }),
@@ -264,8 +264,10 @@ export function counterBackend(snapshot, origin, { failCollection, onlyLegacy = 
       },
     };
   } };
-  const handler = atlasHandler({ POS_AUTH_MODE: 'firebase', POS_ALLOWED_ORIGIN: origin, HISTORY_CURSOR_SECRET: 'synthetic-counter-history-fixture' }, {
-    local,
+  const handler = atlasHandler({ POS_AUTH_MODE: 'firebase', POS_ALLOWED_ORIGIN: origin, HISTORY_CURSOR_SECRET: 'synthetic-counter-history-fixture',
+    ...(production&&{VERCEL_ENV:'production'}),
+  }, {
+    local, testLeasePosting:leasePosting,
     identity: {
       getAdmin: () => ({ verifyIdToken: (token) => {
         const [header, payload] = token.split('.');

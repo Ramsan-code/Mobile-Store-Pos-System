@@ -1,3 +1,4 @@
+import { leaseIncome, leaseReceipt } from './phone-leasing.mjs';
 const colombo = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Colombo' });
 const cents = (amount) => Math.round((amount ?? 0) * 100);
 const asDate = (value) => {
@@ -56,13 +57,14 @@ export function advanceBalances(payments) {
   return balances;
 }
 
-export function profitFromAmounts({ sales, cogs, repairReceipts, repairCosts, reloads, income, expenses, salary }) {
+export function profitFromAmounts({ sales, cogs, repairReceipts, repairCosts, reloads, income, expenses, salary, leaseService = 0, leaseInterest = 0 }) {
   const gross = sales - cogs;
   return {
     salesRevenue: sales / 100, costOfGoodsSold: cogs / 100, productGrossProfit: gross / 100,
     repairRevenue: repairReceipts / 100, repairCost: repairCosts / 100, reloadProfit: reloads / 100,
     otherIncome: income / 100, operatingExpenses: expenses / 100, salaryExpenses: salary / 100,
-    netProfit: (gross + repairReceipts - repairCosts + reloads + income - expenses - salary) / 100,
+    leaseServiceIncome: leaseService / 100, leaseInterestIncome: leaseInterest / 100,
+    netProfit: (gross + repairReceipts - repairCosts + reloads + income + leaseService + leaseInterest - expenses - salary) / 100,
   };
 }
 
@@ -76,7 +78,10 @@ export function financePage(db, query, parties = financeParties(db)) {
   function entry(row, { funds = true } = {}) {
     if (!within(row.date, query)) return;
     if (row.type === 'income' && funds) received += cents(row.amount);
-    if (row.type === 'expense') outflow += cents(row.amount);
+    if (row.type === 'expense') {
+      if (row.isLeaseReversal) received -= cents(row.amount);
+      else outflow += cents(row.amount);
+    }
     const person = directory.get(row.partyKey);
     rows.push({ ...row, funds, partyName: row.partyName ?? person?.name });
   }
@@ -97,20 +102,24 @@ export function financePage(db, query, parties = financeParties(db)) {
     totals.sales += cents(sale.total);
     for (const line of sale.items ?? []) totals.cogs += cents(line.unitCost) * line.quantity;
     const credit = cents(sale.total) - cents(sale.amountPaid);
-    if (sale.paymentMethod === 'Credit' && sale.customerId && credit > 0) entry({
+    if (['Credit','Lease'].includes(sale.paymentMethod) && sale.customerId && credit > 0) {
+      const description=sale.paymentMethod==='Lease'?'Lease principal issued':'Sale credit issued';
+      entry({
       key: 'sale-credit:'+sale.id, type: 'income', date, reference: sale.invoiceNumber, partyKey: 'customer:'+sale.customerId,
-      partyName: sale.customerName, description: 'Sale credit issued', category: 'Sale credit issued',
-      amount: credit / 100, paymentMethod: 'Credit', isCredit: true,
-    }, { funds: false });
+      partyName: sale.customerName, description, category:description,
+      amount: credit / 100, paymentMethod:sale.paymentMethod, isCredit: true,
+      }, { funds: false });
+    }
   }
+  const funding = leaseIncome(db.payments.filter((row)=>within(asDate(row.receivedAt),query)));
   for (const payment of db.payments) {
     const sale = invoices.get(payment.saleId);
     const customer = payment.customerId || sale?.customerId;
     entry({
-      key: 'payment:'+payment.id, type: 'income', date: asDate(payment.receivedAt),
-      reference: sale?.invoiceNumber ?? payment.id, partyKey: customer && 'customer:'+customer,
+      key: 'payment:'+payment.id, type: payment.kind==='Lease reversal'?'expense':'income', isLeaseReversal:payment.kind==='Lease reversal', date: asDate(payment.receivedAt),
+      reference: payment.kind.startsWith('Lease ')?leaseReceipt(payment):sale?.invoiceNumber??payment.id, partyKey: customer && 'customer:'+customer,
       partyName: sale && customer === sale.customerId ? sale.customerName : undefined, description: payment.kind, category: payment.kind,
-      amount: payment.amount, paymentMethod: payment.method,
+      amount: payment.amount, paymentMethod: payment.method, notes:payment.reason??payment.notes,
     });
   }
   for (const repair of db.repairs) {
@@ -174,7 +183,7 @@ export function financePage(db, query, parties = financeParties(db)) {
   const paid = matching.reduce((sum, row) => sum + (row.funds && row.type === 'expense' ? cents(row.amount) : 0), 0);
   return {
     revision: db.revision, page, count, categories, records: matching.slice(start, start+query.pageSize),
-    received: received / 100, outflow: outflow / 100, profit: profitFromAmounts(totals),
+    received: received / 100, outflow: outflow / 100, profit: profitFromAmounts({...totals,leaseService:funding.service,leaseInterest:funding.interest}),
     matched: { received: inflow / 100, paid: paid / 100, net: (inflow-paid) / 100 },
   };
 }

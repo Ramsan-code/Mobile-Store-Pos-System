@@ -1,0 +1,13 @@
+{
+  "browser": "149.0.7827.55",
+  "headed": true,
+  "workers": 1,
+  "cases": [
+    "Sidebar placement, editable terms, six and twelve installments, exact client example, single stock and IMEI change, no ordinary credit change, refresh persistence",
+    "Partial and final payment, exact full reversal of original allocations, reopened lease, original receipt preserved, 58 mm and 80 mm PDF output",
+    "IMEI search, status filters, all page-size selectors, Finance signed reversal, invoice deep link",
+    "Tamil 130% mobile detail with no page overflow and no hosted requests"
+  ],
+  "errors": [],
+  "apiRequests": []
+}

@@ -5,6 +5,7 @@ import { AtlasError } from './connection.mjs';
 import { collections, minor, validateSnapshot, validateUpdate } from './schema.mjs';
 import { visibleWorkspace, visibleSale, authorizedUpdate } from '../auth/access.mjs';
 import { ensureAuthIndexes, recordActivity } from '../auth/accounts.mjs';
+import { leaseActions, leaseIndexes } from './leases.mjs';
 import { financeActions, financeIndexes } from './finance.mjs';
 import { historyQueries, historyIndexes } from './history.mjs';
 import { checkout, checkoutInvoicePrefix, validateCheckoutRequest } from './checkout.mjs';
@@ -15,7 +16,7 @@ function transform(value, encode) {
   if (Array.isArray(value)) return value.map((row) => transform(row, encode));
   if (!value || typeof value !== 'object') return value;
   return Object.fromEntries(Object.entries(value).map(([key, field]) => [key,
-    encode && typeof field === 'number' && moneyFields.has(key)
+    encode && key === 'lease' ? field : encode && typeof field === 'number' && moneyFields.has(key)
       ? Decimal128.fromString((minor(field) / 100).toFixed(2)) : transform(field, encode)]));
 }
 const selectors = { products: ['barcode','sku'], stockUnits: ['imei'], users: ['username'], sales: ['invoiceNumber'] };
@@ -63,6 +64,7 @@ export async function ensureCollections(db, { firebase = false } = {}) {
   if (firebase) {
     for (const [name, fields, index, options] of historyIndexes) await db.collection(name).createIndex(fields, { ...options, name: index });
     for (const [name, field] of financeIndexes) await db.collection(name).createIndex({ ['record.'+field]: 1 }, { name: 'finance_'+field.replaceAll('.', '_') });
+    for (const [name,fields,index] of leaseIndexes) await db.collection(name).createIndex(fields,{name:index});
     await ensureAuthIndexes(db);
   }
 }
@@ -168,6 +170,8 @@ export function atlasRepository({ client, db }) {
   }
 
   return {
+    lease: leaseActions({ db, transaction, readRoot, decode: (value) => transform(value,false),
+      advanceRevision, appendRecords, updateCheckoutRecords, recordActivity }),
     finance: financeActions({ db, transaction, readRoot, decode: (value) => transform(value,false),
       encode: (value) => transform(value,true), advanceRevision, appendRecords, recordActivity }),
     history: historyQueries({ db, transaction, readRoot, decode: (value) => transform(value, false) }),
@@ -189,7 +193,7 @@ export function atlasRepository({ client, db }) {
       const documents = await db.collection(collections[section]).find(filter, { session }).sort({ _id: 1 }).limit(65).toArray();
       const records = documents.slice(0, 64).map((row) => transform(row.record, false));
       const visible = visibleWorkspace({
-        products: [], stockUnits: [], customers: [], repairs: [], reloads: [], sales: [], [section]: records,
+        products: [], stockUnits: [], customers: [], repairs: [], reloads: [], sales: [], payments: [], [section]: records,
       }, profile.role)[section];
       const page = { version: 1, revision, records: [], next: null };
       // Reserve space for the envelope and the largest supported, JSON-escaped cursor.

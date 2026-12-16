@@ -1,5 +1,9 @@
 # Testing
 
+## Phone Leasing verification
+
+Run the Node 24 suite, TypeScript and a Firebase-mode production build. `qa/lease-browser.cjs` runs one headed Chromium browser against a disposable credential-free localhost fixture. `qa/lease-local-mongo.mjs` uses a fresh loopback MongoDB replica set, seeds synthetic records and removes its temporary data directory after the run. The test handler verifies authenticated API behavior with simulated identities separately. The final run passed 180 automated tests, forced TypeScript verification, the production build, headed browser lease acceptance, seven existing browser cases, and a disposable MongoDB 7.0.29 replica-set run. [Execution and evidence](../QA_REPORTS/phone-leasing/README.md)
+
 ## Finance transaction ledger QA
 
 Run the Node 24 automated suite, forced TypeScript checks and Firebase-mode production build. `qa/finance-browser.cjs` tests the demo against local fixtures. `qa/counter-acceptance.mjs finance-browser` exercises the authenticated UI and Atlas handler loopback with simulated providers. The final local run passed 175 automated tests, the production build, the focused demo and simulated-Atlas suites and six existing browser regression cases. Record hosted acceptance separately. [Screenshots and executed results](../QA_REPORTS/finance-enhancement/README.md)
