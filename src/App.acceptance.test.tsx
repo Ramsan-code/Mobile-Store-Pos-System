@@ -179,7 +179,7 @@ describe('localhost demo acceptance', () => {
     await fill(field('Name'), 'QA phone case');
     await fill(field('SKU'), 'QA-CASE-01');
     await fill(field('Category'), category!.id);
-    await fill(field('Selling price'), '2000');
+    await fill(field('Cash selling price'), '2000');
     await act(() => button('Save', element('[role="dialog"]')).click());
     const after = loadDatabase();
     expect(after.products.find(({ sku }) => sku === 'QA-CASE-01')).toMatchObject({ category: category!.id, stock: 0, unitPrice: 2000 });

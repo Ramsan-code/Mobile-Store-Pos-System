@@ -1,5 +1,11 @@
 # Database Schema
 
+## Optional v4 business fields
+
+Existing product `unitPrice` remains the cash price. `creditPrice` and `discountPrice` are optional. New sale lines can store `priceType`; the transaction keeps the actual `unitPrice` and `unitCost`. Owner approval when approving a loss is stored in `sales.lossApproval` and authenticated audit history.
+
+`settings.reloadCommissions` is optional. Complete settings yield `commissionMethod`, `commissionRateBps` and `expectedCommission` snapshots. Actual deferred receipts link through `incomes.reloadId`. Repairs add optional accessory fields, `collectedOn` and append-only `parts`. Stock-backed parts share IDs with their negative `stockMovements`; already billed parts reference a sale and add no repair cost. Existing data and schema version remain valid. [Compatibility and rollback](../QA_REPORTS/client-business-enhancements/README.md#compatibility-and-rollback)
+
 `src/data/db.json` is the fictional seed source (schema version 4). `revision` tracks browser saves. Settings include store details, LKR and `Asia/Colombo`.
 
 Collections: `categories`, `media`, `users`, `employees`, `customers`, `suppliers`, `products`, `stockUnits`, `stockMovements`, `sales`, `payments`, `returns`, `expenses`, `incomes`, `repairs`, `reloads`, `salaryPayments`, `auditLogs`.

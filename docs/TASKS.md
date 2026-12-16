@@ -1,5 +1,13 @@
 # Tasks
 
+## Client business enhancements
+
+- [x] Implement the confirmed pricing, reload and repair rules locally.
+- [x] Prepare a monthly-flat installment calculation preview with the supplied example.
+- [ ] Owner to review the preview and approve posting, partial payments, adjustments and reversal rules.
+- [ ] Confirm the physical return and correction procedure for consumed repair parts.
+- [ ] Verify hosted behavior only after separate approval of isolated targets and cleanup.
+
 ## CRUD audit and safe removal
 
 - [x] Audit the record actions, implement safe local removal and verify the role and data-integrity rules.

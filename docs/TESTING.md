@@ -1,5 +1,9 @@
 # Testing
 
+## Client business enhancement regression
+
+Run `npm test -- --run`, `npx tsc -b --force`, and the Firebase-mode build. The focused headed harness `qa/client-business-browser.cjs` requires a credential-free Vite preview and a supplied Playwright installation. It records evidence separately for pricing, reloads, repair intake, repair inventory, backup reimport and installment preview. Simulated Atlas and identity tests use an in-memory transaction adapter. The latest run passed 171 automated tests, the TypeScript check, the Firebase-mode build, five focused headed browser stages and 12 existing selected browser cases. See the [evidence and rerun commands](../QA_REPORTS/client-business-enhancements/README.md) for exact outcomes.
+
 ## CRUD audit and safe removal
 
 The local audit covered 29 surfaces and 290 matrix slots. Headed Chromium passed seven focused workflows, ten confirmation layout checks and 42 distinct regression cases. The Firebase-style Accounts browser used simulated lifecycle responses. The complete Vitest suite, forced TypeScript and the production build passed. [Verification results](../QA_REPORTS/crud-audit/05_TEST_RESULTS.md)

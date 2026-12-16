@@ -1,0 +1,9 @@
+{
+  "browser": "149.0.7827.55",
+  "headed": true,
+  "stage": "E",
+  "cases": [
+    "Client example reconciles to the cent; 6 and 12 months, month-end dates, adjustable down payment and rate, excessive down payment rejected"
+  ],
+  "errors": []
+}

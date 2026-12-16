@@ -11,3 +11,6 @@
   .print-invoice thead { display: table-header-group; }
   .print-invoice tr { break-inside: avoid; }
 }
+
+.cart-price-type { display: grid; gap: .15rem; max-width: 100%; min-width: 0; color: var(--muted-ink); }
+.cart-price-type select { width: 100%; }

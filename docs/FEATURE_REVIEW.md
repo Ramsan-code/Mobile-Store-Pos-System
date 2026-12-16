@@ -14,10 +14,10 @@ Reviewed 2026-12-15 using isolated seed data, browser component tests with jsdom
 | 8. Profit calculation | Working | Automated checks cover historical selling and cost cents and separate repayments and salary advances. Report fixtures compare an expected estimated profit for the selected period. Tax and formal accounting are outside this feature. |
 | 9. Invoice printing | Needs manual testing | Saved invoice reprint invoked browser print in jsdom. The corrected English and Tamil PDFs rendered at 58 mm and 80 mm. Verify logo, totals, feed and cutter on installed hardware. |
 | 10. Daily and monthly reports | Working | Toggled both periods and checked totals around a Colombo date change. Verify CSV opens correctly and dates remain readable on the shop machine. |
-| 11. Repair management | Working | Created a ticket, rejected a receipt above the charge, and moved the ticket to Ready for pickup. A rejected local status save now shows an error and leaves the stored ticket unchanged. |
+| 11. Repair management | Working | Local checks cover intake accessories, collection due date, overdue and collected states, browser receipts, and stock-backed part consumption. Simulated server tests cover existing invoice linkage and reject stale or insufficient stock. Physical printing and hosted acceptance remain open. |
 | 12. Employee salary management | Working | Recorded a salary through the UI. Finance fixtures cover the advance distinction. Confirm advance and repayment with the client. |
 | 13. Employee accounts and permissions | Partially working | Demo cashier routes were checked, and automated server fixtures cover Owner, Manager and Cashier authorization, account lifecycle and isolation. Live Owner sign-in is developer-confirmed. Run the isolated employee and refresh browser checks before sign-off. |
-| 14. Mobile reload records | Working | Recorded a simulated reload with a provider cost and service margin. Carrier APIs are outside the implemented scope. |
+| 14. Mobile reload records | Working | Recorded disposable reloads with manual and configured provider costs. Deferred income is recorded separately when received. Rates and settlement modes start unset. Carrier APIs remain outside the implemented scope. |
 | 15. Shop details and branding | Working | Demo name, phone, email and address persisted. Mock-media tests staged the branding inputs. Actual visual branding and access from another browser remain open. |
 | 16. Products and categories | Working | Created and moved bilingual subcategories, assigned products to parents and children, and verified catalog and stock filtering, archive rules and compatible JSON restore on localhost. Past sales matched the synthetic fixture. Product image viewing, staged replacement and IndexedDB persistence passed in the local browser. Cloudinary delivery was simulated. |
 | 17. Tamil and English language settings | Working | Switched languages, checked document language and persisted 130% text scaling and independent icon scaling. Readability and clipping on actual devices need manual review. |
@@ -27,7 +27,7 @@ Reviewed 2026-12-15 using isolated seed data, browser component tests with jsdom
 
 Dashboard, navigation, inventory summaries, reports, settings, accounts and Backup render in the demo. Loading and alert behavior was reviewed in the sign-in, checkout, upload and backup paths. No open local failure was established in the executed scope. Two observed UI defects were corrected. Hosted file inputs stop claiming all cloud uploading is disabled, and rejected local repair status changes now give visible feedback.
 
-**Not implemented.** Returns/refunds, split-tender settlement, full supplier purchasing and receiving, a repair parts and payment ledger, real payment or telecom integrations, and offline cloud checkout. These remain outside the immediate handover scope unless the owner identifies a requirement.
+**Not implemented.** Returns/refunds, split-tender settlement, full supplier purchasing and receiving, repair-part reversals and a detailed repair payment ledger, real payment or telecom integrations, installment loan posting and repayment, and offline cloud checkout. These remain outside the immediate handover scope unless the owner identifies a requirement.
 
 ## Practical QA reconciliation
 

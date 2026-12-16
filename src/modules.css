@@ -14,3 +14,16 @@
 .history-lookup ul { padding-inline-start: 1rem; }
 .history-lookup .subtle-button { white-space: normal; overflow-wrap: anywhere; text-align: start; }
 .history-pagination { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: .5rem; padding: .75rem; }
+
+.reload-commission-cell { white-space: normal; }
+.reload-commission-cell small { display: block; }
+.reload-commission-cell button { margin-top: 6px; white-space: normal; }
+.repair-due small { display: block; }
+@media print {
+  .repair-receipt { overflow-wrap: anywhere; }
+  .repair-receipt p { break-inside: avoid; }
+}
+.repair-parts { padding: 0 20px 12px; }
+.repair-parts .repair-form-grid { padding: 0; }
+.repair-parts ul { padding-inline-start: 1rem; }
+.report-panel .negative-money { color: #ac303e; }

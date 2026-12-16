@@ -12,7 +12,8 @@ const writes = {
 
 export function visibleSale(sale, role) {
   if (!sale || role !== 'cashier' || !sale.items) return sale;
-  return { ...sale, items: sale.items.map(({ unitCost, ...line }) => line) };
+  const { lossApproval: _lossApproval, ...visible } = sale;
+  return { ...visible, items: sale.items.map(({ unitCost, ...line }) => line) };
 }
 
 export function visibleWorkspace(database, role) {
@@ -25,7 +26,7 @@ export function visibleWorkspace(database, role) {
     customers: database.customers.map((row) => ({ ...row, email: '', ...(row.address === undefined ? {} : { address: '' }) })),
     products: database.products.map((row) => ({ ...row, costPrice: 0 })),
     stockUnits: database.stockUnits.map((row) => ({ ...row, costPrice: 0 })),
-    repairs: database.repairs.map((row) => ({ ...row, estimatedCost: 0, actualCost: 0 })),
+    repairs: database.repairs.map(({ parts, ...row }) => ({ ...row, estimatedCost: 0, actualCost: 0 })),
     reloads: database.reloads.map((row) => ({ ...row, providerCost: 0, profit: 0 })),
     sales: database.sales.map((row) => visibleSale(row, role)),
   };
@@ -87,13 +88,16 @@ export async function authorizedUpdate(current, proposed, profile, verifyMedia) 
               if (!isDeepStrictEqual(row, projection.get(row.id))) deny();
               return original;
             }
-            if (row.estimatedCost !== 0 || row.actualCost !== 0 || row.status !== 'Received') deny();
+            if (row.estimatedCost !== 0 || row.actualCost !== 0 || row.status !== 'Received' || row.parts !== undefined) deny();
             return row;
           }
           return row;
         });
       } else next[key] = rows;
-      if (key === 'products' && rows.some((row) => row.unitPrice !== current.products.find((old) => old.id === row.id)?.unitPrice)) actions.push('product_price_changed');
+      if (key === 'products' && rows.some((row) => {
+        const old = current.products.find((item) => item.id === row.id);
+        return ['unitPrice', 'creditPrice', 'discountPrice'].some((field) => row[field] !== old?.[field]);
+      })) actions.push('product_price_changed');
       if (key === 'stockMovements') actions.push('stock_adjusted');
     }
   }

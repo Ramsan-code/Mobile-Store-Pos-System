@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en-LK">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Gunam Mobile POS · Installment preview</title>
+  <style>
+    body { margin: 0; background: #f5f7fa; color: #17263b; font: 1rem/1.5 system-ui, sans-serif; }
+    main { max-width: 44rem; margin: 1.5rem auto; padding: 1.25rem; background: white; border-radius: .65rem; }
+    form { display: grid; gap: .75rem; grid-template-columns: repeat(auto-fit, minmax(min(15rem, 100%), 1fr)); }
+    label { display: grid; gap: .25rem; }
+    input, select, button { box-sizing: border-box; min-height: 2.6rem; padding: .4rem .65rem; border: 1px solid #68778a; border-radius: .4rem; font: inherit; }
+    :focus-visible { outline: 3px solid #2563eb; outline-offset: 3px; }
+    button { align-self: end; background: #1854b7; color: white; }
+    table { width: 100%; text-align: start; border-collapse: collapse; }
+    th, td { text-align: start; padding: .4rem; border-bottom: 1px solid #cbd5e1; }
+    output { display: block; }
+    [role="alert"] { color: #9f2424; }
+  </style>
+</head>
+<body>
+<main>
+  <h1>Installment preview</h1>
+  <p>Calculate a proposed schedule. This page stores no customer or transaction records.</p>
+  <form id="terms">
+    <label>Phone selling price (LKR)<input name="price" type="number" min="0.01" max="999999999" step="0.01" required></label>
+    <label>Service charge (LKR)<input name="fee" type="number" min="0" max="999999999" step="0.01" value="0" required></label>
+    <label>Down payment basis<select name="basis"><option value="percent">Percentage (%)</option><option value="amount">Amount (LKR)</option></select></label>
+    <label>Down payment value<input name="down" type="number" min="0" max="999999999" step="0.01" required></label>
+    <label>Monthly flat interest (%)<input name="rate" type="number" min="0" max="100" step="0.01" required></label>
+    <label>Installment period<select name="period"><option value="6">6 months</option><option value="12">12 months</option></select></label>
+    <label>Loan start date<input name="start" type="date" min="2000-01-01" max="2099-12-31" required></label>
+    <button>Calculate schedule</button>
+  </form>
+  <p id="error" role="alert"></p>
+  <section id="results" aria-labelledby="summary" hidden>
+    <h2 id="summary" tabindex="-1">Proposed repayment schedule</h2>
+    <output id="totals" aria-live="polite"></output>
+    <table>
+      <thead><tr><th scope="col">Payment</th><th scope="col">Due date</th><th scope="col">Amount (LKR)</th></tr></thead>
+      <tbody id="schedule"></tbody>
+    </table>
+  </section>
+</main>
+<script>
+  const form = document.querySelector('#terms');
+  const error = document.querySelector('#error');
+  const results = document.querySelector('#results');
+  const totals = document.querySelector('#totals');
+  const schedule = document.querySelector('#schedule');
+  const rounded = (value, divisor) => (value + divisor / 2n) / divisor;
+  const hundredths = (value) => BigInt(Math.round(Number(value) * 100));
+  const format = (cents) => new Intl.NumberFormat('en-LK', { minimumFractionDigits: 2 }).format(Number(cents) / 100);
+
+  function dueDate(start, installment) {
+    const [year, month, day] = start.split('-').map(Number);
+    const lastDay = new Date(Date.UTC(year, month + installment, 0)).getUTCDate();
+    const date = new Date(Date.UTC(year, month - 1 + installment, Math.min(lastDay, day)));
+    return date.toISOString().slice(0, 10);
+  }
+
+  form.addEventListener('input', () => {
+    error.textContent = '';
+    results.hidden = true;
+  });
+  form.addEventListener('submit', (event) => {
+    event.preventDefault();
+    const terms = new FormData(form);
+    const price = hundredths(terms.get('price'));
+    const fee = hundredths(terms.get('fee'));
+    const total = price + fee;
+    const value = hundredths(terms.get('down'));
+    const percent = terms.get('basis') === 'percent';
+    const down = percent ? rounded(total * value, 10000n) : value;
+    if (down > total || (percent && value > 10000n)) {
+      error.textContent = 'The down payment cannot exceed the total.';
+      return;
+    }
+    const months = BigInt(terms.get('period'));
+    const principal = total - down;
+    const interest = rounded(principal * hundredths(terms.get('rate')) * months, 10000n);
+    const balance = principal + interest;
+    const average = rounded(balance, months);
+    const maxRegular = balance / (months - 1n);
+    const regular = average < maxRegular ? average : maxRegular;
+
+    const values = [
+      ['Phone selling price', price], ['Service charge', fee], ['Total before interest', total], ['Down payment', down],
+      ['Remaining principal', principal], ['Total interest', interest], ['Installment balance', balance],
+      ['Total payable including down payment', down + balance],
+    ];
+    totals.replaceChildren(...values.map(([label, amount]) => {
+      const row = document.createElement('div');
+      row.textContent = label + ' · LKR ' + format(amount);
+      return row;
+    }));
+    schedule.replaceChildren();
+    for (let installment = 1n; installment <= months; installment++) {
+      const final = installment === months;
+      const row = schedule.insertRow();
+      for (const value of [
+        installment.toString(), dueDate(terms.get('start'), Number(installment)),
+        format(final ? balance - regular * (months - 1n) : regular),
+      ]) row.insertCell().textContent = value;
+    }
+    results.hidden = false;
+    document.querySelector('#summary').focus();
+  });
+</script>
+</body>
+</html>

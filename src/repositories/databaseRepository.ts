@@ -40,9 +40,15 @@ function validCustomization(db: Partial<Database>) {
     [invoice.footer, invoice.thanks].every((value) => typeof value === 'string');
 }
 
+function validOptionalPrice(price: unknown) {
+  return price === undefined || (typeof price === 'number' && price >= 0 &&
+    Number.isSafeInteger(Math.round(price * 100)) && Math.abs(price * 100 - Math.round(price * 100)) <= 0.00001);
+}
+
 function validProductCategories(categories: Database['categories'], products: Database['products']) {
   const categoryIds = new Set(categories.map((item) => item.id));
-  return products.every((product) => product && categoryIds.has(product.category));
+  return products.every((product) => product && categoryIds.has(product.category) &&
+    validOptionalPrice(product.creditPrice) && validOptionalPrice(product.discountPrice));
 }
 
 export function validateDatabase(value: unknown): value is Database {
@@ -53,6 +59,10 @@ export function validateDatabase(value: unknown): value is Database {
     (db.schemaVersion !== 4 || validCustomization(db)) &&
     collections.every((key) => Array.isArray(db[key]) || (Number(db.schemaVersion) < 3 && db[key] === undefined && legacyOptional.has(key))) &&
     (db.schemaVersion !== 4 || (validProductCategories(db.categories!, db.products!) &&
+      db.repairs!.every((repair) => repair && (repair.parts === undefined || (Array.isArray(repair.parts) &&
+        repair.parts.every((part) => part && typeof part.productId === 'string' && typeof part.productName === 'string' &&
+          Number.isSafeInteger(part.quantity) && part.quantity > 0 && typeof part.unitCost === 'number' &&
+          validOptionalPrice(part.unitCost) && typeof part.consumedAt === 'string' && Number.isFinite(Date.parse(part.consumedAt)))))) &&
       db.customers!.every((customer) => customer && (customer.active === undefined || customer.active === true ||
         (customer.active === false && customer.outstanding === 0)))));
 }

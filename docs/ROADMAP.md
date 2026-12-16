@@ -1,5 +1,9 @@
 # Roadmap
 
+## Client business enhancements
+
+Pricing presets, controlled below-cost checkout, configurable reload commissions, and the repair intake and stock workflows are implemented locally. Review the local installment calculator and confirm repayment and reversal rules before extending the ledger. Confirm the physical printer setup and isolated hosted acceptance before client handover. [Local evidence](../QA_REPORTS/client-business-enhancements/README.md)
+
 ## Phase 09B Stage B
 
 Stage B is locally verified and Phase 09B remains **IN PROGRESS** at the owner checkpoint. History uses bounded sales and payment pages, exact invoice lookup and supported customer and IMEI/serial search. Stage C begins only after owner approval. Phase 08 remains deferred and deployment and handover remain NO-GO. [Evidence](../QA_REPORTS/bounded-workspace/stage-b/10_OWNER_CHECKPOINT.md)

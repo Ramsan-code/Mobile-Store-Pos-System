@@ -8,7 +8,7 @@ import { ensureAuthIndexes, recordActivity } from '../auth/accounts.mjs';
 import { historyQueries, historyIndexes } from './history.mjs';
 import { checkout, checkoutInvoicePrefix, validateCheckoutRequest } from './checkout.mjs';
 
-const moneyFields = new Set('monthlySalary creditLimit outstanding unitPrice costPrice unitCost lineTotal total subtotal discount amountPaid amount estimatedCost actualCost charge providerCost chargedAmount profit'.split(' '));
+const moneyFields = new Set('monthlySalary creditLimit outstanding unitPrice creditPrice discountPrice costPrice unitCost lineTotal total subtotal discount amountPaid amount estimatedCost actualCost charge providerCost chargedAmount expectedCommission profit netAmount totalCost lossAmount'.split(' '));
 function transform(value, encode) {
   if (value instanceof Decimal128) return Number(value.toString());
   if (Array.isArray(value)) return value.map((row) => transform(row, encode));
@@ -207,8 +207,8 @@ export function atlasRepository({ client, db }) {
     }),
     counterCheckout: (request, profile) => transaction(async (session) => {
       validateCheckoutRequest(request);
-      const { key, lines, customerId, method, discount, paid } = request;
-      const fingerprint = digest({ lines, customerId, method, discount, paid });
+      const { key, lines, customerId, method, discount, paid, lossApprovalReason } = request;
+      const fingerprint = digest({ lines, customerId, method, discount, paid, lossApprovalReason });
       const root = await readRoot(session);
       const previous = await requests.findOne({ _id: key }, { session });
       if (previous) {
@@ -225,7 +225,7 @@ export function atlasRepository({ client, db }) {
       const invoices = await db.collection('sales').find({ 'record.invoiceNumber': { $regex: '^' + checkoutInvoicePrefix(now) } },
         { session, projection: { 'record.invoiceNumber': 1 } }).toArray();
       const sales = invoices.map(({ record }) => record);
-      const { sale, next } = checkout({ ...root, products, categories, stockUnits, customers, sales, payments: [], stockMovements: [] }, request, now);
+      const { sale, next } = checkout({ ...root, products, categories, stockUnits, customers, sales, payments: [], stockMovements: [] }, request, now, profile);
       const changes = {
         products: next.products.filter((row, index) => row.stock !== products[index].stock).map(({ id, stock }) => ({ id, stock })),
         stockUnits: next.stockUnits.filter((row, index) => row.status !== stockUnits[index].status).map(({ id, status }) => ({ id, status })),
@@ -240,6 +240,7 @@ export function atlasRepository({ client, db }) {
       await appendRecords('payments', next.payments, session);
       await appendRecords('stock_movements', next.stockMovements, session);
       await appendRecords('audit_logs', [{ id: randomUUID(), action: 'checkout', actor: profile._id, at: now.toISOString() }], session);
+      if (sale.lossApproval) await recordActivity(db, profile._id, 'below_cost_sale_approved', sale.id, session, sale.lossApproval);
       await requests.insertOne({ _id: key, fingerprint, actor: profile._id, saleId: sale.id, createdAt: now }, { session });
       return response;
     }),
@@ -289,14 +290,15 @@ export function atlasRepository({ client, db }) {
       if (typeof key !== 'string' || !/^[a-f\d-]{36}$/.test(key)) throw new AtlasError(422,'checkout');
       const current = await readSnapshot(session);
       const previous = await requests.findOne({ _id: key }, { session });
-      const fingerprint = digest({ lines: request.lines, customerId: request.customerId, method: request.method, discount: request.discount, paid: request.paid });
+      const fingerprint = digest({ lines: request.lines, customerId: request.customerId, method: request.method, discount: request.discount, paid: request.paid, lossApprovalReason: request.lossApprovalReason });
       if (previous) {
         if ((profile && previous.actor !== profile._id) || previous.fingerprint !== fingerprint) throw new AtlasError(409,'idempotency');
         return checkoutView(current, current.sales.find((sale) => sale.id === previous.saleId), profile);
       }
       if (request.revision !== current.revision) throw new AtlasError(409,'conflict');
-      const { next, sale } = checkout(current,request);
+      const { next, sale } = checkout(current,request, new Date(), profile);
       const database = await store(current,next,session,['checkout'],profile?._id);
+      if (profile && sale.lossApproval) await recordActivity(db, profile._id, 'below_cost_sale_approved', sale.id, session, sale.lossApproval);
       await requests.insertOne({ _id: key, fingerprint, ...(profile ? { actor: profile._id } : {}), saleId: sale.id, createdAt: new Date() }, { session });
       return checkoutView(database, sale, profile);
     }),

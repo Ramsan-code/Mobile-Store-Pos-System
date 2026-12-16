@@ -1,0 +1,12 @@
+{
+  "browser": "149.0.7827.55",
+  "headed": true,
+  "stage": "A",
+  "cases": [
+    "Legacy cash price preserved; edited credit and discount prices persist",
+    "Barcode, default cash price, separate card payment at credit price, discount non-stacking, actual cost and stock",
+    "Changing a preset leaves all existing invoices intact",
+    "Owner follows explicit approval, records reason and preserves an actual negative margin"
+  ],
+  "errors": []
+}

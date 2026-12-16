@@ -1,14 +1,15 @@
-import type { Customer, Database, MediaRecord, PaymentMethod, Product, SaleRecord, StockUnit } from '../types/database';
+import type { Customer, Database, MediaRecord, PaymentMethod, PriceType, Product, SaleRecord, StockUnit } from '../types/database';
 
 export class AtlasRequestError extends Error {
   constructor(public code: string) { super(code); }
 }
 export interface CheckoutRequest {
-  lines: { productId: string; unitId?: string; quantity: number }[];
+  lines: { productId: string; unitId?: string; quantity: number; priceType?: PriceType }[];
   customerId: string;
   method: PaymentMethod;
   discount: number;
   paid: number;
+  lossApprovalReason?: string;
 }
 const pendingKey = 'pos-atlas-pending-checkout-v1';
 const counterSections = ['categories', 'products', 'stockUnits', 'customers', 'media'] as const;
@@ -196,6 +197,9 @@ export function atlasMessage(error: unknown) {
     case 'record_in_use': return 'This record is in use and cannot be removed or archived.';
     case 'delete': return 'This record must be retained.';
     case 'customer_inactive': return 'Choose an active customer.';
+    case 'loss_approval': return 'A below-cost sale requires owner approval and a reason.';
+    case 'price': return 'A selected selling price is no longer available.';
+    case 'price_discount': return 'Remove the order discount before using a discount price.';
     case 'stock': return 'Stock changed or the item is unavailable.';
     case 'credit': return 'The credit balance or limit would be invalid.';
     case 'duplicate': case 'serial': case 'barcode': case 'imei': case 'sku': return 'A record already uses this unique identifier.';

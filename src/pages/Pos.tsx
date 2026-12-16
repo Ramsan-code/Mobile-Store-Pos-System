@@ -1,3 +1,4 @@
+import { priceTypes, saleMargins, sellingPrice } from '../../shared/pos-pricing.mjs';
 import { atlasMessage } from '../repositories/atlasRepository';
 import type { CheckoutRequest } from '../repositories/atlasRepository';
 import ModalBackdrop from '../components/ModalBackdrop';
@@ -11,14 +12,15 @@ import { matchesCategory, matchesProductSearch } from '../utils/catalogCategorie
 import MediaImage from '../components/MediaImage';
 import ProductImage from '../components/ProductImage';
 import { counterLogo } from '../components/StoreBrand';
-import type { Database, PaymentMethod, PaymentRecord, Product, SaleLine, SaleRecord, StockMovement, StockUnit } from '../types/database';
+import type { Database, PaymentMethod, PaymentRecord, PriceType, Product, SaleLine, SaleRecord, StockMovement, StockUnit } from '../types/database';
 
-type CartLine = { productId: string; unitId?: string; quantity: number };
+type CartLine = { productId: string; unitId?: string; quantity: number; priceType?: PriceType };
+const priceLabel = { cash: 'Cash price', credit: 'Credit price', discount: 'Discount price' } as const;
 const money = (amount: number) => new Intl.NumberFormat('en-LK', { style: 'currency', currency: 'LKR', minimumFractionDigits: 0, maximumFractionDigits: 2 }).format(amount);
 const receiptAmount = new Intl.NumberFormat('en-LK', { maximumFractionDigits: 2 });
 const colomboDate = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Colombo' }).format(new Date());
 
-export default function Pos({ db, onSave, atlasCheckout, recoverCheckout, savedSaleCount, authenticated }: { db: Database; authenticated?: boolean; savedSaleCount?: number; onSave: (database: Database) => Promise<void>; atlasCheckout?: (request: CheckoutRequest) => Promise<SaleRecord>; recoverCheckout?: () => Promise<SaleRecord> }) {
+export default function Pos({ db, onSave, atlasCheckout, recoverCheckout, savedSaleCount, authenticated, canApproveLoss, canSeeCost }: { canApproveLoss?: boolean; canSeeCost?: boolean; db: Database; authenticated?: boolean; savedSaleCount?: number; onSave: (database: Database) => Promise<void>; atlasCheckout?: (request: CheckoutRequest) => Promise<SaleRecord>; recoverCheckout?: () => Promise<SaleRecord> }) {
   const { t, label } = usePreferences();
 
   const [term, setTerm] = useState('');
@@ -30,6 +32,8 @@ export default function Pos({ db, onSave, atlasCheckout, recoverCheckout, savedS
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>('Cash');
   const [amountPaid, setAmountPaid] = useState('');
   const [discount, setDiscount] = useState('0');
+  const [lossReason, setLossReason] = useState('');
+  const [lossConfirmed, setLossConfirmed] = useState(false);
   const [error, setError] = useState('');
   const [lastSale, setLastSale] = useState<SaleRecord | null>(null);
   const searchRef = useRef<HTMLInputElement>(null);
@@ -59,11 +63,18 @@ export default function Pos({ db, onSave, atlasCheckout, recoverCheckout, savedS
     const product = db.products.find((item) => item.id === line.productId);
     if (!product) return [];
     const unit = line.unitId ? db.stockUnits.find((item) => item.id === line.unitId) : undefined;
-    return [{ ...line, product, unit, lineTotal: Math.round(product.unitPrice * 100) * line.quantity / 100 }];
+    const unitPrice = sellingPrice(product, line.priceType);
+    return [{ ...line, product, unit, unitPrice, lineTotal: Math.round((unitPrice ?? 0) * 100) * line.quantity / 100 }];
   });
   const subtotal = cartDetails.reduce((sum, item) => sum + Math.round(item.lineTotal * 100), 0) / 100;
-  const safeDiscount = Math.min(Math.max(Number(discount) || 0, 0), subtotal);
+  const hasDiscountPrice = cart.some((line) => line.priceType === 'discount');
+  const missingPrice = cartDetails.some((line) => line.unitPrice === undefined);
+  const safeDiscount = hasDiscountPrice ? 0 : Math.min(Math.max(Number(discount) || 0, 0), subtotal);
   const total = (Math.round(subtotal * 100) - Math.round(safeDiscount * 100)) / 100;
+  const margins = canSeeCost ? saleMargins(cartDetails.map((item) => ({
+    quantity: item.quantity, unitPrice: item.unitPrice ?? 0, unitCost: item.unit?.costPrice ?? item.product.costPrice,
+  })), Math.round(safeDiscount * 100)) : undefined;
+  const hasLoss = margins?.some((line) => line.loss > 0) ?? false;
   const chosenCustomer = db.customers.find((customer) => customer.id === customerId && customer.active !== false);
   const paidAmount = Number(amountPaid || 0);
   const dueAmount = Math.max(0, Math.round(total * 100) - Math.round(paidAmount * 100)) / 100;
@@ -125,23 +136,34 @@ export default function Pos({ db, onSave, atlasCheckout, recoverCheckout, savedS
     else setCart((items) => items.map((item) => item === line ? { ...item, quantity: next } : item));
     setError('');
   };
+  const selectPrice = (line: CartLine, type: PriceType) => {
+    setCart((items) => items.map((item) => item.productId === line.productId && item.unitId === line.unitId
+      ? { ...item, priceType: type === 'cash' ? undefined : type } : item));
+    if (type === 'discount') setDiscount('0');
+    setError('');
+  };
   const openCheckout = () => {
-    if (!cart.length) return;
-    setPaymentMethod('Cash'); setAmountPaid(String(total)); setError(''); setCheckoutOpen(true);
+    if (!cart.length || missingPrice) return;
+    setLossReason(''); setLossConfirmed(false); setPaymentMethod('Cash'); setAmountPaid(String(total)); setError(''); setCheckoutOpen(true);
   };
   const complete = (sale: SaleRecord) => {
     setLastSale(sale); setCart([]); setDiscount('0'); setCheckoutOpen(false); setCustomerId(''); setError('');
   };
   const finishSale = async () => {
+    if (missingPrice) { setError(t('A selected selling price is no longer available.')); return; }
     if (cartDetails.length !== cart.length || !cartDetails.length || total <= 0) { setError(t("Add items and make sure the total is greater than zero.")); return; }
-    const enteredDiscount = Number(discount || 0);
+    const enteredDiscount = hasDiscountPrice ? 0 : Number(discount || 0);
     if (!Number.isFinite(enteredDiscount) || enteredDiscount < 0 || enteredDiscount >= subtotal) { setError(t("Enter a non-negative discount lower than the subtotal.")); return; }
     if (!Number.isFinite(paidAmount) || paidAmount < 0 || paidAmount > total) { setError(t("Enter a valid payment amount no greater than the sale total.")); return; }
     if (paymentMethod !== 'Credit' && paidAmount !== total) { setError(t("Cash and card sales must be paid in full. Choose Credit for a balance.")); return; }
     if ((customerId || paymentMethod === 'Credit') && !chosenCustomer) { setError(t("Choose a customer for a credit sale.")); return; }
     if (paymentMethod === 'Credit' && chosenCustomer && chosenCustomer.outstanding + dueAmount > chosenCustomer.creditLimit) { setError(t('This sale exceeds {name}’s available credit of {amount}.', { name: chosenCustomer.name, amount: money(Math.max(0, chosenCustomer.creditLimit - chosenCustomer.outstanding)) })); return; }
+    if (hasLoss && (!canApproveLoss || !lossConfirmed || !lossReason.trim())) {
+      setError(t('A below-cost sale requires owner approval and a reason.')); return;
+    }
+    const lossApprovalReason = hasLoss ? lossReason.trim() : undefined;
     if (atlasCheckout) {
-      try { complete(await atlasCheckout({ lines: cart, customerId, method: paymentMethod, discount: enteredDiscount, paid: paidAmount })); }
+      try { complete(await atlasCheckout({ lines: cart, customerId, method: paymentMethod, discount: enteredDiscount, paid: paidAmount, lossApprovalReason })); }
       catch (error) { setError(t(atlasMessage(error))); }
       return;
     }
@@ -150,8 +172,15 @@ export default function Pos({ db, onSave, atlasCheckout, recoverCheckout, savedS
     const lastSequence = db.sales.reduce((max, sale) => sale.invoiceNumber.startsWith(invoicePrefix) ? Math.max(max, Number(sale.invoiceNumber.slice(invoicePrefix.length)) || 0) : max, 0);
     const invoiceNumber = `${invoicePrefix}${String(lastSequence + 1).padStart(3, '0')}`;
     const id = `sale-${Date.now()}`;
-    const saleLines: SaleLine[] = cartDetails.map((item) => ({ productId: item.productId, productName: item.product.name, sku: item.product.sku, ...(item.unit ? { unitId: item.unit.id, imei: item.unit.imei } : {}), quantity: item.quantity, unitPrice: item.product.unitPrice, unitCost: item.unit?.costPrice ?? item.product.costPrice, lineTotal: item.lineTotal }));
-    const sale: SaleRecord = { id, invoiceNumber, invoiceBrand: invoiceBrand(db.settings), soldAt: new Date().toISOString(), customerName: chosenCustomer?.name ?? 'Walk-in customer', ...(chosenCustomer ? { customerId: chosenCustomer.id } : {}), items: saleLines, subtotal, discount: safeDiscount, total, amountPaid: paidAmount, paymentMethod };
+    const saleLines: SaleLine[] = cartDetails.map((item) => ({ productId: item.productId, productName: item.product.name, sku: item.product.sku, ...(item.unit ? { unitId: item.unit.id, imei: item.unit.imei } : {}), quantity: item.quantity, unitPrice: item.unitPrice ?? 0, ...(item.priceType && { priceType: item.priceType }), unitCost: item.unit?.costPrice ?? item.product.costPrice, lineTotal: item.lineTotal }));
+    const soldAt = new Date().toISOString();
+    const lossApproval = lossApprovalReason && margins ? { actor: sessionStorage.getItem('mobile-store-demo-profile') ?? 'demo-owner',
+      at: soldAt, reason: lossApprovalReason, lines: margins.flatMap((line, index) => {
+        const { productId, unitId, quantity } = saleLines[index];
+        return line.loss ? [{ productId, ...(unitId && { unitId }), quantity, netAmount: line.net / 100,
+          totalCost: line.cost / 100, lossAmount: line.loss / 100 }] : [];
+      }) } : undefined;
+    const sale: SaleRecord = { ...(lossApproval && { lossApproval }), id, invoiceNumber, invoiceBrand: invoiceBrand(db.settings), soldAt, customerName: chosenCustomer?.name ?? 'Walk-in customer', ...(chosenCustomer ? { customerId: chosenCustomer.id } : {}), items: saleLines, subtotal, discount: safeDiscount, total, amountPaid: paidAmount, paymentMethod };
     const paymentMethodRecorded = paymentMethod === 'Credit' ? 'Cash' : paymentMethod;
     const newPayments: PaymentRecord[] = paidAmount > 0 ? [{ id: `pay-${Date.now()}`, saleId: id, ...(chosenCustomer ? { customerId: chosenCustomer.id } : {}), amount: paidAmount, method: paymentMethodRecorded, kind: 'Sale payment', receivedAt: new Date().toISOString() }] : [];
     const soldUnitIds = new Set(cart.filter((line) => line.unitId).map((line) => line.unitId));
@@ -200,12 +229,27 @@ export default function Pos({ db, onSave, atlasCheckout, recoverCheckout, savedS
         })}{visibleProducts.length === 0 && <div className="pos-empty"><Search size={22}/><strong>{t("No matching products")}</strong><span>{t("Try a different search or category.")}</span></div>}</div>
       </section>
       <section className="panel cart-panel" id="pos-cart" tabIndex={-1}><div className="cart-heading"><div><span className="cart-heading-icon"><ShoppingCart size={18}/></span><div><h2>{t("Current sale")}</h2><p>{cart.length} {t(cart.length === 1 ? 'line item' : 'line items')}</p></div></div>{cart.length > 0 && <button className="clear-cart" onClick={() => { setCart([]); setError(''); }}>{t("Clear")}</button>}</div>
-        <div className="cart-lines">{cartDetails.map((item) => <article className="cart-line" key={`${item.productId}:${item.unitId ?? 'bulk'}`}><div className="cart-line-copy"><strong>{item.product.name}</strong><small>{item.unit ? `IMEI ${item.unit.imei}` : item.product.sku}</small><span>{money(item.product.unitPrice)} {t("each")}</span></div>{item.unit ? <button className="icon-button cart-remove" aria-label={t('Remove {name}', { name: item.product.name })} onClick={() => removeLine(item)}><Trash2 size={15}/></button> : <div className="quantity-control"><button aria-label={t("Decrease quantity")} onClick={() => changeQuantity(item.product, -1)}><Minus size={13}/></button><span>{item.quantity}</span><button aria-label={t("Increase quantity")} onClick={() => changeQuantity(item.product, 1)}><Plus size={13}/></button></div>}<strong className="cart-line-total">{money(item.lineTotal)}</strong></article>)}{cart.length === 0 && <div className="cart-empty"><span><ShoppingCart size={23}/></span><strong>{t("Your cart is ready")}</strong><small>{t("Choose a product to start a sale.")}</small></div>}</div>
-        <div className="cart-summary"><label className="discount-row"><span>{t("Discount (LKR)")}</span><input type="number" min="0" max={subtotal} step="1" value={discount} onChange={(event) => setDiscount(event.target.value)} disabled={!subtotal}/></label><div><span>{t("Subtotal")}</span><strong>{money(subtotal)}</strong></div><div><span>{t("Discount")}</span><strong className="discount-value">− {money(safeDiscount)}</strong></div><div className="cart-total"><span>{t("Total due")}</span><strong>{money(total)}</strong></div><button className="primary-button checkout-button" disabled={!cart.length} onClick={openCheckout}><CreditCard size={17}/> {label("Continue to payment")} <span>{money(total)}</span></button><p className="pos-secure-note">{t(authenticated ? "Payments are recorded in the POS." : "Demo checkout · no external payment is processed")}</p></div>
+        <div className="cart-lines">{cartDetails.map((item) => <article className="cart-line" key={`${item.productId}:${item.unitId ?? 'bulk'}`}><div className="cart-line-copy"><strong>{item.product.name}</strong><small>{item.unit ? `IMEI ${item.unit.imei}` : item.product.sku}</small><span>{item.unitPrice === undefined ? t('Price unavailable') : `${money(item.unitPrice)} ${t('each')}`}</span>
+          {item.product.creditPrice !== undefined || item.product.discountPrice !== undefined || item.priceType ? <label className="cart-price-type">
+            {t('Selling price type')}<select aria-label={t('Selling price for {name}', { name: item.product.name })}
+              value={item.priceType ?? 'cash'} onChange={(event) => selectPrice(item, event.target.value as PriceType)}>
+              {priceTypes.filter((type) => sellingPrice(item.product, type) !== undefined || type === item.priceType)
+                .map((type) => <option key={type} value={type} disabled={sellingPrice(item.product, type) === undefined}>{t(priceLabel[type])}</option>)}
+            </select>
+          </label> : <small>{t('Cash price')}</small>}</div>{item.unit ? <button className="icon-button cart-remove" aria-label={t('Remove {name}', { name: item.product.name })} onClick={() => removeLine(item)}><Trash2 size={15}/></button> : <div className="quantity-control"><button aria-label={t("Decrease quantity")} onClick={() => changeQuantity(item.product, -1)}><Minus size={13}/></button><span>{item.quantity}</span><button aria-label={t("Increase quantity")} onClick={() => changeQuantity(item.product, 1)}><Plus size={13}/></button></div>}<strong className="cart-line-total">{money(item.lineTotal)}</strong></article>)}{cart.length === 0 && <div className="cart-empty"><span><ShoppingCart size={23}/></span><strong>{t("Your cart is ready")}</strong><small>{t("Choose a product to start a sale.")}</small></div>}</div>
+        <div className="cart-summary"><label className="discount-row"><span>{t("Discount (LKR)")}</span><input type="number" min="0" max={subtotal} step="1" value={discount} onChange={(event) => setDiscount(event.target.value)} disabled={!subtotal || hasDiscountPrice}/></label>
+          {hasDiscountPrice && <p className="pos-secure-note">{t('Order discount is unavailable with a discount price.')}</p>}
+          <div><span>{t("Subtotal")}</span><strong>{money(subtotal)}</strong></div><div><span>{t("Discount")}</span><strong className="discount-value">− {money(safeDiscount)}</strong></div><div className="cart-total"><span>{t("Total due")}</span><strong>{money(total)}</strong></div><button className="primary-button checkout-button" disabled={!cart.length || missingPrice} onClick={openCheckout}><CreditCard size={17}/> {label("Continue to payment")} <span>{money(total)}</span></button><p className="pos-secure-note">{t(authenticated ? "Payments are recorded in the POS." : "Demo checkout · no external payment is processed")}</p></div>
       </section>
     </div>
     {phonePicker && <ModalBackdrop onClose={() => setPhonePicker(null)}><section className="repair-modal phone-picker" role="dialog" aria-modal="true" aria-labelledby="phone-picker-title"><header className="modal-header"><div><span className="eyebrow">{t("SELECT INDIVIDUAL DEVICE")}</span><h2 id="phone-picker-title">{phonePicker.name}</h2><p>{t("Select the IMEI being sold. Each device can only be sold once.")}</p></div><button className="icon-button" onClick={() => setPhonePicker(null)} aria-label={t("Close device selector")}><X size={19}/></button></header><div className="picker-units">{db.stockUnits.filter((unit) => unit.productId === phonePicker.id && unit.status === 'In stock' && !cart.some((line) => line.unitId === unit.id)).map((unit) => <button className="picker-unit" key={unit.id} onClick={() => addPhoneUnit(phonePicker, unit)} disabled={!unit.imei}><span className="picker-phone-icon"><Smartphone size={18}/></span><span><strong>{unit.imei ? `IMEI ${unit.imei}` : t('IMEI required before sale')}</strong><small>{unit.color} · {t(unit.condition)}{unit.serialNumber ? ` · S/N ${unit.serialNumber}` : ''}</small></span><span className={`picker-unit-state ${unit.imei ? '' : 'needs-imei'}`}>{t(unit.imei ? 'Select' : 'Update stock')}</span></button>)}{db.stockUnits.filter((unit) => unit.productId === phonePicker.id && unit.status === 'In stock' && !cart.some((line) => line.unitId === unit.id)).length === 0 && <div className="pos-empty"><Smartphone size={22}/><strong>{t("No sellable phones available")}</strong><span>{t("Check the unit statuses in Products.")}</span></div>}</div><footer className="modal-footer"><button className="secondary-button" onClick={() => setPhonePicker(null)}>{t("Cancel")}</button></footer></section></ModalBackdrop>}
-    {checkoutOpen && <ModalBackdrop onClose={() => setCheckoutOpen(false)}><section className="repair-modal checkout-modal" role="dialog" aria-modal="true" aria-labelledby="checkout-title"><header className="modal-header"><div><span className="eyebrow">{t("PAYMENT")}</span><h2 id="checkout-title">{t("Complete sale")}</h2><p>{cart.length} {t("items · Amount due")} <strong>{money(total)}</strong></p></div><button className="icon-button" onClick={() => setCheckoutOpen(false)} aria-label={t("Close checkout")}><X size={19}/></button></header><div className="checkout-form"><label className="checkout-label"><span><UserRound size={15}/> {t("Customer")}</span><select aria-label={t("Customer")} value={customerId} onChange={(event) => setCustomerId(event.target.value)}><option value="">{t("Walk-in customer")}</option>{db.customers.filter((customer) => customer.active !== false).map((customer) => <option key={customer.id} value={customer.id}>{customer.name} {t("· Credit")} {money(Math.max(0, customer.creditLimit - customer.outstanding))}</option>)}</select></label><div className="checkout-label"><span>{t("Payment type")}</span><div className="payment-options">{(['Cash', 'Card', 'Credit'] as PaymentMethod[]).map((method) => <button key={method} aria-pressed={paymentMethod === method} className={paymentMethod === method ? 'selected' : ''} onClick={() => { setPaymentMethod(method); setAmountPaid(method === 'Credit' ? '0' : String(total)); setError(''); }}><i>{method === 'Cash' ? <Banknote size={16}/> : method === 'Card' ? <CreditCard size={16}/> : <UserRound size={16}/>}</i>{t(method)}</button>)}</div></div><label className="checkout-label"><span>{t("Amount received (LKR)")}</span><input type="number" min="0" max={total} step="0.01" value={amountPaid} onChange={(event) => setAmountPaid(event.target.value)} /></label>{paymentMethod === 'Credit' && <div className="credit-summary"><span>{t("Remaining on this sale")}</span><strong>{money(dueAmount)}</strong>{chosenCustomer && <small>{t("Available credit:")} {money(Math.max(0, chosenCustomer.creditLimit - chosenCustomer.outstanding))}</small>}</div>}{error && <div className="form-error" role="alert">{error}</div>}<div className="checkout-total"><span>{t("Total")}</span><strong>{money(total)}</strong></div></div><footer className="modal-footer"><button className="secondary-button" onClick={() => setCheckoutOpen(false)}>{t("Back to sale")}</button><button className="primary-button" onClick={finishSale}><Check size={16}/> {label("Complete sale")}</button></footer></section></ModalBackdrop>}
+    {checkoutOpen && <ModalBackdrop onClose={() => setCheckoutOpen(false)}><section className="repair-modal checkout-modal" role="dialog" aria-modal="true" aria-labelledby="checkout-title"><header className="modal-header"><div><span className="eyebrow">{t("PAYMENT")}</span><h2 id="checkout-title">{t("Complete sale")}</h2><p>{cart.length} {t("items · Amount due")} <strong>{money(total)}</strong></p></div><button className="icon-button" onClick={() => setCheckoutOpen(false)} aria-label={t("Close checkout")}><X size={19}/></button></header><div className="checkout-form"><label className="checkout-label"><span><UserRound size={15}/> {t("Customer")}</span><select aria-label={t("Customer")} value={customerId} onChange={(event) => setCustomerId(event.target.value)}><option value="">{t("Walk-in customer")}</option>{db.customers.filter((customer) => customer.active !== false).map((customer) => <option key={customer.id} value={customer.id}>{customer.name} {t("· Credit")} {money(Math.max(0, customer.creditLimit - customer.outstanding))}</option>)}</select></label><div className="checkout-label"><span>{t("Payment type")}</span><div className="payment-options">{(['Cash', 'Card', 'Credit'] as PaymentMethod[]).map((method) => <button key={method} aria-pressed={paymentMethod === method} className={paymentMethod === method ? 'selected' : ''} onClick={() => { setPaymentMethod(method); setAmountPaid(method === 'Credit' ? '0' : String(total)); setError(''); }}><i>{method === 'Cash' ? <Banknote size={16}/> : method === 'Card' ? <CreditCard size={16}/> : <UserRound size={16}/>}</i>{t(method)}</button>)}</div></div><label className="checkout-label"><span>{t("Amount received (LKR)")}</span><input type="number" min="0" max={total} step="0.01" value={amountPaid} onChange={(event) => setAmountPaid(event.target.value)} /></label>{paymentMethod === 'Credit' && <div className="credit-summary"><span>{t("Remaining on this sale")}</span><strong>{money(dueAmount)}</strong>{chosenCustomer && <small>{t("Available credit:")} {money(Math.max(0, chosenCustomer.creditLimit - chosenCustomer.outstanding))}</small>}</div>}{hasLoss && <div className="checkout-label">
+      <p className="form-error">{t('This sale includes a price below cost.')}</p>
+      {canApproveLoss && <>
+        <label>{t('Reason for below-cost sale')}<input maxLength={240} value={lossReason} onChange={(event) => { setLossReason(event.target.value); setLossConfirmed(false); }}/></label>
+        <label className="checkbox-line"><input type="checkbox" checked={lossConfirmed} onChange={(event) => setLossConfirmed(event.target.checked)}/>{t('Approve below-cost sale')}</label>
+      </>}
+    </div>}{error && <div className="form-error" role="alert">{error}</div>}<div className="checkout-total"><span>{t("Total")}</span><strong>{money(total)}</strong></div></div><footer className="modal-footer"><button className="secondary-button" onClick={() => setCheckoutOpen(false)}>{t("Back to sale")}</button><button className="primary-button" onClick={finishSale}><Check size={16}/> {label("Complete sale")}</button></footer></section></ModalBackdrop>}
     {lastSale && <ModalBackdrop onClose={() => setLastSale(null)} receipt><section className="repair-modal sale-success" role="dialog" aria-modal="true" aria-labelledby="sale-success-title"><div className="success-mark"><Check size={24}/></div><h2 id="sale-success-title">{t("Sale completed")}</h2><p>{t("Invoice")} <strong>{lastSale.invoiceNumber}</strong> {t("has been saved.")}</p><div className="success-total">{money(lastSale.total)}</div>{lastSale.total > lastSale.amountPaid && <div className="success-credit">{t("Credit balance:")} {money(lastSale.total - lastSale.amountPaid)}</div>}<button className="primary-button print-button" onClick={printInvoice}><Printer size={16}/> {label("Print invoice")}</button><button className="secondary-button new-sale-button" onClick={() => setLastSale(null)}>{t("Start another sale")}</button><InvoicePrint sale={lastSale} authenticated={authenticated}/></section></ModalBackdrop>}
   </div>;
 }
@@ -232,7 +276,7 @@ export function InvoicePrint({ sale, preview = false, authenticated, legacyBrand
           <tr key={`${item.productId}-${index}`}>
             <td>{item.productName}<small>{item.imei ? `IMEI ${item.imei}` : item.sku}</small>{item.unitId && serialNumbers?.[item.unitId] && <small>S/N {serialNumbers[item.unitId]}</small>}</td>
             <td>{item.quantity}</td>
-            <td>{lineAmount(item.unitPrice)}</td>
+            <td>{lineAmount(item.unitPrice)}{preview && item.priceType && <small>{t(priceLabel[item.priceType])}</small>}</td>
             <td>{lineAmount(item.lineTotal)}</td>
           </tr>
         ))}

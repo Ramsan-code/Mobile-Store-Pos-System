@@ -56,7 +56,10 @@ function ProductEditor({ db, onSave, product, onClose }: CatalogProps & { produc
   };
   const save = async () => {
     const next = { ...draft, name: draft.name.trim(), sku: draft.sku.trim(), barcode: draft.barcode.trim() };
-    if (!next.name || !next.sku || [next.unitPrice, next.costPrice, next.lowStockAt].some((value) => !Number.isFinite(value) || value < 0)) {
+    const amounts = [next.unitPrice, next.costPrice, next.creditPrice, next.discountPrice].filter((value) => value !== undefined);
+    if (!next.name || !next.sku || !Number.isSafeInteger(next.lowStockAt) || next.lowStockAt < 0 ||
+        amounts.some((value) => !Number.isFinite(value) || value < 0 || value > 1e12 ||
+          Math.abs(value * 100 - Math.round(value * 100)) > 0.00001)) {
       setError(t('Enter a name, SKU and valid prices.')); return;
     }
     if (!db.categories.some((item) => item.id === next.category && (item.active || !next.active))) {
@@ -94,10 +97,18 @@ function ProductEditor({ db, onSave, product, onClose }: CatalogProps & { produc
         <option value="">{t('No subcategory')}</option>
         {children.map((item) => <option value={item.id} key={item.id}>{categoryLabel(item, preferences.language)}</option>)}
       </select></label>
-      {(['costPrice', 'unitPrice', 'lowStockAt'] as const).map((key) => <label key={key}>{label({ costPrice: 'Purchase cost', unitPrice: 'Selling price', lowStockAt: 'Low stock threshold' }[key])}
-        <input type="number" min={0} step={key === 'lowStockAt' ? 1 : 0.01} required value={Number.isNaN(draft[key]) ? '' : draft[key]}
-          onChange={(e) => patch({ [key]: e.target.valueAsNumber })}/>
-      </label>)}
+      {(['costPrice', 'unitPrice', 'creditPrice', 'discountPrice', 'lowStockAt'] as const).map((key) => {
+        const optional = key === 'creditPrice' || key === 'discountPrice';
+        const value = draft[key];
+        return <label key={key}>{label({
+          costPrice: 'Purchase cost', unitPrice: 'Cash selling price', creditPrice: 'Credit selling price',
+          discountPrice: 'Discount selling price', lowStockAt: 'Low stock threshold',
+        }[key])}
+          <input type="number" min={0} step={key === 'lowStockAt' ? 1 : 0.01} required={!optional}
+            value={value === undefined || Number.isNaN(value) ? '' : value}
+            onChange={(event) => patch({ [key]: optional && !event.target.value ? undefined : event.target.valueAsNumber })}/>
+        </label>;
+      })}
       <label className="checkbox-line"><input type="checkbox" checked={tracksUnits(draft)} disabled={trackingLocked} onChange={(e) => patch({ serialized: e.target.checked })}/>{label('Track individual IMEIs')}</label>
       {!exists && <label className="checkbox-line"><input type="checkbox" checked={draft.active} onChange={(e) => patch({ active: e.target.checked })}/>{label('Active')}</label>}
       <ImageUpload title="Upload product image" purpose="product" replacing={draft.imageId} onBusy={setBusy} onUpload={(item) => {

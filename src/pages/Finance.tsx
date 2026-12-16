@@ -4,7 +4,7 @@ import { useMemo, useState } from 'react';
 import { ArrowDownRight, ArrowUpRight, Banknote, CalendarDays, CircleDollarSign, Plus, Receipt, TrendingUp, X } from 'lucide-react';
 import type { Database, ExpenseRecord, IncomeRecord } from '../types/database';
 import { dayInColombo } from '../utils/presentation';
-import { calculateProfit } from '../utils/finance';
+import { calculateProfit, repairCostsByDate } from '../utils/finance';
 
 type EntryType = 'income' | 'expense';
 const today = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Colombo' }).format(new Date());
@@ -25,7 +25,7 @@ export default function Finance({ db, onSave }: { db: Database; onSave: (databas
     + db.reloads.filter((reload)=>reload.status==='Completed' && reload.paymentMethod!=='Credit' && inPeriod(dayInColombo(reload.createdAt))).reduce((sum,reload)=>sum+reload.chargedAmount,0);
   const periodExpenses = expenses.reduce((sum,entry)=>sum+entry.amount,0)
     + db.salaryPayments.filter((payment)=>payment.type==='Salary' && inPeriod(payment.date)).reduce((sum,payment)=>sum+payment.amount,0)
-    + db.repairs.filter(repair=>inPeriod(repair.paidAt??repair.receivedAt)).reduce((sum,repair)=>sum+repair.actualCost,0)
+    + [...repairCostsByDate(db.repairs)].reduce((sum,[date,cost])=>sum+(inPeriod(date)?cost:0),0)
     + db.reloads.filter((reload)=>reload.status==='Completed' && inPeriod(dayInColombo(reload.createdAt))).reduce((sum,reload)=>sum+reload.providerCost,0);
   const saveEntry = async (entry: ExpenseRecord|IncomeRecord, type: EntryType) => {
     await onSave(type === 'income' ? {...db, incomes:[entry as IncomeRecord,...db.incomes]} : {...db, expenses:[entry as ExpenseRecord,...db.expenses]});
@@ -42,7 +42,7 @@ export default function Finance({ db, onSave }: { db: Database; onSave: (databas
 }
 
 function Metric({icon,label,value,tone}:{icon:React.ReactNode;label:string;value:string;tone:string}){const { t } = usePreferences(); return <section className="finance-metric"><span className={`finance-metric-icon ${tone}`}>{icon}</span><small>{t(label)}</small><strong>{value}</strong></section>}
-function ProfitRow({label,value,total}:{label:string;value:number;total?:boolean}){const { t } = usePreferences(); return <div className={`profit-row ${total?'profit-total':''}`}><span>{t(label)}</span><strong className={value<0?'negative-money':''}>{money(value)}</strong></div>}
+function ProfitRow({label,value,total}:{label:string;value:number;total?:boolean}){const { t } = usePreferences(); return <div className={`profit-row ${total?'profit-total':''}`}><span>{t(label)}</span><strong className={value<0?'negative-money':value>0&&total?'green-text':''}>{money(value)}</strong></div>}
 function Ledger({title,icon,entries,onAdd}:{title:string;icon:React.ReactNode;entries:(ExpenseRecord|IncomeRecord)[];onAdd:()=>void}){
   const { t } = usePreferences();
 return <section className="panel ledger-panel"><div className="panel-heading"><div className="ledger-title">{icon}<div><h2>{t(title)}</h2><p>{t("Entries in the selected period")}</p></div></div><button className="subtle-button" onClick={onAdd}><Plus size={13}/> {t("Add")}</button></div><div className="ledger-list">{entries.map((entry)=><div className="ledger-row" key={entry.id}><span className="ledger-date">{entry.date}</span><span className="ledger-description"><strong>{entry.description}</strong><small>{entry.category} · {t(entry.paymentMethod)}</small></span><strong>{money(entry.amount)}</strong></div>)}{entries.length===0&&<div className="table-empty">{t(title === "Income" ? "No income recorded for this period." : "No expenses recorded for this period.")}</div>}</div></section>}

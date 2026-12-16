@@ -1,0 +1,10 @@
+{
+  "browser": "149.0.7827.55",
+  "headed": true,
+  "stage": "D",
+  "cases": [
+    "Draft leaves stock unchanged; explicit usage records stock movement and costs exactly once; refresh verifies persistence",
+    "Portable JSON download and reimport preserve new part records, posted stock and historical invoices"
+  ],
+  "errors": []
+}

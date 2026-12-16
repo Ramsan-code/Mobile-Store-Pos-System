@@ -13,8 +13,8 @@ export async function ensureAuthIndexes(db) {
   await db.collection('auth_audit').createIndex({ shopId: 1, at: -1 });
 }
 
-export function recordActivity(db, actor, action, target, session) {
-  return db.collection('auth_audit').insertOne({ shopId: 'shop', actor, action, target, at: new Date() }, { session });
+export function recordActivity(db, actor, action, target, session, details) {
+  return db.collection('auth_audit').insertOne({ shopId: 'shop', actor, action, target, at: new Date(), ...(details && { details }) }, { session });
 }
 
 export async function lookupOwnerIdentity(auth, email) {
@@ -64,7 +64,7 @@ export async function accountsAction(action, input, { profile, identity, auth, d
   if (action === 'list') {
     const rows = await profiles.find({ shopId: 'shop' }).sort({ fullName: 1 }).toArray();
     const events = await db.collection('auth_audit').find({ shopId: 'shop' })
-      .sort({ at: -1 }).limit(50).project({ _id: 0, actor: 1, action: 1, target: 1, at: 1 }).toArray();
+      .sort({ at: -1 }).limit(50).project({ _id: 0, actor: 1, action: 1, target: 1, at: 1, details: 1 }).toArray();
     return { profiles: rows.map(publicProfile), events };
   }
 

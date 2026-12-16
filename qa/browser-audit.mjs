@@ -1086,7 +1086,7 @@ try {
       await includes(body(), 'No products match this search.');
       await fill('Search Products', 'QA-CAB-01');
       await click(page.getByRole('button', { name: /^Edit QA USB-C cable/ }), 'Edit cable');
-      await fill('Selling price', '1550', dialog());
+      await fill('Cash selling price', '1550', dialog());
       await click(b('Save', dialog()), 'Save product edit');
       await dialog().waitFor({ state: 'hidden' });
       const after = await db();
@@ -1287,7 +1287,7 @@ try {
       await fill('Name', 'QA clear case');
       await fill('SKU', 'QA-BROWSER-CASE');
       await choose('Category', category.id, dialog());
-      await fill('Selling price', '2000');
+      await fill('Cash selling price', '2000');
       await click(b('Save', dialog()), 'Save product');
       await includes(body(), 'QA clear case');
       assert.equal((await db()).products.find((p) => p.sku === 'QA-BROWSER-CASE').unitPrice, 2000);

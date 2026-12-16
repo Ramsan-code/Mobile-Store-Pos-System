@@ -4,9 +4,10 @@ import { usePreferences } from '../locales/Preferences';
 import { atlasMessage } from '../repositories/atlasRepository';
 import type { AtlasConnection } from '../repositories/atlasRepository';
 import type { AccountProfile } from '../repositories/firebaseAuth';
-import type { Employee } from '../types/database';
+import { money } from '../utils/presentation';
+import type { Employee, LossApproval } from '../types/database';
 
-type Activity = { actor: string; action: string; target: string; at: string };
+type Activity = { actor: string; action: string; target: string; at: string; details?: LossApproval };
 type AccountList = { profiles: AccountProfile[]; events: Activity[] };
 const empty = { fullName: '', email: '', phoneNumber: '', employeeId: '', role: 'cashier' as AccountProfile['role'] };
 const activityLabels: Record<string, string> = {
@@ -15,6 +16,7 @@ const activityLabels: Record<string, string> = {
   account_created: 'Account created', account_activated: 'Account activated', account_disabled: 'Account disabled',
   password_reset_requested: 'Password reset requested', shop_profile_changed: 'Shop profile updated',
   media_reference_changed: 'Image reference updated', image_uploaded: 'Image uploaded', product_price_changed: 'Product price changed',
+  below_cost_sale_approved: 'Below-cost sale approved',
   stock_adjusted: 'Stock adjusted', backup_exported: 'Backup exported', backup_snapshot_issued: 'Backup snapshot issued', workspace_saved: 'Workspace saved',
 };
 
@@ -127,6 +129,13 @@ export default function Accounts({ connection, employees }: { connection: AtlasC
         <time dateTime={event.at}>{date(event.at)}</time>
         <span>{list.profiles.find((profile) => profile.firebaseUid === event.actor)?.fullName ?? event.actor}</span>
         <span>{list.profiles.find((profile) => profile.firebaseUid === event.target)?.fullName ?? event.target}</span>
+        {event.action === 'below_cost_sale_approved' && event.details && <div>
+          <strong>{event.details.reason}</strong>
+          <ul>{event.details.lines.map((line) => <li key={line.unitId ?? line.productId}>
+            {line.productId} × {line.quantity} · {t('Net sale amount')} {money(line.netAmount)} · {t('Cost')} {money(line.totalCost)}
+            {' · '}{t('Loss')} <span className="negative-money">{money(line.lossAmount)}</span>
+          </li>)}</ul>
+        </div>}
       </li>)}</ul>
     </section>
   </div>;

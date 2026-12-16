@@ -1,5 +1,9 @@
 # Progress
 
+## Client pricing, reloads and repairs
+
+Implemented optional price presets with audited Owner below-cost approval, configurable reload commission, repair intake and inventory-linked parts. The standalone installment calculator is available for owner review. Reviewed data compatibility, backup, role permissions, accessibility, localization and hosted acceptance. The 18-workflow production matrix and production handover decision retain their recorded status. [Local verification](../QA_REPORTS/client-business-enhancements/README.md)
+
 ## CRUD audit and safe removal
 
 Audited 29 module and record surfaces against the existing role model and ledger protections. Added guarded deletion for unused products, categories and customers and clearer lifecycle actions for records that should remain. Reviewed database, backup, accessibility, localization and administrator guidance. Hosted acceptance and financial correction remain separate approval gates. [QA evidence](../QA_REPORTS/crud-audit/06_FINAL_READINESS.md)

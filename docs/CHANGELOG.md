@@ -1,5 +1,9 @@
 # Changelog
 
+## Client business enhancements
+
+Added optional catalog price presets, auditable Owner loss approval, per-network reload settlement, deferred commission receipts, repair intake accessories and collection deadlines, repair receipts, and inventory-backed repair part recording. Added a standalone installment schedule preview.
+
 ## CRUD audit and safe removal
 
 Added confirmed safe deletion, visible archive and restore controls, and record-level audit targets. Customers can be archived after settlement while their history stays available. Inventory removal validates the matching stock movement. Demo repair history is retained, including tickets with recorded payments.

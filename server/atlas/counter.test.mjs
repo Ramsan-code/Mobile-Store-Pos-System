@@ -231,3 +231,209 @@ describe('catalog hierarchy through the authenticated workspace API', () => {
     expect((await call(backend, 'save', original)).status).toBe(200);
   });
 });
+
+describe('configured selling prices', () => {
+  it.each([
+    [undefined, 1500, 50, 1450, 'Cash'],
+    ['credit', 1600, 0, 1600, 'Card'],
+    ['discount', 1400, 0, 1400, 'Cash'],
+  ])('uses the authoritative preset %s and snapshots the actual paid price', async (priceType, unitPrice, discount, paid, method) => {
+    const fixture = counterFixture();
+    fixture.products[0].creditPrice = 1600;
+    fixture.products[0].discountPrice = 1400;
+    const backend = counterBackend(fixture, origin);
+    const order = command(fixture.revision, { lines: [{ productId, quantity: 1, priceType }], paid, discount, method });
+    const sale = await call(backend, prefix + 'checkout', order, 'cashier');
+    expect(sale).toMatchObject({ status: 200, json: { sale: { items: [{ unitPrice }], total: paid, paymentMethod: method } } });
+    expect(sale.json.sale.items[0].priceType).toBe(priceType);
+    const workspace = (await call(backend, 'read')).json;
+    expect(workspace.sales.at(-1).items[0].unitCost).toBe(1000);
+    expect(workspace.products[0].stock).toBe(fixture.products[0].stock - 1);
+    workspace.products[0].creditPrice = 1900;
+    const edited = await call(backend, 'save', workspace);
+    expect(edited.status).toBe(200);
+    expect(edited.json.sales.at(-1)).toEqual(workspace.sales.at(-1));
+    expect((await call(backend, prefix + 'checkout', order, 'cashier')).json.sale.items[0].unitPrice).toBe(unitPrice);
+  });
+
+  it('rejects stacked discounts, missing rates and submitted price overrides, and protects catalog writes', async () => {
+    const fixture = counterFixture();
+    fixture.products[0].discountPrice = 1400;
+    const backend = counterBackend(fixture, origin);
+    const line = { productId, quantity: 1 };
+    for (const [input, error] of [
+      [{ lines: [{ ...line, priceType: 'discount' }], paid: 1300, discount: 100 }, 'price_discount'],
+      [{ lines: [{ ...line, priceType: 'credit' }] }, 'price'],
+      [{ lines: [{ ...line, unitPrice: 1 }], paid: 1 }, 'checkout'],
+    ]) {
+      expect(await call(backend, prefix + 'checkout', command(fixture.revision, input), 'cashier'))
+        .toMatchObject({ status: 422, json: { error } });
+    }
+    const staff = (await call(backend, 'read', undefined, 'cashier')).json;
+    staff.products[0].discountPrice = 1;
+    expect((await call(backend, 'save', staff, 'cashier')).status).toBe(403);
+    const owner = (await call(backend, 'read')).json;
+    owner.products[0].creditPrice = -1;
+    expect((await call(backend, 'save', owner)).status).toBe(422);
+    expect((await call(backend, 'read')).json.revision).toBe(fixture.revision);
+  });
+});
+
+it('requires Owner confirmation for a below-cost order and audits the actual loss', async () => {
+  const fixture = counterFixture();
+  const backend = counterBackend(fixture, origin);
+  for (const actor of ['cashier', 'manager', 'owner']) {
+    const belowCost = command(fixture.revision, { discount: 501, paid: 999,
+      ...(actor !== 'owner' && { lossApprovalReason: 'Forged approval' }) });
+    expect(await call(backend, prefix + 'checkout', belowCost, actor))
+      .toMatchObject({ json: { error: 'loss_approval' } });
+  }
+  const confirmed = await call(backend, prefix + 'checkout',
+    command(fixture.revision, { discount: 501, paid: 999, lossApprovalReason: 'Damaged packaging' }));
+  expect(confirmed.status).toBe(200);
+  expect(confirmed.json.sale.lossApproval).toMatchObject({
+    at: confirmed.json.sale.soldAt, reason: 'Damaged packaging',
+    lines: [{ productId, netAmount: 999, totalCost: 1000, lossAmount: 1 }],
+  });
+  expect([...backend.documents.get('auth_audit').values()].some((entry) => entry.action === 'below_cost_sale_approved')).toBe(true);
+  const noLoss = await call(backend, prefix + 'checkout',
+    command(confirmed.json.revision, { discount: 500, paid: 1000 }), 'cashier');
+  expect(noLoss.status).toBe(200);
+  expect(noLoss.json.sale).not.toHaveProperty('lossApproval');
+});
+
+it('configures reloads independently, preserves historical rates and records received commission only once', async () => {
+  const fixture = counterFixture();
+  const backend = counterBackend(fixture, origin);
+  const { json: settings } = await call(backend, 'read');
+  expect(settings.settings.reloadCommissions).toBeUndefined();
+  const configs = { Dialog: { settlement: 'upfront', rateBps: 2500 },
+    Mobitel: { settlement: 'deferred', rateBps: 5000 },
+    Airtel: { settlement: 'manual', rateBps: 10000 }, Hutch: { rateBps: 150 } };
+  const { json: cashier } = await call(backend, 'read', undefined, 'cashier');
+  cashier.settings.reloadCommissions = configs;
+  expect((await call(backend, 'save', cashier, 'cashier')).status).toBe(403);
+  settings.settings.reloadCommissions = { Dialog: { ...configs.Dialog, rateBps: 10001 } };
+  expect((await call(backend, 'save', settings)).status).toBe(422);
+  settings.settings.reloadCommissions = configs;
+  expect((await call(backend, 'save', settings)).status).toBe(200);
+  const { json: orders } = await call(backend, 'read');
+  const customer = orders.customers[1];
+  const entries = [
+    ['Dialog', 'upfront', 2500, 1, 1, 'Cash'],
+    ['Mobitel', 'deferred', 5000, 1, 2, 'Credit'],
+    ['Airtel', 'manual', 10000, 2, 1, 'Cash'],
+    ['Hutch', undefined, undefined, undefined, 2, 'Cash'],
+  ];
+  orders.reloads.push(...entries.map(([provider, commissionMethod, commissionRateBps, expectedCommission, providerCost, paymentMethod], i) => ({
+    id: 'test-reload-' + i, reference: 'TEST-' + i, provider, amount: 2, chargedAmount: 2,
+    providerCost, profit: 2 - providerCost, paymentMethod, mobileNumber: '0770000000',
+    status: 'Completed', createdAt: '2026-12-16T10:00:00.000Z',
+    ...(commissionMethod && { commissionMethod, commissionRateBps, expectedCommission }),
+    ...(paymentMethod === 'Credit' && { customerId: customer.id }),
+  })));
+  customer.outstanding += 2;
+  orders.reloads.at(-4).providerCost = 2;
+  expect((await call(backend, 'save', orders)).status).toBe(422);
+  orders.reloads.at(-4).providerCost = 1;
+  const posted = await call(backend, 'save', orders);
+  expect(posted.status).toBe(200);
+  expect(posted.json.incomes).toEqual(fixture.incomes);
+  posted.json.settings.reloadCommissions.Mobitel.rateBps = 125;
+  expect((await call(backend, 'save', posted.json)).status).toBe(200);
+  const { json: next } = await call(backend, 'read');
+  expect(next.reloads.find(({ id }) => id === 'test-reload-1').expectedCommission).toBe(1);
+  const receipt = { id: 'reload-receipt', reloadId: 'test-reload-1', date: '2026-12-16', category: 'Reload commission',
+    description: 'TEST-1', amount: 1, paymentMethod: 'Cash' };
+  next.incomes.push(receipt);
+  const received = await call(backend, 'save', next);
+  expect(received.status).toBe(200);
+  expect((await call(backend, 'save', next)).status).toBe(409);
+  received.json.incomes.push({ ...receipt, id: 'duplicate-receipt' });
+  expect((await call(backend, 'save', received.json)).status).toBe(422);
+});
+
+it('preserves repair intake details and the observed collection date', async () => {
+  const { colomboRepairDay, collectionDeadline, collectionDaysLeft } = await import('../../shared/repair-dates.mjs');
+  expect(colomboRepairDay(new Date('2026-12-31T18:30:00.000Z'))).toBe('2027-01-01');
+  expect(collectionDeadline('2028-02-20')).toBe('2028-03-06');
+  expect(collectionDaysLeft('2026-12-01', '2026-12-02')).toBe(-1);
+  const fixture = counterFixture();
+  const backend = counterBackend(fixture, origin);
+  const day = colomboRepairDay();
+  const { json: input } = await call(backend, 'read', undefined, 'cashier');
+  const customer = input.customers[0];
+  const repair = {
+    id: 'test-repair', ticketNumber: 'QA-IN-01', customerId: customer.id, customerName: customer.name,
+    customerPhone: customer.phone, device: 'Fixture phone', issue: 'Fixture repair', status: 'Received',
+    receivedAt: day, dueDate: collectionDeadline(day), estimatedCost: 0, actualCost: 0, charge: 0, amountPaid: 0,
+    notes: '', batteryReceived: true, memoryCardReceived: false, receivedAccessories: 'Synthetic pouch',
+  };
+  input.repairs.push(repair);
+  expect((await call(backend, 'save', input, 'cashier')).status).toBe(200);
+  const { json: manager } = await call(backend, 'read', undefined, 'manager');
+  const saved = manager.repairs.find(({ id }) => id === repair.id);
+  expect(saved).toEqual(repair);
+  saved.status = 'Collected';
+  expect((await call(backend, 'save', manager, 'manager')).status).toBe(422);
+  saved.collectedOn = day;
+  const collected = await call(backend, 'save', manager, 'manager');
+  expect(collected.status).toBe(200);
+  expect(collected.json.repairs.find(({ id }) => id === repair.id).collectedOn).toBe(day);
+  expect(collected.json.repairs.find(({ id }) => id === fixture.repairs[0]?.id)).toEqual(fixture.repairs[0]);
+});
+
+it('deducts consumed repair stock atomically and links an already billed part without deducting again', async () => {
+  const fixture = counterFixture();
+  const backend = counterBackend(fixture, origin);
+  const { colomboRepairDay, collectionDeadline } = await import('../../shared/repair-dates.mjs');
+  const receivedAt = colomboRepairDay();
+  const { json: workspace } = await call(backend, 'read', undefined, 'manager');
+  const customer = workspace.customers[1];
+  const repairs = ['qa-open-repair', 'qa-billed-repair'].map((id) => ({
+    id, ticketNumber: id, customerId: customer.id, customerName: customer.name, customerPhone: customer.phone,
+    device: 'Fixture repair', issue: 'Testing parts', status: 'Received', receivedAt, dueDate: collectionDeadline(receivedAt),
+    estimatedCost: 0, actualCost: 5, charge: 100, amountPaid: 0, notes: '',
+  }));
+  workspace.repairs.push(...repairs);
+  expect((await call(backend, 'save', workspace, 'manager')).status).toBe(200);
+  const { json: staged } = await call(backend, 'read', undefined, 'manager');
+  const repair = staged.repairs.find(({ id }) => id === repairs[0].id);
+  const product = staged.products.find(({ id }) => id === productId);
+  const startingStock = product.stock;
+  const consumedAt = new Date().toISOString();
+  const part = { id: 'qa-consumed', productId, productName: product.name, quantity: 2, unitCost: product.costPrice, consumedAt };
+  repair.parts = [part];
+  const move = { id: part.id, type: 'Repair part consumed', productId, repairId: repair.id, occurredAt: consumedAt, quantityChange: -2, note: repair.id };
+  staged.stockMovements.push(move);
+  product.stock -= 2;
+  repair.actualCost += part.unitCost * 2;
+  const invalid = structuredClone(staged);
+  invalid.repairs.find(({ id }) => id === repair.id).parts[0].unitCost += 1;
+  expect((await call(backend, 'save', invalid, 'manager')).status).toBe(422);
+  const insufficient = structuredClone(staged);
+  const oversized = insufficient.repairs.find(({ id }) => id === repair.id);
+  oversized.parts[0].quantity = startingStock + 1;
+  oversized.actualCost = 5 + part.unitCost * (startingStock + 1);
+  insufficient.stockMovements.at(-1).quantityChange = -(startingStock + 1);
+  insufficient.products.find(({ id }) => id === productId).stock = 0;
+  expect((await call(backend, 'save', insufficient, 'manager')).status).toBe(422);
+  const consumed = await call(backend, 'save', staged, 'manager');
+  expect(consumed.status).toBe(200);
+  expect((await call(backend, 'save', staged, 'manager')).status).toBe(409);
+  expect(consumed.json.products.find(({ id }) => id === productId).stock).toBe(startingStock - 2);
+  const sold = await call(backend, prefix + 'checkout', command(consumed.json.revision, { customerId: customer.id }), 'cashier');
+  expect(sold.status).toBe(200);
+  const { json: link } = await call(backend, 'read', undefined, 'manager');
+  const billed = link.repairs.find(({ id }) => id === repairs[1].id);
+  billed.parts = [{ ...part, id: 'qa-linked-part', saleId: sold.json.sale.id, quantity: 1, unitCost: 0 }];
+  const linked = await call(backend, 'save', link, 'manager');
+  expect(linked.status).toBe(200);
+  expect(linked.json.products.find(({ id }) => id === productId).stock).toBe(startingStock - 3);
+  expect(linked.json.repairs.find(({ id }) => id === billed.id)).toMatchObject({ actualCost: 5, charge: 100 });
+  const duplicate = linked.json.repairs.find(({ id }) => id === billed.id);
+  duplicate.parts.push({ ...billed.parts[0], id: 'qa-other-link' });
+  expect((await call(backend, 'save', linked.json, 'manager')).status).toBe(422);
+  const { json: cashier } = await call(backend, 'read', undefined, 'cashier');
+  expect(cashier.repairs.find(({ id }) => id === repair.id)).not.toHaveProperty('parts');
+});

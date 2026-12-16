@@ -1,0 +1,10 @@
+{
+  "browser": "149.0.7827.55",
+  "headed": true,
+  "stage": "B",
+  "cases": [
+    "Unset fallback, explicit upfront config, half-up rounding and accurate profit",
+    "Expected deferred commission posts no income; explicit collection posts once and persists"
+  ],
+  "errors": []
+}

@@ -1,3 +1,6 @@
+import { reloadNetworks, reloadQuote, settlementMethods } from '../../shared/reload-commission.mjs';
+import { colomboRepairDay, validRepairDay } from '../../shared/repair-dates.mjs';
+import { priceTypes } from '../../shared/pos-pricing.mjs';
 import { removalBlock } from '../../shared/record-removal.mjs';
 import { duplicateCategoryName, validCategoryHierarchy } from '../../shared/catalog-categories.mjs';
 import { cloudinaryDeliveryUrl } from '../../shared/cloudinary-folders.mjs';
@@ -26,9 +29,9 @@ const amounts = {
 };
 const optional = {
   users: 'employeeId', categories: 'parentId', media: 'syncStatus cloudinaryPublicId secureUrl', employees: 'email', customers: 'address active',
-  products: 'serialized description brand model warranty imageId', stockMovements: 'unitId quantityChange',
-  sales: 'customerId items subtotal discount invoiceBrand', payments: 'saleId customerId', repairs: 'imei paidAt',
-  reloads: 'customerId employeeId', auditLogs: 'action target at actor', suppliers: 'name phone email address active',
+  products: 'serialized description brand model warranty imageId creditPrice discountPrice', stockMovements: 'unitId quantityChange repairId',
+  sales: 'customerId items subtotal discount invoiceBrand lossApproval', payments: 'saleId customerId', repairs: 'imei paidAt batteryReceived memoryCardReceived receivedAccessories collectedOn parts',
+  incomes: 'reloadId', reloads: 'customerId employeeId commissionMethod commissionRateBps expectedCommission commissionNote', auditLogs: 'action target at actor', suppliers: 'name phone email address active',
   returns: 'saleId date amount note items',
 };
 const extra = {
@@ -65,14 +68,15 @@ const unique = (rows, key, code) => {
     values.add(value);
   }
 };
-const boolFields = new Set(['active', 'serialized']);
+const boolFields = new Set(['active', 'serialized', 'batteryReceived', 'memoryCardReceived']);
 const integerFields = new Set(['stock', 'lowStockAt', 'order', 'size', 'quantityChange']);
 const enumFields = {
   role: ['admin', 'manager', 'cashier'], storageProvider: ['local', 'hybrid'],
   paymentMethod: ['Cash', 'Card', 'Credit', 'Bank transfer'], method: ['Cash', 'Card'],
   provider: ['Dialog', 'Mobitel', 'Hutch', 'Airtel'], purpose: ['shop-logo', 'background', 'product', 'invoice-logo'],
 };
-const settingsKeys = new Set(['shopName','phone','secondaryPhone','additionalPhones','email','address','currency','timezone','branding','invoice','legacyInvoice','defaultLanguage','defaultDisplaySize']);
+
+const settingsKeys = new Set(['shopName','phone','secondaryPhone','additionalPhones','email','address','currency','timezone','branding','invoice','legacyInvoice','defaultLanguage','defaultDisplaySize','reloadCommissions']);
 export function validateSnapshot(data, { migration = false, requireLegacyAdmin = true } = {}) {
   inspect(data);
   if (!isObject(data) || data.schemaVersion !== 4 || !Number.isSafeInteger(data.revision) || data.revision < 0 ||
@@ -85,6 +89,11 @@ export function validateSnapshot(data, { migration = false, requireLegacyAdmin =
       (settings.defaultLanguage !== undefined && !['en','ta','dual'].includes(settings.defaultLanguage)) ||
       (settings.defaultDisplaySize !== undefined && !['normal','large','extra-large'].includes(settings.defaultDisplaySize)) ||
       !isObject(settings.branding) || !Array.isArray(settings.branding.backgrounds) || !isObject(settings.invoice)) fail('settings');
+  if (settings.reloadCommissions !== undefined && (!isObject(settings.reloadCommissions) ||
+      Object.entries(settings.reloadCommissions).some(([network, config]) => !reloadNetworks.includes(network) ||
+        !isObject(config) || Object.keys(config).some((key) => !['rateBps','settlement'].includes(key)) ||
+        (config.rateBps !== undefined && (!Number.isInteger(config.rateBps) || config.rateBps < 0 || config.rateBps > 10000)) ||
+        (config.settlement !== undefined && !settlementMethods.includes(config.settlement))))) fail('settings');
   const branding = settings.branding;
   const invoice = settings.invoice;
   if (Object.keys(branding).some((key) => !['logoId','backgrounds','activeBackground','enabled','opacity','blur','position','overlay','primary','secondary','accent'].includes(key)) ||
@@ -112,20 +121,48 @@ export function validateSnapshot(data, { migration = false, requireLegacyAdmin =
         if (boolFields.has(field) && typeof value !== 'boolean') fail(key);
         if (integerFields.has(field) && (!Number.isSafeInteger(value) || (field !== 'quantityChange' && value < 0))) fail(key);
         if (['subtotal','discount','profit'].includes(field)) minor(value);
+        if (['creditPrice','discountPrice'].includes(field) && minor(value) < 0) fail('price');
         if (!requiredMoney.includes(field) && !boolFields.has(field) && !integerFields.has(field) &&
-            !['subtotal','discount','profit','items','invoiceBrand'].includes(field) && !text(value)) fail(key);
+            !['subtotal','discount','profit','items','invoiceBrand','creditPrice','discountPrice','lossApproval','commissionRateBps','expectedCommission','parts'].includes(field) && !text(value)) fail(key);
+      }
+      if (key === 'reloads' && ['expectedCommission','commissionRateBps','commissionMethod','commissionNote'].some((field) => Object.hasOwn(row,field))) {
+        const quote = reloadQuote({ rateBps: row.commissionRateBps, settlement: row.commissionMethod }, row.amount);
+        if (!quote || quote.expectedCommission !== row.expectedCommission ||
+            (row.commissionMethod === 'upfront' && row.providerCost !== row.amount - row.expectedCommission) ||
+            (row.commissionNote !== undefined && (row.commissionMethod !== 'manual' || row.commissionNote.length > 240))) fail('reloads');
       }
       if (key === 'repairs' && (minor(row.amountPaid) > minor(row.charge) ||
           !['Received','Diagnosing','Waiting for parts','In progress','Ready for pickup','Collected'].includes(row.status))) fail(key);
+      if (key === 'repairs' && row.parts !== undefined &&
+          (!Array.isArray(row.parts) || row.parts.some((part) => !isObject(part) ||
+            Object.keys(part).some((field) => !['id','productId','productName','quantity','unitCost','consumedAt','saleId'].includes(field)) ||
+            !validId(part.id) || !validId(part.productId) || !text(part.productName) ||
+            !Number.isSafeInteger(part.quantity) || part.quantity < 1 || minor(part.unitCost) < 0 ||
+            !text(part.consumedAt) || !Number.isFinite(Date.parse(part.consumedAt)) ||
+            (part.saleId !== undefined && !validId(part.saleId))))) fail('repair_parts');
+      if (key === 'repairs' && row.collectedOn !== undefined &&
+          (!validRepairDay(row.collectedOn) || row.collectedOn < row.receivedAt)) fail('repairs');
+      if (key === 'stockMovements' && row.repairId !== undefined && row.type !== 'Repair part consumed') fail('repair_parts');
       if (key === 'stockUnits' && !['In stock','Reserved','Sold','In repair'].includes(row.status)) fail(key);
       if (key === 'stockUnits' && row.imei && !/^\d{14,16}$/.test(row.imei)) fail('imei');
       if (key === 'media' && row.storageProvider === 'hybrid' &&
           !cloudinaryDeliveryUrl(row.cloudinaryPublicId, row.secureUrl)) fail('media');
+      if (key === 'sales' && row.lossApproval !== undefined) {
+        const approval = row.lossApproval;
+        if (!isObject(approval) || !validId(approval.actor) || !text(approval.reason) ||
+            !approval.reason.trim() || approval.reason.length > 240 || approval.at !== row.soldAt ||
+            !Array.isArray(approval.lines) || !approval.lines.length ||
+            approval.lines.some((line) => !isObject(line) || !validId(line.productId) ||
+              (line.unitId !== undefined && !validId(line.unitId)) ||
+              !Number.isSafeInteger(line.quantity) || line.quantity < 1 || minor(line.netAmount) < 0 ||
+              minor(line.totalCost) - minor(line.netAmount) !== minor(line.lossAmount) || minor(line.lossAmount) <= 0)) fail('sales');
+      }
       if (key === 'sales' && row.items !== undefined) {
         if (!Array.isArray(row.items)) fail('sales');
         for (const line of row.items) {
-          if (!isObject(line) || Object.keys(line).some((field) => !['productId','productName','sku','unitId','imei','quantity','unitPrice','unitCost','lineTotal'].includes(field)) ||
+          if (!isObject(line) || Object.keys(line).some((field) => !['productId','productName','sku','unitId','imei','quantity','priceType','unitPrice','unitCost','lineTotal'].includes(field)) ||
             !validId(line.productId) || !text(line.productName) || !text(line.sku) || !Number.isSafeInteger(line.quantity) || line.quantity < 1 ||
+            (line.priceType !== undefined && !priceTypes.includes(line.priceType)) ||
             minor(line.unitPrice) < 0 || minor(line.lineTotal) < 0 || (line.unitCost !== undefined && minor(line.unitCost) < 0)) fail('sales');
         }
       }
@@ -141,11 +178,64 @@ export function validateSnapshot(data, { migration = false, requireLegacyAdmin =
       data.stockMovements.some((row) => !includes('products',row.productId)) ||
       data.sales.some((sale) => sale.items?.some((line) => !includes('products',line.productId))) ||
       data.salaryPayments.some((row) => !includes('employees',row.employeeId))) fail('relationship');
+  validateRepairParts(data);
+  validateCommissionReceipts(data);
   const mediaIds = [branding.logoId, branding.activeBackground, ...branding.backgrounds, invoice.logoId,
     ...data.products.map((row) => row.imageId), ...data.sales.map((row) => row.invoiceBrand?.logoId)];
   if (mediaIds.some((id) => id != null && (!validId(id) || !includes('media',id)))) fail('media');
   if (migration && mediaIds.some((id) => id && !data.media.some((item) => item.id === id && item.storageProvider === 'hybrid'))) fail('local_media');
   return data;
+}
+
+function validateCommissionReceipts(data) {
+  const reloadsById = new Map(data.reloads.map((row) => [row.id, row]));
+  const receivedCommission = new Map();
+  for (const receipt of data.incomes) {
+    if (!receipt.reloadId) continue;
+    const reload = reloadsById.get(receipt.reloadId);
+    const amount = (receivedCommission.get(receipt.reloadId) ?? 0) + receipt.amount;
+    if (reload?.commissionMethod !== 'deferred' || reload.status !== 'Completed' ||
+        receipt.category !== 'Reload commission' || !['Cash','Bank transfer'].includes(receipt.paymentMethod) || !Number.isSafeInteger(receipt.amount) || receipt.amount <= 0 ||
+        amount > reload.expectedCommission) fail('reloads');
+    receivedCommission.set(receipt.reloadId, amount);
+  }
+}
+
+function validateRepairParts(data) {
+  const products = new Set(data.products.map(({ id }) => id));
+  const sales = new Map(data.sales.map((sale) => [sale.id, sale]));
+  const movements = new Map(data.stockMovements.filter((move) => move.type === 'Repair part consumed').map((move) => [move.id, move]));
+  const seen = new Set();
+  const billed = new Map();
+  for (const repair of data.repairs) {
+    let cost = 0;
+    const sourceByProduct = new Map();
+    for (const part of repair.parts ?? []) {
+      if (seen.has(part.id) || !products.has(part.productId)) fail('repair_parts');
+      seen.add(part.id);
+      const source = part.saleId ? 'pos' : 'stock';
+      const priorSource = sourceByProduct.get(part.productId);
+      if (priorSource && priorSource !== source) fail('repair_parts');
+      sourceByProduct.set(part.productId, source);
+      if (part.saleId) {
+        const sale = sales.get(part.saleId);
+        const line = sale?.items?.find((item) => item.productId === part.productId && !item.unitId);
+        const key = JSON.stringify([part.saleId, part.productId]);
+        const quantity = (billed.get(key) ?? 0) + part.quantity;
+        if (!sale || sale.customerId !== repair.customerId || !line || line.productName !== part.productName ||
+            quantity > line.quantity || part.unitCost !== 0) fail('repair_parts');
+        billed.set(key, quantity);
+      } else {
+        const move = movements.get(part.id);
+        if (!move || move.repairId !== repair.id || move.productId !== part.productId ||
+            move.unitId || move.quantityChange !== -part.quantity || move.occurredAt !== part.consumedAt) fail('repair_parts');
+        movements.delete(part.id);
+        cost += minor(part.unitCost) * part.quantity;
+      }
+    }
+    if (!Number.isSafeInteger(cost) || minor(repair.actualCost) < cost) fail('repair_parts');
+  }
+  if (movements.size) fail('repair_parts');
 }
 
 export function validateUpdate(current, next, options) {
@@ -233,13 +323,50 @@ export function validateUpdate(current, next, options) {
   const customerById = new Map(next.customers.map((row) => [row.id, row]));
   const oldRepairs = new Map(current.repairs.map((row) => [row.id, row]));
   for (const repair of next.repairs) {
+    const previous = oldRepairs.get(repair.id);
+    const day = colomboRepairDay();
+    if ((!previous || previous.receivedAt !== repair.receivedAt || previous.dueDate !== repair.dueDate) &&
+        (!validRepairDay(repair.receivedAt) || repair.receivedAt > day ||
+          !validRepairDay(repair.dueDate) || repair.dueDate < repair.receivedAt)) fail('repairs');
+    if (previous?.collectedOn && repair.collectedOn !== previous.collectedOn) fail('history');
+    if (!previous?.collectedOn && repair.collectedOn !== undefined &&
+        (repair.status !== 'Collected' || previous?.status === 'Collected' || repair.collectedOn !== day)) fail('repairs');
+    if (repair.status === 'Collected' && previous?.status !== 'Collected' && !repair.collectedOn) fail('repairs');
     if (repair.customerId !== oldRepairs.get(repair.id)?.customerId && (!customerById.has(repair.customerId) ||
         customerById.get(repair.customerId).active === false)) fail('customer_inactive');
+  }
+  const consumedByProduct = new Map();
+  const repairProducts = new Map(current.products.map((product) => [product.id, product]));
+  for (const repair of next.repairs) {
+    const previous = oldRepairs.get(repair.id);
+    const original = previous?.parts ?? [];
+    const parts = repair.parts ?? [];
+    if (!isDeepStrictEqual(parts.slice(0, original.length), original)) fail('history');
+    const consumed = parts.slice(original.length);
+    if (!consumed.length) continue;
+    if (!previous || previous.status === 'Collected' || repair.status === 'Collected') fail('repair_parts');
+    let extraCost = 0;
+    for (const part of consumed) {
+      if (part.saleId) continue;
+      const product = repairProducts.get(part.productId);
+      if (!product?.active || (product.serialized ?? product.category === 'Mobile Phones') ||
+          product.name !== part.productName || minor(product.costPrice) !== minor(part.unitCost)) fail('repair_parts');
+      const quantity = (consumedByProduct.get(product.id) ?? 0) + part.quantity;
+      if (quantity > product.stock) fail('stock');
+      consumedByProduct.set(product.id, quantity);
+      extraCost += minor(part.unitCost) * part.quantity;
+    }
+    if (!Number.isSafeInteger(extraCost) || minor(repair.actualCost) !== minor(previous.actualCost) + extraCost) fail('repair_parts');
   }
   const reloads = added('reloads');
   if (reloads.some(({ amount, providerCost, chargedAmount }) =>
     ![amount, providerCost, chargedAmount].every(Number.isInteger) ||
     amount <= 0 || chargedAmount < amount || providerCost > chargedAmount)) fail('money');
+  for (const row of reloads) {
+    const expected = reloadQuote(next.settings.reloadCommissions?.[row.provider], row.amount);
+    if (row.commissionMethod !== expected?.commissionMethod || row.commissionRateBps !== expected?.commissionRateBps ||
+        row.expectedCommission !== expected?.expectedCommission) fail('reloads');
+  }
   if (reloads.some((row) => minor(row.profit) !== minor(row.chargedAmount)-minor(row.providerCost) ||
       (row.paymentMethod === 'Credit' && (row.status !== 'Completed' || (!customerById.has(row.customerId) || customerById.get(row.customerId).active === false))))) fail('credit');
   for (const customer of next.customers) {
