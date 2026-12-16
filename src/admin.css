@@ -69,3 +69,25 @@
 .cloud-media-auth > label { min-inline-size: 0; max-inline-size: 100%; }
 .cloud-media-auth input { display: block; max-inline-size: 100%; }
 .atlas-status { display: flex; flex-wrap: wrap; align-items: center; gap: .65rem; margin: .65rem; padding: .65rem; }
+
+.category-filters { min-width: 0; max-width: 100%; }
+.category-filters .category-control { min-width: 0; }
+.category-subfilters {
+  padding-inline-start: .75rem;
+  border-inline-start: 2px solid var(--border);
+}
+.pos-categories.category-subfilters { margin-inline: 1rem; padding-block-start: 0; }
+.inventory-category-filters { margin-block-end: .75rem; }
+.category-tree { padding: .75rem; display: grid; justify-items: start; gap: .5rem; }
+.category-tree > ul { width: 100%; min-width: 0; }
+.category-tree-row { display: flex; flex-wrap: wrap; align-items: center; gap: .45rem; padding-block: .3rem; }
+.category-tree-row > span { color: var(--muted-ink); font-size: var(--text-small); overflow-wrap: anywhere; }
+.category-children { padding-inline-start: .75rem; border-inline-start: 2px solid var(--border); margin-inline-start: .5rem; }
+
+@supports (field-sizing: content) {
+  .module-form .category-select {
+    field-sizing: content;
+    height: auto;
+    padding-block: .35rem;
+  }
+}

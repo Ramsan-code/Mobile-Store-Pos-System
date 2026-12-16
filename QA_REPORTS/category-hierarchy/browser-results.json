@@ -1,0 +1,245 @@
+{
+  "cases": [
+    {
+      "name": "Create parent and children, expand and collapse, rename and reject duplicate siblings",
+      "status": "PASS"
+    },
+    {
+      "name": "Set or clear dependent subcategory, edit legacy product, keep direct parent products and filter catalog",
+      "status": "PASS"
+    },
+    {
+      "name": "Move a populated child without altering products, reject archive when used, archive an unused child",
+      "status": "PASS"
+    },
+    {
+      "name": "Inventory parent and child filters, correct stock totals, and scoped search",
+      "status": "PASS"
+    },
+    {
+      "name": "POS filtering preserves cart, barcode bypasses filter, and IMEI or serial selects an available unit only once",
+      "status": "PASS"
+    },
+    {
+      "name": "Export and restore hierarchical JSON, import older flat v4, reject malformed hierarchy and preserve history",
+      "status": "PASS"
+    }
+  ],
+  "layout": [
+    {
+      "language": "en",
+      "width": 320,
+      "route": "/products",
+      "doc": 305,
+      "controls": 0
+    },
+    {
+      "language": "en",
+      "width": 320,
+      "route": "/inventory",
+      "doc": 305,
+      "controls": 0
+    },
+    {
+      "language": "en",
+      "width": 320,
+      "route": "/pos",
+      "doc": 305,
+      "controls": 0
+    },
+    {
+      "language": "en",
+      "width": 375,
+      "route": "/products",
+      "doc": 360,
+      "controls": 0
+    },
+    {
+      "language": "en",
+      "width": 375,
+      "route": "/inventory",
+      "doc": 360,
+      "controls": 0
+    },
+    {
+      "language": "en",
+      "width": 375,
+      "route": "/pos",
+      "doc": 360,
+      "controls": 0
+    },
+    {
+      "language": "en",
+      "width": 768,
+      "route": "/products",
+      "doc": 753,
+      "controls": 0
+    },
+    {
+      "language": "en",
+      "width": 768,
+      "route": "/inventory",
+      "doc": 753,
+      "controls": 0
+    },
+    {
+      "language": "en",
+      "width": 768,
+      "route": "/pos",
+      "doc": 753,
+      "controls": 0
+    },
+    {
+      "language": "en",
+      "width": 1024,
+      "route": "/products",
+      "doc": 1009,
+      "controls": 0
+    },
+    {
+      "language": "en",
+      "width": 1024,
+      "route": "/inventory",
+      "doc": 1009,
+      "controls": 0
+    },
+    {
+      "language": "en",
+      "width": 1024,
+      "route": "/pos",
+      "doc": 1009,
+      "controls": 0
+    },
+    {
+      "language": "en",
+      "width": 1440,
+      "route": "/products",
+      "doc": 1425,
+      "controls": 0
+    },
+    {
+      "language": "en",
+      "width": 1440,
+      "route": "/inventory",
+      "doc": 1425,
+      "controls": 0
+    },
+    {
+      "language": "en",
+      "width": 1440,
+      "route": "/pos",
+      "doc": 1440,
+      "controls": 0
+    },
+    {
+      "language": "ta",
+      "width": 320,
+      "route": "/products",
+      "doc": 309,
+      "controls": 0
+    },
+    {
+      "language": "ta",
+      "width": 320,
+      "route": "/inventory",
+      "doc": 305,
+      "controls": 0
+    },
+    {
+      "language": "ta",
+      "width": 320,
+      "route": "/pos",
+      "doc": 305,
+      "controls": 0
+    },
+    {
+      "language": "ta",
+      "width": 375,
+      "route": "/products",
+      "doc": 360,
+      "controls": 0
+    },
+    {
+      "language": "ta",
+      "width": 375,
+      "route": "/inventory",
+      "doc": 360,
+      "controls": 0
+    },
+    {
+      "language": "ta",
+      "width": 375,
+      "route": "/pos",
+      "doc": 360,
+      "controls": 0
+    },
+    {
+      "language": "ta",
+      "width": 768,
+      "route": "/products",
+      "doc": 753,
+      "controls": 0
+    },
+    {
+      "language": "ta",
+      "width": 768,
+      "route": "/inventory",
+      "doc": 753,
+      "controls": 0
+    },
+    {
+      "language": "ta",
+      "width": 768,
+      "route": "/pos",
+      "doc": 753,
+      "controls": 0
+    },
+    {
+      "language": "ta",
+      "width": 1024,
+      "route": "/products",
+      "doc": 1009,
+      "controls": 0
+    },
+    {
+      "language": "ta",
+      "width": 1024,
+      "route": "/inventory",
+      "doc": 1009,
+      "controls": 0
+    },
+    {
+      "language": "ta",
+      "width": 1024,
+      "route": "/pos",
+      "doc": 1009,
+      "controls": 0
+    },
+    {
+      "language": "ta",
+      "width": 1440,
+      "route": "/products",
+      "doc": 1425,
+      "controls": 0
+    },
+    {
+      "language": "ta",
+      "width": 1440,
+      "route": "/inventory",
+      "doc": 1425,
+      "controls": 0
+    },
+    {
+      "language": "ta",
+      "width": 1440,
+      "route": "/pos",
+      "doc": 1425,
+      "controls": 0
+    }
+  ],
+  "errors": [],
+  "requests": [],
+  "browser": "149.0.7827.55",
+  "headed": true,
+  "workers": 1
+}

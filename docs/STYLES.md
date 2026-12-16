@@ -12,7 +12,7 @@ Use the dark green sidebar and contextual top bar, with white cards, readable ta
 
 ## Dashboard and category colors
 
-Dashboard financial cards use the semantic backgrounds in `src/brand.css` with white labels, values and supporting text. The existing net profit value selects a localized profit, loss or break-even label and matching icon. Category identifiers use the shared ten-color palette. The original category IDs have distinct fixed colors, and later IDs map deterministically to a palette entry. Category controls pair the active color with a check and a pressed state. Category labels wrap, and stock statuses retain their own text and indicators.
+Dashboard financial cards use the semantic backgrounds in `src/brand.css` with white labels, values and supporting text. The existing net profit value selects a localized profit, loss or break-even label and matching icon. Category identifiers use the shared ten-color palette. The original category IDs have distinct fixed colors, and later IDs map deterministically to a palette entry. Category controls pair the active color with a check and a pressed state. Category labels wrap. Subcategory controls reuse their parent’s color and sit in a separately labeled, indented row. Stock statuses retain their own text and indicators.
 
 ## Form controls
 

@@ -1,5 +1,9 @@
 # Changelog
 
+## Parent categories and subcategories
+
+Added two-level categories with stable IDs and colors, filtered catalog and inventory views, dependent product assignment, and safe archive and move actions. POS category filters retain the cart. The existing scanner entry also resolves an available unit by exact IMEI or serial, using the same cart and checkout path.
+
 ## Global form visibility follow-up
 
 Aligned focused borders with the existing focus token and gave invalid fields precedence for their error border. Kept long Settings dropdown values visible at narrow widths. Verified the shared styling on Employee login accounts and Business profile. [Evidence](../QA_REPORTS/global-form-visibility/README.md)

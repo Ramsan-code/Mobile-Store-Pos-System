@@ -3,6 +3,10 @@
 ## Goal
 Build a simple, responsive management and point-of-sale demo for a Sri Lankan mobile store. Use shared fictional data, LKR and `Asia/Colombo`. The connected mode uses Firebase Authentication and server-managed roles. Financial reports are estimates. Telecom and external payment processing remain simulated or outside the app.
 
+## Product organization
+
+Owners and Managers can maintain two levels of bilingual categories. Products can belong directly to a parent or to one subcategory. Products and Inventory support both filters. POS shows sellable products under the parent or chosen child, with barcode, IMEI and serial entry independent of category selection.
+
 ## Users
 - **Administrator**, **Manager** and **Cashier** are available as demo roles. Connected roles are enforced by the server. Live Owner sign-in is developer-confirmed; connected acceptance remains open.
 

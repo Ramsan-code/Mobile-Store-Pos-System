@@ -167,3 +167,67 @@ describe('versioned counter contract', () => {
     }
   });
 });
+
+describe('catalog hierarchy through the authenticated workspace API', () => {
+  const child = { id: 'qa-cables', parentId: 'qa-accessories', en: 'Cables', ta: 'கம்பிகள்', order: 0, active: true };
+
+  it('preserves IDs, permits Owner and Manager catalog writes, and lets a Cashier sell a child-category product', async () => {
+    const fixture = counterFixture();
+    const backend = counterBackend(fixture, origin);
+    const { json: owner } = await call(backend, 'read');
+    owner.categories.push(child);
+    owner.products.find(({ id }) => id === productId).category = child.id;
+    const created = await call(backend, 'save', owner);
+    expect(created).toMatchObject({ status: 200, json: { categories: expect.arrayContaining([child]) } });
+    expect(created.json.sales).toEqual(fixture.sales);
+    expect(created.json.payments).toEqual(fixture.payments);
+
+    const { json: manager } = await call(backend, 'read', undefined, 'manager');
+    manager.categories.find(({ id }) => id === child.id).parentId = 'qa-phones';
+    const moved = await call(backend, 'save', manager, 'manager');
+    expect(moved).toMatchObject({ status: 200, json: {
+      categories: expect.arrayContaining([{ ...child, parentId: 'qa-phones' }]),
+      products: expect.arrayContaining([{ ...fixture.products.find(({ id }) => id === productId), category: child.id }]),
+    } });
+
+    const { json: cashier } = await call(backend, 'read', undefined, 'cashier');
+    cashier.categories.find(({ id }) => id === child.id).active = false;
+    expect(await call(backend, 'save', cashier, 'cashier')).toMatchObject({ status: 403, json: { error: 'forbidden' } });
+    expect((await call(backend, 'save', cashier, null)).status).toBe(401);
+    expect((await call(backend, prefix + 'page', { section: 'categories', revision: moved.json.revision }, 'cashier')).json.records)
+      .toContainEqual({ ...child, parentId: 'qa-phones' });
+    expect((await call(backend, prefix + 'checkout', command(moved.json.revision), 'cashier')).status).toBe(200);
+  });
+
+  it('rejects orphan, self, nested, duplicate, destructive and inactive assignments without committing', async () => {
+    const fixture = counterFixture();
+    fixture.categories.push(child);
+    fixture.products.find(({ id }) => id === productId).category = child.id;
+    const backend = counterBackend(fixture, origin);
+
+    const changes = [
+      (snapshot) => { snapshot.categories.at(-1).parentId = 'missing'; },
+      (snapshot) => { snapshot.categories.at(-1).parentId = child.id; },
+      (snapshot) => { snapshot.categories.find(({ id }) => id === child.parentId).parentId = child.id; },
+      (snapshot) => { snapshot.categories.push({ ...child, id: 'grandchild', parentId: child.id }); },
+      (snapshot) => { snapshot.categories.push({ ...child, id: 'duplicate', en: ' CABLES ' }); },
+      (snapshot) => { snapshot.categories.find(({ id }) => id === child.parentId).active = false; },
+      (snapshot) => { snapshot.categories.at(-1).active = false; },
+      (snapshot) => { snapshot.categories.pop(); snapshot.products.find(({ id }) => id === productId).category = child.parentId; },
+      (snapshot) => { snapshot.categories.push({ ...child, id: 'archived', en: 'Archived', ta: 'செயலற்றது', active: false });
+        snapshot.products.find(({ id }) => id === productId).category = 'archived'; },
+    ];
+    for (const change of changes) {
+      const { json: snapshot } = await call(backend, 'read');
+      change(snapshot);
+      expect((await call(backend, 'save', snapshot)).status).toBe(422);
+    }
+    const { json: original } = await call(backend, 'read');
+    expect(original.revision).toBe(fixture.revision);
+    expect(original.categories).toEqual(fixture.categories);
+    expect(original.products).toEqual(fixture.products);
+
+    original.categories.push({ ...child, id: 'same-name-other-parent', parentId: 'qa-phones' });
+    expect((await call(backend, 'save', original)).status).toBe(200);
+  });
+});

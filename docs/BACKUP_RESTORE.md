@@ -26,6 +26,10 @@ The localhost-first test opened the demo Backup page, generated a JSON download,
 
 Import the [practical QA fixture](fixtures/practical-qa.json) through **Backup & restore → Restore from JSON** only in the separate localhost demo profile. It contains test-labelled products, customers, employee and repair records, and consistent simulated cash and credit invoices with their payment and stock records. Re-importing resets that local demo to its starting state. The isolated UI regression verified fixture import, historical record preservation, and receipt readback. It contains no credentials or live data. Use a newly exported demo backup for the separate round-trip check. [Practical QA steps](TESTING.md#practical-qa-fixtures-and-hardware--2026-12-15)
 
+## Category hierarchy in JSON
+
+Portable v4 JSON carries each child’s optional `parentId` and keeps products linked by their existing category ID field. The current importer accepts flat older backups and validates new hierarchy links before restoring images or replacing browser data. Use the compatible release for hierarchical backups. [Rollback procedure](DATABASE_MIGRATION.md#optional-parent-category-reference)
+
 ## Restore and rollback
 
 Demo restore accepts older supported backup schemas. It validates embedded data URLs and decodes them locally with no provider request. Once all media is valid, it stores the image bytes in one IndexedDB transaction, remaps image IDs throughout settings, products and historical invoice snapshots, and retains existing cloud metadata. Historical business values and payment records are preserved. If the subsequent database save fails, it removes only the new local blobs in one rollback transaction.

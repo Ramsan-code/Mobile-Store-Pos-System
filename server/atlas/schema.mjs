@@ -1,3 +1,4 @@
+import { duplicateCategoryName, validCategoryHierarchy } from '../../shared/catalog-categories.mjs';
 import { cloudinaryDeliveryUrl } from '../../shared/cloudinary-folders.mjs';
 import { isDeepStrictEqual } from 'node:util';
 import { AtlasError } from './connection.mjs';
@@ -23,7 +24,7 @@ const amounts = {
   reloads: 'amount providerCost chargedAmount', salaryPayments: 'amount',
 };
 const optional = {
-  users: 'employeeId', media: 'syncStatus cloudinaryPublicId secureUrl', employees: 'email', customers: 'address',
+  users: 'employeeId', categories: 'parentId', media: 'syncStatus cloudinaryPublicId secureUrl', employees: 'email', customers: 'address',
   products: 'serialized description brand model warranty imageId', stockMovements: 'unitId quantityChange',
   sales: 'customerId items subtotal discount invoiceBrand', payments: 'saleId customerId', repairs: 'imei paidAt',
   reloads: 'customerId employeeId', auditLogs: 'action target at actor', suppliers: 'name phone email address active',
@@ -131,6 +132,7 @@ export function validateSnapshot(data, { migration = false, requireLegacyAdmin =
   }
   unique(data.products,'barcode','barcode'); unique(data.products,'sku','sku'); unique(data.stockUnits,'imei','imei');
   unique(data.sales,'invoiceNumber','invoice'); unique(data.users,'username','username');
+  if (!validCategoryHierarchy(data.categories)) fail('category_hierarchy');
   const includes = (key, id) => data[key].some((record) => record.id === id);
   if (requireLegacyAdmin && !data.users.some((user) => user.active && user.role === 'admin')) fail('owner');
   if (data.products.some((row) => !includes('categories',row.category)) ||
@@ -147,6 +149,24 @@ export function validateSnapshot(data, { migration = false, requireLegacyAdmin =
 
 export function validateUpdate(current, next, options) {
   validateSnapshot(next, options);
+  const oldCategories = new Map(current.categories.map((item) => [item.id, item]));
+  const nextCategories = new Map(next.categories.map((item) => [item.id, item]));
+  const assignedCategories = new Set();
+  for (const product of next.products) {
+    assignedCategories.add(product.category);
+    const parentId = nextCategories.get(product.category)?.parentId;
+    if (parentId) assignedCategories.add(parentId);
+  }
+  for (const item of next.categories) {
+    const old = oldCategories.get(item.id);
+    if (old && (old.parentId === undefined) !== (item.parentId === undefined)) fail('category_hierarchy');
+    if (item.parentId !== undefined && item.parentId !== old?.parentId && !nextCategories.get(item.parentId)?.active) fail('category_hierarchy');
+    if (!old || old.en !== item.en || old.ta !== item.ta || old.parentId !== item.parentId) {
+      if (!item.en.trim() || !item.ta.trim()) fail('category_hierarchy');
+      if (duplicateCategoryName(next.categories, item)) fail('category_duplicate');
+    }
+    if (old?.active && !item.active && assignedCategories.has(item.id)) fail('category_in_use');
+  }
   const immutable = new Set(['sales','payments','stockMovements','incomes','expenses','reloads','salaryPayments','auditLogs','returns']);
   for (const key of Object.keys(collections)) {
     const old = new Map(current[key].map((row) => [row.id,row]));
@@ -172,6 +192,11 @@ export function validateUpdate(current, next, options) {
     const old = current.products.find((row) => row.id === product.id);
     const change = movements.filter((row) => row.productId === product.id).reduce((sum,row) => sum+row.quantityChange,0);
     const tracked = product.serialized ?? product.category === 'Mobile Phones';
+    if (product.active && (!old?.active || old.category !== product.category) && !nextCategories.get(product.category)?.active) fail('category_in_use');
+    if (old && old.category !== product.category && tracked !== (old.serialized ?? old.category === 'Mobile Phones') &&
+        (old.stock > 0 || current.stockUnits.some((unit) => unit.productId === product.id) ||
+          current.stockMovements.some((move) => move.productId === product.id) ||
+          current.sales.some((sale) => sale.items?.some((line) => line.productId === product.id)))) fail('stock');
     if (product.stock !== (old?.stock ?? 0) + change ||
         (tracked && product.stock !== next.stockUnits.filter((unit) => unit.productId === product.id && unit.status === 'In stock').length)) fail('stock');
   }

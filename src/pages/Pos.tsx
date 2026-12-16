@@ -6,8 +6,8 @@ import { createPortal } from 'react-dom';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Banknote, Check, CreditCard, Minus, Plus, Printer, ScanBarcode, Search, ShoppingCart, Smartphone, Trash2, UserRound, X } from 'lucide-react';
 import { tracksUnits, invoiceBrand, legacyInvoiceBrand } from '../repositories/shopSettings';
-import { categoryLabel } from './CatalogAdmin';
-import { categoryColor } from '../utils/categoryColors';
+import CategoryFilters, { type CategorySelection } from '../components/CategoryFilters';
+import { matchesCategory, matchesProductSearch } from '../utils/catalogCategories';
 import MediaImage from '../components/MediaImage';
 import { counterLogo } from '../components/StoreBrand';
 import type { Database, PaymentMethod, PaymentRecord, Product, SaleLine, SaleRecord, StockMovement, StockUnit } from '../types/database';
@@ -18,10 +18,10 @@ const receiptAmount = new Intl.NumberFormat('en-LK', { maximumFractionDigits: 2 
 const colomboDate = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Colombo' }).format(new Date());
 
 export default function Pos({ db, onSave, atlasCheckout, recoverCheckout, savedSaleCount, authenticated }: { db: Database; authenticated?: boolean; savedSaleCount?: number; onSave: (database: Database) => Promise<void>; atlasCheckout?: (request: CheckoutRequest) => Promise<SaleRecord>; recoverCheckout?: () => Promise<SaleRecord> }) {
-  const { t, label, preferences } = usePreferences();
+  const { t, label } = usePreferences();
 
   const [term, setTerm] = useState('');
-  const [category, setCategory] = useState('All');
+  const [selection, setSelection] = useState<CategorySelection>({ parent: '', child: '' });
   const [cart, setCart] = useState<CartLine[]>([]);
   const [phonePicker, setPhonePicker] = useState<Product | null>(null);
   const [checkoutOpen, setCheckoutOpen] = useState(false);
@@ -32,9 +32,19 @@ export default function Pos({ db, onSave, atlasCheckout, recoverCheckout, savedS
   const [error, setError] = useState('');
   const [lastSale, setLastSale] = useState<SaleRecord | null>(null);
   const searchRef = useRef<HTMLInputElement>(null);
-  const categories = db.categories.filter((item) => item.active).sort((a, b) => a.order - b.order);
-  const categoryAvailable = (product: Product) => categories.some((item) => item.id === product.category);
-  const visibleProducts = useMemo(() => db.products.filter((product) => product.active && categoryAvailable(product) && (category === 'All' || product.category === category) && `${product.name} ${product.sku} ${product.barcode} ${product.brand ?? ''} ${product.model ?? ''}`.toLowerCase().includes(term.toLowerCase())), [db.products, db.categories, category, term]);
+  const availableCategories = useMemo(() => new Map(db.categories.filter((item) => item.active).map((item) => [item.id, item])), [db.categories]);
+  const categories = [...availableCategories.values()].filter((item) => !item.parentId || availableCategories.has(item.parentId));
+  const categoryAvailable = (product: Product) => {
+    const item = availableCategories.get(product.category);
+    return item && (!item.parentId || availableCategories.has(item.parentId));
+  };
+  const parent = availableCategories.has(selection.parent) ? selection.parent : '';
+  const child = parent && availableCategories.get(selection.child)?.parentId === parent ? selection.child : '';
+  const visibleProducts = useMemo(() => db.products.filter((product) => {
+    const item = availableCategories.get(product.category);
+    return product.active && item && (!item.parentId || availableCategories.has(item.parentId)) &&
+      matchesCategory(product, availableCategories, parent, child) && matchesProductSearch(product, term);
+  }), [db.products, availableCategories, parent, child, term]);
   useEffect(() => {
     const available = cart.filter((line) => db.products.some((item) => item.id === line.productId && item.active) &&
       (!line.unitId || db.stockUnits.some((unit) => unit.id === line.unitId && unit.status === 'In stock')));
@@ -78,10 +88,23 @@ export default function Pos({ db, onSave, atlasCheckout, recoverCheckout, savedS
     if (event.key !== 'Enter') return;
     const value = term.trim().toLowerCase();
     if (!value) return;
-    const product = db.products.find((item) => item.active && categoryAvailable(item) && [item.barcode, item.sku].some((code) => code.toLowerCase() === value))
-      ?? db.products.find((item) => item.active && categoryAvailable(item) && item.name.toLowerCase().includes(value));
-    if (!product) { setError(t('No product found for “{query}”.', { query: term.trim() })); return; }
-    addProduct(product); setTerm('');
+    const eligible = (product: Product) => product.active && categoryAvailable(product);
+    const exact = db.products.find((item) => eligible(item) && [item.barcode, item.sku].some((code) => code.toLowerCase() === value));
+    if (exact) { addProduct(exact); setTerm(''); return; }
+
+    const unit = db.stockUnits.find((item) => item.imei === value) ??
+      db.stockUnits.find((item) => item.serialNumber.toLowerCase() === value);
+    if (unit) {
+      const product = db.products.find((item) => item.id === unit.productId && eligible(item) && tracksUnits(item));
+      if (!product || !unit.imei || unit.status !== 'In stock' || cart.some((line) => line.unitId === unit.id)) {
+        setError(t('Stock changed or the item is unavailable.')); return;
+      }
+      addPhoneUnit(product, unit); setTerm(''); return;
+    }
+
+    const match = db.products.find((item) => eligible(item) && item.name.toLowerCase().includes(value));
+    if (!match) { setError(t('No product found for “{query}”.', { query: term.trim() })); return; }
+    addProduct(match); setTerm('');
   };
   const removeLine = (line: CartLine) => setCart((items) => items.filter((item) => !(item.productId === line.productId && item.unitId === line.unitId)));
   const changeQuantity = (product: Product, delta: number) => {
@@ -147,13 +170,7 @@ export default function Pos({ db, onSave, atlasCheckout, recoverCheckout, savedS
     <div className="pos-layout">
       <section className="panel catalog-panel"><div className="pos-catalog-head"><div><h2>{t("Products")}</h2><p>{t("Choose an item or scan its barcode")}</p></div><span className="pos-count"><PackageCount/> {visibleProducts.length} {t("items")}</span></div>
         <label className="pos-search"><ScanBarcode size={18}/><input aria-label={t("Scan barcode or search products")} ref={searchRef} value={term} onChange={(event) => { setTerm(event.target.value); setError(''); }} onKeyDown={scanProduct} placeholder={t("Scan barcode or search name / SKU")}/><kbd>{t("ENTER")}</kbd></label>
-        <div className="pos-categories">
-          <button className={category === 'All' ? 'category-control active' : 'category-control'}
-            aria-pressed={category === 'All'} onClick={() => setCategory('All')}>{t('All')}</button>
-          {categories.map((item) => <button key={item.id} className="category-control"
-            aria-pressed={category === item.id} data-category-color={categoryColor(item.id)}
-            onClick={() => setCategory(item.id)}>{categoryLabel(item, preferences.language)}</button>)}
-        </div>
+        <CategoryFilters categories={categories} selection={{ parent, child }} onSelect={setSelection} pos/>
         {error && !checkoutOpen && <div className="pos-error" role="alert">{error}</div>}
         <div className="pos-product-grid">{visibleProducts.map((product) => {
           const isPhone = tracksUnits(product);

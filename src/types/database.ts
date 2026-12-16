@@ -16,7 +16,7 @@ export interface SalaryPayment { id: string; employeeId: string; employeeName: s
 export interface Customer { id: string; name: string; phone: string; email: string; address?: string; creditLimit: number; outstanding: number }
 export type RepairStatus = 'Received' | 'Diagnosing' | 'Waiting for parts' | 'In progress' | 'Ready for pickup' | 'Collected';
 export interface RepairJob { id: string; ticketNumber: string; customerId: string; customerName: string; customerPhone: string; device: string; imei?: string; issue: string; status: RepairStatus; receivedAt: string; dueDate: string; estimatedCost: number; actualCost: number; charge: number; amountPaid: number; paidAt?: string; notes: string }
-export interface Category { id: string; en: string; ta: string; order: number; active: boolean }
+export interface Category { id: string; parentId?: string; en: string; ta: string; order: number; active: boolean }
 export interface Branding {
   logoId: string | null; backgrounds: string[]; activeBackground: string | null; enabled: boolean;
   opacity: number; blur: number; position: 'center' | 'top' | 'bottom'; overlay: number;

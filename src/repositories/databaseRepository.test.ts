@@ -41,6 +41,22 @@ describe('database customization', () => {
     expect(prepareImportedDatabase({ ...original, settings: { ...original.settings, branding: null } })).toBeNull();
   });
 
+  it('imports hierarchical v4 JSON and rejects orphaned subcategories without replacing local data', () => {
+    const flat = loadDatabase();
+    const parent = flat.categories[0];
+    const child = { ...parent, id: 'qa-child', parentId: parent.id, en: 'QA child', ta: 'சோதனை' };
+    const hierarchy = {
+      ...flat,
+      categories: [...flat.categories, child],
+      products: flat.products.map((product, index) => index === 0 ? { ...product, category: child.id } : product),
+    };
+    const imported = prepareImportedDatabase(JSON.parse(JSON.stringify(hierarchy)));
+    expect(imported).toEqual(hierarchy);
+    expect(imported?.sales).toEqual(flat.sales);
+    expect(prepareImportedDatabase({ ...hierarchy, categories: [...flat.categories, { ...child, parentId: 'missing' }] })).toBeNull();
+    expect(loadDatabase()).toEqual(flat);
+  });
+
   it('captures invoice contact visibility and logo independently of later settings', () => {
     const { settings } = loadDatabase();
     settings.branding.logoId = 'original';

@@ -1,5 +1,9 @@
 # Progress
 
+## Parent categories and subcategories
+
+Added the optional v4 category parent reference, bilingual category tree, dependent product picker, and Products, Inventory and POS filters. Reviewed the catalog permissions, database, backup, style, accessibility and localization paths. Local acceptance evidence is recorded separately from the deferred hosted work. [QA evidence](../QA_REPORTS/category-hierarchy/README.md)
+
 ## Global form visibility follow-up
 
 Verified the original reset defect on both Business profile and Employee login accounts. The existing shared resting borders were present on the current revision. Corrected low-contrast focus borders in standalone and composite fields. Reviewed the existing style, accessibility, localization and employee account guidance. [Local evidence](../QA_REPORTS/global-form-visibility/README.md)

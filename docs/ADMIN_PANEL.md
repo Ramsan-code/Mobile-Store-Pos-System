@@ -14,7 +14,9 @@ Settings contains Language & Display for every demo role. Administrators also se
 
 Use Employees for staff details and payroll. Use Demo Accounts to link a profile to an employee, set a role and enable or disable demo access. Account changes are separate from employment and payroll status. The last active administrator cannot be demoted or disabled through the editor. The login screen shows active demo profiles.
 
-Add or edit products from Products. Manage Categories sets names, display order and active status. To archive a category, first reassign or archive its active products. Change stock using Inventory for quantities or the IMEI dialog for individual units. Product editing updates future prices and preserves sales snapshots.
+Add or edit products from **Products**. In **Manage categories**, use **New category** for a parent or **Add subcategory** on an active parent. Expand a parent to see its children. Select a category name to edit its labels, order and active status. Edit a child’s **Parent category** to move it, including its assigned products, without changing their IDs. Move all products away from a category before archiving it. Archive any active children before archiving the parent. Archived entries keep their IDs.
+
+In the product form, select **Category** and optionally **Subcategory**. Changing the parent clears the previous child. In Products and Inventory, use the category rows and the page search. In POS, selecting a parent includes directly assigned products and all its active children. Select a subcategory to narrow the grid or **All in this category** to restore the parent’s results. Category selection leaves the cart intact. Change stock using Inventory for quantities or the IMEI dialog for individual units. Product editing updates future prices and preserves sales snapshots.
 
 Administrative settings, category, product, employee and profile edits add local audit events. The role picker and route checks demonstrate navigation and access rules in the browser. See [Security](SECURITY.md).
 

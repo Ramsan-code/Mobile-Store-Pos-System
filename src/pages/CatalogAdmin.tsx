@@ -1,20 +1,15 @@
-import { useState } from 'react';
-import { Plus, Save } from 'lucide-react';
+import { useId, useRef, useState } from 'react';
+import { ChevronDown, ChevronRight, Pencil, Plus, Save } from 'lucide-react';
 import ModalBackdrop from '../components/ModalBackdrop';
 import ImageUpload from '../components/ImageUpload';
 import MediaImage from '../components/MediaImage';
 import { usePreferences } from '../locales/Preferences';
-import type { Language } from '../locales/Preferences';
 import type { Category, Database, Product } from '../types/database';
 import { audited, tracksUnits } from '../repositories/shopSettings';
 import { useStagedMedia } from '../components/useStagedMedia';
 import { useDraftGuard } from '../components/useDraftGuard';
-import { categoryColor } from '../utils/categoryColors';
-
-export function categoryLabel(category: Category, language: Language) {
-  if (language === 'en' || !category.ta) return category.en;
-  return language === 'ta' ? category.ta : `${category.ta} · ${category.en}`;
-}
+import { byCategoryOrder, catalogCategoryColor, categoryLabel } from '../utils/catalogCategories';
+import { duplicateCategoryName } from '../../shared/catalog-categories.mjs';
 
 interface CatalogProps { db: Database; onSave: (db: Database) => Promise<void> }
 
@@ -26,7 +21,7 @@ export function CatalogControls({ db, onSave, editing, setEditing }: CatalogProp
   return <>
     <div className="admin-links">
       <button className="primary-button" onClick={() => setEditing({
-        id: crypto.randomUUID(), name: '', category: db.categories.find((item) => item.active)?.id ?? '',
+        id: crypto.randomUUID(), name: '', category: db.categories.find((item) => item.active && !item.parentId)?.id ?? '',
         sku: '', barcode: '', unitPrice: 0, costPrice: 0, stock: 0, lowStockAt: 0, active: true, serialized: false,
       })}><Plus size={24}/>{label('Add product')}</button>
       <button className="secondary-button" onClick={() => setCategoriesOpen(true)}>{label('Manage categories')}</button>
@@ -45,6 +40,11 @@ function ProductEditor({ db, onSave, product, onClose }: CatalogProps & { produc
   const exists = db.products.some((item) => item.id === product.id);
   const trackingLocked = product.stock > 0 || db.stockUnits.some((unit) => unit.productId === product.id) ||
     db.stockMovements.some((move) => move.productId === product.id) || db.sales.some((sale) => sale.items?.some((item) => item.productId === product.id));
+  const selected = db.categories.find((item) => item.id === draft.category);
+  const parentId = selected?.parentId ?? draft.category;
+  const parents = db.categories.filter((item) => !item.parentId && (item.active || item.id === parentId)).sort(byCategoryOrder);
+  const children = db.categories.filter((item) => item.parentId === parentId && (item.active || item.id === draft.category)).sort(byCategoryOrder);
+  const assignCategory = (category: string) => patch({ category, serialized: tracksUnits(draft) });
   const patch = (change: Partial<Product>) => setDraft((current) => ({ ...current, ...change }));
   useDraftGuard(busy || draft !== product);
   const cancel = () => {
@@ -82,10 +82,16 @@ function ProductEditor({ db, onSave, product, onClose }: CatalogProps & { produc
         </label>)}
       <label className="form-wide">{label('Description')}<textarea value={draft.description ?? ''} onChange={(e) => patch({ description: e.target.value })}/></label>
       <label>{label('Category')}<select required className="category-select"
-        data-category-color={draft.category ? categoryColor(draft.category) : undefined} value={draft.category} onChange={(e) => patch({ category: e.target.value })}>
+        data-category-color={selected ? catalogCategoryColor(selected) : undefined} value={parentId}
+        onChange={(event) => assignCategory(event.target.value)}>
         <option value="" disabled>{t('Choose a category')}</option>
-        {[...db.categories].sort((a, b) => a.order - b.order).filter((item) => item.active || item.id === draft.category)
-          .map((item) => <option value={item.id} key={item.id}>{categoryLabel(item, preferences.language)}</option>)}
+        {parents.map((item) => <option value={item.id} key={item.id}>{categoryLabel(item, preferences.language)}</option>)}
+      </select></label>
+      <label>{label('Subcategory')}<select className="category-select" value={selected?.parentId ? draft.category : ''}
+        disabled={!children.length} data-category-color={selected?.parentId ? catalogCategoryColor(selected) : undefined}
+        onChange={(event) => assignCategory(event.target.value || parentId)}>
+        <option value="">{t('No subcategory')}</option>
+        {children.map((item) => <option value={item.id} key={item.id}>{categoryLabel(item, preferences.language)}</option>)}
       </select></label>
       {(['costPrice', 'unitPrice', 'lowStockAt'] as const).map((key) => <label key={key}>{label({ costPrice: 'Purchase cost', unitPrice: 'Selling price', lowStockAt: 'Low stock threshold' }[key])}
         <input type="number" min={0} step={key === 'lowStockAt' ? 1 : 0.01} required value={Number.isNaN(draft[key]) ? '' : draft[key]}
@@ -110,46 +116,113 @@ function ProductEditor({ db, onSave, product, onClose }: CatalogProps & { produc
 
 function CategoryEditor({ db, onSave, onClose }: CatalogProps & { onClose: () => void }) {
   const { t, label, preferences } = usePreferences();
-  const fresh = (): Category => ({ id: crypto.randomUUID(), en: '', ta: '', order: Math.max(0, ...db.categories.map((item) => item.order + 1)), active: true });
-  const [draft, setDraft] = useState(fresh);
+  const categories = [...db.categories].sort(byCategoryOrder);
+  const fresh = (parentId?: string): Category => ({
+    id: crypto.randomUUID(), en: '', ta: '', active: true,
+    order: categories.reduce((order, item) => item.parentId === parentId ? Math.max(order, item.order + 1) : order, 0),
+    ...(parentId ? { parentId } : {}),
+  });
+  const [draft, setDraft] = useState(() => fresh());
+  const [expanded, setExpanded] = useState<string[]>([]);
   const [message, setMessage] = useState('');
   const [error, setError] = useState('');
-  const save = async () => {
-    const item = { ...draft, en: draft.en.trim(), ta: draft.ta.trim() };
+  const [busy, setBusy] = useState(false);
+  const nameField = useRef<HTMLInputElement>(null);
+  const treeId = useId();
+  const parents = categories.filter((item) => !item.parentId);
+  const productCounts = new Map<string, number>();
+  for (const product of db.products) productCounts.set(product.category, (productCounts.get(product.category) ?? 0) + 1);
+  const count = (id: string) => productCounts.get(id) ?? 0;
+  const pick = (item: Category, focus = false) => {
+    setDraft(item); setMessage(''); setError('');
+    if (item.parentId) expand(item.parentId);
+    if (focus) nameField.current?.focus();
+  };
+  const expand = (id: string) => setExpanded((ids) => ids.includes(id) ? ids : [...ids, id]);
+  const save = async (candidate: Category) => {
+    const item = { ...candidate, en: candidate.en.trim(), ta: candidate.ta.trim() };
+    setError('');
+    setMessage('');
     if (!item.en || !item.ta || !Number.isSafeInteger(item.order) || item.order < 0) {
       setError(t('Enter English and Tamil names and a valid order.')); return;
     }
-    if (db.categories.some((other) => other.id !== item.id && other.en.toLowerCase() === item.en.toLowerCase())) {
-      setError(t('This category name already exists.')); return;
+    const previous = categories.find((other) => other.id === item.id);
+    if ((!previous || previous.en !== item.en || previous.ta !== item.ta || previous.parentId !== item.parentId) &&
+      duplicateCategoryName(categories, item)) {
+      setError(t('This category name already exists at this level.')); return;
     }
-    if (!item.active && db.products.some((product) => product.active && product.category === item.id)) {
-      setError(t('Reassign or archive active products before archiving this category.')); return;
+    if (item.parentId && !parents.some((parent) => parent.id === item.parentId &&
+      (parent.active || (!item.active && parent.id === previous?.parentId)))) {
+      setError(t('Choose an active parent category.')); return;
     }
-    if (!item.active && db.categories.find((other) => other.id === item.id)?.active && !window.confirm(t('Archive this category?'))) return;
+    if (previous?.active && !item.active) {
+      if (count(item.id) || categories.some((child) => child.parentId === item.id && (child.active || count(child.id)))) {
+        setError(t('Move products and archive active subcategories before archiving this category.')); return;
+      }
+      if (!window.confirm(t('Archive this category?'))) return;
+    }
+    setBusy(true);
     try {
-      const categories = db.categories.some((other) => other.id === item.id)
-        ? db.categories.map((other) => other.id === item.id ? item : other) : [...db.categories, item];
-      await onSave(audited({ ...db, categories }, 'Category saved', item.id));
-      setDraft(item); setError(''); setMessage(t('Category saved.'));
+      const updated = previous ? db.categories.map((other) => other.id === item.id ? item : other) : [...db.categories, item];
+      await onSave(audited({ ...db, categories: updated }, 'Category saved', item.id));
+      pick(item);
+      setMessage(t('Category saved.'));
     } catch { setError(t('Could not save changes in this browser.')); }
+    finally { setBusy(false); }
   };
-  return <ModalBackdrop onClose={onClose}><section className="repair-modal module-modal" role="dialog" aria-modal="true" aria-labelledby="category-editor-title">
+  const edit = (item: Category) => <button type="button" className="secondary-button category-control"
+    aria-pressed={draft.id === item.id} data-category-color={catalogCategoryColor(item)}
+    disabled={busy} onClick={() => pick(item, true)}><Pencil size={18} aria-hidden="true"/>{categoryLabel(item, preferences.language)}{!item.active && ` · ${t('Inactive')}`}</button>;
+  const archive = (item: Category) => item.active && <button type="button" className="subtle-button"
+    disabled={busy} aria-label={t('Archive category {name}', { name: categoryLabel(item, preferences.language) })}
+    onClick={() => { pick(item); void save({ ...item, active: false }); }}>{t('Archive')}</button>;
+
+  return <ModalBackdrop onClose={() => { if (!busy) onClose(); }}><section className="repair-modal module-modal" role="dialog" aria-modal="true" aria-labelledby="category-editor-title">
     <header className="modal-header"><h2 id="category-editor-title">{label('Manage categories')}</h2>
-      <button className="secondary-button" onClick={onClose}>{label('Close')}</button></header>
-    <div className="category-list">
-      {[...db.categories].sort((a, b) => a.order - b.order).map((item) => <button className="secondary-button category-control" key={item.id}
-        aria-pressed={draft.id === item.id} data-category-color={categoryColor(item.id)}
-        onClick={() => { setDraft(item); setMessage(''); setError(''); }}>{categoryLabel(item, preferences.language)}{!item.active && ` · ${t('Inactive')}`}</button>)}
-      <button className="secondary-button" onClick={() => { setDraft(fresh()); setMessage(''); setError(''); }}><Plus size={24}/>{label('New category')}</button>
+      <button className="secondary-button" disabled={busy} onClick={onClose}>{label('Close')}</button></header>
+    <div className="category-tree">
+      <button type="button" className="secondary-button" disabled={busy} onClick={() => pick(fresh(), true)}><Plus size={24}/>{label('New category')}</button>
+      <ul>
+        {parents.map((parent, index) => {
+          const children = categories.filter((item) => item.parentId === parent.id);
+          const open = expanded.includes(parent.id);
+          const name = categoryLabel(parent, preferences.language);
+          const branchId = `${treeId}-category-children-${index}`;
+          return <li key={parent.id}>
+            <div className="category-tree-row">
+              {children.length > 0 && <button type="button" className="icon-button" aria-expanded={open} aria-controls={branchId}
+                aria-label={t('Subcategories for {name}', { name })}
+                onClick={() => setExpanded((ids) => open ? ids.filter((id) => id !== parent.id) : [...ids, parent.id])}>
+                {open ? <ChevronDown aria-hidden="true" /> : <ChevronRight aria-hidden="true" />}
+              </button>}
+              {edit(parent)}
+              <span>{t('{count} products', { count: count(parent.id) + children.reduce((sum, item) => sum + count(item.id), 0) })} · {t('{count} subcategories', { count: children.length })}</span>
+              {parent.active && <button type="button" className="subtle-button" disabled={busy}
+                aria-label={t('Add subcategory to {name}', { name })} onClick={() => pick(fresh(parent.id), true)}><Plus size={18}/>{t('Add subcategory')}</button>}
+              {archive(parent)}
+            </div>
+            {children.length > 0 && <ul id={branchId} className="category-children" hidden={!open}>
+              {children.map((child) => <li key={child.id} className="category-tree-row">
+                {edit(child)}<span>{t('{count} products', { count: count(child.id) })}</span>{archive(child)}
+              </li>)}
+            </ul>}
+          </li>;
+        })}
+      </ul>
     </div>
-    <form className="module-form" onSubmit={(event) => { event.preventDefault(); save(); }}>
-      <label>{label('English category name')}<input required value={draft.en} onChange={(e) => setDraft({ ...draft, en: e.target.value })}/></label>
+    <form className="module-form" onSubmit={(event) => { event.preventDefault(); void save(draft); }}>
+      {draft.parentId && <label className="form-wide">{label('Parent category')}<select required className="category-select" value={draft.parentId}
+        onChange={(event) => setDraft({ ...draft, parentId: event.target.value })}>
+        {parents.filter((item) => item.active || item.id === draft.parentId).map((item) =>
+          <option key={item.id} value={item.id}>{categoryLabel(item, preferences.language)}</option>)}
+      </select></label>}
+      <label>{label('English category name')}<input required ref={nameField} value={draft.en} onChange={(e) => setDraft({ ...draft, en: e.target.value })}/></label>
       <label>{label('Tamil category name')}<input required value={draft.ta} onChange={(e) => setDraft({ ...draft, ta: e.target.value })}/></label>
       <label>{label('Display order')}<input type="number" required min={0} value={draft.order} onChange={(e) => setDraft({ ...draft, order: Number(e.target.value) })}/></label>
       <label className="checkbox-line"><input type="checkbox" checked={draft.active} onChange={(e) => setDraft({ ...draft, active: e.target.checked })}/>{label('Active')}</label>
       {error && <p role="alert" className="form-wide form-error">{error}</p>}
       {message && <p role="status" className="form-wide">{message}</p>}
-      <footer className="modal-footer form-wide"><button type="submit" className="primary-button"><Save size={24}/>{label('Save category')}</button></footer>
+      <footer className="modal-footer form-wide"><button type="submit" className="primary-button" disabled={busy}><Save size={24}/>{label('Save category')}</button></footer>
     </form>
   </section></ModalBackdrop>;
 }

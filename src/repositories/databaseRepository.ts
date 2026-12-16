@@ -1,3 +1,4 @@
+import { validCategoryHierarchy } from '../../shared/catalog-categories.mjs';
 import { defaultBranding, defaultInvoice, defaultProfile, legacyInvoiceBrand, tracksUnits } from './shopSettings';
 import { packMedia } from './mediaRepository';
 import seed from '../data/db.json';
@@ -19,7 +20,9 @@ function validCustomization(db: Partial<Database>) {
   const imageId = (id: unknown) => id === null || typeof id === 'string';
   return Array.isArray(db.categories) && db.categories.every((item) =>
     item && typeof item.id === 'string' && typeof item.en === 'string' && typeof item.ta === 'string' &&
-    Number.isSafeInteger(item.order) && typeof item.active === 'boolean') &&
+    Number.isSafeInteger(item.order) && typeof item.active === 'boolean' &&
+    (item.parentId === undefined || (typeof item.parentId === 'string' && item.parentId.length > 0))) &&
+    validCategoryHierarchy(db.categories) &&
     Array.isArray(db.media) && db.media.every((item) =>
       item && typeof item.id === 'string' && typeof item.fileName === 'string' && ['local', 'hybrid'].includes(item.storageProvider) &&
       (item.syncStatus === undefined || ['local-only', 'pending', 'synced', 'failed'].includes(item.syncStatus)) &&
@@ -37,13 +40,19 @@ function validCustomization(db: Partial<Database>) {
     [invoice.footer, invoice.thanks].every((value) => typeof value === 'string');
 }
 
+function validProductCategories(categories: Database['categories'], products: Database['products']) {
+  const categoryIds = new Set(categories.map((item) => item.id));
+  return products.every((product) => product && categoryIds.has(product.category));
+}
+
 export function validateDatabase(value: unknown): value is Database {
   if (!value || typeof value !== 'object') return false;
   const db = value as Partial<Database>;
   return (db.schemaVersion === 1 || db.schemaVersion === 2 || db.schemaVersion === 3 || db.schemaVersion === 4) &&
     Number.isSafeInteger(db.revision) && typeof db.settings?.shopName === 'string' &&
     (db.schemaVersion !== 4 || validCustomization(db)) &&
-    collections.every((key) => Array.isArray(db[key]) || (Number(db.schemaVersion) < 3 && db[key] === undefined && legacyOptional.has(key)));
+    collections.every((key) => Array.isArray(db[key]) || (Number(db.schemaVersion) < 3 && db[key] === undefined && legacyOptional.has(key))) &&
+    (db.schemaVersion !== 4 || validProductCategories(db.categories!, db.products!));
 }
 
 function migrateDatabase(database: Database): Database {

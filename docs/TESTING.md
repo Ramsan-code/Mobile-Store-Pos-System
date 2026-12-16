@@ -1,5 +1,9 @@
 # Testing
 
+## Parent categories and subcategories
+
+Headed Chromium passed six focused category workflows, 30 layout checks, a long Tamil picker check, and seven existing demo regressions. Portable JSON round-tripped hierarchical and older flat records in disposable browser profiles. The full suite passed 155 Vitest checks, including authenticated catalog writes and cashier denials with the simulated transactional adapter. TypeScript and the production build passed. [Evidence](../QA_REPORTS/category-hierarchy/README.md)
+
 ## Global form visibility follow-up
 
 Headed Chromium checked 180 combinations across Employee login accounts, Business profile and Firebase sign-in with local simulated providers. Account creation, editing and Settings persistence used synthetic data. A separate credential-free demo audit covered 67 controls and 12 workflow regressions. All 152 Vitest tests, forced TypeScript and the production build passed. [Evidence](../QA_REPORTS/global-form-visibility/README.md)

@@ -1,5 +1,10 @@
 # Tasks
 
+## Parent categories and subcategories
+
+- [x] Implement and verify hierarchical categories, compatible backups and catalog permissions locally.
+- [ ] Review screenshots and approve the release only after the existing deployment and acceptance gates. [QA evidence](../QA_REPORTS/category-hierarchy/README.md)
+
 ## Global form visibility follow-up
 
 - [x] Verify both reported forms and align shared focus and validation borders.
