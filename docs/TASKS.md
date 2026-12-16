@@ -1,5 +1,10 @@
 # Tasks
 
+## Global form visibility follow-up
+
+- [x] Verify both reported forms and align shared focus and validation borders.
+- [ ] Review the local comparison screenshots with the owner before release. [Evidence](../QA_REPORTS/global-form-visibility/README.md)
+
 ## Form input visibility
 
 - [x] Restore clear field boundaries and keyboard focus on the Business profile and shared forms.

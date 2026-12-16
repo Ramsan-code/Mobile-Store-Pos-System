@@ -1,0 +1,3499 @@
+{
+  "phase": "after",
+  "areas": {
+    "Firebase sign-in": [
+      {
+        "label": "Email",
+        "type": "email",
+        "readonly": false,
+        "border": "rgb(115, 131, 120)",
+        "width": "1px",
+        "bg": "rgb(244, 246, 242)",
+        "text": "rgb(24, 42, 35)",
+        "padding": "13.8px",
+        "radius": "8px",
+        "appearance": "auto"
+      },
+      {
+        "label": "Password",
+        "type": "password",
+        "readonly": false,
+        "border": "rgb(115, 131, 120)",
+        "width": "1px",
+        "bg": "rgb(244, 246, 242)",
+        "text": "rgb(24, 42, 35)",
+        "padding": "13.8px",
+        "radius": "8px",
+        "appearance": "auto"
+      }
+    ],
+    "Employee login accounts": [
+      {
+        "label": "Full name",
+        "type": "text",
+        "readonly": false,
+        "border": "rgb(115, 131, 120)",
+        "width": "1px",
+        "bg": "rgb(255, 255, 255)",
+        "text": "rgb(24, 42, 35)",
+        "padding": "10.12px",
+        "radius": "7px",
+        "appearance": "auto"
+      },
+      {
+        "label": "Email",
+        "type": "email",
+        "readonly": false,
+        "border": "rgb(115, 131, 120)",
+        "width": "1px",
+        "bg": "rgb(255, 255, 255)",
+        "text": "rgb(24, 42, 35)",
+        "padding": "10.12px",
+        "radius": "7px",
+        "appearance": "auto"
+      },
+      {
+        "label": "Phone number",
+        "type": "tel",
+        "readonly": false,
+        "border": "rgb(115, 131, 120)",
+        "width": "1px",
+        "bg": "rgb(255, 255, 255)",
+        "text": "rgb(24, 42, 35)",
+        "padding": "10.12px",
+        "radius": "7px",
+        "appearance": "auto"
+      },
+      {
+        "label": "Employee record",
+        "type": "select-one",
+        "border": "rgb(115, 131, 120)",
+        "width": "1px",
+        "bg": "rgb(255, 255, 255)",
+        "text": "rgb(24, 42, 35)",
+        "padding": "10.12px",
+        "radius": "7px",
+        "appearance": "auto"
+      },
+      {
+        "label": "Role",
+        "type": "select-one",
+        "border": "rgb(115, 131, 120)",
+        "width": "1px",
+        "bg": "rgb(255, 255, 255)",
+        "text": "rgb(24, 42, 35)",
+        "padding": "10.12px",
+        "radius": "7px",
+        "appearance": "auto"
+      }
+    ],
+    "Business profile": [
+      {
+        "label": "Shop name",
+        "type": "text",
+        "readonly": false,
+        "border": "rgb(115, 131, 120)",
+        "width": "1px",
+        "bg": "rgb(255, 255, 255)",
+        "text": "rgb(24, 42, 35)",
+        "padding": "10.12px",
+        "radius": "7px",
+        "appearance": "auto"
+      },
+      {
+        "label": "Primary phone",
+        "type": "tel",
+        "readonly": false,
+        "border": "rgb(115, 131, 120)",
+        "width": "1px",
+        "bg": "rgb(255, 255, 255)",
+        "text": "rgb(24, 42, 35)",
+        "padding": "10.12px",
+        "radius": "7px",
+        "appearance": "auto"
+      },
+      {
+        "label": "Secondary phone",
+        "type": "tel",
+        "readonly": false,
+        "border": "rgb(115, 131, 120)",
+        "width": "1px",
+        "bg": "rgb(255, 255, 255)",
+        "text": "rgb(24, 42, 35)",
+        "padding": "10.12px",
+        "radius": "7px",
+        "appearance": "auto"
+      },
+      {
+        "label": "Additional phones (one per line)",
+        "type": "textarea",
+        "readonly": false,
+        "border": "rgb(115, 131, 120)",
+        "width": "1px",
+        "bg": "rgb(255, 255, 255)",
+        "text": "rgb(24, 42, 35)",
+        "padding": "10.12px",
+        "radius": "7px",
+        "appearance": "auto"
+      },
+      {
+        "label": "Email",
+        "type": "email",
+        "readonly": false,
+        "border": "rgb(115, 131, 120)",
+        "width": "1px",
+        "bg": "rgb(255, 255, 255)",
+        "text": "rgb(24, 42, 35)",
+        "padding": "10.12px",
+        "radius": "7px",
+        "appearance": "auto"
+      },
+      {
+        "label": "Shop address",
+        "type": "textarea",
+        "readonly": false,
+        "border": "rgb(115, 131, 120)",
+        "width": "1px",
+        "bg": "rgb(255, 255, 255)",
+        "text": "rgb(24, 42, 35)",
+        "padding": "10.12px",
+        "radius": "7px",
+        "appearance": "auto"
+      },
+      {
+        "label": "Shop default language",
+        "type": "select-one",
+        "border": "rgb(115, 131, 120)",
+        "width": "1px",
+        "bg": "rgb(255, 255, 255)",
+        "text": "rgb(24, 42, 35)",
+        "padding": "10.12px",
+        "radius": "7px",
+        "appearance": "auto"
+      },
+      {
+        "label": "Shop default display size",
+        "type": "select-one",
+        "border": "rgb(115, 131, 120)",
+        "width": "1px",
+        "bg": "rgb(255, 255, 255)",
+        "text": "rgb(24, 42, 35)",
+        "padding": "10.12px",
+        "radius": "7px",
+        "appearance": "auto"
+      }
+    ],
+    "Dashboard": [],
+    "Connected history filters": [
+      {
+        "label": "From date",
+        "type": "date",
+        "readonly": false,
+        "border": "rgb(115, 131, 120)",
+        "width": "1px",
+        "bg": "rgb(255, 255, 255)",
+        "text": "rgb(24, 42, 35)",
+        "padding": "9px",
+        "radius": "6px",
+        "appearance": "auto"
+      },
+      {
+        "label": "To date",
+        "type": "date",
+        "readonly": false,
+        "border": "rgb(115, 131, 120)",
+        "width": "1px",
+        "bg": "rgb(255, 255, 255)",
+        "text": "rgb(24, 42, 35)",
+        "padding": "9px",
+        "radius": "6px",
+        "appearance": "auto"
+      },
+      {
+        "label": "Payment method",
+        "type": "select-one",
+        "border": "rgb(115, 131, 120)",
+        "width": "1px",
+        "bg": "rgb(255, 255, 255)",
+        "text": "rgb(24, 42, 35)",
+        "padding": "9px",
+        "radius": "6px",
+        "appearance": "auto"
+      },
+      {
+        "label": "Exact invoice number",
+        "type": "text",
+        "readonly": false,
+        "border": "rgb(115, 131, 120)",
+        "width": "1px",
+        "bg": "rgb(255, 255, 255)",
+        "text": "rgb(24, 42, 35)",
+        "padding": "9px",
+        "radius": "6px",
+        "appearance": "auto"
+      },
+      {
+        "label": "Find customer",
+        "type": "text",
+        "readonly": false,
+        "border": "rgb(115, 131, 120)",
+        "width": "1px",
+        "bg": "rgb(255, 255, 255)",
+        "text": "rgb(24, 42, 35)",
+        "padding": "10.12px",
+        "radius": "7px",
+        "appearance": "auto"
+      },
+      {
+        "label": "Find IMEI or serial number",
+        "type": "text",
+        "readonly": false,
+        "border": "rgb(115, 131, 120)",
+        "width": "1px",
+        "bg": "rgb(255, 255, 255)",
+        "text": "rgb(24, 42, 35)",
+        "padding": "10.12px",
+        "radius": "7px",
+        "appearance": "auto"
+      }
+    ],
+    "Global product search": [
+      {
+        "label": "Search Products",
+        "type": "text",
+        "readonly": false,
+        "border": "rgb(115, 131, 120)",
+        "width": "1px",
+        "bg": "rgba(0, 0, 0, 0)",
+        "text": "rgb(24, 42, 35)",
+        "padding": "0px",
+        "radius": "0px",
+        "appearance": "auto"
+      }
+    ],
+    "IMEI and serial dialog": [
+      {
+        "label": "Set IMEI 990000000000001 status",
+        "type": "select-one",
+        "border": "rgb(115, 131, 120)",
+        "width": "1px",
+        "bg": "rgb(255, 255, 255)",
+        "text": "rgb(81, 100, 90)",
+        "padding": "5px",
+        "radius": "5px",
+        "appearance": "auto"
+      },
+      {
+        "label": "Set IMEI 990000000000002 status",
+        "type": "select-one",
+        "border": "rgb(115, 131, 120)",
+        "width": "1px",
+        "bg": "rgb(255, 255, 255)",
+        "text": "rgb(81, 100, 90)",
+        "padding": "5px",
+        "radius": "5px",
+        "appearance": "auto"
+      },
+      {
+        "label": "Set IMEI 990000000000003 status",
+        "type": "select-one",
+        "border": "rgb(115, 131, 120)",
+        "width": "1px",
+        "bg": "rgb(255, 255, 255)",
+        "text": "rgb(81, 100, 90)",
+        "padding": "5px",
+        "radius": "5px",
+        "appearance": "auto"
+      },
+      {
+        "label": "IMEI",
+        "type": "text",
+        "readonly": false,
+        "border": "rgb(115, 131, 120)",
+        "width": "1px",
+        "bg": "rgb(255, 255, 255)",
+        "text": "rgb(24, 42, 35)",
+        "padding": "8px",
+        "radius": "5px",
+        "appearance": "auto"
+      },
+      {
+        "label": "Serial number",
+        "type": "text",
+        "readonly": false,
+        "border": "rgb(115, 131, 120)",
+        "width": "1px",
+        "bg": "rgb(255, 255, 255)",
+        "text": "rgb(24, 42, 35)",
+        "padding": "8px",
+        "radius": "5px",
+        "appearance": "auto"
+      },
+      {
+        "label": "Color",
+        "type": "text",
+        "readonly": false,
+        "border": "rgb(115, 131, 120)",
+        "width": "1px",
+        "bg": "rgb(255, 255, 255)",
+        "text": "rgb(24, 42, 35)",
+        "padding": "8px",
+        "radius": "5px",
+        "appearance": "auto"
+      },
+      {
+        "label": "Condition",
+        "type": "select-one",
+        "border": "rgb(115, 131, 120)",
+        "width": "1px",
+        "bg": "rgb(255, 255, 255)",
+        "text": "rgb(24, 42, 35)",
+        "padding": "8px",
+        "radius": "5px",
+        "appearance": "auto"
+      },
+      {
+        "label": "Unit cost (LKR)",
+        "type": "number",
+        "readonly": false,
+        "border": "rgb(115, 131, 120)",
+        "width": "1px",
+        "bg": "rgb(255, 255, 255)",
+        "text": "rgb(24, 42, 35)",
+        "padding": "8px",
+        "radius": "5px",
+        "appearance": "auto"
+      }
+    ],
+    "Category editor": [
+      {
+        "label": "English category name",
+        "type": "text",
+        "readonly": false,
+        "border": "rgb(115, 131, 120)",
+        "width": "1px",
+        "bg": "rgb(255, 255, 255)",
+        "text": "rgb(24, 42, 35)",
+        "padding": "9px",
+        "radius": "6px",
+        "appearance": "auto"
+      },
+      {
+        "label": "Tamil category name",
+        "type": "text",
+        "readonly": false,
+        "border": "rgb(115, 131, 120)",
+        "width": "1px",
+        "bg": "rgb(255, 255, 255)",
+        "text": "rgb(24, 42, 35)",
+        "padding": "9px",
+        "radius": "6px",
+        "appearance": "auto"
+      },
+      {
+        "label": "Display order",
+        "type": "number",
+        "readonly": false,
+        "border": "rgb(115, 131, 120)",
+        "width": "1px",
+        "bg": "rgb(255, 255, 255)",
+        "text": "rgb(24, 42, 35)",
+        "padding": "9px",
+        "radius": "6px",
+        "appearance": "auto"
+      }
+    ]
+  },
+  "rules": {
+    "account input": [
+      {
+        "selector": "*, ::after, ::before, ::backdrop",
+        "props": [
+          "border:0 solid;",
+          "padding:0"
+        ]
+      },
+      {
+        "selector": "button, input, select, optgroup, textarea",
+        "props": [
+          "background-color:#0000;",
+          "border-radius:0"
+        ]
+      },
+      {
+        "selector": ":where(input:not([type]), input[type=\"text\"], input[type=\"search\"], input[type=\"email\"], input[type=\"tel\"], input[type=\"number\"], input[type=\"date\"], input[type=\"month\"], input[type=\"password\"], textarea, select):not(:where(.searchbox input, .pos-search input, .reload-input-wrap input, .reload-search input, .invoice-search input, .date-picker input, .profile select))",
+        "props": [
+          "border:1px solid var(--field-border);",
+          "background:var(--surface);",
+          "border-radius:7px;",
+          "padding:.4rem .55rem"
+        ]
+      },
+      {
+        "selector": ".settings-grid :is(input:not([type=\"checkbox\"], [type=\"range\"], [type=\"color\"], [type=\"file\"]), textarea, select)",
+        "props": [
+          "border-radius:7px;",
+          "padding:.4rem .55rem"
+        ]
+      },
+      {
+        "selector": ":is(.app-shell, .entry-page) :is(input:not([type=\"hidden\"], :where([type=\"checkbox\"], [type=\"radio\"], [type=\"range\"], [type=\"color\"], [type=\"file\"])), textarea, select):not(:where(.searchbox input, .pos-search input, .reload-input-wrap input, .reload-search input, .invoice-search input, .date-picker input, .profile select))",
+        "props": [
+          "border-color:var(--field-border);",
+          "border-inline-start-color:var(--category-accent,var(--field-border))"
+        ]
+      }
+    ],
+    "account select": [
+      {
+        "selector": "*, ::after, ::before, ::backdrop",
+        "props": [
+          "border:0 solid;",
+          "padding:0"
+        ]
+      },
+      {
+        "selector": "button, input, select, optgroup, textarea",
+        "props": [
+          "background-color:#0000;",
+          "border-radius:0"
+        ]
+      },
+      {
+        "selector": ":where(input:not([type]), input[type=\"text\"], input[type=\"search\"], input[type=\"email\"], input[type=\"tel\"], input[type=\"number\"], input[type=\"date\"], input[type=\"month\"], input[type=\"password\"], textarea, select):not(:where(.searchbox input, .pos-search input, .reload-input-wrap input, .reload-search input, .invoice-search input, .date-picker input, .profile select))",
+        "props": [
+          "border:1px solid var(--field-border);",
+          "background:var(--surface);",
+          "border-radius:7px;",
+          "padding:.4rem .55rem"
+        ]
+      },
+      {
+        "selector": ".settings-grid :is(input:not([type=\"checkbox\"], [type=\"range\"], [type=\"color\"], [type=\"file\"]), textarea, select)",
+        "props": [
+          "border-radius:7px;",
+          "padding:.4rem .55rem"
+        ]
+      },
+      {
+        "selector": ":is(.app-shell, .entry-page) :is(input:not([type=\"hidden\"], :where([type=\"checkbox\"], [type=\"radio\"], [type=\"range\"], [type=\"color\"], [type=\"file\"])), textarea, select):not(:where(.searchbox input, .pos-search input, .reload-input-wrap input, .reload-search input, .invoice-search input, .date-picker input, .profile select))",
+        "props": [
+          "border-color:var(--field-border);",
+          "border-inline-start-color:var(--category-accent,var(--field-border))"
+        ]
+      }
+    ],
+    "business textarea": [
+      {
+        "selector": "*, ::after, ::before, ::backdrop",
+        "props": [
+          "border:0 solid;",
+          "padding:0"
+        ]
+      },
+      {
+        "selector": "button, input, select, optgroup, textarea",
+        "props": [
+          "background-color:#0000;",
+          "border-radius:0"
+        ]
+      },
+      {
+        "selector": ":where(input:not([type]), input[type=\"text\"], input[type=\"search\"], input[type=\"email\"], input[type=\"tel\"], input[type=\"number\"], input[type=\"date\"], input[type=\"month\"], input[type=\"password\"], textarea, select):not(:where(.searchbox input, .pos-search input, .reload-input-wrap input, .reload-search input, .invoice-search input, .date-picker input, .profile select))",
+        "props": [
+          "border:1px solid var(--field-border);",
+          "background:var(--surface);",
+          "border-radius:7px;",
+          "padding:.4rem .55rem"
+        ]
+      },
+      {
+        "selector": ".admin-editor textarea",
+        "props": [
+          "padding:.5rem"
+        ]
+      },
+      {
+        "selector": ".settings-grid :is(input:not([type=\"checkbox\"], [type=\"range\"], [type=\"color\"], [type=\"file\"]), textarea, select)",
+        "props": [
+          "border-radius:7px;",
+          "padding:.4rem .55rem"
+        ]
+      },
+      {
+        "selector": ":is(.app-shell, .entry-page) :is(input:not([type=\"hidden\"], :where([type=\"checkbox\"], [type=\"radio\"], [type=\"range\"], [type=\"color\"], [type=\"file\"])), textarea, select):not(:where(.searchbox input, .pos-search input, .reload-input-wrap input, .reload-search input, .invoice-search input, .date-picker input, .profile select))",
+        "props": [
+          "border-color:var(--field-border);",
+          "border-inline-start-color:var(--category-accent,var(--field-border))"
+        ]
+      }
+    ]
+  },
+  "layout": [
+    {
+      "scope": "Accounts",
+      "language": "en",
+      "displaySize": "normal",
+      "high": false,
+      "documentWidth": 305,
+      "width": 320,
+      "clipped": []
+    },
+    {
+      "scope": "Accounts",
+      "language": "en",
+      "displaySize": "normal",
+      "high": false,
+      "documentWidth": 360,
+      "width": 375,
+      "clipped": []
+    },
+    {
+      "scope": "Accounts",
+      "language": "en",
+      "displaySize": "normal",
+      "high": false,
+      "documentWidth": 768,
+      "width": 768,
+      "clipped": []
+    },
+    {
+      "scope": "Accounts",
+      "language": "en",
+      "displaySize": "normal",
+      "high": false,
+      "documentWidth": 1024,
+      "width": 1024,
+      "clipped": []
+    },
+    {
+      "scope": "Accounts",
+      "language": "en",
+      "displaySize": "normal",
+      "high": false,
+      "documentWidth": 1440,
+      "width": 1440,
+      "clipped": []
+    },
+    {
+      "scope": "Business profile",
+      "language": "en",
+      "displaySize": "normal",
+      "high": false,
+      "documentWidth": 305,
+      "width": 320,
+      "clipped": []
+    },
+    {
+      "scope": "Business profile",
+      "language": "en",
+      "displaySize": "normal",
+      "high": false,
+      "documentWidth": 360,
+      "width": 375,
+      "clipped": []
+    },
+    {
+      "scope": "Business profile",
+      "language": "en",
+      "displaySize": "normal",
+      "high": false,
+      "documentWidth": 753,
+      "width": 768,
+      "clipped": []
+    },
+    {
+      "scope": "Business profile",
+      "language": "en",
+      "displaySize": "normal",
+      "high": false,
+      "documentWidth": 1009,
+      "width": 1024,
+      "clipped": []
+    },
+    {
+      "scope": "Business profile",
+      "language": "en",
+      "displaySize": "normal",
+      "high": false,
+      "documentWidth": 1425,
+      "width": 1440,
+      "clipped": []
+    },
+    {
+      "scope": "Login",
+      "language": "en",
+      "displaySize": "normal",
+      "high": false,
+      "documentWidth": 320,
+      "width": 320,
+      "clipped": []
+    },
+    {
+      "scope": "Login",
+      "language": "en",
+      "displaySize": "normal",
+      "high": false,
+      "documentWidth": 375,
+      "width": 375,
+      "clipped": []
+    },
+    {
+      "scope": "Login",
+      "language": "en",
+      "displaySize": "normal",
+      "high": false,
+      "documentWidth": 768,
+      "width": 768,
+      "clipped": []
+    },
+    {
+      "scope": "Login",
+      "language": "en",
+      "displaySize": "normal",
+      "high": false,
+      "documentWidth": 1024,
+      "width": 1024,
+      "clipped": []
+    },
+    {
+      "scope": "Login",
+      "language": "en",
+      "displaySize": "normal",
+      "high": false,
+      "documentWidth": 1440,
+      "width": 1440,
+      "clipped": []
+    },
+    {
+      "scope": "Accounts",
+      "language": "en",
+      "displaySize": "normal",
+      "high": true,
+      "documentWidth": 305,
+      "width": 320,
+      "clipped": []
+    },
+    {
+      "scope": "Accounts",
+      "language": "en",
+      "displaySize": "normal",
+      "high": true,
+      "documentWidth": 360,
+      "width": 375,
+      "clipped": []
+    },
+    {
+      "scope": "Accounts",
+      "language": "en",
+      "displaySize": "normal",
+      "high": true,
+      "documentWidth": 768,
+      "width": 768,
+      "clipped": []
+    },
+    {
+      "scope": "Accounts",
+      "language": "en",
+      "displaySize": "normal",
+      "high": true,
+      "documentWidth": 1024,
+      "width": 1024,
+      "clipped": []
+    },
+    {
+      "scope": "Accounts",
+      "language": "en",
+      "displaySize": "normal",
+      "high": true,
+      "documentWidth": 1440,
+      "width": 1440,
+      "clipped": []
+    },
+    {
+      "scope": "Business profile",
+      "language": "en",
+      "displaySize": "normal",
+      "high": true,
+      "documentWidth": 305,
+      "width": 320,
+      "clipped": []
+    },
+    {
+      "scope": "Business profile",
+      "language": "en",
+      "displaySize": "normal",
+      "high": true,
+      "documentWidth": 360,
+      "width": 375,
+      "clipped": []
+    },
+    {
+      "scope": "Business profile",
+      "language": "en",
+      "displaySize": "normal",
+      "high": true,
+      "documentWidth": 753,
+      "width": 768,
+      "clipped": []
+    },
+    {
+      "scope": "Business profile",
+      "language": "en",
+      "displaySize": "normal",
+      "high": true,
+      "documentWidth": 1009,
+      "width": 1024,
+      "clipped": []
+    },
+    {
+      "scope": "Business profile",
+      "language": "en",
+      "displaySize": "normal",
+      "high": true,
+      "documentWidth": 1425,
+      "width": 1440,
+      "clipped": []
+    },
+    {
+      "scope": "Login",
+      "language": "en",
+      "displaySize": "normal",
+      "high": true,
+      "documentWidth": 320,
+      "width": 320,
+      "clipped": []
+    },
+    {
+      "scope": "Login",
+      "language": "en",
+      "displaySize": "normal",
+      "high": true,
+      "documentWidth": 375,
+      "width": 375,
+      "clipped": []
+    },
+    {
+      "scope": "Login",
+      "language": "en",
+      "displaySize": "normal",
+      "high": true,
+      "documentWidth": 768,
+      "width": 768,
+      "clipped": []
+    },
+    {
+      "scope": "Login",
+      "language": "en",
+      "displaySize": "normal",
+      "high": true,
+      "documentWidth": 1024,
+      "width": 1024,
+      "clipped": []
+    },
+    {
+      "scope": "Login",
+      "language": "en",
+      "displaySize": "normal",
+      "high": true,
+      "documentWidth": 1440,
+      "width": 1440,
+      "clipped": []
+    },
+    {
+      "scope": "Accounts",
+      "language": "en",
+      "displaySize": "large",
+      "high": false,
+      "documentWidth": 305,
+      "width": 320,
+      "clipped": []
+    },
+    {
+      "scope": "Accounts",
+      "language": "en",
+      "displaySize": "large",
+      "high": false,
+      "documentWidth": 360,
+      "width": 375,
+      "clipped": []
+    },
+    {
+      "scope": "Accounts",
+      "language": "en",
+      "displaySize": "large",
+      "high": false,
+      "documentWidth": 768,
+      "width": 768,
+      "clipped": []
+    },
+    {
+      "scope": "Accounts",
+      "language": "en",
+      "displaySize": "large",
+      "high": false,
+      "documentWidth": 1024,
+      "width": 1024,
+      "clipped": []
+    },
+    {
+      "scope": "Accounts",
+      "language": "en",
+      "displaySize": "large",
+      "high": false,
+      "documentWidth": 1425,
+      "width": 1440,
+      "clipped": []
+    },
+    {
+      "scope": "Business profile",
+      "language": "en",
+      "displaySize": "large",
+      "high": false,
+      "documentWidth": 305,
+      "width": 320,
+      "clipped": []
+    },
+    {
+      "scope": "Business profile",
+      "language": "en",
+      "displaySize": "large",
+      "high": false,
+      "documentWidth": 360,
+      "width": 375,
+      "clipped": []
+    },
+    {
+      "scope": "Business profile",
+      "language": "en",
+      "displaySize": "large",
+      "high": false,
+      "documentWidth": 753,
+      "width": 768,
+      "clipped": []
+    },
+    {
+      "scope": "Business profile",
+      "language": "en",
+      "displaySize": "large",
+      "high": false,
+      "documentWidth": 1009,
+      "width": 1024,
+      "clipped": []
+    },
+    {
+      "scope": "Business profile",
+      "language": "en",
+      "displaySize": "large",
+      "high": false,
+      "documentWidth": 1425,
+      "width": 1440,
+      "clipped": []
+    },
+    {
+      "scope": "Login",
+      "language": "en",
+      "displaySize": "large",
+      "high": false,
+      "documentWidth": 320,
+      "width": 320,
+      "clipped": []
+    },
+    {
+      "scope": "Login",
+      "language": "en",
+      "displaySize": "large",
+      "high": false,
+      "documentWidth": 375,
+      "width": 375,
+      "clipped": []
+    },
+    {
+      "scope": "Login",
+      "language": "en",
+      "displaySize": "large",
+      "high": false,
+      "documentWidth": 768,
+      "width": 768,
+      "clipped": []
+    },
+    {
+      "scope": "Login",
+      "language": "en",
+      "displaySize": "large",
+      "high": false,
+      "documentWidth": 1024,
+      "width": 1024,
+      "clipped": []
+    },
+    {
+      "scope": "Login",
+      "language": "en",
+      "displaySize": "large",
+      "high": false,
+      "documentWidth": 1440,
+      "width": 1440,
+      "clipped": []
+    },
+    {
+      "scope": "Accounts",
+      "language": "en",
+      "displaySize": "large",
+      "high": true,
+      "documentWidth": 305,
+      "width": 320,
+      "clipped": []
+    },
+    {
+      "scope": "Accounts",
+      "language": "en",
+      "displaySize": "large",
+      "high": true,
+      "documentWidth": 360,
+      "width": 375,
+      "clipped": []
+    },
+    {
+      "scope": "Accounts",
+      "language": "en",
+      "displaySize": "large",
+      "high": true,
+      "documentWidth": 768,
+      "width": 768,
+      "clipped": []
+    },
+    {
+      "scope": "Accounts",
+      "language": "en",
+      "displaySize": "large",
+      "high": true,
+      "documentWidth": 1024,
+      "width": 1024,
+      "clipped": []
+    },
+    {
+      "scope": "Accounts",
+      "language": "en",
+      "displaySize": "large",
+      "high": true,
+      "documentWidth": 1425,
+      "width": 1440,
+      "clipped": []
+    },
+    {
+      "scope": "Business profile",
+      "language": "en",
+      "displaySize": "large",
+      "high": true,
+      "documentWidth": 305,
+      "width": 320,
+      "clipped": []
+    },
+    {
+      "scope": "Business profile",
+      "language": "en",
+      "displaySize": "large",
+      "high": true,
+      "documentWidth": 360,
+      "width": 375,
+      "clipped": []
+    },
+    {
+      "scope": "Business profile",
+      "language": "en",
+      "displaySize": "large",
+      "high": true,
+      "documentWidth": 753,
+      "width": 768,
+      "clipped": []
+    },
+    {
+      "scope": "Business profile",
+      "language": "en",
+      "displaySize": "large",
+      "high": true,
+      "documentWidth": 1009,
+      "width": 1024,
+      "clipped": []
+    },
+    {
+      "scope": "Business profile",
+      "language": "en",
+      "displaySize": "large",
+      "high": true,
+      "documentWidth": 1425,
+      "width": 1440,
+      "clipped": []
+    },
+    {
+      "scope": "Login",
+      "language": "en",
+      "displaySize": "large",
+      "high": true,
+      "documentWidth": 320,
+      "width": 320,
+      "clipped": []
+    },
+    {
+      "scope": "Login",
+      "language": "en",
+      "displaySize": "large",
+      "high": true,
+      "documentWidth": 375,
+      "width": 375,
+      "clipped": []
+    },
+    {
+      "scope": "Login",
+      "language": "en",
+      "displaySize": "large",
+      "high": true,
+      "documentWidth": 768,
+      "width": 768,
+      "clipped": []
+    },
+    {
+      "scope": "Login",
+      "language": "en",
+      "displaySize": "large",
+      "high": true,
+      "documentWidth": 1024,
+      "width": 1024,
+      "clipped": []
+    },
+    {
+      "scope": "Login",
+      "language": "en",
+      "displaySize": "large",
+      "high": true,
+      "documentWidth": 1440,
+      "width": 1440,
+      "clipped": []
+    },
+    {
+      "scope": "Accounts",
+      "language": "en",
+      "displaySize": "extra-large",
+      "high": false,
+      "documentWidth": 305,
+      "width": 320,
+      "clipped": []
+    },
+    {
+      "scope": "Accounts",
+      "language": "en",
+      "displaySize": "extra-large",
+      "high": false,
+      "documentWidth": 360,
+      "width": 375,
+      "clipped": []
+    },
+    {
+      "scope": "Accounts",
+      "language": "en",
+      "displaySize": "extra-large",
+      "high": false,
+      "documentWidth": 753,
+      "width": 768,
+      "clipped": []
+    },
+    {
+      "scope": "Accounts",
+      "language": "en",
+      "displaySize": "extra-large",
+      "high": false,
+      "documentWidth": 1009,
+      "width": 1024,
+      "clipped": []
+    },
+    {
+      "scope": "Accounts",
+      "language": "en",
+      "displaySize": "extra-large",
+      "high": false,
+      "documentWidth": 1425,
+      "width": 1440,
+      "clipped": []
+    },
+    {
+      "scope": "Business profile",
+      "language": "en",
+      "displaySize": "extra-large",
+      "high": false,
+      "documentWidth": 305,
+      "width": 320,
+      "clipped": []
+    },
+    {
+      "scope": "Business profile",
+      "language": "en",
+      "displaySize": "extra-large",
+      "high": false,
+      "documentWidth": 360,
+      "width": 375,
+      "clipped": []
+    },
+    {
+      "scope": "Business profile",
+      "language": "en",
+      "displaySize": "extra-large",
+      "high": false,
+      "documentWidth": 753,
+      "width": 768,
+      "clipped": []
+    },
+    {
+      "scope": "Business profile",
+      "language": "en",
+      "displaySize": "extra-large",
+      "high": false,
+      "documentWidth": 1009,
+      "width": 1024,
+      "clipped": []
+    },
+    {
+      "scope": "Business profile",
+      "language": "en",
+      "displaySize": "extra-large",
+      "high": false,
+      "documentWidth": 1425,
+      "width": 1440,
+      "clipped": []
+    },
+    {
+      "scope": "Login",
+      "language": "en",
+      "displaySize": "extra-large",
+      "high": false,
+      "documentWidth": 305,
+      "width": 320,
+      "clipped": []
+    },
+    {
+      "scope": "Login",
+      "language": "en",
+      "displaySize": "extra-large",
+      "high": false,
+      "documentWidth": 360,
+      "width": 375,
+      "clipped": []
+    },
+    {
+      "scope": "Login",
+      "language": "en",
+      "displaySize": "extra-large",
+      "high": false,
+      "documentWidth": 768,
+      "width": 768,
+      "clipped": []
+    },
+    {
+      "scope": "Login",
+      "language": "en",
+      "displaySize": "extra-large",
+      "high": false,
+      "documentWidth": 1024,
+      "width": 1024,
+      "clipped": []
+    },
+    {
+      "scope": "Login",
+      "language": "en",
+      "displaySize": "extra-large",
+      "high": false,
+      "documentWidth": 1440,
+      "width": 1440,
+      "clipped": []
+    },
+    {
+      "scope": "Accounts",
+      "language": "en",
+      "displaySize": "extra-large",
+      "high": true,
+      "documentWidth": 305,
+      "width": 320,
+      "clipped": []
+    },
+    {
+      "scope": "Accounts",
+      "language": "en",
+      "displaySize": "extra-large",
+      "high": true,
+      "documentWidth": 360,
+      "width": 375,
+      "clipped": []
+    },
+    {
+      "scope": "Accounts",
+      "language": "en",
+      "displaySize": "extra-large",
+      "high": true,
+      "documentWidth": 753,
+      "width": 768,
+      "clipped": []
+    },
+    {
+      "scope": "Accounts",
+      "language": "en",
+      "displaySize": "extra-large",
+      "high": true,
+      "documentWidth": 1009,
+      "width": 1024,
+      "clipped": []
+    },
+    {
+      "scope": "Accounts",
+      "language": "en",
+      "displaySize": "extra-large",
+      "high": true,
+      "documentWidth": 1425,
+      "width": 1440,
+      "clipped": []
+    },
+    {
+      "scope": "Business profile",
+      "language": "en",
+      "displaySize": "extra-large",
+      "high": true,
+      "documentWidth": 305,
+      "width": 320,
+      "clipped": []
+    },
+    {
+      "scope": "Business profile",
+      "language": "en",
+      "displaySize": "extra-large",
+      "high": true,
+      "documentWidth": 360,
+      "width": 375,
+      "clipped": []
+    },
+    {
+      "scope": "Business profile",
+      "language": "en",
+      "displaySize": "extra-large",
+      "high": true,
+      "documentWidth": 753,
+      "width": 768,
+      "clipped": []
+    },
+    {
+      "scope": "Business profile",
+      "language": "en",
+      "displaySize": "extra-large",
+      "high": true,
+      "documentWidth": 1009,
+      "width": 1024,
+      "clipped": []
+    },
+    {
+      "scope": "Business profile",
+      "language": "en",
+      "displaySize": "extra-large",
+      "high": true,
+      "documentWidth": 1425,
+      "width": 1440,
+      "clipped": []
+    },
+    {
+      "scope": "Login",
+      "language": "en",
+      "displaySize": "extra-large",
+      "high": true,
+      "documentWidth": 305,
+      "width": 320,
+      "clipped": []
+    },
+    {
+      "scope": "Login",
+      "language": "en",
+      "displaySize": "extra-large",
+      "high": true,
+      "documentWidth": 360,
+      "width": 375,
+      "clipped": []
+    },
+    {
+      "scope": "Login",
+      "language": "en",
+      "displaySize": "extra-large",
+      "high": true,
+      "documentWidth": 768,
+      "width": 768,
+      "clipped": []
+    },
+    {
+      "scope": "Login",
+      "language": "en",
+      "displaySize": "extra-large",
+      "high": true,
+      "documentWidth": 1024,
+      "width": 1024,
+      "clipped": []
+    },
+    {
+      "scope": "Login",
+      "language": "en",
+      "displaySize": "extra-large",
+      "high": true,
+      "documentWidth": 1440,
+      "width": 1440,
+      "clipped": []
+    },
+    {
+      "scope": "Accounts",
+      "language": "ta",
+      "displaySize": "normal",
+      "high": false,
+      "documentWidth": 305,
+      "width": 320,
+      "clipped": []
+    },
+    {
+      "scope": "Accounts",
+      "language": "ta",
+      "displaySize": "normal",
+      "high": false,
+      "documentWidth": 360,
+      "width": 375,
+      "clipped": []
+    },
+    {
+      "scope": "Accounts",
+      "language": "ta",
+      "displaySize": "normal",
+      "high": false,
+      "documentWidth": 768,
+      "width": 768,
+      "clipped": []
+    },
+    {
+      "scope": "Accounts",
+      "language": "ta",
+      "displaySize": "normal",
+      "high": false,
+      "documentWidth": 1024,
+      "width": 1024,
+      "clipped": []
+    },
+    {
+      "scope": "Accounts",
+      "language": "ta",
+      "displaySize": "normal",
+      "high": false,
+      "documentWidth": 1440,
+      "width": 1440,
+      "clipped": []
+    },
+    {
+      "scope": "Business profile",
+      "language": "ta",
+      "displaySize": "normal",
+      "high": false,
+      "documentWidth": 305,
+      "width": 320,
+      "clipped": []
+    },
+    {
+      "scope": "Business profile",
+      "language": "ta",
+      "displaySize": "normal",
+      "high": false,
+      "documentWidth": 360,
+      "width": 375,
+      "clipped": []
+    },
+    {
+      "scope": "Business profile",
+      "language": "ta",
+      "displaySize": "normal",
+      "high": false,
+      "documentWidth": 753,
+      "width": 768,
+      "clipped": []
+    },
+    {
+      "scope": "Business profile",
+      "language": "ta",
+      "displaySize": "normal",
+      "high": false,
+      "documentWidth": 1009,
+      "width": 1024,
+      "clipped": []
+    },
+    {
+      "scope": "Business profile",
+      "language": "ta",
+      "displaySize": "normal",
+      "high": false,
+      "documentWidth": 1425,
+      "width": 1440,
+      "clipped": []
+    },
+    {
+      "scope": "Login",
+      "language": "ta",
+      "displaySize": "normal",
+      "high": false,
+      "documentWidth": 320,
+      "width": 320,
+      "clipped": []
+    },
+    {
+      "scope": "Login",
+      "language": "ta",
+      "displaySize": "normal",
+      "high": false,
+      "documentWidth": 375,
+      "width": 375,
+      "clipped": []
+    },
+    {
+      "scope": "Login",
+      "language": "ta",
+      "displaySize": "normal",
+      "high": false,
+      "documentWidth": 768,
+      "width": 768,
+      "clipped": []
+    },
+    {
+      "scope": "Login",
+      "language": "ta",
+      "displaySize": "normal",
+      "high": false,
+      "documentWidth": 1024,
+      "width": 1024,
+      "clipped": []
+    },
+    {
+      "scope": "Login",
+      "language": "ta",
+      "displaySize": "normal",
+      "high": false,
+      "documentWidth": 1440,
+      "width": 1440,
+      "clipped": []
+    },
+    {
+      "scope": "Accounts",
+      "language": "ta",
+      "displaySize": "normal",
+      "high": true,
+      "documentWidth": 305,
+      "width": 320,
+      "clipped": []
+    },
+    {
+      "scope": "Accounts",
+      "language": "ta",
+      "displaySize": "normal",
+      "high": true,
+      "documentWidth": 360,
+      "width": 375,
+      "clipped": []
+    },
+    {
+      "scope": "Accounts",
+      "language": "ta",
+      "displaySize": "normal",
+      "high": true,
+      "documentWidth": 768,
+      "width": 768,
+      "clipped": []
+    },
+    {
+      "scope": "Accounts",
+      "language": "ta",
+      "displaySize": "normal",
+      "high": true,
+      "documentWidth": 1024,
+      "width": 1024,
+      "clipped": []
+    },
+    {
+      "scope": "Accounts",
+      "language": "ta",
+      "displaySize": "normal",
+      "high": true,
+      "documentWidth": 1440,
+      "width": 1440,
+      "clipped": []
+    },
+    {
+      "scope": "Business profile",
+      "language": "ta",
+      "displaySize": "normal",
+      "high": true,
+      "documentWidth": 305,
+      "width": 320,
+      "clipped": []
+    },
+    {
+      "scope": "Business profile",
+      "language": "ta",
+      "displaySize": "normal",
+      "high": true,
+      "documentWidth": 360,
+      "width": 375,
+      "clipped": []
+    },
+    {
+      "scope": "Business profile",
+      "language": "ta",
+      "displaySize": "normal",
+      "high": true,
+      "documentWidth": 753,
+      "width": 768,
+      "clipped": []
+    },
+    {
+      "scope": "Business profile",
+      "language": "ta",
+      "displaySize": "normal",
+      "high": true,
+      "documentWidth": 1009,
+      "width": 1024,
+      "clipped": []
+    },
+    {
+      "scope": "Business profile",
+      "language": "ta",
+      "displaySize": "normal",
+      "high": true,
+      "documentWidth": 1425,
+      "width": 1440,
+      "clipped": []
+    },
+    {
+      "scope": "Login",
+      "language": "ta",
+      "displaySize": "normal",
+      "high": true,
+      "documentWidth": 320,
+      "width": 320,
+      "clipped": []
+    },
+    {
+      "scope": "Login",
+      "language": "ta",
+      "displaySize": "normal",
+      "high": true,
+      "documentWidth": 375,
+      "width": 375,
+      "clipped": []
+    },
+    {
+      "scope": "Login",
+      "language": "ta",
+      "displaySize": "normal",
+      "high": true,
+      "documentWidth": 768,
+      "width": 768,
+      "clipped": []
+    },
+    {
+      "scope": "Login",
+      "language": "ta",
+      "displaySize": "normal",
+      "high": true,
+      "documentWidth": 1024,
+      "width": 1024,
+      "clipped": []
+    },
+    {
+      "scope": "Login",
+      "language": "ta",
+      "displaySize": "normal",
+      "high": true,
+      "documentWidth": 1440,
+      "width": 1440,
+      "clipped": []
+    },
+    {
+      "scope": "Accounts",
+      "language": "ta",
+      "displaySize": "large",
+      "high": false,
+      "documentWidth": 305,
+      "width": 320,
+      "clipped": []
+    },
+    {
+      "scope": "Accounts",
+      "language": "ta",
+      "displaySize": "large",
+      "high": false,
+      "documentWidth": 360,
+      "width": 375,
+      "clipped": []
+    },
+    {
+      "scope": "Accounts",
+      "language": "ta",
+      "displaySize": "large",
+      "high": false,
+      "documentWidth": 753,
+      "width": 768,
+      "clipped": []
+    },
+    {
+      "scope": "Accounts",
+      "language": "ta",
+      "displaySize": "large",
+      "high": false,
+      "documentWidth": 1009,
+      "width": 1024,
+      "clipped": []
+    },
+    {
+      "scope": "Accounts",
+      "language": "ta",
+      "displaySize": "large",
+      "high": false,
+      "documentWidth": 1425,
+      "width": 1440,
+      "clipped": []
+    },
+    {
+      "scope": "Business profile",
+      "language": "ta",
+      "displaySize": "large",
+      "high": false,
+      "documentWidth": 305,
+      "width": 320,
+      "clipped": []
+    },
+    {
+      "scope": "Business profile",
+      "language": "ta",
+      "displaySize": "large",
+      "high": false,
+      "documentWidth": 360,
+      "width": 375,
+      "clipped": []
+    },
+    {
+      "scope": "Business profile",
+      "language": "ta",
+      "displaySize": "large",
+      "high": false,
+      "documentWidth": 753,
+      "width": 768,
+      "clipped": []
+    },
+    {
+      "scope": "Business profile",
+      "language": "ta",
+      "displaySize": "large",
+      "high": false,
+      "documentWidth": 1009,
+      "width": 1024,
+      "clipped": []
+    },
+    {
+      "scope": "Business profile",
+      "language": "ta",
+      "displaySize": "large",
+      "high": false,
+      "documentWidth": 1425,
+      "width": 1440,
+      "clipped": []
+    },
+    {
+      "scope": "Login",
+      "language": "ta",
+      "displaySize": "large",
+      "high": false,
+      "documentWidth": 320,
+      "width": 320,
+      "clipped": []
+    },
+    {
+      "scope": "Login",
+      "language": "ta",
+      "displaySize": "large",
+      "high": false,
+      "documentWidth": 375,
+      "width": 375,
+      "clipped": []
+    },
+    {
+      "scope": "Login",
+      "language": "ta",
+      "displaySize": "large",
+      "high": false,
+      "documentWidth": 768,
+      "width": 768,
+      "clipped": []
+    },
+    {
+      "scope": "Login",
+      "language": "ta",
+      "displaySize": "large",
+      "high": false,
+      "documentWidth": 1024,
+      "width": 1024,
+      "clipped": []
+    },
+    {
+      "scope": "Login",
+      "language": "ta",
+      "displaySize": "large",
+      "high": false,
+      "documentWidth": 1440,
+      "width": 1440,
+      "clipped": []
+    },
+    {
+      "scope": "Accounts",
+      "language": "ta",
+      "displaySize": "large",
+      "high": true,
+      "documentWidth": 305,
+      "width": 320,
+      "clipped": []
+    },
+    {
+      "scope": "Accounts",
+      "language": "ta",
+      "displaySize": "large",
+      "high": true,
+      "documentWidth": 360,
+      "width": 375,
+      "clipped": []
+    },
+    {
+      "scope": "Accounts",
+      "language": "ta",
+      "displaySize": "large",
+      "high": true,
+      "documentWidth": 753,
+      "width": 768,
+      "clipped": []
+    },
+    {
+      "scope": "Accounts",
+      "language": "ta",
+      "displaySize": "large",
+      "high": true,
+      "documentWidth": 1009,
+      "width": 1024,
+      "clipped": []
+    },
+    {
+      "scope": "Accounts",
+      "language": "ta",
+      "displaySize": "large",
+      "high": true,
+      "documentWidth": 1425,
+      "width": 1440,
+      "clipped": []
+    },
+    {
+      "scope": "Business profile",
+      "language": "ta",
+      "displaySize": "large",
+      "high": true,
+      "documentWidth": 305,
+      "width": 320,
+      "clipped": []
+    },
+    {
+      "scope": "Business profile",
+      "language": "ta",
+      "displaySize": "large",
+      "high": true,
+      "documentWidth": 360,
+      "width": 375,
+      "clipped": []
+    },
+    {
+      "scope": "Business profile",
+      "language": "ta",
+      "displaySize": "large",
+      "high": true,
+      "documentWidth": 753,
+      "width": 768,
+      "clipped": []
+    },
+    {
+      "scope": "Business profile",
+      "language": "ta",
+      "displaySize": "large",
+      "high": true,
+      "documentWidth": 1009,
+      "width": 1024,
+      "clipped": []
+    },
+    {
+      "scope": "Business profile",
+      "language": "ta",
+      "displaySize": "large",
+      "high": true,
+      "documentWidth": 1425,
+      "width": 1440,
+      "clipped": []
+    },
+    {
+      "scope": "Login",
+      "language": "ta",
+      "displaySize": "large",
+      "high": true,
+      "documentWidth": 320,
+      "width": 320,
+      "clipped": []
+    },
+    {
+      "scope": "Login",
+      "language": "ta",
+      "displaySize": "large",
+      "high": true,
+      "documentWidth": 375,
+      "width": 375,
+      "clipped": []
+    },
+    {
+      "scope": "Login",
+      "language": "ta",
+      "displaySize": "large",
+      "high": true,
+      "documentWidth": 768,
+      "width": 768,
+      "clipped": []
+    },
+    {
+      "scope": "Login",
+      "language": "ta",
+      "displaySize": "large",
+      "high": true,
+      "documentWidth": 1024,
+      "width": 1024,
+      "clipped": []
+    },
+    {
+      "scope": "Login",
+      "language": "ta",
+      "displaySize": "large",
+      "high": true,
+      "documentWidth": 1440,
+      "width": 1440,
+      "clipped": []
+    },
+    {
+      "scope": "Accounts",
+      "language": "ta",
+      "displaySize": "extra-large",
+      "high": false,
+      "documentWidth": 305,
+      "width": 320,
+      "clipped": []
+    },
+    {
+      "scope": "Accounts",
+      "language": "ta",
+      "displaySize": "extra-large",
+      "high": false,
+      "documentWidth": 360,
+      "width": 375,
+      "clipped": []
+    },
+    {
+      "scope": "Accounts",
+      "language": "ta",
+      "displaySize": "extra-large",
+      "high": false,
+      "documentWidth": 753,
+      "width": 768,
+      "clipped": []
+    },
+    {
+      "scope": "Accounts",
+      "language": "ta",
+      "displaySize": "extra-large",
+      "high": false,
+      "documentWidth": 1009,
+      "width": 1024,
+      "clipped": []
+    },
+    {
+      "scope": "Accounts",
+      "language": "ta",
+      "displaySize": "extra-large",
+      "high": false,
+      "documentWidth": 1425,
+      "width": 1440,
+      "clipped": []
+    },
+    {
+      "scope": "Business profile",
+      "language": "ta",
+      "displaySize": "extra-large",
+      "high": false,
+      "documentWidth": 305,
+      "width": 320,
+      "clipped": []
+    },
+    {
+      "scope": "Business profile",
+      "language": "ta",
+      "displaySize": "extra-large",
+      "high": false,
+      "documentWidth": 360,
+      "width": 375,
+      "clipped": []
+    },
+    {
+      "scope": "Business profile",
+      "language": "ta",
+      "displaySize": "extra-large",
+      "high": false,
+      "documentWidth": 753,
+      "width": 768,
+      "clipped": []
+    },
+    {
+      "scope": "Business profile",
+      "language": "ta",
+      "displaySize": "extra-large",
+      "high": false,
+      "documentWidth": 1009,
+      "width": 1024,
+      "clipped": []
+    },
+    {
+      "scope": "Business profile",
+      "language": "ta",
+      "displaySize": "extra-large",
+      "high": false,
+      "documentWidth": 1425,
+      "width": 1440,
+      "clipped": []
+    },
+    {
+      "scope": "Login",
+      "language": "ta",
+      "displaySize": "extra-large",
+      "high": false,
+      "documentWidth": 305,
+      "width": 320,
+      "clipped": []
+    },
+    {
+      "scope": "Login",
+      "language": "ta",
+      "displaySize": "extra-large",
+      "high": false,
+      "documentWidth": 360,
+      "width": 375,
+      "clipped": []
+    },
+    {
+      "scope": "Login",
+      "language": "ta",
+      "displaySize": "extra-large",
+      "high": false,
+      "documentWidth": 768,
+      "width": 768,
+      "clipped": []
+    },
+    {
+      "scope": "Login",
+      "language": "ta",
+      "displaySize": "extra-large",
+      "high": false,
+      "documentWidth": 1024,
+      "width": 1024,
+      "clipped": []
+    },
+    {
+      "scope": "Login",
+      "language": "ta",
+      "displaySize": "extra-large",
+      "high": false,
+      "documentWidth": 1440,
+      "width": 1440,
+      "clipped": []
+    },
+    {
+      "scope": "Accounts",
+      "language": "ta",
+      "displaySize": "extra-large",
+      "high": true,
+      "documentWidth": 305,
+      "width": 320,
+      "clipped": []
+    },
+    {
+      "scope": "Accounts",
+      "language": "ta",
+      "displaySize": "extra-large",
+      "high": true,
+      "documentWidth": 360,
+      "width": 375,
+      "clipped": []
+    },
+    {
+      "scope": "Accounts",
+      "language": "ta",
+      "displaySize": "extra-large",
+      "high": true,
+      "documentWidth": 753,
+      "width": 768,
+      "clipped": []
+    },
+    {
+      "scope": "Accounts",
+      "language": "ta",
+      "displaySize": "extra-large",
+      "high": true,
+      "documentWidth": 1009,
+      "width": 1024,
+      "clipped": []
+    },
+    {
+      "scope": "Accounts",
+      "language": "ta",
+      "displaySize": "extra-large",
+      "high": true,
+      "documentWidth": 1425,
+      "width": 1440,
+      "clipped": []
+    },
+    {
+      "scope": "Business profile",
+      "language": "ta",
+      "displaySize": "extra-large",
+      "high": true,
+      "documentWidth": 305,
+      "width": 320,
+      "clipped": []
+    },
+    {
+      "scope": "Business profile",
+      "language": "ta",
+      "displaySize": "extra-large",
+      "high": true,
+      "documentWidth": 360,
+      "width": 375,
+      "clipped": []
+    },
+    {
+      "scope": "Business profile",
+      "language": "ta",
+      "displaySize": "extra-large",
+      "high": true,
+      "documentWidth": 753,
+      "width": 768,
+      "clipped": []
+    },
+    {
+      "scope": "Business profile",
+      "language": "ta",
+      "displaySize": "extra-large",
+      "high": true,
+      "documentWidth": 1009,
+      "width": 1024,
+      "clipped": []
+    },
+    {
+      "scope": "Business profile",
+      "language": "ta",
+      "displaySize": "extra-large",
+      "high": true,
+      "documentWidth": 1425,
+      "width": 1440,
+      "clipped": []
+    },
+    {
+      "scope": "Login",
+      "language": "ta",
+      "displaySize": "extra-large",
+      "high": true,
+      "documentWidth": 305,
+      "width": 320,
+      "clipped": []
+    },
+    {
+      "scope": "Login",
+      "language": "ta",
+      "displaySize": "extra-large",
+      "high": true,
+      "documentWidth": 360,
+      "width": 375,
+      "clipped": []
+    },
+    {
+      "scope": "Login",
+      "language": "ta",
+      "displaySize": "extra-large",
+      "high": true,
+      "documentWidth": 768,
+      "width": 768,
+      "clipped": []
+    },
+    {
+      "scope": "Login",
+      "language": "ta",
+      "displaySize": "extra-large",
+      "high": true,
+      "documentWidth": 1024,
+      "width": 1024,
+      "clipped": []
+    },
+    {
+      "scope": "Login",
+      "language": "ta",
+      "displaySize": "extra-large",
+      "high": true,
+      "documentWidth": 1440,
+      "width": 1440,
+      "clipped": []
+    }
+  ],
+  "checks": {
+    "/pos": {
+      "border": "rgb(154, 101, 17)",
+      "outline": "rgb(154, 101, 17)",
+      "outlineStyle": "solid",
+      "focus": true
+    },
+    "/repairs": {
+      "border": "rgb(154, 101, 17)",
+      "outline": "rgb(154, 101, 17)",
+      "outlineStyle": "solid",
+      "focus": true
+    },
+    "/reloads": {
+      "border": "rgb(154, 101, 17)",
+      "outline": "rgb(154, 101, 17)",
+      "outlineStyle": "solid",
+      "focus": true
+    },
+    "/products": {
+      "border": "rgb(154, 101, 17)",
+      "outline": "rgb(154, 101, 17)",
+      "outlineStyle": "solid",
+      "focus": true
+    },
+    "/settings": {
+      "border": "rgb(154, 101, 17)",
+      "outline": "rgb(154, 101, 17)",
+      "outlineStyle": "solid",
+      "focus": true
+    },
+    "loginFields": true,
+    "accountCreatedAndEditedWithSimulatedProviders": true,
+    "accountNativeValidationAndReadonly": true,
+    "businessSavedAndRefreshedWithSimulatedProviders": true
+  },
+  "requests": [
+    {
+      "action": "account:session",
+      "status": 200
+    },
+    {
+      "action": "counter:v1:bootstrap",
+      "status": 200
+    },
+    {
+      "action": "counter:v1:page",
+      "status": 200
+    },
+    {
+      "action": "counter:v1:page",
+      "status": 200
+    },
+    {
+      "action": "counter:v1:page",
+      "status": 200
+    },
+    {
+      "action": "counter:v1:page",
+      "status": 200
+    },
+    {
+      "action": "counter:v1:page",
+      "status": 200
+    },
+    {
+      "action": "read",
+      "status": 200
+    },
+    {
+      "action": "account:list",
+      "status": 200
+    },
+    {
+      "action": "account:session",
+      "status": 200
+    },
+    {
+      "action": "counter:v1:bootstrap",
+      "status": 200
+    },
+    {
+      "action": "counter:v1:page",
+      "status": 200
+    },
+    {
+      "action": "counter:v1:page",
+      "status": 200
+    },
+    {
+      "action": "counter:v1:page",
+      "status": 200
+    },
+    {
+      "action": "counter:v1:page",
+      "status": 200
+    },
+    {
+      "action": "counter:v1:page",
+      "status": 200
+    },
+    {
+      "action": "read",
+      "status": 200
+    },
+    {
+      "action": "account:session",
+      "status": 200
+    },
+    {
+      "action": "counter:v1:bootstrap",
+      "status": 200
+    },
+    {
+      "action": "counter:v1:page",
+      "status": 200
+    },
+    {
+      "action": "counter:v1:page",
+      "status": 200
+    },
+    {
+      "action": "counter:v1:page",
+      "status": 200
+    },
+    {
+      "action": "counter:v1:page",
+      "status": 200
+    },
+    {
+      "action": "counter:v1:page",
+      "status": 200
+    },
+    {
+      "action": "read",
+      "status": 200
+    },
+    {
+      "action": "account:session",
+      "status": 200
+    },
+    {
+      "action": "history:v1:session",
+      "status": 200
+    },
+    {
+      "action": "history:v1:sales",
+      "status": 200
+    },
+    {
+      "action": "account:session",
+      "status": 200
+    },
+    {
+      "action": "counter:v1:bootstrap",
+      "status": 200
+    },
+    {
+      "action": "counter:v1:page",
+      "status": 200
+    },
+    {
+      "action": "counter:v1:page",
+      "status": 200
+    },
+    {
+      "action": "counter:v1:page",
+      "status": 200
+    },
+    {
+      "action": "counter:v1:page",
+      "status": 200
+    },
+    {
+      "action": "counter:v1:page",
+      "status": 200
+    },
+    {
+      "action": "read",
+      "status": 200
+    },
+    {
+      "action": "account:session",
+      "status": 200
+    },
+    {
+      "action": "counter:v1:bootstrap",
+      "status": 200
+    },
+    {
+      "action": "counter:v1:page",
+      "status": 200
+    },
+    {
+      "action": "counter:v1:page",
+      "status": 200
+    },
+    {
+      "action": "counter:v1:page",
+      "status": 200
+    },
+    {
+      "action": "counter:v1:page",
+      "status": 200
+    },
+    {
+      "action": "counter:v1:page",
+      "status": 200
+    },
+    {
+      "action": "read",
+      "status": 200
+    },
+    {
+      "action": "account:session",
+      "status": 200
+    },
+    {
+      "action": "counter:v1:bootstrap",
+      "status": 200
+    },
+    {
+      "action": "counter:v1:page",
+      "status": 200
+    },
+    {
+      "action": "counter:v1:page",
+      "status": 200
+    },
+    {
+      "action": "counter:v1:page",
+      "status": 200
+    },
+    {
+      "action": "counter:v1:page",
+      "status": 200
+    },
+    {
+      "action": "counter:v1:page",
+      "status": 200
+    },
+    {
+      "action": "account:session",
+      "status": 200
+    },
+    {
+      "action": "counter:v1:bootstrap",
+      "status": 200
+    },
+    {
+      "action": "counter:v1:page",
+      "status": 200
+    },
+    {
+      "action": "counter:v1:page",
+      "status": 200
+    },
+    {
+      "action": "counter:v1:page",
+      "status": 200
+    },
+    {
+      "action": "counter:v1:page",
+      "status": 200
+    },
+    {
+      "action": "counter:v1:page",
+      "status": 200
+    },
+    {
+      "action": "read",
+      "status": 200
+    },
+    {
+      "action": "account:session",
+      "status": 200
+    },
+    {
+      "action": "counter:v1:bootstrap",
+      "status": 200
+    },
+    {
+      "action": "counter:v1:page",
+      "status": 200
+    },
+    {
+      "action": "counter:v1:page",
+      "status": 200
+    },
+    {
+      "action": "counter:v1:page",
+      "status": 200
+    },
+    {
+      "action": "counter:v1:page",
+      "status": 200
+    },
+    {
+      "action": "counter:v1:page",
+      "status": 200
+    },
+    {
+      "action": "read",
+      "status": 200
+    },
+    {
+      "action": "account:session",
+      "status": 200
+    },
+    {
+      "action": "counter:v1:bootstrap",
+      "status": 200
+    },
+    {
+      "action": "counter:v1:page",
+      "status": 200
+    },
+    {
+      "action": "counter:v1:page",
+      "status": 200
+    },
+    {
+      "action": "counter:v1:page",
+      "status": 200
+    },
+    {
+      "action": "counter:v1:page",
+      "status": 200
+    },
+    {
+      "action": "counter:v1:page",
+      "status": 200
+    },
+    {
+      "action": "read",
+      "status": 200
+    },
+    {
+      "action": "account:session",
+      "status": 200
+    },
+    {
+      "action": "counter:v1:bootstrap",
+      "status": 200
+    },
+    {
+      "action": "counter:v1:page",
+      "status": 200
+    },
+    {
+      "action": "counter:v1:page",
+      "status": 200
+    },
+    {
+      "action": "counter:v1:page",
+      "status": 200
+    },
+    {
+      "action": "counter:v1:page",
+      "status": 200
+    },
+    {
+      "action": "counter:v1:page",
+      "status": 200
+    },
+    {
+      "action": "read",
+      "status": 200
+    },
+    {
+      "action": "account:session",
+      "status": 200
+    },
+    {
+      "action": "counter:v1:bootstrap",
+      "status": 200
+    },
+    {
+      "action": "counter:v1:page",
+      "status": 200
+    },
+    {
+      "action": "counter:v1:page",
+      "status": 200
+    },
+    {
+      "action": "counter:v1:page",
+      "status": 200
+    },
+    {
+      "action": "counter:v1:page",
+      "status": 200
+    },
+    {
+      "action": "counter:v1:page",
+      "status": 200
+    },
+    {
+      "action": "read",
+      "status": 200
+    },
+    {
+      "action": "account:list",
+      "status": 200
+    },
+    {
+      "action": "account:session",
+      "status": 200
+    },
+    {
+      "action": "counter:v1:bootstrap",
+      "status": 200
+    },
+    {
+      "action": "counter:v1:page",
+      "status": 200
+    },
+    {
+      "action": "counter:v1:page",
+      "status": 200
+    },
+    {
+      "action": "counter:v1:page",
+      "status": 200
+    },
+    {
+      "action": "counter:v1:page",
+      "status": 200
+    },
+    {
+      "action": "counter:v1:page",
+      "status": 200
+    },
+    {
+      "action": "read",
+      "status": 200
+    },
+    {
+      "action": "account:session",
+      "status": 200
+    },
+    {
+      "action": "counter:v1:bootstrap",
+      "status": 200
+    },
+    {
+      "action": "counter:v1:page",
+      "status": 200
+    },
+    {
+      "action": "counter:v1:page",
+      "status": 200
+    },
+    {
+      "action": "counter:v1:page",
+      "status": 200
+    },
+    {
+      "action": "counter:v1:page",
+      "status": 200
+    },
+    {
+      "action": "counter:v1:page",
+      "status": 200
+    },
+    {
+      "action": "read",
+      "status": 200
+    },
+    {
+      "action": "account:list",
+      "status": 200
+    },
+    {
+      "action": "account:session",
+      "status": 200
+    },
+    {
+      "action": "counter:v1:bootstrap",
+      "status": 200
+    },
+    {
+      "action": "counter:v1:page",
+      "status": 200
+    },
+    {
+      "action": "counter:v1:page",
+      "status": 200
+    },
+    {
+      "action": "counter:v1:page",
+      "status": 200
+    },
+    {
+      "action": "counter:v1:page",
+      "status": 200
+    },
+    {
+      "action": "counter:v1:page",
+      "status": 200
+    },
+    {
+      "action": "read",
+      "status": 200
+    },
+    {
+      "action": "account:session",
+      "status": 200
+    },
+    {
+      "action": "counter:v1:bootstrap",
+      "status": 200
+    },
+    {
+      "action": "counter:v1:page",
+      "status": 200
+    },
+    {
+      "action": "counter:v1:page",
+      "status": 200
+    },
+    {
+      "action": "counter:v1:page",
+      "status": 200
+    },
+    {
+      "action": "counter:v1:page",
+      "status": 200
+    },
+    {
+      "action": "counter:v1:page",
+      "status": 200
+    },
+    {
+      "action": "read",
+      "status": 200
+    },
+    {
+      "action": "account:list",
+      "status": 200
+    },
+    {
+      "action": "account:session",
+      "status": 200
+    },
+    {
+      "action": "counter:v1:bootstrap",
+      "status": 200
+    },
+    {
+      "action": "counter:v1:page",
+      "status": 200
+    },
+    {
+      "action": "counter:v1:page",
+      "status": 200
+    },
+    {
+      "action": "counter:v1:page",
+      "status": 200
+    },
+    {
+      "action": "counter:v1:page",
+      "status": 200
+    },
+    {
+      "action": "counter:v1:page",
+      "status": 200
+    },
+    {
+      "action": "read",
+      "status": 200
+    },
+    {
+      "action": "account:session",
+      "status": 200
+    },
+    {
+      "action": "counter:v1:bootstrap",
+      "status": 200
+    },
+    {
+      "action": "counter:v1:page",
+      "status": 200
+    },
+    {
+      "action": "counter:v1:page",
+      "status": 200
+    },
+    {
+      "action": "counter:v1:page",
+      "status": 200
+    },
+    {
+      "action": "counter:v1:page",
+      "status": 200
+    },
+    {
+      "action": "counter:v1:page",
+      "status": 200
+    },
+    {
+      "action": "read",
+      "status": 200
+    },
+    {
+      "action": "account:list",
+      "status": 200
+    },
+    {
+      "action": "account:session",
+      "status": 200
+    },
+    {
+      "action": "counter:v1:bootstrap",
+      "status": 200
+    },
+    {
+      "action": "counter:v1:page",
+      "status": 200
+    },
+    {
+      "action": "counter:v1:page",
+      "status": 200
+    },
+    {
+      "action": "counter:v1:page",
+      "status": 200
+    },
+    {
+      "action": "counter:v1:page",
+      "status": 200
+    },
+    {
+      "action": "counter:v1:page",
+      "status": 200
+    },
+    {
+      "action": "read",
+      "status": 200
+    },
+    {
+      "action": "account:session",
+      "status": 200
+    },
+    {
+      "action": "counter:v1:bootstrap",
+      "status": 200
+    },
+    {
+      "action": "counter:v1:page",
+      "status": 200
+    },
+    {
+      "action": "counter:v1:page",
+      "status": 200
+    },
+    {
+      "action": "counter:v1:page",
+      "status": 200
+    },
+    {
+      "action": "counter:v1:page",
+      "status": 200
+    },
+    {
+      "action": "counter:v1:page",
+      "status": 200
+    },
+    {
+      "action": "read",
+      "status": 200
+    },
+    {
+      "action": "account:list",
+      "status": 200
+    },
+    {
+      "action": "account:session",
+      "status": 200
+    },
+    {
+      "action": "counter:v1:bootstrap",
+      "status": 200
+    },
+    {
+      "action": "counter:v1:page",
+      "status": 200
+    },
+    {
+      "action": "counter:v1:page",
+      "status": 200
+    },
+    {
+      "action": "counter:v1:page",
+      "status": 200
+    },
+    {
+      "action": "counter:v1:page",
+      "status": 200
+    },
+    {
+      "action": "counter:v1:page",
+      "status": 200
+    },
+    {
+      "action": "read",
+      "status": 200
+    },
+    {
+      "action": "account:session",
+      "status": 200
+    },
+    {
+      "action": "counter:v1:bootstrap",
+      "status": 200
+    },
+    {
+      "action": "counter:v1:page",
+      "status": 200
+    },
+    {
+      "action": "counter:v1:page",
+      "status": 200
+    },
+    {
+      "action": "counter:v1:page",
+      "status": 200
+    },
+    {
+      "action": "counter:v1:page",
+      "status": 200
+    },
+    {
+      "action": "counter:v1:page",
+      "status": 200
+    },
+    {
+      "action": "read",
+      "status": 200
+    },
+    {
+      "action": "account:list",
+      "status": 200
+    },
+    {
+      "action": "account:session",
+      "status": 200
+    },
+    {
+      "action": "counter:v1:bootstrap",
+      "status": 200
+    },
+    {
+      "action": "counter:v1:page",
+      "status": 200
+    },
+    {
+      "action": "counter:v1:page",
+      "status": 200
+    },
+    {
+      "action": "counter:v1:page",
+      "status": 200
+    },
+    {
+      "action": "counter:v1:page",
+      "status": 200
+    },
+    {
+      "action": "counter:v1:page",
+      "status": 200
+    },
+    {
+      "action": "read",
+      "status": 200
+    },
+    {
+      "action": "account:session",
+      "status": 200
+    },
+    {
+      "action": "counter:v1:bootstrap",
+      "status": 200
+    },
+    {
+      "action": "counter:v1:page",
+      "status": 200
+    },
+    {
+      "action": "counter:v1:page",
+      "status": 200
+    },
+    {
+      "action": "counter:v1:page",
+      "status": 200
+    },
+    {
+      "action": "counter:v1:page",
+      "status": 200
+    },
+    {
+      "action": "counter:v1:page",
+      "status": 200
+    },
+    {
+      "action": "read",
+      "status": 200
+    },
+    {
+      "action": "account:list",
+      "status": 200
+    },
+    {
+      "action": "account:session",
+      "status": 200
+    },
+    {
+      "action": "counter:v1:bootstrap",
+      "status": 200
+    },
+    {
+      "action": "counter:v1:page",
+      "status": 200
+    },
+    {
+      "action": "counter:v1:page",
+      "status": 200
+    },
+    {
+      "action": "counter:v1:page",
+      "status": 200
+    },
+    {
+      "action": "counter:v1:page",
+      "status": 200
+    },
+    {
+      "action": "counter:v1:page",
+      "status": 200
+    },
+    {
+      "action": "read",
+      "status": 200
+    },
+    {
+      "action": "account:session",
+      "status": 200
+    },
+    {
+      "action": "counter:v1:bootstrap",
+      "status": 200
+    },
+    {
+      "action": "counter:v1:page",
+      "status": 200
+    },
+    {
+      "action": "counter:v1:page",
+      "status": 200
+    },
+    {
+      "action": "counter:v1:page",
+      "status": 200
+    },
+    {
+      "action": "counter:v1:page",
+      "status": 200
+    },
+    {
+      "action": "counter:v1:page",
+      "status": 200
+    },
+    {
+      "action": "read",
+      "status": 200
+    },
+    {
+      "action": "account:list",
+      "status": 200
+    },
+    {
+      "action": "account:session",
+      "status": 200
+    },
+    {
+      "action": "counter:v1:bootstrap",
+      "status": 200
+    },
+    {
+      "action": "counter:v1:page",
+      "status": 200
+    },
+    {
+      "action": "counter:v1:page",
+      "status": 200
+    },
+    {
+      "action": "counter:v1:page",
+      "status": 200
+    },
+    {
+      "action": "counter:v1:page",
+      "status": 200
+    },
+    {
+      "action": "counter:v1:page",
+      "status": 200
+    },
+    {
+      "action": "read",
+      "status": 200
+    },
+    {
+      "action": "account:session",
+      "status": 200
+    },
+    {
+      "action": "counter:v1:bootstrap",
+      "status": 200
+    },
+    {
+      "action": "counter:v1:page",
+      "status": 200
+    },
+    {
+      "action": "counter:v1:page",
+      "status": 200
+    },
+    {
+      "action": "counter:v1:page",
+      "status": 200
+    },
+    {
+      "action": "counter:v1:page",
+      "status": 200
+    },
+    {
+      "action": "counter:v1:page",
+      "status": 200
+    },
+    {
+      "action": "read",
+      "status": 200
+    },
+    {
+      "action": "account:list",
+      "status": 200
+    },
+    {
+      "action": "account:session",
+      "status": 200
+    },
+    {
+      "action": "counter:v1:bootstrap",
+      "status": 200
+    },
+    {
+      "action": "counter:v1:page",
+      "status": 200
+    },
+    {
+      "action": "counter:v1:page",
+      "status": 200
+    },
+    {
+      "action": "counter:v1:page",
+      "status": 200
+    },
+    {
+      "action": "counter:v1:page",
+      "status": 200
+    },
+    {
+      "action": "counter:v1:page",
+      "status": 200
+    },
+    {
+      "action": "read",
+      "status": 200
+    },
+    {
+      "action": "account:session",
+      "status": 200
+    },
+    {
+      "action": "counter:v1:bootstrap",
+      "status": 200
+    },
+    {
+      "action": "counter:v1:page",
+      "status": 200
+    },
+    {
+      "action": "counter:v1:page",
+      "status": 200
+    },
+    {
+      "action": "counter:v1:page",
+      "status": 200
+    },
+    {
+      "action": "counter:v1:page",
+      "status": 200
+    },
+    {
+      "action": "counter:v1:page",
+      "status": 200
+    },
+    {
+      "action": "read",
+      "status": 200
+    },
+    {
+      "action": "account:list",
+      "status": 200
+    },
+    {
+      "action": "account:session",
+      "status": 200
+    },
+    {
+      "action": "counter:v1:bootstrap",
+      "status": 200
+    },
+    {
+      "action": "counter:v1:page",
+      "status": 200
+    },
+    {
+      "action": "counter:v1:page",
+      "status": 200
+    },
+    {
+      "action": "counter:v1:page",
+      "status": 200
+    },
+    {
+      "action": "counter:v1:page",
+      "status": 200
+    },
+    {
+      "action": "counter:v1:page",
+      "status": 200
+    },
+    {
+      "action": "read",
+      "status": 200
+    },
+    {
+      "action": "account:session",
+      "status": 200
+    },
+    {
+      "action": "counter:v1:bootstrap",
+      "status": 200
+    },
+    {
+      "action": "counter:v1:page",
+      "status": 200
+    },
+    {
+      "action": "counter:v1:page",
+      "status": 200
+    },
+    {
+      "action": "counter:v1:page",
+      "status": 200
+    },
+    {
+      "action": "counter:v1:page",
+      "status": 200
+    },
+    {
+      "action": "counter:v1:page",
+      "status": 200
+    },
+    {
+      "action": "read",
+      "status": 200
+    },
+    {
+      "action": "account:list",
+      "status": 200
+    },
+    {
+      "action": "account:session",
+      "status": 200
+    },
+    {
+      "action": "counter:v1:bootstrap",
+      "status": 200
+    },
+    {
+      "action": "counter:v1:page",
+      "status": 200
+    },
+    {
+      "action": "counter:v1:page",
+      "status": 200
+    },
+    {
+      "action": "counter:v1:page",
+      "status": 200
+    },
+    {
+      "action": "counter:v1:page",
+      "status": 200
+    },
+    {
+      "action": "counter:v1:page",
+      "status": 200
+    },
+    {
+      "action": "read",
+      "status": 200
+    },
+    {
+      "action": "account:session",
+      "status": 200
+    },
+    {
+      "action": "counter:v1:bootstrap",
+      "status": 200
+    },
+    {
+      "action": "counter:v1:page",
+      "status": 200
+    },
+    {
+      "action": "counter:v1:page",
+      "status": 200
+    },
+    {
+      "action": "counter:v1:page",
+      "status": 200
+    },
+    {
+      "action": "counter:v1:page",
+      "status": 200
+    },
+    {
+      "action": "counter:v1:page",
+      "status": 200
+    },
+    {
+      "action": "read",
+      "status": 200
+    },
+    {
+      "action": "account:list",
+      "status": 200
+    },
+    {
+      "action": "account:session",
+      "status": 200
+    },
+    {
+      "action": "counter:v1:bootstrap",
+      "status": 200
+    },
+    {
+      "action": "counter:v1:page",
+      "status": 200
+    },
+    {
+      "action": "counter:v1:page",
+      "status": 200
+    },
+    {
+      "action": "counter:v1:page",
+      "status": 200
+    },
+    {
+      "action": "counter:v1:page",
+      "status": 200
+    },
+    {
+      "action": "counter:v1:page",
+      "status": 200
+    },
+    {
+      "action": "read",
+      "status": 200
+    },
+    {
+      "action": "account:session",
+      "status": 200
+    },
+    {
+      "action": "counter:v1:bootstrap",
+      "status": 200
+    },
+    {
+      "action": "counter:v1:page",
+      "status": 200
+    },
+    {
+      "action": "counter:v1:page",
+      "status": 200
+    },
+    {
+      "action": "counter:v1:page",
+      "status": 200
+    },
+    {
+      "action": "counter:v1:page",
+      "status": 200
+    },
+    {
+      "action": "counter:v1:page",
+      "status": 200
+    },
+    {
+      "action": "read",
+      "status": 200
+    },
+    {
+      "action": "account:list",
+      "status": 200
+    },
+    {
+      "action": "account:create",
+      "status": 200
+    },
+    {
+      "action": "account:list",
+      "status": 200
+    },
+    {
+      "action": "account:session",
+      "status": 200
+    },
+    {
+      "action": "counter:v1:bootstrap",
+      "status": 200
+    },
+    {
+      "action": "counter:v1:page",
+      "status": 200
+    },
+    {
+      "action": "counter:v1:page",
+      "status": 200
+    },
+    {
+      "action": "counter:v1:page",
+      "status": 200
+    },
+    {
+      "action": "counter:v1:page",
+      "status": 200
+    },
+    {
+      "action": "counter:v1:page",
+      "status": 200
+    },
+    {
+      "action": "read",
+      "status": 200
+    },
+    {
+      "action": "account:list",
+      "status": 200
+    },
+    {
+      "action": "account:edit",
+      "status": 200
+    },
+    {
+      "action": "account:list",
+      "status": 200
+    },
+    {
+      "action": "account:session",
+      "status": 200
+    },
+    {
+      "action": "counter:v1:bootstrap",
+      "status": 200
+    },
+    {
+      "action": "counter:v1:page",
+      "status": 200
+    },
+    {
+      "action": "counter:v1:page",
+      "status": 200
+    },
+    {
+      "action": "counter:v1:page",
+      "status": 200
+    },
+    {
+      "action": "counter:v1:page",
+      "status": 200
+    },
+    {
+      "action": "counter:v1:page",
+      "status": 200
+    },
+    {
+      "action": "read",
+      "status": 200
+    },
+    {
+      "action": "save",
+      "status": 200
+    },
+    {
+      "action": "account:session",
+      "status": 200
+    },
+    {
+      "action": "counter:v1:bootstrap",
+      "status": 200
+    },
+    {
+      "action": "counter:v1:page",
+      "status": 200
+    },
+    {
+      "action": "counter:v1:page",
+      "status": 200
+    },
+    {
+      "action": "counter:v1:page",
+      "status": 200
+    },
+    {
+      "action": "counter:v1:page",
+      "status": 200
+    },
+    {
+      "action": "counter:v1:page",
+      "status": 200
+    },
+    {
+      "action": "read",
+      "status": 200
+    }
+  ],
+  "errors": [],
+  "browser": "149.0.7827.55",
+  "headed": true
+}

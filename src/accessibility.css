@@ -350,7 +350,8 @@ html[data-motion='reduce'] *, html[data-motion='reduce'] *::before, html[data-mo
     &[readonly] { border-style: dashed; }
     &:disabled { cursor: not-allowed; }
 
-    &:is(:user-invalid, [aria-invalid="true"]) { --field-border: var(--error); }
+    &:focus { border-color: var(--focus); }
+    &:is(:user-invalid, [aria-invalid="true"]) { border-color: var(--error); }
 
     &:focus-visible {
       outline: 2px solid var(--focus);
@@ -365,6 +366,7 @@ html[data-motion='reduce'] *, html[data-motion='reduce'] *::before, html[data-mo
     &:hover { border-color: var(--muted-ink); }
 
     &:focus-within {
+      border-color: var(--focus);
       outline: 2px solid var(--focus);
       outline-offset: 2px;
       box-shadow: none;
@@ -373,7 +375,8 @@ html[data-motion='reduce'] *, html[data-motion='reduce'] *::before, html[data-mo
 }
 
 @media screen and (max-width: 420px) {
-  .settings-grid select { min-height: calc(2lh + .8rem + 2px); }
+  .settings-page .settings-grid select { min-height: calc(2lh + .8rem + 2px); }
+  .settings-page .settings-grid select:lang(ta) { min-height: calc(3lh + .8rem + 2px); }
   .admin-brand-preview { grid-template-columns: minmax(0, 1fr); }
   .admin-brand-preview .store-brand { white-space: normal; }
 }

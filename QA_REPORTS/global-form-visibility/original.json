@@ -1,0 +1,327 @@
+{
+  "phase": "original",
+  "areas": {
+    "Firebase sign-in": [
+      {
+        "label": "Email",
+        "type": "email",
+        "readonly": false,
+        "border": "rgb(220, 229, 222)",
+        "width": "1px",
+        "bg": "rgb(244, 246, 242)",
+        "text": "rgb(24, 42, 35)",
+        "padding": "13.8px",
+        "radius": "8px",
+        "appearance": "auto"
+      },
+      {
+        "label": "Password",
+        "type": "password",
+        "readonly": false,
+        "border": "rgb(220, 229, 222)",
+        "width": "1px",
+        "bg": "rgb(244, 246, 242)",
+        "text": "rgb(24, 42, 35)",
+        "padding": "13.8px",
+        "radius": "8px",
+        "appearance": "auto"
+      }
+    ],
+    "Employee login accounts": [
+      {
+        "label": "Full name",
+        "type": "text",
+        "readonly": false,
+        "border": "rgb(24, 42, 35)",
+        "width": "0px",
+        "bg": "rgba(0, 0, 0, 0)",
+        "text": "rgb(24, 42, 35)",
+        "padding": "0px",
+        "radius": "0px",
+        "appearance": "auto"
+      },
+      {
+        "label": "Email",
+        "type": "email",
+        "readonly": false,
+        "border": "rgb(24, 42, 35)",
+        "width": "0px",
+        "bg": "rgba(0, 0, 0, 0)",
+        "text": "rgb(24, 42, 35)",
+        "padding": "0px",
+        "radius": "0px",
+        "appearance": "auto"
+      },
+      {
+        "label": "Phone number",
+        "type": "tel",
+        "readonly": false,
+        "border": "rgb(24, 42, 35)",
+        "width": "0px",
+        "bg": "rgba(0, 0, 0, 0)",
+        "text": "rgb(24, 42, 35)",
+        "padding": "0px",
+        "radius": "0px",
+        "appearance": "auto"
+      },
+      {
+        "label": "Employee record",
+        "type": "select-one",
+        "border": "rgb(220, 229, 222)",
+        "width": "1px",
+        "bg": "rgb(255, 255, 255)",
+        "text": "rgb(24, 42, 35)",
+        "padding": "9.2px",
+        "radius": "7px",
+        "appearance": "auto"
+      },
+      {
+        "label": "Role",
+        "type": "select-one",
+        "border": "rgb(220, 229, 222)",
+        "width": "1px",
+        "bg": "rgb(255, 255, 255)",
+        "text": "rgb(24, 42, 35)",
+        "padding": "9.2px",
+        "radius": "7px",
+        "appearance": "auto"
+      }
+    ],
+    "Business profile": [
+      {
+        "label": "Shop name",
+        "type": "text",
+        "readonly": false,
+        "border": "rgb(24, 42, 35)",
+        "width": "0px",
+        "bg": "rgba(0, 0, 0, 0)",
+        "text": "rgb(24, 42, 35)",
+        "padding": "0px",
+        "radius": "0px",
+        "appearance": "auto"
+      },
+      {
+        "label": "Primary phone",
+        "type": "tel",
+        "readonly": false,
+        "border": "rgb(24, 42, 35)",
+        "width": "0px",
+        "bg": "rgba(0, 0, 0, 0)",
+        "text": "rgb(24, 42, 35)",
+        "padding": "0px",
+        "radius": "0px",
+        "appearance": "auto"
+      },
+      {
+        "label": "Secondary phone",
+        "type": "tel",
+        "readonly": false,
+        "border": "rgb(24, 42, 35)",
+        "width": "0px",
+        "bg": "rgba(0, 0, 0, 0)",
+        "text": "rgb(24, 42, 35)",
+        "padding": "0px",
+        "radius": "0px",
+        "appearance": "auto"
+      },
+      {
+        "label": "Additional phones (one per line)",
+        "type": "textarea",
+        "readonly": false,
+        "border": "rgb(24, 42, 35)",
+        "width": "0px",
+        "bg": "rgba(0, 0, 0, 0)",
+        "text": "rgb(24, 42, 35)",
+        "padding": "9.2px",
+        "radius": "0px",
+        "appearance": "auto"
+      },
+      {
+        "label": "Email",
+        "type": "email",
+        "readonly": false,
+        "border": "rgb(24, 42, 35)",
+        "width": "0px",
+        "bg": "rgba(0, 0, 0, 0)",
+        "text": "rgb(24, 42, 35)",
+        "padding": "0px",
+        "radius": "0px",
+        "appearance": "auto"
+      },
+      {
+        "label": "Shop address",
+        "type": "textarea",
+        "readonly": false,
+        "border": "rgb(24, 42, 35)",
+        "width": "0px",
+        "bg": "rgba(0, 0, 0, 0)",
+        "text": "rgb(24, 42, 35)",
+        "padding": "9.2px",
+        "radius": "0px",
+        "appearance": "auto"
+      },
+      {
+        "label": "Shop default language",
+        "type": "select-one",
+        "border": "rgb(220, 229, 222)",
+        "width": "1px",
+        "bg": "rgb(255, 255, 255)",
+        "text": "rgb(24, 42, 35)",
+        "padding": "9.2px",
+        "radius": "7px",
+        "appearance": "auto"
+      },
+      {
+        "label": "Shop default display size",
+        "type": "select-one",
+        "border": "rgb(220, 229, 222)",
+        "width": "1px",
+        "bg": "rgb(255, 255, 255)",
+        "text": "rgb(24, 42, 35)",
+        "padding": "9.2px",
+        "radius": "7px",
+        "appearance": "auto"
+      }
+    ]
+  },
+  "rules": {
+    "account input": [
+      {
+        "selector": "*, ::after, ::before, ::backdrop",
+        "props": [
+          "border:0 solid;",
+          "padding:0"
+        ]
+      },
+      {
+        "selector": "button, input, select, optgroup, textarea",
+        "props": [
+          "background-color:#0000;",
+          "border-radius:0"
+        ]
+      }
+    ],
+    "account select": [
+      {
+        "selector": "*, ::after, ::before, ::backdrop",
+        "props": [
+          "border:0 solid;",
+          "padding:0"
+        ]
+      },
+      {
+        "selector": "button, input, select, optgroup, textarea",
+        "props": [
+          "background-color:#0000;",
+          "border-radius:0"
+        ]
+      },
+      {
+        "selector": ".settings-grid select",
+        "props": [
+          "border:1px solid var(--border);",
+          "background:var(--surface);",
+          "border-radius:7px;",
+          "padding-inline:.5rem"
+        ]
+      }
+    ],
+    "business textarea": [
+      {
+        "selector": "*, ::after, ::before, ::backdrop",
+        "props": [
+          "border:0 solid;",
+          "padding:0"
+        ]
+      },
+      {
+        "selector": "button, input, select, optgroup, textarea",
+        "props": [
+          "background-color:#0000;",
+          "border-radius:0"
+        ]
+      },
+      {
+        "selector": ".admin-editor textarea",
+        "props": [
+          "padding:.5rem"
+        ]
+      }
+    ]
+  },
+  "layout": [],
+  "checks": {},
+  "requests": [
+    {
+      "action": "account:session",
+      "status": 200
+    },
+    {
+      "action": "counter:v1:bootstrap",
+      "status": 200
+    },
+    {
+      "action": "counter:v1:page",
+      "status": 200
+    },
+    {
+      "action": "counter:v1:page",
+      "status": 200
+    },
+    {
+      "action": "counter:v1:page",
+      "status": 200
+    },
+    {
+      "action": "counter:v1:page",
+      "status": 200
+    },
+    {
+      "action": "counter:v1:page",
+      "status": 200
+    },
+    {
+      "action": "read",
+      "status": 200
+    },
+    {
+      "action": "account:list",
+      "status": 200
+    },
+    {
+      "action": "account:session",
+      "status": 200
+    },
+    {
+      "action": "counter:v1:bootstrap",
+      "status": 200
+    },
+    {
+      "action": "counter:v1:page",
+      "status": 200
+    },
+    {
+      "action": "counter:v1:page",
+      "status": 200
+    },
+    {
+      "action": "counter:v1:page",
+      "status": 200
+    },
+    {
+      "action": "counter:v1:page",
+      "status": 200
+    },
+    {
+      "action": "counter:v1:page",
+      "status": 200
+    },
+    {
+      "action": "read",
+      "status": 200
+    }
+  ],
+  "errors": [],
+  "browser": "149.0.7827.55",
+  "headed": true
+}

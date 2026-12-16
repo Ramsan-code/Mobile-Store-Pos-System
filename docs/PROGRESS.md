@@ -1,5 +1,9 @@
 # Progress
 
+## Global form visibility follow-up
+
+Verified the original reset defect on both Business profile and Employee login accounts. The existing shared resting borders were present on the current revision. Corrected low-contrast focus borders in standalone and composite fields. Reviewed the existing style, accessibility, localization and employee account guidance. [Local evidence](../QA_REPORTS/global-form-visibility/README.md)
+
 ## Form input visibility
 
 Reproduced the missing form boundaries with Chromium computed styles and added shared field styling. Reviewed the Settings, style, accessibility and localization guidance. Local screenshots and workflow evidence are available for owner visual review. [Evidence](../QA_REPORTS/form-input-visibility/README.md)

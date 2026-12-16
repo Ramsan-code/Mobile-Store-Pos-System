@@ -1,5 +1,9 @@
 # Changelog
 
+## Global form visibility follow-up
+
+Aligned focused borders with the existing focus token and gave invalid fields precedence for their error border. Kept long Settings dropdown values visible at narrow widths. Verified the shared styling on Employee login accounts and Business profile. [Evidence](../QA_REPORTS/global-form-visibility/README.md)
+
 ## Form input visibility
 
 Restored visible text field and textarea boundaries with a shared accessible form border color. Aligned Settings inputs with dropdowns and styled existing focus, hover, disabled, read-only and invalid states. Improved wrapping in narrow Settings layouts. [Evidence](../QA_REPORTS/form-input-visibility/README.md)

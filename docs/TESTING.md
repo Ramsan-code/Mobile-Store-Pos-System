@@ -1,5 +1,9 @@
 # Testing
 
+## Global form visibility follow-up
+
+Headed Chromium checked 180 combinations across Employee login accounts, Business profile and Firebase sign-in with local simulated providers. Account creation, editing and Settings persistence used synthetic data. A separate credential-free demo audit covered 67 controls and 12 workflow regressions. All 152 Vitest tests, forced TypeScript and the production build passed. [Evidence](../QA_REPORTS/global-form-visibility/README.md)
+
 ## Form input visibility
 
 Headed Chromium compared computed styles for 67 controls across 14 areas and passed 36 Settings layout checks across English, Tamil, all existing display scales, default and high contrast. Verified native validation and saved synthetic edits to all six business profile fields through refresh. Ten existing Playwright workflow cases, all 152 Vitest tests, forced TypeScript and the production build passed. [Browser evidence](../QA_REPORTS/form-input-visibility/README.md)

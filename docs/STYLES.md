@@ -16,7 +16,7 @@ Dashboard financial cards use the semantic backgrounds in `src/brand.css` with w
 
 ## Form controls
 
-Use the shared `--field-border` token for editable control boundaries. Keep input and textarea backgrounds on the existing surface and use the same sizing and spacing as nearby selects. Composite search and amount controls draw a single visible boundary around the wrapper. Use the focus outline for keyboard navigation and retain the existing readable validation messages. Keep long, single-line values in their native scrollable inputs.
+Use the shared `--field-border` token for editable control boundaries. Keep input and textarea backgrounds on the existing surface and use the same sizing and spacing as nearby selects. Composite search and amount controls draw a single visible boundary around the wrapper. Use the focus token for the active boundary and keyboard outline. Invalid fields retain the error border alongside the existing validation messages. Keep long, single-line values in their native scrollable inputs.
 
 ## Responsive and keyboard behavior
 
