@@ -1,5 +1,9 @@
 # Changelog
 
+## Phase 09A local validation and capacity
+
+Added authoritative whole-LKR validation for newly recorded reloads, with the existing face value, charge, cost and margin rules. Added direct API and browser regressions and measured long-history payload limits. [Phase 09A evidence](../QA_REPORTS/capacity-remediation/08_FINAL_READINESS.md)
+
 ## Phase 09 commercial review · 2026-12-16
 
 Added the Phase 09 commercial comparison, offline security findings, daily recovery procedure and evidence-backed release checklist. Documented the owner’s Phase 08 deferral. Application and provider settings were unchanged. [Phase 09 evidence](../QA_REPORTS/commercial-review/10_FINAL_COMMERCIAL_READINESS.md)

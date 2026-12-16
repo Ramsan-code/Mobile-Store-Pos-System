@@ -110,7 +110,7 @@ async function run(id, description, callback, options = {}) {
   try {
     await callback(context);
     results.cases.push({ id, description, status: 'PASS', durationMs: Date.now() - start });
-    await context.tracing.stop();
+    await context.tracing.stop(options.keepTrace ? { path: path.join(report, 'traces', `${engine}-${id}.zip`) } : undefined);
   } catch (error) {
     const message = error.message.split('\n').slice(0, 4).join(' ');
     results.cases.push({ id, description, status: 'FAIL', message, durationMs: Date.now() - start });
@@ -1362,6 +1362,42 @@ try {
       await click(b('Save payment'), 'Save payment');
       assert.ok((await db()).salaryPayments.some((entry) => entry.employeeId === employee.id && entry.amount === 2500));
     });
+    await run('F19', 'Reject invalid reload inputs and reconcile a valid reload after refresh', async () => {
+      await enter();
+      await navigate('Mobile Reloads', '/reloads');
+      const before = await db();
+      await page.locator('input[inputmode=tel]').fill('0770000001');
+      await fill('Reload value (LKR)', '500');
+      await fill('Charge customer', '499');
+      await click(page.locator('.reload-submit'), 'Reject charge below face value');
+      await includes(page.getByRole('alert'), 'Check the reload value, provider cost and customer charge.');
+      assert.deepEqual(await db(), before);
+      await shot('reload-invalid-amount');
+      await fill('Charge customer', '515');
+      await fill('Provider cost', '515.25');
+      await click(page.locator('.reload-submit'), 'Reject fractional provider cost');
+      await includes(page.getByRole('alert'), 'Check the reload value, provider cost and customer charge.');
+      assert.deepEqual(await db(), before);
+      await fill('Provider cost', '480');
+      await click(page.locator('.reload-submit'), 'Record valid reload');
+      await includes(page.getByRole('status'), 'Dialog reload recorded');
+      const { reference, amount, providerCost, chargedAmount, profit } = (await db()).reloads[0];
+      assert.deepEqual({ amount, providerCost, chargedAmount, profit },
+        { amount: 500, providerCost: 480, chargedAmount: 515, profit: 35 });
+      await page.reload();
+      await row(reference).waitFor();
+      await includes(row(reference), '515');
+      await includes(row(reference), '35');
+      await shot('reload-valid-after-refresh');
+      await navigate('Reports', '/reports');
+      await click(page.locator('summary').filter({ hasText: 'Completed reloads in period' }), 'Expand completed reloads');
+      await includes(row(reference), '515');
+      await includes(row(reference), '35');
+      await includes(page.locator('.finance-metric').filter({ hasText: 'Expenses & costs' }), '480');
+      await includes(page.locator('.finance-metric').filter({ hasText: 'Money received' }), '515');
+      await includes(page.locator('.finance-metric').filter({ hasText: 'Estimated net profit' }), '35');
+      await shot('reload-report-reconciliation');
+    }, { keepTrace: true });
     await run('F10', 'Save shop profile and persist Tamil and display preferences', async () => {
       await enter();
       await navigate('Settings', '/settings');

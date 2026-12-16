@@ -3,7 +3,7 @@ import type { CheckoutRequest } from '../repositories/atlasRepository';
 import ModalBackdrop from '../components/ModalBackdrop';
 import { usePreferences } from '../locales/Preferences';
 import { createPortal } from 'react-dom';
-import { useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Banknote, Check, CreditCard, Minus, Plus, Printer, ScanBarcode, Search, ShoppingCart, Smartphone, Trash2, UserRound, X } from 'lucide-react';
 import { tracksUnits, invoiceBrand, legacyInvoiceBrand } from '../repositories/shopSettings';
 import { categoryLabel } from './CatalogAdmin';
@@ -16,7 +16,7 @@ const money = (amount: number) => new Intl.NumberFormat('en-LK', { style: 'curre
 const receiptAmount = new Intl.NumberFormat('en-LK', { maximumFractionDigits: 2 });
 const colomboDate = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Colombo' }).format(new Date());
 
-export default function Pos({ db, onSave, atlasCheckout, recoverCheckout, authenticated }: { db: Database; authenticated?: boolean; onSave: (database: Database) => Promise<void>; atlasCheckout?: (request: CheckoutRequest) => Promise<SaleRecord>; recoverCheckout?: () => Promise<SaleRecord> }) {
+export default function Pos({ db, onSave, atlasCheckout, recoverCheckout, savedSaleCount, authenticated }: { db: Database; authenticated?: boolean; savedSaleCount?: number; onSave: (database: Database) => Promise<void>; atlasCheckout?: (request: CheckoutRequest) => Promise<SaleRecord>; recoverCheckout?: () => Promise<SaleRecord> }) {
   const { t, label, preferences } = usePreferences();
 
   const [term, setTerm] = useState('');
@@ -34,10 +34,20 @@ export default function Pos({ db, onSave, atlasCheckout, recoverCheckout, authen
   const categories = db.categories.filter((item) => item.active).sort((a, b) => a.order - b.order);
   const categoryAvailable = (product: Product) => categories.some((item) => item.id === product.category);
   const visibleProducts = useMemo(() => db.products.filter((product) => product.active && categoryAvailable(product) && (category === 'All' || product.category === category) && `${product.name} ${product.sku} ${product.barcode} ${product.brand ?? ''} ${product.model ?? ''}`.toLowerCase().includes(term.toLowerCase())), [db.products, db.categories, category, term]);
-  const cartDetails = cart.map((line) => {
-    const product = db.products.find((item) => item.id === line.productId)!;
+  useEffect(() => {
+    const available = cart.filter((line) => db.products.some((item) => item.id === line.productId && item.active) &&
+      (!line.unitId || db.stockUnits.some((unit) => unit.id === line.unitId && unit.status === 'In stock')));
+    if (available.length === cart.length) return;
+    setCart(available);
+    setPhonePicker(null);
+    setCheckoutOpen(false);
+    setError(t('Stock changed or the item is unavailable.'));
+  }, [cart, db.products, db.stockUnits, t]);
+  const cartDetails = cart.flatMap((line) => {
+    const product = db.products.find((item) => item.id === line.productId);
+    if (!product) return [];
     const unit = line.unitId ? db.stockUnits.find((item) => item.id === line.unitId) : undefined;
-    return { ...line, product, unit, lineTotal: Math.round(product.unitPrice * 100) * line.quantity / 100 };
+    return [{ ...line, product, unit, lineTotal: Math.round(product.unitPrice * 100) * line.quantity / 100 }];
   });
   const subtotal = cartDetails.reduce((sum, item) => sum + Math.round(item.lineTotal * 100), 0) / 100;
   const safeDiscount = Math.min(Math.max(Number(discount) || 0, 0), subtotal);
@@ -90,7 +100,7 @@ export default function Pos({ db, onSave, atlasCheckout, recoverCheckout, authen
     setLastSale(sale); setCart([]); setDiscount('0'); setCheckoutOpen(false); setCustomerId(''); setError('');
   };
   const finishSale = async () => {
-    if (!cartDetails.length || total <= 0) { setError(t("Add items and make sure the total is greater than zero.")); return; }
+    if (cartDetails.length !== cart.length || !cartDetails.length || total <= 0) { setError(t("Add items and make sure the total is greater than zero.")); return; }
     const enteredDiscount = Number(discount || 0);
     if (!Number.isFinite(enteredDiscount) || enteredDiscount < 0 || enteredDiscount >= subtotal) { setError(t("Enter a non-negative discount lower than the subtotal.")); return; }
     if (!Number.isFinite(paidAmount) || paidAmount < 0 || paidAmount > total) { setError(t("Enter a valid payment amount no greater than the sale total.")); return; }
@@ -128,7 +138,7 @@ export default function Pos({ db, onSave, atlasCheckout, recoverCheckout, authen
   const printInvoice = () => window.print();
 
   return <div className="page-content pos-page">
-    <div className="page-heading"><div><div className="eyebrow">{t("SALES COUNTER")} <span className="live-dot"/> {!authenticated && t("DEMO CHECKOUT")}</div><h1>{label("Point of Sale")}</h1><p>{t("Scan a barcode or add products, then review and complete the sale.")}</p></div><div className="pos-today"><Banknote size={17}/><span>{db.sales.length} {t("saved sales")}</span></div></div>
+    <div className="page-heading"><div><div className="eyebrow">{t("SALES COUNTER")} <span className="live-dot"/> {!authenticated && t("DEMO CHECKOUT")}</div><h1>{label("Point of Sale")}</h1><p>{t("Scan a barcode or add products, then review and complete the sale.")}</p></div><div className="pos-today"><Banknote size={17}/><span>{savedSaleCount ?? db.sales.length} {t("saved sales")}</span></div></div>
     <a className="secondary-button cart-shortcut" href="#pos-cart"><ShoppingCart size={24} /> {t('Current sale')} · {cart.length} · {money(total)}</a>
     {recoverCheckout && <button className="secondary-button" onClick={async () => {
       try { complete(await recoverCheckout()); } catch { /* The workspace displays the recovery result. */ }

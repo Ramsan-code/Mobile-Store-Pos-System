@@ -7,7 +7,7 @@ import { cloudinaryHandler } from '../cloudinary.mjs';
 import { canVisit } from '../../shared/permissions.mjs';
 import { accountsAction, initializeOwner } from './accounts.mjs';
 import { authorizedUpdate, visibleWorkspace } from './access.mjs';
-import { validateUpdate } from '../atlas/schema.mjs';
+import { collections, validateUpdate } from '../atlas/schema.mjs';
 
 const seed = JSON.parse(readFileSync(new URL('../../src/data/db.json', import.meta.url), 'utf8'));
 const env = { POS_AUTH_MODE: 'firebase', POS_ALLOWED_ORIGIN: 'https://pos.example.test' };
@@ -144,6 +144,165 @@ describe('Hosted Firebase boundary', () => {
     expect((await call(handler, { ...upload, 'content-type': 'image/jpeg', 'content-length': String(bytes.length) }, bytes)).status).toBe(200);
     expect(receipts.updateOne).toHaveBeenCalledOnce();
     expect(events.insertOne).toHaveBeenCalledWith(expect.objectContaining({ actor: cashier._id, action: 'image_uploaded' }), { session });
+  });
+});
+
+describe('Authenticated reload save', () => {
+  function workspace(role = 'cashier', initial = seed) {
+    const identity = identityFor({ ...cashier, role });
+    const root = { schemaVersion: initial.schemaVersion, settings: initial.settings, revision: initial.revision };
+    const records = Object.fromEntries(Object.entries(collections).map(([key, name]) => [
+      name, new Map(initial[key].map((record, order) => [record.id, { record, order }])),
+    ]));
+    const updateOne = vi.fn(async (filter, update) => {
+      expect(filter.revision).toBe(root.revision);
+      root.revision += update.$inc.revision;
+      root.settings = update.$set.settings;
+      return { matchedCount: 1 };
+    });
+    const bulkWrite = vi.fn(async (name, operations) => {
+      for (const operation of operations) {
+        const { filter, replacement } = operation.replaceOne;
+        records[name].set(filter._id, replacement);
+      }
+    });
+    const audit = vi.fn();
+    const db = { collection: (name) => {
+      if (name === 'auth_profiles') return identity.users;
+      if (name === 'shop_settings') return { findOne: async () => root, updateOne };
+      if (name === 'auth_audit') return { insertOne: audit };
+      return {
+        find: () => ({ sort: () => ({ toArray: async () =>
+          [...records[name].values()].sort((a, b) => a.order - b.order) }) }),
+        bulkWrite: (operations) => bulkWrite(name, operations),
+      };
+    } };
+    const client = { withSession: (run) => run({ withTransaction: (operation) => operation() }) };
+    identity.connect.mockResolvedValue({ db, client });
+    const handler = atlasHandler(env, { identity });
+    return {
+      snapshot: visibleWorkspace(initial, role),
+      save: (value, headers = {}) => call(handler, {
+        'x-atlas-action': 'save', 'content-type': 'application/json', ...headers,
+      }, Buffer.isBuffer(value) ? value : Buffer.from(JSON.stringify(value))),
+      updateOne, bulkWrite, audit, identity,
+    };
+  }
+
+  const reload = {
+    id: 'qa-reload', provider: 'Dialog', mobileNumber: '0701234567', amount: 100, providerCost: 90,
+    chargedAmount: 120, profit: 30, status: 'Completed', createdAt: '2026-12-16T00:00:00.000Z',
+    reference: 'RLD-QA-001', paymentMethod: 'Cash',
+  };
+
+  it.each([
+    ['zero face value', { amount: 0 }, 'money'],
+    ['negative face value', { amount: -1 }, 'reloads'],
+    ['negative provider cost', { providerCost: -1, profit: 121 }, 'reloads'],
+    ['negative charge', { chargedAmount: -1, profit: -91 }, 'reloads'],
+    ['zero charge', { chargedAmount: 0, providerCost: 0, profit: 0 }, 'money'],
+    ['missing face value', { amount: undefined }, 'money'],
+    ['missing provider cost', { providerCost: undefined }, 'money'],
+    ['missing charge', { chargedAmount: undefined }, 'money'],
+    ['null face value', { amount: null }, 'money'],
+    ['null provider cost', { providerCost: null }, 'money'],
+    ['null charge', { chargedAmount: null }, 'money'],
+    ['numeric string', { amount: '100' }, 'money'],
+    ['boolean cost', { providerCost: false }, 'money'],
+    ['non-finite value serialized as null', { chargedAmount: Infinity }, 'money'],
+    ['amount above the existing monetary ceiling', { amount: 1_000_000_000_001 }, 'money'],
+    ['cost above the existing monetary ceiling', { providerCost: 1_000_000_000_001 }, 'money'],
+    ['charge above the existing monetary ceiling', { chargedAmount: 1_000_000_000_001 }, 'money'],
+    ['fractional face value', { amount: 100.01 }, 'money'],
+    ['fractional cost', { providerCost: 90.25, profit: 29.75 }, 'money'],
+    ['fractional charge', { chargedAmount: 120.5, profit: 30.5 }, 'money'],
+    ['more than two decimal places', { providerCost: 90.001 }, 'money'],
+    ['charge below face value', { chargedAmount: 99, profit: 9 }, 'money'],
+    ['provider cost above charge', { providerCost: 121, profit: -1 }, 'money'],
+    ['inconsistent submitted margin', { profit: 31 }, 'credit'],
+  ])('rejects %s without any database mutation', async (_case, patch, error) => {
+    const { snapshot, save, updateOne, bulkWrite, audit } = workspace();
+    const customer = snapshot.customers[0];
+    const proposedReload = { ...reload, ...patch, paymentMethod: 'Credit', customerId: customer.id };
+    const balanceChange = Number.isFinite(proposedReload.chargedAmount) ? Math.max(0, proposedReload.chargedAmount) : 0;
+    const result = await save({
+      ...snapshot,
+      reloads: [...snapshot.reloads, proposedReload],
+      customers: [{ ...customer, outstanding: customer.outstanding + balanceChange }, ...snapshot.customers.slice(1)],
+    });
+    expect(result.status).toBe(422);
+    expect(result.json).toEqual({ error });
+    expect(updateOne).not.toHaveBeenCalled();
+    expect(bulkWrite).not.toHaveBeenCalled();
+    expect(audit).not.toHaveBeenCalled();
+  });
+
+  it('rejects a JSON number that overflows to infinity without writing', async () => {
+    const { snapshot, save, updateOne, bulkWrite, audit } = workspace();
+    const submitted = { ...snapshot, reloads: [...snapshot.reloads, { ...reload, amount: 'overflow' }] };
+    const body = Buffer.from(JSON.stringify(submitted).replace('"overflow"', '1e309'));
+    const result = await save(body);
+    expect(result.status).toBe(422);
+    expect(result.json).toEqual({ error: 'money' });
+    expect(updateOne).not.toHaveBeenCalled();
+    expect(bulkWrite).not.toHaveBeenCalled();
+    expect(audit).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ['cashier', { providerCost: 0, profit: 120 }],
+    ['manager', { providerCost: 120, profit: 0 }],
+    ['admin', {}],
+  ])('saves a valid reload as %s and rejects duplicate submissions', async (role, patch) => {
+    const { snapshot, save, updateOne, audit } = workspace(role);
+    const submitted = { ...snapshot, reloads: [...snapshot.reloads, { ...reload, ...patch }] };
+    const accepted = await save(submitted);
+    expect(accepted.status).toBe(200);
+    expect(accepted.json.reloads.at(-1)).toMatchObject({
+      ...reload, ...patch, ...(role === 'cashier' ? { providerCost: 0, profit: 0 } : {}),
+    });
+    const replay = await save(submitted);
+    expect(replay.json).toEqual({ error: 'conflict' });
+    expect(replay.status).toBe(409);
+    const duplicate = await save({ ...accepted.json, reloads: [...accepted.json.reloads, accepted.json.reloads.at(-1)] });
+    expect(duplicate.json).toEqual({ error: 'reloads' });
+    expect(duplicate.status).toBe(422);
+    expect(updateOne).toHaveBeenCalledOnce();
+    expect(audit).toHaveBeenCalledOnce();
+  });
+
+  it('records the correct credit balance and preserves unrelated ledgers', async () => {
+    const { snapshot, save } = workspace('admin');
+    const customer = snapshot.customers[0];
+    const result = await save({
+      ...snapshot,
+      reloads: [...snapshot.reloads, { ...reload, paymentMethod: 'Credit', customerId: customer.id }],
+      customers: [{ ...customer, outstanding: customer.outstanding + 120 }, ...snapshot.customers.slice(1)],
+    });
+    expect(result.status).toBe(200);
+    expect(result.json.customers[0].outstanding).toBe(customer.outstanding + 120);
+    for (const key of ['sales', 'payments', 'products', 'stockMovements', 'expenses', 'incomes', 'salaryPayments']) {
+      expect(result.json[key]).toEqual(snapshot[key]);
+    }
+  });
+
+  it('keeps historical reload amounts readable and allows a new valid reload', async () => {
+    const historical = { ...reload, id: 'old', amount: 100.5 };
+    const { snapshot, save } = workspace('admin', { ...seed, reloads: [historical] });
+    const result = await save({ ...snapshot, reloads: [historical, reload] });
+    expect(result.status).toBe(200);
+    expect(result.json.reloads).toEqual([historical, reload]);
+  });
+
+  it('rejects an unauthorized save without starting a workspace transaction', async () => {
+    const { identity, snapshot, save, updateOne, bulkWrite, audit } = workspace();
+    const result = await save({ ...snapshot, reloads: [reload] }, { authorization: '' });
+    expect(result.status).toBe(401);
+    expect(result.json).toEqual({ error: 'unauthorized' });
+    expect(identity.connect).not.toHaveBeenCalled();
+    expect(updateOne).not.toHaveBeenCalled();
+    expect(bulkWrite).not.toHaveBeenCalled();
+    expect(audit).not.toHaveBeenCalled();
   });
 });
 

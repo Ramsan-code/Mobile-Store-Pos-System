@@ -1,5 +1,9 @@
 # Testing
 
+## Phase 09A local validation and capacity
+
+Phase 09A passed 124 Vitest checks, ten headed Chromium cases, forced TypeScript and the production build. Biome remained red with the same counts in baseline and working tree. The capacity matrix used real local HTTP with simulated providers and a credential-free browser. Full invoice history above 10,000 added sales was guarded. [Phase 09A evidence](../QA_REPORTS/capacity-remediation/02_REGRESSION_RESULTS.md)
+
 ## Phase 09 commercial review · 2026-12-16
 
 Phase 09 used existing regression results. New checks covered redacted historical Git patterns, cached dependency advisories and synthetic JSON byte sizes. No connected or hosted acceptance ran. The previous matrix remains 3 historical PASS and 15 BLOCKED. [Phase 09 evidence](../QA_REPORTS/commercial-review/07_TECHNICAL_DEBT_REVIEW.md)

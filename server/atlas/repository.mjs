@@ -5,7 +5,7 @@ import { AtlasError } from './connection.mjs';
 import { collections, minor, validateSnapshot, validateUpdate } from './schema.mjs';
 import { visibleWorkspace, visibleSale, authorizedUpdate } from '../auth/access.mjs';
 import { ensureAuthIndexes, recordActivity } from '../auth/accounts.mjs';
-import { checkout } from './checkout.mjs';
+import { checkout, checkoutInvoicePrefix, validateCheckoutRequest } from './checkout.mjs';
 
 const moneyFields = new Set('monthlySalary creditLimit outstanding unitPrice costPrice unitCost lineTotal total subtotal discount amountPaid amount estimatedCost actualCost charge providerCost chargedAmount profit'.split(' '));
 function transform(value, encode) {
@@ -19,6 +19,13 @@ function transform(value, encode) {
 const selectors = { products: ['barcode','sku'], stockUnits: ['imei'], users: ['username'], sales: ['invoiceNumber'] };
 const txn = { readConcern: { level: 'snapshot' }, writeConcern: { w: 'majority' }, readPreference: 'primary', timeoutMS: 12000 };
 const digest = (value) => createHash('sha256').update(JSON.stringify(value)).digest('hex');
+const checkoutKeyPattern = /^[a-f\d]{8}(?:-[a-f\d]{4}){3}-[a-f\d]{12}$/;
+const counterCollections = new Set(['categories', 'products', 'stockUnits', 'customers', 'media']);
+export const counterResponseLimit = 1024 * 1024;
+function counterResponse(value) {
+  if (Buffer.byteLength(JSON.stringify(value)) > counterResponseLimit) throw new AtlasError(422, 'size');
+  return value;
+}
 
 const workspaceCollections = ['shop_settings', 'migration_records', 'checkout_requests', ...Object.values(collections)];
 const firebaseCollections = ['auth_profiles', 'auth_setup', 'auth_audit', 'cloud_upload_receipts'];
@@ -61,10 +68,13 @@ function checkoutView(database, sale, profile) {
 export function atlasRepository({ client, db }) {
   const settings = db.collection('shop_settings');
   const requests = db.collection('checkout_requests');
-  async function readSnapshot(session) {
+  async function readRoot(session) {
     const root = await settings.findOne({ _id: 'shop' }, { session });
     if (!root) throw new AtlasError(404,'uninitialized');
-    const result = { schemaVersion: root.schemaVersion, revision: root.revision, settings: transform(root.settings,false) };
+    return { schemaVersion: root.schemaVersion, revision: root.revision, settings: transform(root.settings,false) };
+  }
+  async function readSnapshot(session) {
+    const result = await readRoot(session);
     for (const [key, name] of Object.entries(collections)) {
       const rows = await db.collection(name).find({}, { session }).sort({ order: 1, _id: 1 }).toArray();
       result[key] = rows.map((row) => transform(row.record,false));
@@ -92,11 +102,15 @@ export function atlasRepository({ client, db }) {
     }
   }
 
-  async function store(current, next, session, actions, actor = 'development-owner') {
-    const result = await settings.updateOne({ _id: 'shop', revision: current.revision }, {
-      $inc: { revision: 1 }, $set: { settings: transform(next.settings,true), updatedAt: new Date() },
+  async function advanceRevision(revision, session, nextSettings) {
+    const result = await settings.updateOne({ _id: 'shop', revision }, {
+      $inc: { revision: 1 }, $set: { updatedAt: new Date(), ...(nextSettings && { settings: transform(nextSettings,true) }) },
     }, { session });
     if (result.matchedCount !== 1) throw new AtlasError(409,'conflict');
+  }
+
+  async function store(current, next, session, actions, actor = 'development-owner') {
+    await advanceRevision(current.revision, session, next.settings);
     const saved = { ...next, revision: current.revision + 1,
       auditLogs: [...next.auditLogs, ...actions.map((action) => ({ id: randomUUID(), action, actor, at: new Date().toISOString() }))] };
     await writeRecords(saved,current,session);
@@ -104,7 +118,126 @@ export function atlasRepository({ client, db }) {
   }
 
   const transaction = (run) => client.withSession((session) => session.withTransaction(() => run(session), txn));
+
+  async function counterReceipt(sale, revision, profile, session, changes = null) {
+    if (!sale) throw new AtlasError(404, 'checkout_unconfirmed');
+    const logoId = sale.invoiceBrand?.logoId;
+    const logo = logoId ? await db.collection('media').findOne({ _id: logoId }, { session }) : null;
+    return counterResponse({
+      version: 1, revision, sale: visibleSale(sale, profile.role),
+      media: logo ? transform(logo.record, false) : null, changes,
+    });
+  }
+
+  async function storedReceipt(previous, revision, profile, session) {
+    const row = previous && await db.collection('sales').findOne({ _id: previous.saleId }, { session });
+    return counterReceipt(row && transform(row.record, false), revision, profile, session);
+  }
+
+  async function checkoutRecords(name, ids, session) {
+    if (!ids.length) return [];
+    const rows = await db.collection(name).find({ _id: { $in: ids } }, { session }).toArray();
+    return rows.map((row) => transform(row.record, false));
+  }
+
+  async function appendRecords(name, records, session) {
+    if (!records.length) return;
+    const collection = db.collection(name);
+    const last = await collection.findOne({}, { session, sort: { order: -1, _id: -1 }, projection: { order: 1 } });
+    const start = (last?.order ?? -1) + 1;
+    await collection.bulkWrite(records.map((record, index) => ({
+      insertOne: { document: {
+        _id: record.id, order: start + index, record: transform(record, true),
+        ...(name === 'sales' && { invoiceNumberKey: record.invoiceNumber.toLowerCase() }),
+      } },
+    })), { session, ordered: true });
+  }
+
+  async function updateCheckoutRecords(name, updates, field, session) {
+    if (!updates.length) return;
+    const result = await db.collection(name).bulkWrite(updates.map(({ id, [field]: value }) => ({
+      updateOne: { filter: { _id: id }, update: { $set: { ['record.' + field]: transform({ [field]: value }, true)[field] } } },
+    })), { session, ordered: true });
+    if (result.matchedCount !== updates.length) throw new AtlasError(409, 'conflict');
+  }
+
   return {
+    counterBootstrap: () => transaction(async (session) => counterResponse({
+      version: 1, ...await readRoot(session),
+      saleCount: await db.collection('sales').countDocuments({}, { session, hint: '_id_' }),
+    })),
+    counterPage: (input, profile) => transaction(async (session) => {
+      const { section, revision, after } = input ?? {};
+      if (!counterCollections.has(section) || !Number.isSafeInteger(revision) ||
+          (after !== undefined && (typeof after !== 'string' || !after || after.length > 150))) throw new AtlasError(422, 'invalid');
+      const root = await readRoot(session);
+      if (root.revision !== revision) throw new AtlasError(409, 'conflict');
+      const filter = {
+        ...(after !== undefined && { _id: { $gt: after } }),
+        ...(section === 'stockUnits' && { 'record.status': 'In stock' }),
+        ...(section === 'products' && { 'record.active': true }),
+      };
+      const documents = await db.collection(collections[section]).find(filter, { session }).sort({ _id: 1 }).limit(65).toArray();
+      const records = documents.slice(0, 64).map((row) => transform(row.record, false));
+      const visible = visibleWorkspace({
+        products: [], stockUnits: [], customers: [], repairs: [], reloads: [], sales: [], [section]: records,
+      }, profile.role)[section];
+      const page = { version: 1, revision, records: [], next: null };
+      // Reserve space for the envelope and the largest supported, JSON-escaped cursor.
+      let budget = counterResponseLimit - 2048;
+      for (const record of visible) {
+        budget -= Buffer.byteLength(JSON.stringify(record)) + 1;
+        if (budget < 0) break;
+        page.records.push(record);
+      }
+      if (!page.records.length && documents.length) throw new AtlasError(422, 'size');
+      if (page.records.length < documents.length) page.next = documents[page.records.length - 1]._id;
+      return counterResponse(page);
+    }),
+    counterLookup: (key, profile) => transaction(async (session) => {
+      if (typeof key !== 'string' || !checkoutKeyPattern.test(key)) throw new AtlasError(422,'checkout');
+      const previous = await requests.findOne({ _id: key }, { session });
+      if (!previous || previous.actor !== profile._id) throw new AtlasError(404,'checkout_unconfirmed');
+      return storedReceipt(previous, (await readRoot(session)).revision, profile, session);
+    }),
+    counterCheckout: (request, profile) => transaction(async (session) => {
+      validateCheckoutRequest(request);
+      const { key, lines, customerId, method, discount, paid } = request;
+      const fingerprint = digest({ lines, customerId, method, discount, paid });
+      const root = await readRoot(session);
+      const previous = await requests.findOne({ _id: key }, { session });
+      if (previous) {
+        if (previous.actor !== profile._id || previous.fingerprint !== fingerprint) throw new AtlasError(409,'idempotency');
+        return storedReceipt(previous, root.revision, profile, session);
+      }
+      if (request.revision !== root.revision) throw new AtlasError(409,'conflict');
+
+      const products = await checkoutRecords('products', [...new Set(lines.map((line) => line.productId))], session);
+      const categories = await checkoutRecords('categories', [...new Set(products.map((product) => product.category))], session);
+      const stockUnits = await checkoutRecords('stock_units', [...new Set(lines.map((line) => line.unitId).filter(Boolean))], session);
+      const customers = await checkoutRecords('customers', customerId ? [customerId] : [], session);
+      const now = new Date();
+      const invoices = await db.collection('sales').find({ 'record.invoiceNumber': { $regex: '^' + checkoutInvoicePrefix(now) } },
+        { session, projection: { 'record.invoiceNumber': 1 } }).toArray();
+      const sales = invoices.map(({ record }) => record);
+      const { sale, next } = checkout({ ...root, products, categories, stockUnits, customers, sales, payments: [], stockMovements: [] }, request, now);
+      const changes = {
+        products: next.products.filter((row, index) => row.stock !== products[index].stock).map(({ id, stock }) => ({ id, stock })),
+        stockUnits: next.stockUnits.filter((row, index) => row.status !== stockUnits[index].status).map(({ id, status }) => ({ id, status })),
+        customers: next.customers.filter((row, index) => row.outstanding !== customers[index].outstanding).map(({ id, outstanding }) => ({ id, outstanding })),
+      };
+      const response = await counterReceipt(sale, root.revision + 1, profile, session, changes);
+      await advanceRevision(root.revision, session);
+      await updateCheckoutRecords('products', changes.products, 'stock', session);
+      await updateCheckoutRecords('stock_units', changes.stockUnits, 'status', session);
+      await updateCheckoutRecords('customers', changes.customers, 'outstanding', session);
+      await appendRecords('sales', [sale], session);
+      await appendRecords('payments', next.payments, session);
+      await appendRecords('stock_movements', next.stockMovements, session);
+      await appendRecords('audit_logs', [{ id: randomUUID(), action: 'checkout', actor: profile._id, at: now.toISOString() }], session);
+      await requests.insertOne({ _id: key, fingerprint, actor: profile._id, saleId: sale.id, createdAt: now }, { session });
+      return response;
+    }),
     read: (profile) => transaction(async (session) => {
       const database = await readSnapshot(session);
       return profile ? visibleWorkspace(database, profile.role) : database;

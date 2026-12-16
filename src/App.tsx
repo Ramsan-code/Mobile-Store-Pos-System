@@ -1,7 +1,7 @@
 import CloudMediaPanel from './components/CloudMediaPanel';
 import ModalBackdrop from './components/ModalBackdrop';
 import { usePreferences } from './locales/Preferences';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Navigate, NavLink, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
 import { Bell, CalendarDays, LayoutDashboard, Menu, Package, PanelLeftClose, PanelLeftOpen, Plus, Search, ShoppingCart, Users, Wrench, X, ClipboardList, Smartphone, Banknote, Pencil, Trash2, RotateCw, Wallet, FileText, UserRound, ChartNoAxesCombined, ShieldCheck, DatabaseBackup, Boxes, Settings2 } from 'lucide-react';
 import StoreBrand from './components/StoreBrand';
@@ -23,7 +23,7 @@ import UsersPage from './pages/UsersPage';
 import Backup from './pages/Backup';
 import CustomerManager from './pages/CustomerManager';
 import { atlasMessage, AtlasRequestError } from './repositories/atlasRepository';
-import type { AtlasConnection, CheckoutRequest } from './repositories/atlasRepository';
+import type { AtlasConnection, CheckoutRequest, CounterReceipt } from './repositories/atlasRepository';
 import './pos.css';
 import './admin.css';
 import { brandPalette, canOpen, tracksUnits } from './repositories/shopSettings';
@@ -53,12 +53,15 @@ const manageItems = [
   { label: 'Backup', path: '/backup', icon: DatabaseBackup },
 ];
 
-export default function App({ atlas, initialDatabase, account, onLogout, accountError }: {
-  atlas?: AtlasConnection; initialDatabase?: Database; account?: AccountProfile; onLogout?: () => Promise<void>; accountError?: string;
+export default function App({ atlas, initialDatabase, initialCounterSaleCount, account, onLogout, accountError }: {
+  atlas?: AtlasConnection; initialDatabase?: Database; initialCounterSaleCount?: number;
+  account?: AccountProfile; onLogout?: () => Promise<void>; accountError?: string;
 }) {
   const { t } = usePreferences();
 
   const [db, setDb] = useState<Database>(() => initialDatabase ?? loadDatabase());
+  const [scope, setScope] = useState<'counter' | 'full'>(initialCounterSaleCount === undefined ? 'full' : 'counter');
+  const [counterSaleCount, setCounterSaleCount] = useState(initialCounterSaleCount ?? 0);
   const [activeUserId, setActiveUserId] = useState(() => sessionStorage.getItem('mobile-store-demo-profile') ?? 'usr-admin');
   const [online, setOnline] = useState(navigator.onLine);
   const [atlasStatus, setAtlasStatus] = useState('');
@@ -105,6 +108,45 @@ export default function App({ atlas, initialDatabase, account, onLogout, account
   const roleLabel = t(activeUser ? activeUser.role === 'admin' ? 'Administrator' : activeUser.role === 'manager' ? 'Manager' : 'Cashier' : 'Demo workspace');
   const allowed = (path: string) => account ? canVisit(account.role, path) : canOpen(activeUser?.role, path);
   const home = account?.role === 'cashier' ? '/pos' : '/';
+  const currentScopePath = allowed(pathname) ? pathname : home;
+  const targetScope = initialCounterSaleCount !== undefined && /^\/pos\/*$/i.test(currentScopePath) ? 'counter' : 'full';
+  const scopeReady = scope === targetScope;
+  const [loadingScope, setLoadingScope] = useState(false);
+  const loadAtlasWorkspace = useCallback(async (target: 'counter' | 'full', signal?: AbortSignal) => {
+    if (!atlas) return;
+    if (target === 'counter') {
+      const result = await atlas.counter(signal);
+      signal?.throwIfAborted();
+      setDb(result.database);
+      setCounterSaleCount(result.saleCount);
+    } else {
+      const database = await atlas.read(signal);
+      signal?.throwIfAborted();
+      setDb(database);
+    }
+    setScope(target);
+    setConflict(false);
+  }, [atlas]);
+  useEffect(() => {
+    if (!atlas || scopeReady || !online || saving) return;
+    const request = new AbortController();
+    let active = true;
+    const deadline = window.setTimeout(() => request.abort(), 25_000);
+    setLoadingScope(true);
+    setAtlasStatus('');
+    void loadAtlasWorkspace(targetScope, request.signal).catch((failure) => {
+      if (active) setAtlasStatus(atlasMessage(failure));
+    }).finally(() => {
+      window.clearTimeout(deadline);
+      if (active) setLoadingScope(false);
+    });
+    return () => {
+      active = false;
+      window.clearTimeout(deadline);
+      request.abort();
+      setLoadingScope(false);
+    };
+  }, [atlas, loadAtlasWorkspace, online, saving, scopeReady, targetScope]);
   useEffect(() => { document.title = db.settings.shopName; }, [db.settings.shopName]);
   const palette = brandPalette(db.settings.branding) as CSSProperties;
   const initials = activeUser?.name.split(' ').map((part) => part[0]).slice(0, 2).join('');
@@ -132,6 +174,7 @@ export default function App({ atlas, initialDatabase, account, onLogout, account
   }
   const persist = async (next: Database) => {
     if (!atlas) { setDb(saveDatabase(next, db.revision)); return; }
+    if (scope !== 'full') throw new AtlasRequestError('conflict');
     const pending = account && permits(account.role, 'media:product') ? {
       ...next, media: next.media.map((item) =>
         !db.media.some((previous) => previous.id === item.id) && item.storageProvider === 'local'
@@ -139,12 +182,38 @@ export default function App({ atlas, initialDatabase, account, onLogout, account
     } : next;
     await atlasOperation(async () => { setDb(await atlas.save(pending)); });
   };
+  const counterReceipt = async (result: CounterReceipt) => {
+    if (result.changes && result.revision === db.revision + 1) {
+      const { products, stockUnits, customers } = result.changes;
+      const stock = new Map(products.map((row) => [row.id, row.stock]));
+      const units = new Map(stockUnits.map((row) => [row.id, row.status]));
+      const credit = new Map(customers.map((row) => [row.id, row.outstanding]));
+      setDb((current) => ({
+        ...current, revision: result.revision,
+        products: current.products.map((row) => ({ ...row, stock: stock.get(row.id) ?? row.stock })),
+        stockUnits: current.stockUnits.map((row) => ({ ...row, status: units.get(row.id) ?? row.status })),
+        customers: current.customers.map((row) => ({ ...row, outstanding: credit.get(row.id) ?? row.outstanding })),
+      }));
+      setCounterSaleCount((count) => count + 1);
+    } else {
+      // Replay and lookup identify the receipt without asserting that unrelated stock is current.
+      try { await loadAtlasWorkspace('counter'); }
+      catch (failure) { setAtlasStatus(atlasMessage(failure)); }
+    }
+    const media = result.media;
+    if (media) setDb((current) => ({
+      ...current, media: [...current.media.filter((item) => item.id !== media.id), media],
+    }));
+    return result.sale;
+  };
   const recoverCheckout = atlas ? async () => atlasOperation(async () => {
+    if (scope === 'counter') return counterReceipt(await atlas.recoverCounter());
     const result = await atlas.recoverCheckout();
     setDb(result.database);
     return result.sale;
   }) : undefined;
   const checkout = atlas ? async (request: CheckoutRequest) => atlasOperation(async () => {
+    if (scope === 'counter') return counterReceipt(await atlas.checkoutCounter(request, db.revision));
     const result = await atlas.checkout(request, db.revision);
     setDb(result.database);
     return result.sale;
@@ -207,15 +276,15 @@ export default function App({ atlas, initialDatabase, account, onLogout, account
       {atlas && <section className="panel atlas-status">
         <strong>{t(account ? 'Authenticated workspace' : 'Atlas development workspace')}</strong>
         <span role={atlasStatus ? 'alert' : 'status'}>{t(!online ? 'Offline. Atlas changes and checkout are paused.'
-          : saving ? 'Atlas operation pending' : atlasStatus || 'Atlas records loaded')}</span>
-        <button className="secondary-button" disabled={!online || saving} onClick={() => {
-          void atlasOperation(async () => { setDb(await atlas.read()); setConflict(false); }).catch(() => {});
+          : saving || loadingScope ? 'Atlas operation pending' : atlasStatus || 'Atlas records loaded')}</span>
+        <button className="secondary-button" disabled={!online || saving || loadingScope} onClick={() => {
+          void atlasOperation(() => loadAtlasWorkspace(targetScope)).catch(() => {});
         }}>{t('Reload Atlas records')}</button>
         {!account && <a className="secondary-button" href="/?mode=demo">{t('Open browser demo')}</a>}
       </section>}
       <div inert={!!atlas && (!online || saving || conflict)}>
-      {!allowed(pathname) ? <Navigate to={account ? home : demoEntered ? '/' : '/login'} replace/> : <Routes><Route path="/login" element={<Navigate to={home} replace/>}/><Route path="/" element={<Dashboard db={db} canManage={allowed("/products")} excludePayroll={account?.role === "manager"} />} /><Route path="/pos" element={<Pos db={db} onSave={persist} atlasCheckout={checkout} authenticated={!!account} recoverCheckout={atlas?.hasPendingCheckout() ? recoverCheckout : undefined} />} /><Route path="/products" element={<Products db={db} search={search} onSave={persist} />} /><Route path="/inventory" element={<Inventory db={db} onSave={persist} />} /><Route path="/customers" element={<CustomerManager db={db} search={search} onSave={persist} />} /><Route path="/repairs" element={<Repairs db={db} search={search} onSave={persist} preserveRecords={!!atlas} hideCosts={account?.role === "cashier"} />} /><Route path="/finance" element={<Finance db={db} onSave={persist} />} /><Route path="/reloads" element={<Reloads db={db} onSave={persist} authenticated={!!account} hideProfit={account?.role === "cashier"} />} /><Route path="/employees" element={<Employees db={db} onSave={persist} />} /><Route path="/reports" element={<Reports db={db} excludePayroll={account?.role === "manager"} authenticated={!!account} />} /><Route path="/invoices" element={<Invoices db={db} authenticated={!!account} />} /><Route path="/users" element={account && atlas ? <Accounts connection={atlas} employees={db.employees}/> : <UsersPage db={db} onSave={persist} />} /><Route path="/backup" element={<Backup db={db} onSave={persist} atlas={!!atlas} serverExport={account ? atlas?.backup : undefined} />} /><Route path="/settings" element={<Settings db={db} onSave={persist} admin={activeUser?.role === "admin"} atlas={!!atlas}/>} /><Route path="*" element={<ComingSoon />} /></Routes>}
-        {(account ? permits(account.role, 'media:product') : activeUser?.role === 'admin') && <div className="page-content settings-page" hidden={pathname !== '/settings'}>
+      {!allowed(pathname) ? <Navigate to={account ? home : demoEntered ? '/' : '/login'} replace/> : scopeReady && <Routes><Route path="/login" element={<Navigate to={home} replace/>}/><Route path="/" element={<Dashboard db={db} canManage={allowed("/products")} excludePayroll={account?.role === "manager"} />} /><Route path="/pos" element={<Pos db={db} onSave={persist} atlasCheckout={checkout} savedSaleCount={scope === 'counter' ? counterSaleCount : undefined} authenticated={!!account} recoverCheckout={atlas?.hasPendingCheckout() ? recoverCheckout : undefined} />} /><Route path="/products" element={<Products db={db} search={search} onSave={persist} />} /><Route path="/inventory" element={<Inventory db={db} onSave={persist} />} /><Route path="/customers" element={<CustomerManager db={db} search={search} onSave={persist} />} /><Route path="/repairs" element={<Repairs db={db} search={search} onSave={persist} preserveRecords={!!atlas} hideCosts={account?.role === "cashier"} />} /><Route path="/finance" element={<Finance db={db} onSave={persist} />} /><Route path="/reloads" element={<Reloads db={db} onSave={persist} authenticated={!!account} hideProfit={account?.role === "cashier"} />} /><Route path="/employees" element={<Employees db={db} onSave={persist} />} /><Route path="/reports" element={<Reports db={db} excludePayroll={account?.role === "manager"} authenticated={!!account} />} /><Route path="/invoices" element={<Invoices db={db} authenticated={!!account} />} /><Route path="/users" element={account && atlas ? <Accounts connection={atlas} employees={db.employees}/> : <UsersPage db={db} onSave={persist} />} /><Route path="/backup" element={<Backup db={db} onSave={persist} atlas={!!atlas} serverExport={account ? atlas?.backup : undefined} />} /><Route path="/settings" element={<Settings db={db} onSave={persist} admin={activeUser?.role === "admin"} atlas={!!atlas}/>} /><Route path="*" element={<ComingSoon />} /></Routes>}
+        {scopeReady && scope === 'full' && (account ? permits(account.role, 'media:product') : activeUser?.role === 'admin') && <div className="page-content settings-page" hidden={pathname !== '/settings'}>
           <CloudMediaPanel db={db} onSave={persist} atlas={!!atlas} paused={saving || conflict} getToken={account ? atlas?.getToken : undefined} productOnly={account?.role === "manager"}/>
         </div>}
       </div>

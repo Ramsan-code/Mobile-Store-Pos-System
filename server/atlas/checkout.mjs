@@ -1,20 +1,34 @@
 import { AtlasError } from './connection.mjs';
 import { minor } from './schema.mjs';
 
-export function checkout(current, request, now = new Date()) {
+export function checkoutInvoicePrefix(now) {
+  const date = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Colombo', year: 'numeric', month: '2-digit', day: '2-digit' }).format(now);
+  return 'INV-' + date.replaceAll('-','') + '-';
+}
+
+export function validateCheckoutRequest(request) {
   const fail = (code) => { throw new AtlasError(422, code); };
   if (!request || typeof request !== 'object') fail('checkout');
-  const { key, revision, lines, customerId, method, discount, paid } = request;
+  const { key, revision, lines, customerId, method } = request;
   if (Object.keys(request).some((field) => !['key','revision','lines','customerId','method','discount','paid'].includes(field)) ||
       typeof key !== 'string' || !/^[a-f\d]{8}(?:-[a-f\d]{4}){3}-[a-f\d]{12}$/.test(key) ||
       !Number.isSafeInteger(revision) || !Array.isArray(lines) || lines.length < 1 || lines.length > 250 ||
       typeof customerId !== 'string' || !['Cash','Card','Credit'].includes(method)) fail('checkout');
+  for (const line of lines) {
+    if (!line || typeof line.productId !== 'string' || Object.keys(line).some((field) => !['productId','unitId','quantity'].includes(field)) ||
+        (line.unitId !== undefined && typeof line.unitId !== 'string') ||
+        !Number.isSafeInteger(line.quantity) || line.quantity < 1 || line.quantity > 10000) fail('checkout');
+  }
+}
 
+export function checkout(current, request, now = new Date()) {
+  validateCheckoutRequest(request);
+  const fail = (code) => { throw new AtlasError(422, code); };
+  const { key, lines, customerId, method, discount, paid } = request;
   const paidCents = minor(paid);
   const discountCents = minor(discount);
   const timestamp = now.toISOString();
-  const date = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Colombo', year: 'numeric', month: '2-digit', day: '2-digit' }).format(now);
-  const prefix = 'INV-' + date.replaceAll('-','') + '-';
+  const prefix = checkoutInvoicePrefix(now);
   const seq = current.sales.reduce((highest, sale) => sale.invoiceNumber.startsWith(prefix)
     ? Math.max(highest, Number(sale.invoiceNumber.slice(prefix.length)) || 0) : highest, 0);
   const invoiceNumber = prefix + String(seq + 1).padStart(3,'0');
@@ -22,8 +36,6 @@ export function checkout(current, request, now = new Date()) {
   const units = new Set();
   let subtotal = 0;
   const items = lines.map((line) => {
-    if (!line || typeof line.productId !== 'string' || Object.keys(line).some((field) => !['productId','unitId','quantity'].includes(field)) ||
-        !Number.isSafeInteger(line.quantity) || line.quantity < 1 || line.quantity > 10000) fail('checkout');
     const product = current.products.find((item) => item.id === line.productId);
     if (!product?.active || !current.categories.some((category) => category.id === product.category && category.active)) fail('stock');
     const quantity = (quantities.get(product.id) ?? 0) + line.quantity;

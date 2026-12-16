@@ -6,6 +6,7 @@ import { requestProfile, requirePermission, verifyOrigin } from '../auth/identit
 import { accountsAction } from '../auth/accounts.mjs';
 
 const limit = 4 * 1024 * 1024;
+const counterCommandLimit = 256 * 1024;
 function atlasFailure(res, error) {
   if (error instanceof AtlasError) return reply(res,error.status,{error:error.code});
   if (error.code === 11000 || error.code === 'auth/email-already-exists') return reply(res,409,{error:'duplicate'});
@@ -20,14 +21,14 @@ function reply(res, status, body) {
   res.end(JSON.stringify(body));
 }
 
-async function payload(req) {
+async function payload(req, maxBytes = limit) {
   if (req.headers['content-type'] !== 'application/json') throw new AtlasError(415,'content_type');
-  if (Number(req.headers['content-length']) > limit) throw new AtlasError(413,'size');
+  if (Number(req.headers['content-length']) > maxBytes) throw new AtlasError(413,'size');
   const parts = [];
   let size = 0;
   for await (const chunk of req) {
     size += chunk.length;
-    if (size > limit) throw new AtlasError(413,'size');
+    if (size > maxBytes) throw new AtlasError(413,'size');
     parts.push(chunk);
   }
   try { return JSON.parse(Buffer.concat(parts).toString('utf8')); }
@@ -48,6 +49,15 @@ export function atlasHandler(env, { local = false, identity, repository = async 
         if (action !== 'account:session' && req.headers['x-pos-expected-role'] &&
             req.headers['x-pos-expected-role'] !== context.profile.role) throw new AtlasError(409, 'profile_changed');
         const repo = atlasRepository(context);
+        if (typeof action === 'string' && action.startsWith('counter:v1:')) {
+          requirePermission(context.profile, 'checkout');
+          if (action === 'counter:v1:bootstrap') return reply(res,200,await repo.counterBootstrap());
+          const input = await payload(req, counterCommandLimit);
+          if (action === 'counter:v1:page') return reply(res,200,await repo.counterPage(input, context.profile));
+          if (action === 'counter:v1:checkout') return reply(res,200,await repo.counterCheckout(input, context.profile));
+          if (action === 'counter:v1:lookup') return reply(res,200,await repo.counterLookup(input?.key, context.profile));
+          throw new AtlasError(400,'action');
+        }
         if (action === 'read') return reply(res,200,await repo.read(context.profile));
         if (action === 'backup') {
           requirePermission(context.profile, 'backup');

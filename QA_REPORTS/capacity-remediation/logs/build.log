@@ -1,0 +1,25 @@
+
+> mobile-store-pos@0.1.0 build
+> tsc -b && vite build
+
+vite v8.4.1 building client environment for production...
+transforming...
+✓ 2280 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                                   0.42 kB │ gzip:   0.30 kB
+dist/assets/storefront-D8IAaWo_.webp             53.91 kB
+dist/assets/interior-rxqjSilH.webp               58.25 kB
+dist/assets/NotoSansTamil-Regular-DCL-21BS.ttf   72.60 kB
+dist/assets/NotoSansTamil-Bold-S4GC8VOW.ttf      75.74 kB
+dist/assets/Inter-CoaRUx86.woff2                317.52 kB
+dist/assets/index-DZzi9etL.css                   95.70 kB │ gzip:  18.86 kB
+dist/assets/FirebaseGate-DzWoOQMF.js             96.73 kB │ gzip:  28.94 kB
+dist/assets/index-DX1zIGfz.js                   663.29 kB │ gzip: 185.12 kB
+
+[plugin builtin:vite-reporter] 
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+✓ built in 603ms

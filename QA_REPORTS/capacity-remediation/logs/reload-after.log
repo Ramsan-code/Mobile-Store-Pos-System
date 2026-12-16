@@ -1,0 +1,10 @@
+
+ RUN  v5.1.2 /tmp/gunam-capacity-source.lx979VmH
+
+
+ Test Files  1 passed (1)
+      Tests  1 passed | 50 skipped (51)
+   Start at  12:15:56
+   Duration  567ms (import 65%, transform 28%, tests 6%, worker 1%)
+
+Fixed focused test exit 0

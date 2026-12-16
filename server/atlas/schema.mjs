@@ -179,6 +179,9 @@ export function validateUpdate(current, next, options) {
   if (repayments.some((row) => row.kind !== 'Credit repayment' || row.saleId || minor(row.amount) <= 0 ||
     !next.customers.some((customer) => customer.id === row.customerId))) fail('credit');
   const reloads = added('reloads');
+  if (reloads.some(({ amount, providerCost, chargedAmount }) =>
+    ![amount, providerCost, chargedAmount].every(Number.isInteger) ||
+    amount <= 0 || chargedAmount < amount || providerCost > chargedAmount)) fail('money');
   if (reloads.some((row) => minor(row.profit) !== minor(row.chargedAmount)-minor(row.providerCost) ||
       (row.paymentMethod === 'Credit' && (row.status !== 'Completed' || !next.customers.some((customer) => customer.id === row.customerId))))) fail('credit');
   for (const customer of next.customers) {

@@ -1,5 +1,9 @@
 # Business Rules
 
+## Phase 09A local validation and capacity
+
+A new mobile reload uses a positive whole-LKR face value, a whole-LKR charge at or above the face value and a whole-LKR provider cost from zero through the charge. The margin equals the charge less provider cost. These existing form rules now apply when Atlas validates newly added reloads. Historical amounts remain intact. [Phase 09A evidence](../QA_REPORTS/capacity-remediation/01_FINANCIAL_VALIDATION_FIX.md)
+
 - All money is LKR. Report periods and daily boundaries use `Asia/Colombo`.
 - Sales revenue, cash received, receivables and profit are distinct. Credit repayments settle receivables and are not new sales.
 - Sale gross margin is sale value less recorded cost of goods sold. Existing historical sales without line costs may not contribute to cost-based margin.

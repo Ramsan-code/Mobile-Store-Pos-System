@@ -1,5 +1,9 @@
 # Progress
 
+## Phase 09A local validation and capacity
+
+Completed the local reload save fix, provider-simulated financial regression, headed browser checks, build and a synthetic local HTTP/browser capacity run. The current full workspace transport exceeds hosting limits at the owner’s forecast retention volume. Prior evidence remains intact. [Phase 09A evidence](../QA_REPORTS/capacity-remediation/08_FINAL_READINESS.md)
+
 ## Phase 09 commercial review · 2026-12-16
 
 Completed ten commercial review reports, a redacted historical secret scan, an offline production dependency audit and synthetic workspace sizing. Reviewed deployment, security, backups and release priorities. The oldest evidence remains separately dated. Phase 08 remains deferred and deployment and handover remain NO-GO. [Phase 09 evidence](../QA_REPORTS/commercial-review/10_FINAL_COMMERCIAL_READINESS.md)

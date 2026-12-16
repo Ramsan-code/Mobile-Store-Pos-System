@@ -1,4 +1,4 @@
-import type { Database, PaymentMethod, SaleRecord } from '../types/database';
+import type { Customer, Database, MediaRecord, PaymentMethod, Product, SaleRecord, StockUnit } from '../types/database';
 
 export class AtlasRequestError extends Error {
   constructor(public code: string) { super(code); }
@@ -11,6 +11,18 @@ export interface CheckoutRequest {
   paid: number;
 }
 const pendingKey = 'pos-atlas-pending-checkout-v1';
+const counterSections = ['categories', 'products', 'stockUnits', 'customers', 'media'] as const;
+type CounterSection = typeof counterSections[number];
+type LegacyReceipt = { database: Database; sale: SaleRecord };
+export type CounterReceipt = {
+  version: 1; revision: number; sale: SaleRecord; media: MediaRecord | null;
+  changes: {
+    products: Pick<Product, 'id' | 'stock'>[];
+    stockUnits: Pick<StockUnit, 'id' | 'status'>[];
+    customers: Pick<Customer, 'id' | 'outstanding'>[];
+  } | null;
+};
+export type CounterWorkspace = { database: Database; saleCount: number };
 
 export function atlasConnection(credential: string | (() => Promise<string>), uid?: string) {
   const getToken = async () => typeof credential === 'string' ? credential : await credential();
@@ -37,6 +49,78 @@ export function atlasConnection(credential: string | (() => Promise<string>), ui
     }
   }
 
+  async function counterRequest<T extends { version: 1 }>(action: string, input?: unknown, signal?: AbortSignal) {
+    try {
+      const result = await send<T>('counter:v1:' + action, input, signal);
+      if (result?.version !== 1) throw new AtlasRequestError('counter_version');
+      return result;
+    } catch (error) {
+      if (error instanceof AtlasRequestError && error.code === 'action') throw new AtlasRequestError('counter_version');
+      throw error;
+    }
+  }
+
+  async function counterPage<K extends CounterSection>(section: K, revision: number, signal: AbortSignal): Promise<Database[K]> {
+    type Page = { version: 1; revision: number; records: Database[K]; next: string | null };
+    const records: Database[K][number][] = [];
+    let after: string | undefined;
+    do {
+      const page = await counterRequest<Page>('page', { section, after, revision }, signal);
+      if (page.revision !== revision || !Array.isArray(page.records) || page.records.length > 64 ||
+        (page.next !== null && (typeof page.next !== 'string' || !page.next || page.next === after || !page.records.length))) {
+        throw new AtlasRequestError('counter_version');
+      }
+      records.push(...page.records);
+      after = page.next ?? undefined;
+    } while (after);
+    return records as Database[K];
+  }
+
+  async function counter(signal = AbortSignal.timeout(25000)): Promise<CounterWorkspace> {
+    const { schemaVersion, revision, settings, saleCount } = await counterRequest<
+      Pick<Database, 'schemaVersion' | 'revision' | 'settings'> & { version: 1; saleCount: number }
+    >('bootstrap', undefined, signal);
+    const [categories, products, stockUnits, customers, media] = await Promise.all([
+      counterPage('categories', revision, signal), counterPage('products', revision, signal),
+      counterPage('stockUnits', revision, signal), counterPage('customers', revision, signal),
+      counterPage('media', revision, signal),
+    ]);
+    return { saleCount, database: {
+      schemaVersion, revision, settings, categories, products, stockUnits, customers, media,
+      users: [], employees: [], suppliers: [], stockMovements: [], sales: [], payments: [], returns: [],
+      expenses: [], incomes: [], repairs: [], reloads: [], salaryPayments: [], auditLogs: [],
+    } };
+  }
+
+  async function recover<T>(lookup: (key: string) => Promise<T>) {
+    const pending = JSON.parse(sessionStorage.getItem(checkoutKey) ?? 'null') as { key: string } | null;
+    if (!pending) throw new AtlasRequestError('checkout_unconfirmed');
+    const result = await lookup(pending.key);
+    sessionStorage.removeItem(checkoutKey);
+    return result;
+  }
+
+  async function submitCheckout<T>(request: CheckoutRequest, revision: number,
+    submit: (input: CheckoutRequest & { revision: number; key: string }) => Promise<T>) {
+    const bytes = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(JSON.stringify(request)));
+    const fingerprint = Array.from(new Uint8Array(bytes), (byte) => byte.toString(16).padStart(2, '0')).join('');
+    const old = JSON.parse(sessionStorage.getItem(checkoutKey) ?? 'null') as { fingerprint: string; key: string } | null;
+    if (old && old.fingerprint !== fingerprint) throw new AtlasRequestError('pending_checkout');
+    const key = old?.key ?? crypto.randomUUID();
+    sessionStorage.setItem(checkoutKey, JSON.stringify({ fingerprint, key }));
+    try {
+      const result = await submit({ ...request, revision, key });
+      sessionStorage.removeItem(checkoutKey);
+      return result;
+    } catch (error) {
+      if (error instanceof AtlasRequestError && !['unavailable', 'atlas_unavailable', 'offline', 'unauthorized', 'forbidden',
+        'email_unverified', 'account_disabled', 'identity_unavailable', 'profile_changed', 'pending_checkout', 'counter_version', 'idempotency'].includes(error.code)) {
+        sessionStorage.removeItem(checkoutKey);
+      }
+      throw error;
+    }
+  }
+
   return {
     request: send,
     getToken,
@@ -47,32 +131,14 @@ export function atlasConnection(credential: string | (() => Promise<string>), ui
       return { database, cloudName: backupMediaCloud };
     },
     read: (signal?: AbortSignal) => send<Database>('read', undefined, signal),
+    counter,
     save: (database: Database) => send<Database>('save', database),
-    recoverCheckout: async () => {
-      const pending = JSON.parse(sessionStorage.getItem(checkoutKey) ?? 'null') as { key: string } | null;
-      if (!pending) throw new AtlasRequestError('checkout_unconfirmed');
-      const result = await send<{ database: Database; sale: SaleRecord }>('lookup_checkout', { key: pending.key });
-      sessionStorage.removeItem(checkoutKey);
-      return result;
-    },
-    checkout: async (request: CheckoutRequest, revision: number) => {
-      const bytes = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(JSON.stringify(request)));
-      const fingerprint = Array.from(new Uint8Array(bytes), (byte) => byte.toString(16).padStart(2, '0')).join('');
-      const old = JSON.parse(sessionStorage.getItem(checkoutKey) ?? 'null') as { fingerprint: string; key: string } | null;
-      if (old && old.fingerprint !== fingerprint) throw new AtlasRequestError('pending_checkout');
-      const key = old?.key ?? crypto.randomUUID();
-      sessionStorage.setItem(checkoutKey, JSON.stringify({ fingerprint, key }));
-      try {
-        const result = await send<{ database: Database; sale: SaleRecord }>('checkout', { ...request, revision, key });
-        sessionStorage.removeItem(checkoutKey);
-        return result;
-      } catch (error) {
-        if (error instanceof AtlasRequestError && !['unavailable', 'atlas_unavailable', 'offline', 'unauthorized', 'forbidden', 'email_unverified', 'account_disabled', 'identity_unavailable', 'profile_changed', 'pending_checkout'].includes(error.code)) {
-          sessionStorage.removeItem(checkoutKey);
-        }
-        throw error;
-      }
-    },
+    recoverCheckout: () => recover((key) => send<LegacyReceipt>('lookup_checkout', { key })),
+    recoverCounter: () => recover((key) => counterRequest<CounterReceipt>('lookup', { key })),
+    checkout: (request: CheckoutRequest, revision: number) =>
+      submitCheckout(request, revision, (input) => send<LegacyReceipt>('checkout', input)),
+    checkoutCounter: (request: CheckoutRequest, revision: number) =>
+      submitCheckout(request, revision, (input) => counterRequest<CounterReceipt>('checkout', input)),
   };
 }
 export type AtlasConnection = ReturnType<typeof atlasConnection>;
@@ -95,6 +161,7 @@ export function atlasMessage(error: unknown) {
     case 'uninitialized': return 'The Atlas database has not been initialized.';
     case 'checkout_unconfirmed': return 'The server has no confirmed sale for this checkout yet.';
     case 'pending_checkout': return 'A previous checkout is unconfirmed. Retry it with the original payment and cart details.';
+    case 'counter_version': return 'The POS server version does not match this app. Refresh before continuing.';
     case 'stock': return 'Stock changed or the item is unavailable.';
     case 'credit': return 'The credit balance or limit would be invalid.';
     case 'duplicate': case 'barcode': case 'imei': case 'sku': return 'A record already uses this unique identifier.';

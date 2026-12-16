@@ -1,5 +1,11 @@
 # Tasks
 
+## Phase 09A local validation and capacity
+
+- [x] Enforce existing reload amount rules on new Atlas records and verify regression.
+- [x] Measure workspace size and browser behavior with the owner’s forecast retention and the synthetic capacity matrix.
+- [ ] Obtain approval to implement bounded workspace reads, writes, checkout recovery and backups before resuming connected acceptance. [Phase 09A evidence](../QA_REPORTS/capacity-remediation/08_FINAL_READINESS.md)
+
 ## Phase 09 commercial review · 2026-12-16
 
 - [x] Complete the Phase 09 offline commercial hosting, security and recovery review.

@@ -1,4 +1,5 @@
 {
+  "the pos server version does not match this app. refresh before continuing.": "The POS server version does not match this app. Refresh before continuing.",
   "+ record imei": "+ Record IMEI",
   "+10 or -2": "+10 or -2",
   "+94...": "+94...",

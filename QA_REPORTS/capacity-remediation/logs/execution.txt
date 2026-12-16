@@ -1,0 +1,9 @@
+2026-12-16 Asia/Colombo
+Base revision 7a6488b9c9c759ed518678e40ba4a8af91a977a8 with local Phase 09A changes.
+Node v24.19.0. TypeScript and Vite build from a source archive with no .env or deployment binding.
+Vitest in the same archive with the final server test file, maxWorkers=1, exit 0.
+Headed Chromium Playwright single-worker selector run: workflows F01,F02,F03,F08,F09,F11,F19; resume D01,D08; resume-edge D15. Final runs all exit 0.
+Capacity command: node --expose-gc qa/capacity-audit.mjs. Corrected process exit 0. Completed scenario results are in test-results/capacity.json.
+The original browser fixture was installed after app initialization and its timings are invalid. That process briefly overlapped the corrected run and shared a console file before termination. The corrected process completed without gaps and its structured JSON is the evidence of record.
+Available Biome 2.2.0 command: biome check src server api shared scripts qa --max-diagnostics 0. Baseline exit 1, worktree exit 1 with identical error and warning counts.
+Loopback only. Simulated Firebase and in-memory Atlas. All records were synthetic.

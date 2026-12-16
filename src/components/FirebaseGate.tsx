@@ -11,10 +11,10 @@ import storefront from '../assets/shop/storefront.webp';
 import seed from '../data/db.json';
 import { usePreferences } from '../locales/Preferences';
 import { atlasConnection, atlasMessage, AtlasRequestError } from '../repositories/atlasRepository';
-import type { AtlasConnection } from '../repositories/atlasRepository';
+import type { AtlasConnection, CounterWorkspace } from '../repositories/atlasRepository';
 import { firebaseAuth } from '../repositories/firebaseAuth';
 import type { AccountProfile } from '../repositories/firebaseAuth';
-import type { Database, ShopSettings } from '../types/database';
+import type { ShopSettings } from '../types/database';
 
 const auth = (() => {
   try { return firebaseAuth(); }
@@ -26,7 +26,7 @@ const sessionTimeoutMs = 18_000;
 interface Session {
   profile: AccountProfile;
   connection: AtlasConnection;
-  database: Database;
+  counter: CounterWorkspace;
 }
 
 export default function FirebaseGate() {
@@ -78,8 +78,8 @@ export default function FirebaseGate() {
           setSession(undefined);
           setChecking(true);
           connection.expectRole(profile.role);
-          const database = await connection.read(signal);
-          return { profile, connection, database };
+          const counter = await connection.counter(signal);
+          return { profile, connection, counter };
         };
         const cancelled = new Promise<never>((_, reject) => {
           // The deadline also covers a Firebase token refresh that never resolves.
@@ -169,7 +169,8 @@ export default function FirebaseGate() {
   if (verified && session && session.profile.firebaseUid === user?.uid) {
     if (pathname === '/login') return <Navigate to={session.profile.role === 'cashier' ? '/pos' : '/'} replace/>;
     return <App key={session.profile.firebaseUid + session.profile.role} atlas={session.connection}
-      initialDatabase={session.database} account={session.profile} onLogout={logout} accountError={error}/>;
+      initialDatabase={session.counter.database} initialCounterSaleCount={session.counter.saleCount}
+      account={session.profile} onLogout={logout} accountError={error}/>;
   }
   if ((!auth || user === null) && pathname !== '/login') return <Navigate to="/login" replace/>;
 

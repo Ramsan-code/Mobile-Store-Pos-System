@@ -1,0 +1,118 @@
+{
+  "engine": "chromium",
+  "version": "149.0.7827.55",
+  "suite": "resume",
+  "headed": true,
+  "workers": 1,
+  "cases": [
+    {
+      "id": "D01",
+      "description": "Verify full demo navigation allowlist and denied direct routes by role",
+      "status": "PASS",
+      "durationMs": 14573
+    },
+    {
+      "id": "D08",
+      "description": "Restore a downloaded image-inclusive backup into a fresh browser profile",
+      "status": "PASS",
+      "durationMs": 2295
+    }
+  ],
+  "actions": [
+    {
+      "case": "D01",
+      "page": "/login",
+      "control": "Demo profile",
+      "interaction": "select"
+    },
+    {
+      "case": "D01",
+      "page": "/",
+      "control": "Enter workspace",
+      "interaction": "click"
+    },
+    {
+      "case": "D01",
+      "page": "/login",
+      "control": "Demo profile",
+      "interaction": "select"
+    },
+    {
+      "case": "D01",
+      "page": "/",
+      "control": "Enter workspace",
+      "interaction": "click"
+    },
+    {
+      "case": "D01",
+      "page": "/login",
+      "control": "Demo profile",
+      "interaction": "select"
+    },
+    {
+      "case": "D01",
+      "page": "/",
+      "control": "Enter workspace",
+      "interaction": "click"
+    },
+    {
+      "case": "D08",
+      "page": "/login",
+      "control": "Demo profile",
+      "interaction": "select"
+    },
+    {
+      "case": "D08",
+      "page": "/",
+      "control": "Enter workspace",
+      "interaction": "click"
+    },
+    {
+      "case": "D08",
+      "page": "/settings",
+      "control": "Settings",
+      "interaction": "click"
+    },
+    {
+      "case": "D08",
+      "page": "/settings",
+      "control": "Save staged PNG",
+      "interaction": "click"
+    },
+    {
+      "case": "D08",
+      "page": "/backup",
+      "control": "Backup",
+      "interaction": "click"
+    },
+    {
+      "case": "D08",
+      "page": "/backup",
+      "control": "Download portable image backup",
+      "interaction": "click"
+    },
+    {
+      "case": "D08",
+      "page": "/login",
+      "control": "Demo profile",
+      "interaction": "select"
+    },
+    {
+      "case": "D08",
+      "page": "/",
+      "control": "Enter workspace",
+      "interaction": "click"
+    },
+    {
+      "case": "D08",
+      "page": "/backup",
+      "control": "Backup",
+      "interaction": "click"
+    }
+  ],
+  "inventory": [],
+  "layout": [],
+  "console": [],
+  "network": [],
+  "perf": []
+}

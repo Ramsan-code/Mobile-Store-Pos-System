@@ -1,0 +1,35 @@
+
+ RUN  v5.1.2 /tmp/gunam-capacity-before.MZ9lp5ZD
+
+ ❯ server/auth/auth.test.mjs (51 tests | 1 failed | 50 skipped) 49ms
+   ❯ Authenticated reload save (31)
+     × rejects charge below face value without any database mutation 46ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  server/auth/auth.test.mjs > Authenticated reload save > rejects charge below face value without any database mutation
+AssertionError: expected 200 to be 422 // Object.is equality
+
+- Expected
++ Received
+
+- 422
++ 200
+
+ ❯ server/auth/auth.test.mjs:233:27
+    231|       customers: [{ ...customer, outstanding: customer.outstanding + b…
+    232|     });
+    233|     expect(result.status).toBe(422);
+       |                           ^
+    234|     expect(result.json).toEqual({ error });
+    235|     expect(updateOne).not.toHaveBeenCalled();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 50 skipped (51)
+   Start at  12:15:55
+   Duration  707ms (import 52%, transform 38%, tests 9%, worker 1%)
+
+Baseline focused test exit 1

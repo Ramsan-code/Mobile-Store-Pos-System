@@ -1,0 +1,497 @@
+{
+  "revision": "7a6488b+worktree",
+  "node": "v24.19.0",
+  "timestamp": "2026-12-16T06:40:45.214Z",
+  "scenarios": [
+    {
+      "addedSales": 100,
+      "totalSales": 102,
+      "workspaceBytes": 144267,
+      "serializationMs": 2,
+      "collections": {
+        "users": {
+          "rows": 3,
+          "bytes": 281
+        },
+        "categories": {
+          "rows": 2,
+          "bytes": 242
+        },
+        "media": {
+          "rows": 0,
+          "bytes": 2
+        },
+        "employees": {
+          "rows": 9,
+          "bytes": 1725
+        },
+        "customers": {
+          "rows": 52,
+          "bytes": 7776
+        },
+        "suppliers": {
+          "rows": 0,
+          "bytes": 2
+        },
+        "products": {
+          "rows": 53,
+          "bytes": 11060
+        },
+        "stockUnits": {
+          "rows": 3,
+          "bytes": 585
+        },
+        "stockMovements": {
+          "rows": 103,
+          "bytes": 16742
+        },
+        "sales": {
+          "rows": 102,
+          "bytes": 72216
+        },
+        "payments": {
+          "rows": 111,
+          "bytes": 18325
+        },
+        "returns": {
+          "rows": 0,
+          "bytes": 2
+        },
+        "expenses": {
+          "rows": 2,
+          "bytes": 277
+        },
+        "incomes": {
+          "rows": 1,
+          "bytes": 137
+        },
+        "repairs": {
+          "rows": 2,
+          "bytes": 727
+        },
+        "reloads": {
+          "rows": 0,
+          "bytes": 2
+        },
+        "salaryPayments": {
+          "rows": 9,
+          "bytes": 1630
+        },
+        "auditLogs": {
+          "rows": 100,
+          "bytes": 11601
+        }
+      },
+      "api": {
+        "read": {
+          "status": 200,
+          "requestBytes": 0,
+          "responseBytes": 132389,
+          "elapsedMs": 29
+        },
+        "save": {
+          "status": 200,
+          "requestBytes": 132382,
+          "responseBytes": 132382,
+          "elapsedMs": 25
+        },
+        "checkout": {
+          "status": 200,
+          "requestBytes": 164,
+          "responseBytes": 134172,
+          "elapsedMs": 28
+        },
+        "lookup": {
+          "status": 200,
+          "requestBytes": 46,
+          "responseBytes": 134172,
+          "elapsedMs": 9
+        },
+        "backup": {
+          "status": 200,
+          "requestBytes": 0,
+          "responseBytes": 145635,
+          "elapsedMs": 7
+        }
+      },
+      "browser": {
+        "status": "FAIL",
+        "console": [],
+        "timings": {
+          "workspaceEntryMs": 78
+        },
+        "localStorageQuotaExceeded": false,
+        "entryHeapMiB": 4.2,
+        "error": "locator.waitFor: Timeout 12000ms exceeded. Call log: \u001b[2m  - waiting for getByText('Capacity accessory 50', { exact: true }) to be visible\u001b[22m "
+      }
+    },
+    {
+      "addedSales": 500,
+      "totalSales": 502,
+      "workspaceBytes": 611063,
+      "serializationMs": 6,
+      "collections": {
+        "users": {
+          "rows": 3,
+          "bytes": 281
+        },
+        "categories": {
+          "rows": 2,
+          "bytes": 242
+        },
+        "media": {
+          "rows": 0,
+          "bytes": 2
+        },
+        "employees": {
+          "rows": 9,
+          "bytes": 1725
+        },
+        "customers": {
+          "rows": 52,
+          "bytes": 7784
+        },
+        "suppliers": {
+          "rows": 0,
+          "bytes": 2
+        },
+        "products": {
+          "rows": 53,
+          "bytes": 11060
+        },
+        "stockUnits": {
+          "rows": 3,
+          "bytes": 585
+        },
+        "stockMovements": {
+          "rows": 503,
+          "bytes": 81870
+        },
+        "sales": {
+          "rows": 502,
+          "bytes": 354064
+        },
+        "payments": {
+          "rows": 547,
+          "bytes": 90201
+        },
+        "returns": {
+          "rows": 0,
+          "bytes": 2
+        },
+        "expenses": {
+          "rows": 5,
+          "bytes": 705
+        },
+        "incomes": {
+          "rows": 1,
+          "bytes": 137
+        },
+        "repairs": {
+          "rows": 5,
+          "bytes": 1835
+        },
+        "reloads": {
+          "rows": 0,
+          "bytes": 2
+        },
+        "salaryPayments": {
+          "rows": 9,
+          "bytes": 1630
+        },
+        "auditLogs": {
+          "rows": 500,
+          "bytes": 58001
+        }
+      },
+      "api": {
+        "read": {
+          "status": 200,
+          "requestBytes": 0,
+          "responseBytes": 552785,
+          "elapsedMs": 24
+        },
+        "save": {
+          "status": 200,
+          "requestBytes": 552778,
+          "responseBytes": 552778,
+          "elapsedMs": 79
+        },
+        "checkout": {
+          "status": 200,
+          "requestBytes": 164,
+          "responseBytes": 554568,
+          "elapsedMs": 19
+        },
+        "lookup": {
+          "status": 200,
+          "requestBytes": 46,
+          "responseBytes": 554568,
+          "elapsedMs": 16
+        },
+        "backup": {
+          "status": 200,
+          "requestBytes": 0,
+          "responseBytes": 612431,
+          "elapsedMs": 17
+        }
+      },
+      "browser": {
+        "status": "FAIL",
+        "console": [],
+        "timings": {
+          "workspaceEntryMs": 98
+        },
+        "localStorageQuotaExceeded": false,
+        "entryHeapMiB": 4.2,
+        "error": "locator.waitFor: Timeout 12000ms exceeded. Call log: \u001b[2m  - waiting for getByText('Capacity accessory 50', { exact: true }) to be visible\u001b[22m "
+      }
+    },
+    {
+      "addedSales": 1000,
+      "totalSales": 1002,
+      "workspaceBytes": 1195814,
+      "serializationMs": 15,
+      "collections": {
+        "users": {
+          "rows": 3,
+          "bytes": 281
+        },
+        "categories": {
+          "rows": 2,
+          "bytes": 242
+        },
+        "media": {
+          "rows": 0,
+          "bytes": 2
+        },
+        "employees": {
+          "rows": 9,
+          "bytes": 1725
+        },
+        "customers": {
+          "rows": 52,
+          "bytes": 7794
+        },
+        "suppliers": {
+          "rows": 0,
+          "bytes": 2
+        },
+        "products": {
+          "rows": 53,
+          "bytes": 11060
+        },
+        "stockUnits": {
+          "rows": 3,
+          "bytes": 585
+        },
+        "stockMovements": {
+          "rows": 1003,
+          "bytes": 163280
+        },
+        "sales": {
+          "rows": 1002,
+          "bytes": 706376
+        },
+        "payments": {
+          "rows": 1092,
+          "bytes": 180043
+        },
+        "returns": {
+          "rows": 0,
+          "bytes": 2
+        },
+        "expenses": {
+          "rows": 8,
+          "bytes": 1134
+        },
+        "incomes": {
+          "rows": 1,
+          "bytes": 137
+        },
+        "repairs": {
+          "rows": 8,
+          "bytes": 2945
+        },
+        "reloads": {
+          "rows": 0,
+          "bytes": 2
+        },
+        "salaryPayments": {
+          "rows": 18,
+          "bytes": 3268
+        },
+        "auditLogs": {
+          "rows": 1000,
+          "bytes": 116001
+        }
+      },
+      "api": {
+        "read": {
+          "status": 200,
+          "requestBytes": 0,
+          "responseBytes": 1079536,
+          "elapsedMs": 71
+        },
+        "save": {
+          "status": 200,
+          "requestBytes": 1079529,
+          "responseBytes": 1079529,
+          "elapsedMs": 109
+        },
+        "checkout": {
+          "status": 200,
+          "requestBytes": 164,
+          "responseBytes": 1081319,
+          "elapsedMs": 34
+        },
+        "lookup": {
+          "status": 200,
+          "requestBytes": 46,
+          "responseBytes": 1081319,
+          "elapsedMs": 27
+        },
+        "backup": {
+          "status": 200,
+          "requestBytes": 0,
+          "responseBytes": 1197182,
+          "elapsedMs": 31
+        }
+      },
+      "browser": {
+        "status": "FAIL",
+        "console": [],
+        "timings": {
+          "workspaceEntryMs": 81
+        },
+        "localStorageQuotaExceeded": false,
+        "entryHeapMiB": 3.6,
+        "error": "locator.waitFor: Timeout 12000ms exceeded. Call log: \u001b[2m  - waiting for getByText('Capacity accessory 50', { exact: true }) to be visible\u001b[22m "
+      }
+    },
+    {
+      "addedSales": 2500,
+      "totalSales": 2502,
+      "workspaceBytes": 2947304,
+      "serializationMs": 27,
+      "collections": {
+        "users": {
+          "rows": 3,
+          "bytes": 281
+        },
+        "categories": {
+          "rows": 2,
+          "bytes": 242
+        },
+        "media": {
+          "rows": 0,
+          "bytes": 2
+        },
+        "employees": {
+          "rows": 9,
+          "bytes": 1725
+        },
+        "customers": {
+          "rows": 52,
+          "bytes": 7824
+        },
+        "suppliers": {
+          "rows": 0,
+          "bytes": 2
+        },
+        "products": {
+          "rows": 53,
+          "bytes": 11060
+        },
+        "stockUnits": {
+          "rows": 3,
+          "bytes": 585
+        },
+        "stockMovements": {
+          "rows": 2503,
+          "bytes": 407510
+        },
+        "sales": {
+          "rows": 2502,
+          "bytes": 1763312
+        },
+        "payments": {
+          "rows": 2727,
+          "bytes": 449569
+        },
+        "returns": {
+          "rows": 0,
+          "bytes": 2
+        },
+        "expenses": {
+          "rows": 18,
+          "bytes": 2564
+        },
+        "incomes": {
+          "rows": 1,
+          "bytes": 137
+        },
+        "repairs": {
+          "rows": 18,
+          "bytes": 6645
+        },
+        "reloads": {
+          "rows": 0,
+          "bytes": 2
+        },
+        "salaryPayments": {
+          "rows": 27,
+          "bytes": 4906
+        },
+        "auditLogs": {
+          "rows": 2500,
+          "bytes": 290001
+        }
+      },
+      "api": {
+        "read": {
+          "status": 200,
+          "requestBytes": 0,
+          "responseBytes": 2657026,
+          "elapsedMs": 71
+        },
+        "save": {
+          "status": 200,
+          "requestBytes": 2657019,
+          "responseBytes": 2657019,
+          "elapsedMs": 155
+        },
+        "checkout": {
+          "status": 200,
+          "requestBytes": 164,
+          "responseBytes": 2658809,
+          "elapsedMs": 78
+        },
+        "lookup": {
+          "status": 200,
+          "requestBytes": 46,
+          "responseBytes": 2658809,
+          "elapsedMs": 60
+        },
+        "backup": {
+          "status": 200,
+          "requestBytes": 0,
+          "responseBytes": 2948672,
+          "elapsedMs": 60
+        }
+      },
+      "browser": {
+        "status": "FAIL",
+        "console": [],
+        "timings": {
+          "workspaceEntryMs": 75
+        },
+        "localStorageQuotaExceeded": false,
+        "entryHeapMiB": 4.2,
+        "error": "locator.waitFor: Timeout 12000ms exceeded. Call log: \u001b[2m  - waiting for getByText('Capacity accessory 50', { exact: true }) to be visible\u001b[22m "
+      }
+    }
+  ],
+  "scope": "Real Atlas handler and HTTP transport with in-memory Mongo and simulated identity. Local built demo, real browser. Above Chromium storage quota, a test-only in-memory adapter measures rendering without implying durable local storage.",
+  "chromium": "149.0.7827.55"
+}

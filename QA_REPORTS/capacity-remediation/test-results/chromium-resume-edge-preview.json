@@ -1,0 +1,58 @@
+{
+  "engine": "chromium",
+  "version": "149.0.7827.55",
+  "suite": "resume-edge",
+  "headed": true,
+  "workers": 1,
+  "cases": [
+    {
+      "id": "D15",
+      "description": "Reject backup with corrupt image bytes and preserve the current image and records",
+      "status": "PASS",
+      "durationMs": 1806
+    }
+  ],
+  "actions": [
+    {
+      "case": "D15",
+      "page": "/login",
+      "control": "Demo profile",
+      "interaction": "select"
+    },
+    {
+      "case": "D15",
+      "page": "/",
+      "control": "Enter workspace",
+      "interaction": "click"
+    },
+    {
+      "case": "D15",
+      "page": "/settings",
+      "control": "Settings",
+      "interaction": "click"
+    },
+    {
+      "case": "D15",
+      "page": "/settings",
+      "control": "Save original logo",
+      "interaction": "click"
+    },
+    {
+      "case": "D15",
+      "page": "/backup",
+      "control": "Backup",
+      "interaction": "click"
+    },
+    {
+      "case": "D15",
+      "page": "/backup",
+      "control": "Download image backup",
+      "interaction": "click"
+    }
+  ],
+  "inventory": [],
+  "layout": [],
+  "console": [],
+  "network": [],
+  "perf": []
+}

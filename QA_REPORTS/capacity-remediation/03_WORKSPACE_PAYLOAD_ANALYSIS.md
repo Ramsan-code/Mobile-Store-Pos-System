@@ -1,0 +1,17 @@
+# Workspace payload analysis
+
+Vercel Functions document a **4.5 MB default incoming body cap and a 4.5 MB non-streamed response cap**. A configurable 20 MiB Public Beta concerns eligible request bodies. This application still caps JSON save bodies and Cloudinary image uploads at **4 MiB (4,194,304 bytes)**. The app buffers and sends complete JSON responses with `JSON.stringify`, so the default response ceiling still matters. [Vercel limits](https://vercel.com/docs/functions/limitations#request-body-size) · [Atlas limits](../../server/atlas/handler.mjs#L8) · [Media upload](../../server/cloudinary.mjs#L7)
+
+| Endpoint and action | Request | Response and implications |
+|---|---|---|
+| `POST /api/atlas`, `read` | No JSON body | Full role-projected workspace, including historical sales. Used for entry, refresh and reconnect. |
+| `POST /api/atlas`, `save` | Full proposed workspace JSON, limited to 4 MiB | Full updated projection on success. It compares the revision and collection-level diffs, then persists changed records and the common revision in a transaction. It is a full transport snapshot even though Atlas avoids rewriting unchanged rows. |
+| `POST /api/atlas`, `checkout` | Small cart and payment command plus revision and UUID | Full workspace projection plus completed sale. A large response can fail at the host after the checkout commits. Preserve lookup and replay semantics when narrowing the response. |
+| `POST /api/atlas`, `lookup_checkout` | Checkout UUID | Full workspace projection plus matched sale. A large response can interfere with resolving an uncertain checkout. |
+| `POST /api/atlas`, `backup` | No JSON body | Full Owner snapshot including audit history, with cloud scope for recovering media. The browser adds embedded image bytes while producing the portable download. Hosted UI restore is absent. Demo import is browser-local and connected recovery uses a separate Atlas migration tool. |
+| `POST /api/atlas`, `account:*` | Usually small account data or no JSON body | Profiles or a bounded audit sample. These are separate from workspace sales traffic. |
+| `POST /api/cloudinary`, `upload` | Raw image bytes bounded at 4 MiB | Media ID and delivery URL, then the workspace save records the reference. Normal workspace data contains image metadata and references. It does not embed base64 image bytes. |
+
+The full workspace loads history even for billing screens. POS invoice numbering and invoice history use existing sales, while checkout already calculates its authority on the server in connected mode. The invoice route filters and renders an entire result set without pagination. Reports filter by day/month from the full sales/payment arrays and also compute an all-time estimate. Those requirements can use filtered queries and authorized aggregate data while preserving historical access. [Atlas client](../../src/repositories/atlasRepository.ts#L15) · [Repository](../../server/atlas/repository.mjs#L61) · [Invoice rendering](../../src/pages/Invoices.tsx) · [Reports](../../src/pages/Reports.tsx) · [Backup boundary](../../docs/BACKUP_RESTORE.md)
+
+Phase 09's older 5.84 MB figure used a different synthetic record mix. Phase 09A measures actual HTTP request and response bodies via the app's real handler and new mixed fixture. Sales, payments, stock movements, and unprojected audit rows drive the measured growth. [Earlier fixture model](../commercial-review/evidence/history-payload-model.json) · [Current measurements](04_SYNTHETIC_CAPACITY_TEST.md)
