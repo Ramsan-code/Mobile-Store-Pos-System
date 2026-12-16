@@ -18,6 +18,10 @@ Dashboard financial cards use the semantic backgrounds in `src/brand.css` with w
 
 Use the shared `--field-border` token for editable control boundaries. Keep input and textarea backgrounds on the existing surface and use the same sizing and spacing as nearby selects. Composite search and amount controls draw a single visible boundary around the wrapper. Use the focus token for the active boundary and keyboard outline. Invalid fields retain the error border alongside the existing validation messages. Keep long, single-line values in their native scrollable inputs.
 
+## Product images
+
+Use a contained thumbnail and a clearly named preview control. In POS the image control sits beside the card’s add-to-cart action in the focus order. The viewer uses the shared dialog, a neutral image surface and controls for zoom and dismissal. The initial image fits its frame and larger zoom levels scroll inside the viewer.
+
 ## Responsive and keyboard behavior
 
 Use the sidebar collapse control on desktop and the drawer on screens 820px wide or narrower. The drawer can close through its control, the backdrop or Escape. Keep page layouts within the viewport and scroll wide tables inside their panels. Icon-only buttons require accessible names. Preserve visible focus and usable target sizes. Show chart values through accessible text.

@@ -29,8 +29,9 @@ export default function ModalBackdrop({ children, onClose, receipt = false }: {
       onClose();
     }
     if (event.key !== 'Tab') return;
+    event.stopPropagation();
     const focusable = [...(container.current?.querySelectorAll<HTMLElement>(
-      'button:not(:disabled), input:not(:disabled):not([type="hidden"]), select:not(:disabled), textarea:not(:disabled), a[href], summary',
+      'button:not(:disabled), input:not(:disabled):not([type="hidden"]), select:not(:disabled), textarea:not(:disabled), a[href], summary, [tabindex="0"]',
     ) ?? [])].filter((element) => element.getClientRects().length > 0);
     const first = focusable.at(0);
     const last = focusable.at(-1);
@@ -49,6 +50,10 @@ export default function ModalBackdrop({ children, onClose, receipt = false }: {
     ref={container}
     className={receipt ? 'modal-backdrop receipt-backdrop' : 'modal-backdrop'}
     onKeyDown={onKeyDown}
-    onMouseDown={(event) => { if (event.target === event.currentTarget && !receipt) onClose(); }}
+    onMouseDown={(event) => {
+      if (event.target !== event.currentTarget || receipt) return;
+      event.preventDefault();
+      onClose();
+    }}
   >{children}</div>;
 }

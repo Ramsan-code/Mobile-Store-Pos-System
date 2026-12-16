@@ -1,5 +1,9 @@
 # Progress
 
+## Product image viewer
+
+Added focused product photo viewing in Products, Inventory, the editor and POS. Reviewed the image storage, Cloudinary delivery, style, brand, asset, accessibility and localization guidance. Local evidence separates the real browser and IndexedDB checks from simulated provider results. [QA evidence](../QA_REPORTS/product-image-viewer/README.md)
+
 ## Parent categories and subcategories
 
 Added the optional v4 category parent reference, bilingual category tree, dependent product picker, and Products, Inventory and POS filters. Reviewed the catalog permissions, database, backup, style, accessibility and localization paths. Local acceptance evidence is recorded separately from the deferred hosted work. [QA evidence](../QA_REPORTS/category-hierarchy/README.md)

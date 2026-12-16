@@ -9,6 +9,7 @@ import { tracksUnits, invoiceBrand, legacyInvoiceBrand } from '../repositories/s
 import CategoryFilters, { type CategorySelection } from '../components/CategoryFilters';
 import { matchesCategory, matchesProductSearch } from '../utils/catalogCategories';
 import MediaImage from '../components/MediaImage';
+import ProductImage from '../components/ProductImage';
 import { counterLogo } from '../components/StoreBrand';
 import type { Database, PaymentMethod, PaymentRecord, Product, SaleLine, SaleRecord, StockMovement, StockUnit } from '../types/database';
 
@@ -106,6 +107,14 @@ export default function Pos({ db, onSave, atlasCheckout, recoverCheckout, savedS
     if (!match) { setError(t('No product found for “{query}”.', { query: term.trim() })); return; }
     addProduct(match); setTerm('');
   };
+  const resumeScanner = (event: React.KeyboardEvent<HTMLButtonElement>) => {
+    if (event.key.length !== 1 || event.key === ' ' || event.ctrlKey || event.metaKey || event.altKey ||
+      event.nativeEvent.isComposing || !searchRef.current) return;
+    event.preventDefault();
+    setTerm(event.key);
+    setError('');
+    searchRef.current.focus();
+  };
   const removeLine = (line: CartLine) => setCart((items) => items.filter((item) => !(item.productId === line.productId && item.unitId === line.unitId)));
   const changeQuantity = (product: Product, delta: number) => {
     const line = cart.find((item) => item.productId === product.id && !item.unitId);
@@ -177,7 +186,17 @@ export default function Pos({ db, onSave, atlasCheckout, recoverCheckout, savedS
           const inCart = cart.filter((line) => line.productId === product.id).reduce((sum, line) => sum + line.quantity, 0);
           const availablePhoneUnits = db.stockUnits.filter((unit) => unit.productId === product.id && unit.status === 'In stock' && !cart.some((line) => line.unitId === unit.id)).length;
           const available = isPhone ? availablePhoneUnits : Math.max(0, product.stock - inCart);
-          return <button key={product.id} className={`pos-product ${available === 0 ? 'unavailable' : ''}`} disabled={available === 0} onClick={() => addProduct(product)}><span className={`pos-product-icon ${isPhone ? 'phone' : ''}`}><MediaImage id={product.imageId} alt="" className="catalog-thumb" fallback={isPhone ? <Smartphone size={20}/> : <ShoppingCart size={19}/>}/></span><span className="pos-product-name">{product.name}</span><span className="pos-product-sku">{product.sku}</span><span className="pos-product-bottom"><strong>{money(product.unitPrice)}</strong><small>{available} {t("available")}</small></span>{isPhone && <span className="imei-caption">{t("IMEI selection")}</span>}</button>;
+          return <div key={product.id} className="pos-product-card">
+            <button className={`pos-product ${available === 0 ? 'unavailable' : ''}`} disabled={available === 0} onClick={() => addProduct(product)}>
+              {product.imageId ? <span className="pos-image-slot" aria-hidden="true"/> : <span className={`pos-product-icon ${isPhone ? 'phone' : ''}`} aria-hidden="true">
+                {isPhone ? <Smartphone size={20}/> : <ShoppingCart size={19}/>}
+              </span>}
+              <span className="pos-product-name">{product.name}</span><span className="pos-product-sku">{product.sku}</span>
+              <span className="pos-product-bottom"><strong>{money(product.unitPrice)}</strong><small>{available} {t("available")}</small></span>
+              {isPhone && <span className="imei-caption">{t("IMEI selection")}</span>}
+            </button>
+            {product.imageId && <ProductImage product={product} categories={db.categories} onPreviewKey={resumeScanner} className="pos-image-trigger"/>}
+          </div>;
         })}{visibleProducts.length === 0 && <div className="pos-empty"><Search size={22}/><strong>{t("No matching products")}</strong><span>{t("Try a different search or category.")}</span></div>}</div>
       </section>
       <section className="panel cart-panel" id="pos-cart" tabIndex={-1}><div className="cart-heading"><div><span className="cart-heading-icon"><ShoppingCart size={18}/></span><div><h2>{t("Current sale")}</h2><p>{cart.length} {t(cart.length === 1 ? 'line item' : 'line items')}</p></div></div>{cart.length > 0 && <button className="clear-cart" onClick={() => { setCart([]); setError(''); }}>{t("Clear")}</button>}</div>

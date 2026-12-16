@@ -1,5 +1,9 @@
 # Changelog
 
+## Product image viewer
+
+Added an uncropped photo dialog with zoom and category details. POS has a separate preview control that preserves cart and filter state. Product thumbnails request a smaller Cloudinary delivery size, with the larger version requested when the viewer opens. [QA evidence](../QA_REPORTS/product-image-viewer/README.md)
+
 ## Parent categories and subcategories
 
 Added two-level categories with stable IDs and colors, filtered catalog and inventory views, dependent product assignment, and safe archive and move actions. POS category filters retain the cart. The existing scanner entry also resolves an available unit by exact IMEI or serial, using the same cart and checkout path.

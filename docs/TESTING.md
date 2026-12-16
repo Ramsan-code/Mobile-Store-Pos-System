@@ -1,5 +1,9 @@
 # Testing
 
+## Product image viewer
+
+Headed Chromium covered five focused image workflows and ten responsive checks in English and Tamil at 130%. Tested the real file control, IndexedDB replacement, barcode input after closing the viewer, and simulated Cloudinary sizing, slow delivery and missing-image responses. Six existing browser regressions and 157 Vitest tests passed. TypeScript and the production build passed. [QA evidence](../QA_REPORTS/product-image-viewer/README.md)
+
 ## Parent categories and subcategories
 
 Headed Chromium passed six focused category workflows, 30 layout checks, a long Tamil picker check, and seven existing demo regressions. Portable JSON round-tripped hierarchical and older flat records in disposable browser profiles. The full suite passed 155 Vitest checks, including authenticated catalog writes and cashier denials with the simulated transactional adapter. TypeScript and the production build passed. [Evidence](../QA_REPORTS/category-hierarchy/README.md)

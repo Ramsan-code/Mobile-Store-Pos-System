@@ -10,6 +10,12 @@ JSON export embeds all currently referenced blobs, including historical invoice 
 
 The protected development adapter can sync saved media to Cloudinary. It records sync status, the Cloudinary public ID and the HTTPS delivery URL alongside the original local key. Local images remain the primary rendering source. Remote copies are retained when an image is replaced or removed. The Owner backup can recover missing IndexedDB image bytes from validated original delivery URLs in the configured Cloudinary environment. See [Cloudinary](CLOUDINARY.md) and [Backup and Restore](BACKUP_RESTORE.md).
 
+## Product image delivery
+
+Products, Inventory and POS use lazy thumbnails that contain the whole image. Opening a preview loads a separate larger image and uses a scrollable 100–300% zoom surface. The product editor can preview a staged local image before saving.
+
+The browser prefers existing IndexedDB bytes. For canonical Cloudinary product references it uses a 160 px longest-edge limit on thumbnails and a 1600 px limit on previews, with automatic quality and format. The viewer attempts the original verified URL if the preview rendition fails. Previously stored noncanonical links keep their delivery paths. Stored references, upload limits and portable backup behavior remain compatible. [Cloudinary optimization](https://cloudinary.com/documentation/image_optimization)
+
 ## Atlas metadata
 
 Atlas stores media metadata and Cloudinary delivery references. IndexedDB remains the local image cache. A local-only blob can be viewed on its original device until approved cloud sync completes. Migration requires shared Cloudinary references for images in use.

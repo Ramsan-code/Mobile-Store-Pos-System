@@ -1,5 +1,10 @@
 # Tasks
 
+## Product image viewer
+
+- [x] Implement and verify uncropped product previews, zoom, keyboard focus and POS scanner handoff locally.
+- [ ] Obtain owner visual approval before release. [QA evidence](../QA_REPORTS/product-image-viewer/README.md)
+
 ## Parent categories and subcategories
 
 - [x] Implement and verify hierarchical categories, compatible backups and catalog permissions locally.

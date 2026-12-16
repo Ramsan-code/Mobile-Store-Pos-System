@@ -2,7 +2,7 @@ import { useId, useRef, useState } from 'react';
 import { ChevronDown, ChevronRight, Pencil, Plus, Save } from 'lucide-react';
 import ModalBackdrop from '../components/ModalBackdrop';
 import ImageUpload from '../components/ImageUpload';
-import MediaImage from '../components/MediaImage';
+import ProductImage from '../components/ProductImage';
 import { usePreferences } from '../locales/Preferences';
 import type { Category, Database, Product } from '../types/database';
 import { audited, tracksUnits } from '../repositories/shopSettings';
@@ -102,7 +102,7 @@ function ProductEditor({ db, onSave, product, onClose }: CatalogProps & { produc
       <ImageUpload title="Upload product image" purpose="product" replacing={draft.imageId} onBusy={setBusy} onUpload={(item) => {
         uploads.stage(item); patch({ imageId: item.id });
       }}/>
-      {draft.imageId && <div className="photo-card"><MediaImage id={draft.imageId} alt={draft.name}/>
+      {draft.imageId && <div className="photo-card"><ProductImage product={draft} categories={db.categories} className="product-image-staged"/>
         <button type="button" className="secondary-button" disabled={busy} onClick={() => {
           if (window.confirm(t('Remove this image?'))) patch({ imageId: undefined });
         }}>{label('Remove image')}</button>

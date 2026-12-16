@@ -41,6 +41,23 @@ export function cloudImageUrl(record?: MediaRecord) {
     ? cloudinaryDeliveryUrl(record.cloudinaryPublicId, record.secureUrl) : undefined;
 }
 
+export type ProductImageSize = 'thumbnail' | 'preview';
+
+export function productImageUrl(record: MediaRecord | undefined, size: ProductImageSize) {
+  const original = cloudImageUrl(record);
+  if (!original || record?.purpose !== 'product') return undefined;
+  const url = new URL(original);
+  const prefix = url.pathname.match(/^\/[\w-]+\/image\/upload\//)?.[0];
+  if (!prefix || url.search || url.hash) return original;
+  const asset = url.pathname.slice(prefix.length);
+  const unversioned = asset.replace(/^v[0-9]+\//, '');
+  // Keep saved signed or transformed links intact. Only insert a transform for original delivery paths.
+  if (unversioned.replace(/\.(?:jpe?g|png|webp)$/, '') !== record.cloudinaryPublicId) return original;
+  const limit = size === 'thumbnail' ? 160 : 1600;
+  url.pathname = `${prefix}c_limit,w_${limit},h_${limit}/q_auto/f_auto/${asset}`;
+  return url.href;
+}
+
 export function uploadCloudImage(record: MediaRecord, blob: Blob, onProgress: (value: number) => void, authorization = token): Promise<MediaRecord> {
   return new Promise((resolve, reject) => {
     if (!navigator.onLine) return reject(new Error(cloudUploadMessages.offline));

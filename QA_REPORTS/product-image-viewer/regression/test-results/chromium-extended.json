@@ -1,0 +1,94 @@
+{
+  "engine": "chromium",
+  "version": "149.0.7827.55",
+  "suite": "extended",
+  "headed": true,
+  "workers": 1,
+  "cases": [
+    {
+      "id": "F18",
+      "description": "Use all four local image controls and reject a non-image",
+      "status": "PASS",
+      "durationMs": 2143
+    }
+  ],
+  "actions": [
+    {
+      "case": "F18",
+      "page": "/login",
+      "control": "Demo profile",
+      "interaction": "select"
+    },
+    {
+      "case": "F18",
+      "page": "/",
+      "control": "Enter workspace",
+      "interaction": "click"
+    },
+    {
+      "case": "F18",
+      "page": "/settings",
+      "control": "Settings",
+      "interaction": "click"
+    },
+    {
+      "case": "F18",
+      "page": "/settings",
+      "control": "Upload shop logo",
+      "interaction": "select file"
+    },
+    {
+      "case": "F18",
+      "page": "/settings",
+      "control": "Add background photo",
+      "interaction": "select file"
+    },
+    {
+      "case": "F18",
+      "page": "/settings",
+      "control": "Use shop logo",
+      "interaction": "uncheck"
+    },
+    {
+      "case": "F18",
+      "page": "/settings",
+      "control": "Upload invoice logo",
+      "interaction": "select file"
+    },
+    {
+      "case": "F18",
+      "page": "/settings",
+      "control": "Save changes",
+      "interaction": "click"
+    },
+    {
+      "case": "F18",
+      "page": "/products",
+      "control": "Products",
+      "interaction": "click"
+    },
+    {
+      "case": "F18",
+      "page": "/products",
+      "control": "Edit cable",
+      "interaction": "click"
+    },
+    {
+      "case": "F18",
+      "page": "/products",
+      "control": "Upload product image",
+      "interaction": "select file"
+    },
+    {
+      "case": "F18",
+      "page": "/products",
+      "control": "Save product edit",
+      "interaction": "click"
+    }
+  ],
+  "inventory": [],
+  "layout": [],
+  "console": [],
+  "network": [],
+  "perf": []
+}
