@@ -1,5 +1,11 @@
 # Progress
 
+## Phase 08 connected QA · 2026-12-16
+
+Phase 08 prepared a separate archive of `68b16c2` and passed 20 tests in the changed acceptance suite. Offline comparison found mismatched QA provider bindings. Conditional read-only approval remains gated on confirmed isolated resources and securely installed test bindings. No new provider calls or hosted results.
+
+[Phase 08 progress and evidence](../QA_REPORTS/connected-acceptance/00_PROGRESS.md)
+
 ## Approved defect verification follow-up
 
 - Expanded the approved payroll, display and token-form acceptance checks. Verified all four original reproductions, 93 Vitest tests and 66 Playwright cases. The production recommendation remains NO-GO. [QA evidence](../QA_REPORTS/post-fix/approved-implementation/05_FINAL_RELEASE_READINESS.md)

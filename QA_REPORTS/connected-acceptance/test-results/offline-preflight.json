@@ -1,0 +1,34 @@
+{
+  "timestamp": "2026-12-16T05:39:23.626Z",
+  "node": "v24.19.0",
+  "method": "local dotenv file parsing, no inherited environment or provider calls",
+  "files": {
+    ".env": true,
+    ".env.local": true,
+    ".env.development": false,
+    ".env.development.local": false
+  },
+  "expectedTargetChecks": {
+    "VITE_POS_AUTH_MODE": "match",
+    "POS_AUTH_MODE": "match",
+    "MONGODB_DB": "mismatch",
+    "VITE_FIREBASE_PROJECT_ID": "mismatch",
+    "FIREBASE_PROJECT_ID": "mismatch",
+    "CLOUDINARY_CLOUD_NAME": "mismatch"
+  },
+  "requiredKeyPresenceOnly": {
+    "MONGODB_URI": true,
+    "CLOUDINARY_API_KEY": true,
+    "CLOUDINARY_API_SECRET": true,
+    "VITE_FIREBASE_API_KEY": true,
+    "VITE_FIREBASE_AUTH_DOMAIN": true,
+    "VITE_FIREBASE_APP_ID": true,
+    "FIREBASE_CLIENT_EMAIL": true,
+    "FIREBASE_PRIVATE_KEY": true
+  },
+  "vercel": {
+    "standardProjectLinkPresent": false,
+    "acceptanceProjectName": "missing",
+    "repositoryMetadataPresent": true
+  }
+}

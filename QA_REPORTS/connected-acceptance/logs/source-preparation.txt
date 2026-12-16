@@ -1,0 +1,10 @@
+2026-12-16T11:09:24+05:30
+68b16c2154ffaafa075e87f185a3a8724b1826a7
+d040072b1f7d9eb6dc4fc628b0b999be5a9e6173
+Clean archive directory /tmp/gunam-connected-qa.ojsWCTRJ
+Archive configuration files and provider bindings:
+.env.example
+.vercel-cache
+Application and QA diff from the independently verified candidate:
+qa/browser-audit.mjs
+src/App.acceptance.test.tsx

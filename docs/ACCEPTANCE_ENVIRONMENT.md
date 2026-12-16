@@ -1,5 +1,11 @@
 # Isolated POS acceptance deployment proposal
 
+## Phase 08 connected QA · 2026-12-16
+
+The owner approved read-only preflight once isolated targets and test-only bindings are confirmed. The offline check found the existing Atlas database, both Firebase project settings and Cloudinary cloud name differ from the proposal. Preserve those bindings and use the separate candidate archive. No resource availability or permission was established remotely.
+
+[Phase 08 progress and evidence](../QA_REPORTS/connected-acceptance/00_PROGRESS.md)
+
 **Status on 2026-12-15.** The owner approved the isolation design in principle and conditionally approved eligible no-cost provisioning. Acceptance writes require a separate approval. Paid services, production changes and automatic deployment are outside this run. Cloud resources below retain their proposed names. Their approved instances, provider IDs and cleanup grants remain unverified. The production alias is excluded from acceptance writes.
 
 ## Localhost-first decision

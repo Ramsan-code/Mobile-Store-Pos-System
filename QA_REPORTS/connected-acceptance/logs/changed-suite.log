@@ -1,0 +1,9 @@
+
+ RUN  v5.1.2 /tmp/gunam-connected-qa.ojsWCTRJ
+
+
+ Test Files  1 passed (1)
+      Tests  20 passed (20)
+   Start at  11:09:38
+   Duration  4.81s (tests 58%, transform 22%, environment 12%, import 8%)
+

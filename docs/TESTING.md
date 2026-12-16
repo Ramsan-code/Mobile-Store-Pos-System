@@ -1,5 +1,11 @@
 # Testing
 
+## Phase 08 connected QA · 2026-12-16
+
+The changed `src/App.acceptance.test.tsx` suite passed 20 tests under Node 24.19.0 in a clean archive of `68b16c2`. Prior independent full-suite and browser results are retained by revision. No connected Playwright, live provider or physical device checks ran in this phase.
+
+[Phase 08 progress and evidence](../QA_REPORTS/connected-acceptance/00_PROGRESS.md)
+
 ## Approved defect verification follow-up
 
 The approved follow-up covered 63 payroll combinations, a same-day repayment sequence with refresh, and masked synthetic token entry by keyboard. The full 93-test suite, 66 Playwright cases, TypeScript and Vite builds passed. [Regression report](../QA_REPORTS/post-fix/approved-implementation/03_REGRESSION_REPORT.md)

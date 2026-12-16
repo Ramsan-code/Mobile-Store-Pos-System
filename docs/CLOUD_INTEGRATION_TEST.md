@@ -1,5 +1,11 @@
 # MongoDB Atlas and Cloudinary audit
 
+## Phase 08 connected QA · 2026-12-16
+
+The Phase 08 offline preflight found target mismatches and made no provider requests. Its hosted matrix carries forward the historical three PASS and 15 BLOCKED without changing their evidence level.
+
+[Phase 08 progress and evidence](../QA_REPORTS/connected-acceptance/00_PROGRESS.md)
+
 ## Production cloud verification on 2026-12-15
 
 The developer confirmed initial Owner sign-in following the repair to `7685873`. The previous verification independently resolved `cee70fd`. The earlier acceptance follow-up resolved the live alias to Ready Production deployment `dpl_CVr9MoaiXdxZ7qyhvaQ1wMw1uTuL` from `main` at `d01e4f0`. The Git diff from `cee70fd` contains documentation only. Both functions use `nodejs24.x`. [Live POS](https://mobilestorepossystem.vercel.app/) · [Earlier deployment](https://mobilestorepossystem-oc6amhvvf-hello-93307407.vercel.app)

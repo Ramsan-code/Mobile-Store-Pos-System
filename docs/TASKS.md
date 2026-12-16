@@ -1,5 +1,13 @@
 # Tasks
 
+## Phase 08 connected QA · 2026-12-16
+
+- [x] Compare provider bindings offline and prepare the isolated source candidate.
+- [ ] Confirm the assigned QA resources and install scoped test-only bindings before authorized read-only preflight.
+- [ ] Obtain separate functional and cleanup authorization, run connected and hosted acceptance, and record evidence.
+
+[Phase 08 progress and evidence](../QA_REPORTS/connected-acceptance/00_PROGRESS.md)
+
 ## Approved defect verification follow-up
 
 - [x] Verify the full approved scope for QA-03, QA-01, QA-02 and QA-04. [Verification](../QA_REPORTS/post-fix/approved-implementation/02_DEFECT_VERIFICATION.md)

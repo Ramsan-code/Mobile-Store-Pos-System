@@ -1,5 +1,11 @@
 # Roadmap
 
+## Phase 08 connected QA · 2026-12-16
+
+Phase 08 remains incomplete at isolated target confirmation. Complete read-only preflight, then approved connected functional testing, protected Preview acceptance and cleanup. Commercial hosting, client acceptance, counter hardware, training and handover remain open.
+
+[Phase 08 progress and evidence](../QA_REPORTS/connected-acceptance/00_PROGRESS.md)
+
 ## Single-shop priorities
 
 The shop keeps Vercel, GitHub, React, Vite, Node 24, Atlas, Firebase Auth and Cloudinary. Existing modules are the handover scope. The Owner's successful sign-in is developer-confirmed. The production matrix remains three PASS and 15 BLOCKED because the remaining checks need a usable browser, controlled connected targets and cleanup evidence.

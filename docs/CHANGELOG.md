@@ -1,5 +1,11 @@
 # Changelog
 
+## Phase 08 connected QA · 2026-12-16
+
+Added Phase 08 readiness, per-provider acceptance and cleanup records. The historical hosted matrix remains 3 PASS and 15 BLOCKED.
+
+[Phase 08 progress and evidence](../QA_REPORTS/connected-acceptance/00_PROGRESS.md)
+
 ## Approved defect verification follow-up
 
 - Expanded regression coverage for full and excess payroll repayments, all requested payroll widths, and long keyboard-submitted development tokens.

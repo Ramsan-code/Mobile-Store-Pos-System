@@ -1,0 +1,9 @@
+# Test data and cleanup
+
+**No test records, accounts, files, provider resources or deployment changes were created in Phase 08.** No cleanup executed. Future cleanup requires explicit approval and verified authority before disposable writes.
+
+1. Record the isolated baseline and identify each planned test case, UID, SKU, checkout key and media ID. After an approved action, add exact DB collection/document IDs, receipt IDs and Cloudinary public/folder IDs to the inventory. Track audit entries and settings restoration separately.
+2. Atlas cleanup principal `gunam_pos_acceptance_cleanup` requires administrator readback of `gunamPosAcceptanceCleanup` with find/remove on the inventoried collections in `gunam_pos_acceptance_test` and `gunam_pos_acceptance_restore_test`. Remove approved exact IDs in dependency order. Restore settings through the separately approved path and reconcile the baseline. Leave audit entries subject to the agreed retention policy. Database drops need independent authorization.
+3. In Cloudinary, verify explicit Manager or equivalent read/delete on the exact folder IDs for `gunam-pos-acceptance-cleanup`. Check test assets against active and historical references in both test databases, then delete only inventoried disposable public IDs. Read back results and track delivery-cache behavior separately from asset removal.
+4. Reconcile only test Firebase UIDs and linked test profiles. Apply agreed disable or deletion to exact disposable UIDs under the approved scope. Remove local disposable browser profiles and exports according to evidence retention requirements.
+5. Record operator, timestamp, approved target, operation result, remaining references and residual assets. Stop on a scope mismatch or unexpected record. [Exact access run card](../../docs/ACCEPTANCE_ENVIRONMENT.md)
