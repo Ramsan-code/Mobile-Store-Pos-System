@@ -1,3 +1,5 @@
+import { validWarrantyLine,validWarrantyPolicy } from '../../shared/warranty-policy.mjs';
+import { validWarrantyRecords } from '../../shared/warranty-workflow.mjs';
 import { validStoredLeases } from '../../shared/phone-leasing.mjs';
 import { partyTypes } from '../../shared/finance-ledger.mjs';
 import { validCategoryHierarchy } from '../../shared/catalog-categories.mjs';
@@ -50,7 +52,8 @@ function validOptionalPrice(price: unknown) {
 function validProductCategories(categories: Database['categories'], products: Database['products']) {
   const categoryIds = new Set(categories.map((item) => item.id));
   return products.every((product) => product && categoryIds.has(product.category) &&
-    validOptionalPrice(product.creditPrice) && validOptionalPrice(product.discountPrice));
+    validOptionalPrice(product.creditPrice) && validOptionalPrice(product.discountPrice) &&
+    (product.warrantyPolicy===undefined||validWarrantyPolicy(product.warrantyPolicy)));
 }
 
 function validFinanceMetadata(entry: FinanceMetadata | null) {
@@ -69,7 +72,8 @@ export function validateDatabase(value: unknown): value is Database {
     Number.isSafeInteger(db.revision) && typeof db.settings?.shopName === 'string' &&
     (db.schemaVersion !== 4 || validCustomization(db)) &&
     collections.every((key) => Array.isArray(db[key]) || (Number(db.schemaVersion) < 3 && db[key] === undefined && legacyOptional.has(key))) &&
-    (db.schemaVersion !== 4 || (validStoredLeases(db.sales!,db.payments!) && db.incomes!.every(validFinanceMetadata) && db.expenses!.every(validFinanceMetadata) &&
+    (db.schemaVersion !== 4 || (validWarrantyRecords(db.warrantyClaims??[],db.warrantyVerifications??[],db.sales!) && validStoredLeases(db.sales!,db.payments!) &&
+      db.sales!.every((sale)=>sale&&(sale.items===undefined||(Array.isArray(sale.items)&&sale.items.every((line)=>line&&validWarrantyLine(line,sale.soldAt))))) && db.incomes!.every(validFinanceMetadata) && db.expenses!.every(validFinanceMetadata) &&
       validProductCategories(db.categories!, db.products!) &&
       db.repairs!.every((repair) => repair && (repair.parts === undefined || (Array.isArray(repair.parts) &&
         repair.parts.every((part) => part && typeof part.productId === 'string' && typeof part.productName === 'string' &&
@@ -149,7 +153,9 @@ export async function exportDatabase(database: Database, cloudName?: string): Pr
   const { schemaVersion, revision, settings, categories, media, mediaBackup } = await packMedia(database, cloudName);
   const records = Object.fromEntries(collections.map((key) => [key, database[key]]));
   const users = database.users.map(({ id, name, username, employeeId, role, active }) => ({ id, name, username, employeeId, role, active }));
-  const backup = { schemaVersion, revision, settings, categories, ...records, users, media, mediaBackup };
+  const backup = { schemaVersion, revision, settings, categories, ...records, users, media, mediaBackup,
+    ...(database.warrantyClaims&&{warrantyClaims:database.warrantyClaims}),
+    ...(database.warrantyVerifications&&{warrantyVerifications:database.warrantyVerifications}) };
   const blob = new Blob([JSON.stringify(backup, (key, value: unknown) =>
     credentialFields.has(key.replace(/[_-]/g, '').toLowerCase()) ? undefined : value, 2)], { type: 'application/json' });
   const url = URL.createObjectURL(blob);

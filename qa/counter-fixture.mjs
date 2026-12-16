@@ -145,7 +145,7 @@ function project(row, projection) {
   return result;
 }
 
-export function counterBackend(snapshot, origin, { failCollection, onlyLegacy = false, noHistory = false, local = false, leasePosting = false, production = false } = {}) {
+export function counterBackend(snapshot, origin, { failCollection, onlyLegacy = false, noHistory = false, local = false, leasePosting = false, warrantyPosting = false, production = false } = {}) {
   const documents = new Map(Object.entries(collections).map(([key, name]) => [name,
     new Map(snapshot[key].map((record, order) => [record.id, { _id: record.id, record, order,
       ...(key === 'sales' && { invoiceNumberKey: record.invoiceNumber.toLowerCase() }),
@@ -153,6 +153,8 @@ export function counterBackend(snapshot, origin, { failCollection, onlyLegacy = 
   const root = { _id: 'shop', revision: snapshot.revision, schemaVersion: snapshot.schemaVersion, settings: snapshot.settings };
   documents.set('shop_settings', new Map([['shop', root]]));
   documents.set('checkout_requests', new Map());
+  documents.set('warranty_claims', new Map());
+  documents.set('warranty_verifications', new Map());
   documents.set('auth_audit', new Map());
   documents.set('auth_profiles', new Map(Object.values(profiles).map((profile) => [profile._id, {
     ...profile, shopId: 'shop', fullName: `QA ${profile.role}`, email: `${profile._id}@qa.example.invalid`,
@@ -212,22 +214,23 @@ export function counterBackend(snapshot, origin, { failCollection, onlyLegacy = 
       put(value._id ?? Symbol(), value);
     }
     return {
-      countDocuments: () => rows.size,
+      countDocuments: (filter={}) => select(filter).length,
       findOne: (filter, options) => {
         const row = typeof filter._id === 'string' ? rows.get(filter._id) : sorted(select(filter), options?.sort ?? {})[0];
         return row && matches(row, filter) ? project(row, options?.projection) : undefined;
       },
       find: (filter, options) => {
         queries.push({ collection: name, filter });
-        let sort = {}, limit = Infinity;
+        let sort = {}, limit = Infinity, skip=0;
         const useCollation = options?.collation?.strength === 2 && typeof filter['record.serialNumber'] === 'string';
         const serial = useCollation ? new Intl.Collator(options.collation.locale, { sensitivity: 'accent' }) : undefined;
         const selected = () => serial ? [...rows.values()].filter((row) =>
           serial.compare(row.record.serialNumber, filter['record.serialNumber']) === 0) : select(filter);
         return {
           sort(value) { sort = value; return this; },
+          skip(value) { skip=value; return this; },
           limit(value) { limit = value; return this; },
-          toArray: () => sorted(selected(), sort).slice(0, limit).map((row) => project(row, options?.projection)),
+          toArray: () => sorted(selected(), sort).slice(skip, skip+limit).map((row) => project(row, options?.projection)),
         };
       },
       aggregate: (pipeline) => {
@@ -267,7 +270,7 @@ export function counterBackend(snapshot, origin, { failCollection, onlyLegacy = 
   const handler = atlasHandler({ POS_AUTH_MODE: 'firebase', POS_ALLOWED_ORIGIN: origin, HISTORY_CURSOR_SECRET: 'synthetic-counter-history-fixture',
     ...(production&&{VERCEL_ENV:'production'}),
   }, {
-    local, testLeasePosting:leasePosting,
+    local, testLeasePosting:leasePosting, testWarrantyPosting:warrantyPosting,
     identity: {
       getAdmin: () => ({ verifyIdToken: (token) => {
         const [header, payload] = token.split('.');

@@ -1,0 +1,14 @@
+{
+  "version": "7.0.29",
+  "environment": "Disposable loopback replica set with synthetic fixtures, no hosted connection",
+  "checks": [
+    "Checkout warranty snapshot persisted",
+    "Concurrent serialized approval resulted in one stock movement",
+    "Retry returned the existing authorized replacement",
+    "Original invoice and payments preserved",
+    "Collection closed the claim",
+    "Replacement resolves to original warranty",
+    "Protected backup includes claims",
+    "Indexed list returned the completed claim"
+  ]
+}

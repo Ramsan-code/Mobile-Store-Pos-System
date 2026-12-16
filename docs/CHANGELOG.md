@@ -1,5 +1,9 @@
 # Changelog
 
+## Warranty Claims
+
+Added product warranty policies, saved invoice coverage, provisional historical verification, dispatch history, part and replacement approvals, follow-on claim coverage, collection and bilingual receipts.
+
 ## Phone Leasing
 
 Added workspace navigation, lease creation, searchable statements, installment schedules, repayment allocation, full Owner reversals, thermal documents, and links from Customers and Invoices. Lease cash and realized service and interest now reconcile in Finance and Reports.

@@ -1,3 +1,4 @@
+import { warrantySaleFields } from '../../shared/warranty-policy.mjs';
 import { priceTypes, saleMargins, sellingPrice } from '../../shared/pos-pricing.mjs';
 import { AtlasError } from './connection.mjs';
 import { minor } from './schema.mjs';
@@ -58,6 +59,7 @@ export function checkout(current, request, now = new Date(), profile) {
     return {
       productId: product.id, productName: product.name, sku: product.sku, quantity: line.quantity,
       unitPrice, ...(line.priceType && { priceType: line.priceType }), unitCost: unit?.costPrice ?? product.costPrice, lineTotal: lineCents/100,
+      ...warrantySaleFields(product,unit,current.categories,timestamp),
       ...(unit ? { unitId: unit.id, imei: unit.imei } : {}),
     };
   });
@@ -82,8 +84,8 @@ export function checkout(current, request, now = new Date(), profile) {
   const invoice = settings.invoice;
   const id = 'sale-' + key;
   const sale = {
-    id, invoiceNumber, soldAt: timestamp, customerName: customer?.name ?? 'Walk-in customer',
-    ...(customer ? { customerId: customer.id } : {}),
+    id, invoiceNumber, origin:'gunam-pos', soldAt: timestamp, customerName: customer?.name ?? 'Walk-in customer',
+    ...(customer ? { customerId: customer.id, customerPhone:customer.phone } : {}),
     ...(lossApproval && { lossApproval }), items, subtotal: subtotal/100, discount, total: total/100, amountPaid: paid, paymentMethod: method,
     invoiceBrand: {
       shopName: settings.shopName, phones: invoice.showPhone ? [settings.phone, settings.secondaryPhone, ...settings.additionalPhones].filter(Boolean) : [],

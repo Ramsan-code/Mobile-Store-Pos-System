@@ -1,5 +1,9 @@
 # Role-based access control
 
+## Warranty Claims
+
+Owner and Manager access Warranty Claims. Owner-only actions include coverage decisions, cancellation, part use, replacements and historical correction. Managers handle intake, inspection, custody, repair notes and collection. Cashiers have no warranty access.
+
 ## Phone Leasing
 
 The Owner’s existing finance permission governs lease list, details and all lease write operations. Managers and Cashiers do not access the lease module. Existing customer and invoice permissions still apply to their existing views. Hosted posting is disabled pending separate approval.

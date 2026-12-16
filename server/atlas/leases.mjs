@@ -81,7 +81,8 @@ export function leaseActions({db,transaction,readRoot,decode,advanceRevision,app
           workspace.customers=[customer].filter(Boolean);
           workspace.products=[product].filter(Boolean);
           workspace.stockUnits=[unit].filter(Boolean);
-          workspace.categories=[category].filter(Boolean);
+          const parent=category?.parentId&&await one('categories',category.parentId,session);
+          workspace.categories=[category,parent].filter(Boolean);
         } else {
           const sale=await one('sales',entry.saleId,session);
           if (!sale?.lease) throw new AtlasError(404,'lease_missing');

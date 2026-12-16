@@ -1,5 +1,5 @@
 const counter = ['checkout', 'invoices', 'repairs', 'reloads'];
-const operations = [...counter, 'dashboard', 'catalog', 'customers', 'reports', 'media:product'];
+const operations = [...counter, 'dashboard', 'catalog', 'customers', 'reports', 'media:product', 'warranty:manage'];
 const owner = [...operations, 'finance', 'staff', 'accounts', 'backup', 'shop', 'media:branding'];
 
 export const roles = Object.freeze({
@@ -13,7 +13,7 @@ export function permits(role, permission) {
 }
 
 const routes = new Map([
-  ['/', 'dashboard'], ['/pos', 'checkout'], ['/invoices', 'invoices'], ['/repairs', 'repairs'],
+  ['/', 'dashboard'], ['/pos', 'checkout'], ['/invoices', 'invoices'], ['/repairs', 'repairs'], ['/warranty', 'warranty:manage'],
   ['/reloads', 'reloads'], ['/products', 'catalog'], ['/inventory', 'catalog'],
   ['/customers', 'customers'], ['/leases', 'finance'], ['/finance', 'finance'], ['/reports', 'reports'],
   ['/employees', 'staff'], ['/users', 'accounts'], ['/backup', 'backup'],
@@ -21,5 +21,5 @@ const routes = new Map([
 
 export function canVisit(role, path) {
   const normalized = path.toLowerCase().replace(/\/+$/, '') || '/';
-  return normalized === '/login' || normalized === '/settings' || permits(role, routes.get(/^\/leases\/[^/]+$/.test(normalized) ? '/leases' : normalized));
+  return normalized === '/login' || normalized === '/settings' || permits(role, routes.get(normalized.replace(/^(\/(?:leases|warranty))\/[^/]+$/, '$1')));
 }

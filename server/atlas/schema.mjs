@@ -1,3 +1,5 @@
+import { validWarrantyRecords } from '../../shared/warranty-workflow.mjs';
+import { validWarrantyPolicy, validWarrantyLine } from '../../shared/warranty-policy.mjs';
 import { validStoredLeases } from '../../shared/phone-leasing.mjs';
 import { reloadNetworks, reloadQuote, settlementMethods } from '../../shared/reload-commission.mjs';
 import { colomboRepairDay, validRepairDay } from '../../shared/repair-dates.mjs';
@@ -30,8 +32,8 @@ const amounts = {
 };
 const optional = {
   users: 'employeeId', categories: 'parentId', media: 'syncStatus cloudinaryPublicId secureUrl', employees: 'email', customers: 'address active',
-  products: 'serialized description brand model warranty imageId creditPrice discountPrice', stockMovements: 'unitId quantityChange repairId',
-  sales: 'customerId items subtotal discount invoiceBrand lossApproval lease', payments: 'saleId customerId actor at sequence reference notes components allocations reverses reason reversalKind', repairs: 'imei paidAt batteryReceived memoryCardReceived receivedAccessories collectedOn parts',
+  products: 'serialized description brand model warranty warrantyPolicy imageId creditPrice discountPrice', stockMovements: 'unitId quantityChange repairId warrantyClaimId',
+  sales: 'customerId customerPhone origin items subtotal discount invoiceBrand lossApproval lease', payments: 'saleId customerId actor at sequence reference notes components allocations reverses reason reversalKind', repairs: 'imei paidAt batteryReceived memoryCardReceived receivedAccessories collectedOn parts',
   incomes: 'reloadId party reference notes', expenses: 'party reference notes', reloads: 'customerId employeeId commissionMethod commissionRateBps expectedCommission commissionNote', auditLogs: 'action target at actor', suppliers: 'name phone email address active',
   returns: 'saleId date amount note items',
 };
@@ -81,7 +83,7 @@ const settingsKeys = new Set(['shopName','phone','secondaryPhone','additionalPho
 export function validateSnapshot(data, { migration = false, requireLegacyAdmin = true } = {}) {
   inspect(data);
   if (!isObject(data) || data.schemaVersion !== 4 || !Number.isSafeInteger(data.revision) || data.revision < 0 ||
-      Object.keys(data).some((key) => !['settings','schemaVersion','revision',...Object.keys(collections)].includes(key))) fail();
+      Object.keys(data).some((key) => !['settings','schemaVersion','revision','warrantyClaims','warrantyVerifications',...Object.keys(collections)].includes(key))) fail();
   const settings = data.settings;
   if (!isObject(settings) || Object.keys(settings).some((key) => !settingsKeys.has(key)) ||
       !text(settings.shopName) || !settings.shopName.trim() || settings.currency !== 'LKR' || settings.timezone !== 'Asia/Colombo' ||
@@ -124,7 +126,7 @@ export function validateSnapshot(data, { migration = false, requireLegacyAdmin =
         if (['subtotal','discount','profit'].includes(field)) minor(value);
         if (['creditPrice','discountPrice'].includes(field) && minor(value) < 0) fail('price');
         if (!requiredMoney.includes(field) && !boolFields.has(field) && !integerFields.has(field) &&
-            !['subtotal','discount','profit','items','invoiceBrand','creditPrice','discountPrice','lossApproval','commissionRateBps','expectedCommission','parts','party','lease','components','allocations'].includes(field) && !text(value)) fail(key);
+            !['subtotal','discount','profit','items','invoiceBrand','creditPrice','discountPrice','lossApproval','commissionRateBps','expectedCommission','parts','party','lease','components','allocations','warrantyPolicy'].includes(field) && !text(value)) fail(key);
       }
       if ((key === 'incomes' || key === 'expenses') && row.party !== undefined &&
           (!isObject(row.party) || Object.keys(row.party).some((field) => !['type','id','name'].includes(field)) ||
@@ -148,10 +150,14 @@ export function validateSnapshot(data, { migration = false, requireLegacyAdmin =
       if (key === 'repairs' && row.collectedOn !== undefined &&
           (!validRepairDay(row.collectedOn) || row.collectedOn < row.receivedAt)) fail('repairs');
       if (key === 'stockMovements' && row.repairId !== undefined && row.type !== 'Repair part consumed') fail('repair_parts');
-      if (key === 'stockUnits' && !['In stock','Reserved','Sold','In repair'].includes(row.status)) fail(key);
+      if(key==='stockMovements' && (['Warranty part consumed','Warranty replacement'].includes(row.type)
+        ? !validId(row.warrantyClaimId)||!Number.isSafeInteger(row.quantityChange)||row.quantityChange>=0 : row.warrantyClaimId!==undefined))fail('stock');
+      if (key === 'stockUnits' && !['In stock','Reserved','Sold','In repair','Warranty issued'].includes(row.status)) fail(key);
       if (key === 'stockUnits' && row.imei && !/^\d{14,16}$/.test(row.imei)) fail('imei');
       if (key === 'media' && row.storageProvider === 'hybrid' &&
           !cloudinaryDeliveryUrl(row.cloudinaryPublicId, row.secureUrl)) fail('media');
+      if (key === 'products' && row.warrantyPolicy!==undefined && !validWarrantyPolicy(row.warrantyPolicy)) fail('warranty_policy');
+      if (key === 'sales' && row.origin!==undefined && row.origin!=='gunam-pos') fail('sales');
       if (key === 'reloads' && !['Cash','Card','Credit'].includes(row.paymentMethod)) fail('reloads');
       if ((key === 'incomes' || key === 'expenses') && !['Cash','Card','Bank transfer'].includes(row.paymentMethod)) fail(key);
       if (key === 'payments' && !row.kind.startsWith('Lease ') && (!['Sale payment','Credit repayment'].includes(row.kind) ||
@@ -170,8 +176,8 @@ export function validateSnapshot(data, { migration = false, requireLegacyAdmin =
       if (key === 'sales' && row.items !== undefined) {
         if (!Array.isArray(row.items)) fail('sales');
         for (const line of row.items) {
-          if (!isObject(line) || Object.keys(line).some((field) => !['productId','productName','sku','unitId','imei','quantity','priceType','unitPrice','unitCost','lineTotal'].includes(field)) ||
-            !validId(line.productId) || !text(line.productName) || !text(line.sku) || !Number.isSafeInteger(line.quantity) || line.quantity < 1 ||
+          if (!isObject(line) || Object.keys(line).some((field) => !['productId','productName','sku','unitId','imei','quantity','priceType','unitPrice','unitCost','lineTotal','warranty','categoryId','categoryName','subcategoryName','serialNumber'].includes(field)) ||
+            !validWarrantyLine(line,row.soldAt) || !validId(line.productId) || !text(line.productName) || !text(line.sku) || !Number.isSafeInteger(line.quantity) || line.quantity < 1 ||
             (line.priceType !== undefined && !priceTypes.includes(line.priceType)) ||
             minor(line.unitPrice) < 0 || minor(line.lineTotal) < 0 || (line.unitCost !== undefined && minor(line.unitCost) < 0)) fail('sales');
         }
@@ -191,6 +197,7 @@ export function validateSnapshot(data, { migration = false, requireLegacyAdmin =
   if (!validStoredLeases(data.sales,data.payments)) fail('lease_terms');
   validateRepairParts(data);
   validateCommissionReceipts(data);
+  if(!validWarrantyRecords(data.warrantyClaims??[],data.warrantyVerifications??[],data.sales))fail('warranty_invalid');
   const mediaIds = [branding.logoId, branding.activeBackground, ...branding.backgrounds, invoice.logoId,
     ...data.products.map((row) => row.imageId), ...data.sales.map((row) => row.invoiceBrand?.logoId)];
   if (mediaIds.some((id) => id != null && (!validId(id) || !includes('media',id)))) fail('media');
@@ -250,6 +257,7 @@ function validateRepairParts(data) {
 }
 
 export function validateUpdate(current, next, options) {
+  if(Object.hasOwn(next,'warrantyClaims')||Object.hasOwn(next,'warrantyVerifications'))fail('warranty_invalid');
   validateSnapshot(next, options);
   const oldCategories = new Map(current.categories.map((item) => [item.id, item]));
   const nextCategories = new Map(next.categories.map((item) => [item.id, item]));
@@ -283,7 +291,7 @@ export function validateUpdate(current, next, options) {
         continue;
       }
       if (immutable.has(key) && !isDeepStrictEqual(row,updated.get(id))) fail('history');
-      if (key === 'stockUnits' && row.status === 'Sold' && !isDeepStrictEqual(row,updated.get(id))) fail('history');
+      if (key === 'stockUnits' && ['Sold','Warranty issued'].includes(row.status) && !isDeepStrictEqual(row,updated.get(id))) fail('history');
       if (key === 'repairs' && row.amountPaid > 0) {
         const updatedRepair = updated.get(id);
         if (minor(updatedRepair.amountPaid) < minor(row.amountPaid) || minor(updatedRepair.charge) < minor(row.amountPaid) ||
@@ -306,7 +314,7 @@ export function validateUpdate(current, next, options) {
       if (!person || person.active === false || person.name !== row.party.name) fail('relationship');
     }
   }
-  if (next.stockUnits.some((unit) => unit.status === 'Sold' && !current.stockUnits.some((old) => old.id === unit.id && old.status === 'Sold'))) fail('checkout');
+  if (next.stockUnits.some((unit) => ['Sold','Warranty issued'].includes(unit.status) && !current.stockUnits.some((old) => old.id === unit.id && old.status === unit.status))) fail('checkout');
   const oldUnits = new Map(current.stockUnits.map((unit) => [unit.id, unit]));
   const serialCounts = new Map();
   for (const unit of next.stockUnits) {
@@ -318,7 +326,7 @@ export function validateUpdate(current, next, options) {
         serialCounts.get(unit.serialNumber.trim().toLowerCase()) > 1) fail('serial');
   }
   const movements = added('stockMovements');
-  if (movements.some((row) => row.type === 'Sold' || !Number.isSafeInteger(row.quantityChange))) fail('stock');
+  if (movements.some((row) => ['Sold','Warranty part consumed','Warranty replacement'].includes(row.type) || !Number.isSafeInteger(row.quantityChange))) fail('stock');
   const removals = movements.filter((row) => row.type === 'Stock removed');
   if (removals.length !== removedUnits.size ||
       new Set(removals.map((row) => row.unitId)).size !== removals.length ||

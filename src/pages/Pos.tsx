@@ -1,3 +1,4 @@
+import { warrantySaleFields } from '../../shared/warranty-policy.mjs';
 import { priceTypes, saleMargins, sellingPrice } from '../../shared/pos-pricing.mjs';
 import { atlasMessage } from '../repositories/atlasRepository';
 import type { CheckoutRequest } from '../repositories/atlasRepository';
@@ -172,15 +173,15 @@ export default function Pos({ db, onSave, atlasCheckout, recoverCheckout, savedS
     const lastSequence = db.sales.reduce((max, sale) => sale.invoiceNumber.startsWith(invoicePrefix) ? Math.max(max, Number(sale.invoiceNumber.slice(invoicePrefix.length)) || 0) : max, 0);
     const invoiceNumber = `${invoicePrefix}${String(lastSequence + 1).padStart(3, '0')}`;
     const id = `sale-${Date.now()}`;
-    const saleLines: SaleLine[] = cartDetails.map((item) => ({ productId: item.productId, productName: item.product.name, sku: item.product.sku, ...(item.unit ? { unitId: item.unit.id, imei: item.unit.imei } : {}), quantity: item.quantity, unitPrice: item.unitPrice ?? 0, ...(item.priceType && { priceType: item.priceType }), unitCost: item.unit?.costPrice ?? item.product.costPrice, lineTotal: item.lineTotal }));
     const soldAt = new Date().toISOString();
+    const saleLines: SaleLine[] = cartDetails.map((item) => ({ productId: item.productId, productName: item.product.name, sku: item.product.sku, ...(item.unit ? { unitId: item.unit.id, imei: item.unit.imei } : {}), quantity: item.quantity, unitPrice: item.unitPrice ?? 0, ...(item.priceType && { priceType: item.priceType }), unitCost: item.unit?.costPrice ?? item.product.costPrice, lineTotal: item.lineTotal, ...warrantySaleFields(item.product,item.unit,db.categories,soldAt) }));
     const lossApproval = lossApprovalReason && margins ? { actor: sessionStorage.getItem('mobile-store-demo-profile') ?? 'demo-owner',
       at: soldAt, reason: lossApprovalReason, lines: margins.flatMap((line, index) => {
         const { productId, unitId, quantity } = saleLines[index];
         return line.loss ? [{ productId, ...(unitId && { unitId }), quantity, netAmount: line.net / 100,
           totalCost: line.cost / 100, lossAmount: line.loss / 100 }] : [];
       }) } : undefined;
-    const sale: SaleRecord = { ...(lossApproval && { lossApproval }), id, invoiceNumber, invoiceBrand: invoiceBrand(db.settings), soldAt, customerName: chosenCustomer?.name ?? 'Walk-in customer', ...(chosenCustomer ? { customerId: chosenCustomer.id } : {}), items: saleLines, subtotal, discount: safeDiscount, total, amountPaid: paidAmount, paymentMethod };
+    const sale: SaleRecord = { ...(lossApproval && { lossApproval }), id, invoiceNumber, origin:'gunam-pos', invoiceBrand: invoiceBrand(db.settings), soldAt, customerName: chosenCustomer?.name ?? 'Walk-in customer', ...(chosenCustomer ? { customerId: chosenCustomer.id, customerPhone:chosenCustomer.phone } : {}), items: saleLines, subtotal, discount: safeDiscount, total, amountPaid: paidAmount, paymentMethod };
     const paymentMethodRecorded = paymentMethod === 'Credit' ? 'Cash' : paymentMethod;
     const newPayments: PaymentRecord[] = paidAmount > 0 ? [{ id: `pay-${Date.now()}`, saleId: id, ...(chosenCustomer ? { customerId: chosenCustomer.id } : {}), amount: paidAmount, method: paymentMethodRecorded, kind: 'Sale payment', receivedAt: new Date().toISOString() }] : [];
     const soldUnitIds = new Set(cart.filter((line) => line.unitId).map((line) => line.unitId));
@@ -274,7 +275,10 @@ export function InvoicePrint({ sale, preview = false, authenticated, legacyBrand
       <tbody>
         {(sale.items ?? []).map((item, index) => (
           <tr key={`${item.productId}-${index}`}>
-            <td>{item.productName}<small>{item.imei ? `IMEI ${item.imei}` : item.sku}</small>{item.unitId && serialNumbers?.[item.unitId] && <small>S/N {serialNumbers[item.unitId]}</small>}</td>
+            <td>{item.productName}<small>{item.imei ? `IMEI ${item.imei}` : item.sku}</small>{(item.serialNumber || (item.unitId && serialNumbers?.[item.unitId])) && <small>S/N {item.serialNumber ?? serialNumbers?.[item.unitId!]}</small>}
+              {item.warranty?.available && <small>{t('Warranty until {date}',{date:item.warranty.expires})} · {item.warranty.duration} {t(item.warranty.unit)} · {t(item.warranty.provider)}
+                {item.warranty.terms && <><br/>{item.warranty.terms}</>}{item.warranty.exclusions && <><br/>{t('Warranty exclusions')}: {item.warranty.exclusions}</>}</small>}
+              {item.warranty?.available===false && <small>{t('No warranty')}</small>}</td>
             <td>{item.quantity}</td>
             <td>{lineAmount(item.unitPrice)}{preview && item.priceType && <small>{t(priceLabel[item.priceType])}</small>}</td>
             <td>{lineAmount(item.lineTotal)}</td>

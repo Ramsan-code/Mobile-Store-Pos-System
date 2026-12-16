@@ -1,5 +1,12 @@
 # Tasks
 
+## Warranty Claims checkpoint
+
+- [x] Implement and locally verify warranty intake, evidence, custody, stock approvals and collection.
+- [ ] Confirm replacement coverage with the client and verify installed thermal printers.
+- [ ] Obtain accounting approval before enabling warranty expense, reimbursement or refund workflows.
+- [ ] Approve an isolated hosted setup and review deployment separately.
+
 ## Phone Leasing approval checkpoint
 
 - [x] Implement the integrated Owner workflow, audited reversals and POS financial reconciliation locally.

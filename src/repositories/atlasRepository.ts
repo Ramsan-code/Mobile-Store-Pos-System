@@ -1,3 +1,5 @@
+import type { Claim,ClaimFilters,ClaimPage,Verification,WarrantyCommand,WarrantyResult } from '../types/warranty';
+import type { LookupTarget } from '../../shared/warranty-workflow.mjs';
 import type { LeaseCommand, LeaseFilters, LeaseList, LeaseOperation, LeaseSale } from '../../shared/phone-leasing.mjs';
 import type { PaymentRecord } from '../types/database';
 import type { FinancePage, FinancePerson, FinanceQuery } from '../../shared/finance-ledger.mjs';
@@ -155,6 +157,14 @@ export function atlasConnection(credential: string | (() => Promise<string>), ui
       return { database, cloudName: backupMediaCloud };
     },
     read: (signal?: AbortSignal) => send<Database>('read', undefined, signal),
+    warrantyList: (filters:ClaimFilters, revision?:number, signal?:AbortSignal) =>
+      send<ClaimPage>('warranty:v1:list',{...filters,revision},signal),
+    warrantyLookup: (search:string, signal?:AbortSignal) => send<{records:LookupTarget[]}>('warranty:v1:lookup',{search},signal),
+    warrantyDetail: (id:string, signal?:AbortSignal) =>
+      send<{claim:Claim;revision:number;writable:boolean}>('warranty:v1:detail',{id},signal),
+    warrantyVerification: (id:string, signal?:AbortSignal) =>
+      send<{verification:Verification;revision:number;writable:boolean}>('warranty:v1:verification',{id},signal),
+    warrantyWrite: (command:WarrantyCommand) => send<WarrantyResult>('warranty:v1:write',command),
     leaseList: (filters:LeaseFilters, revision?:number, signal?:AbortSignal) =>
       send<LeaseList & {revision:number;posting:boolean}>('lease:v1:list',{...filters,revision},signal),
     leaseDetail: (id:string, signal?:AbortSignal) =>
@@ -214,6 +224,24 @@ export function atlasMessage(error: unknown) {
     case 'record_in_use': return 'This record is in use and cannot be removed or archived.';
     case 'delete': return 'This record must be retained.';
     case 'customer_inactive': return 'Choose an active customer.';
+    case 'warranty_invalid': return 'Check the warranty information and required fields.';
+    case 'warranty_policy': return 'Enter a valid warranty duration and provider.';
+    case 'warranty_invoice': return 'No verified Gunam POS sale was found.';
+    case 'warranty_line': return 'The product does not match the original sale.';
+    case 'warranty_identifier': return 'Check the IMEI or serial number.';
+    case 'warranty_eligibility': return 'This product has no currently valid recorded warranty.';
+    case 'warranty_verification': return 'Warranty verification is required before proceeding.';
+    case 'warranty_duplicate': return 'There is an existing claim, verification or replacement for this request.';
+    case 'warranty_missing': return 'Warranty record not found.';
+    case 'warranty_stock': return 'The requested stock or device is no longer available.';
+    case 'warranty_transition': return 'This action is unavailable in the current claim status.';
+    case 'warranty_pending': return 'This action requires a decision on the current Owner approval request.';
+    case 'warranty_custody': return 'Confirm the product location before proceeding.';
+    case 'warranty_collection': return 'Enter the recipient and confirm customer acknowledgment.';
+    case 'warranty_supplier_evidence': return 'Provide the supplier authorization and valid warranty dates.';
+    case 'warranty_shorter': return 'The replacement warranty cannot shorten the recorded coverage.';
+    case 'warranty_evidence': return 'Provide verified historical warranty terms and an evidence reference.';
+    case 'warranty_posting_disabled': return 'Warranty changes are disabled in this workspace.';
     case 'lease_terms': return 'Check the lease terms and confirm the handover.';
     case 'lease_stock': return 'Choose an active customer and an available phone with an IMEI.';
     case 'lease_missing': return 'Lease not found.';

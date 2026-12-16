@@ -1,3 +1,4 @@
+import { warrantySaleFields } from './warranty-policy.mjs';
 import { colomboRepairDay, validRepairDay } from './repair-dates.mjs';
 
 export const leaseComponents = ['phone','service','interest'];
@@ -189,9 +190,9 @@ export function leaseMutation(db, operation, input, actor, now) {
     const invoiceNumber='INV-'+suffix;
     const invoice=db.settings.invoice;
     const sale={
-      id:'sale-'+key, invoiceNumber, soldAt:at, customerId:customer.id, customerName:customer.name,
+      id:'sale-'+key, invoiceNumber, origin:'gunam-pos', soldAt:at, customerId:customer.id, customerName:customer.name, customerPhone:customer.phone,
       items:[{ productId:product.id, productName:product.name, sku:product.sku, unitId:unit.id, imei:unit.imei,
-        quantity:1,unitPrice:terms.price/100,unitCost:cost/100,lineTotal:terms.price/100 }],
+        quantity:1,unitPrice:terms.price/100,unitCost:cost/100,lineTotal:terms.price/100,...warrantySaleFields(product,unit,db.categories,at) }],
       subtotal:terms.price/100, discount:0, total:terms.price/100, amountPaid:terms.downSplit.phone/100, paymentMethod:'Lease',
       lease:{ ...terms, number:'LSE-'+suffix, actor, customerPhone:customer.phone, customerEmail:customer.email,
         serial:unit.serialNumber, ...(product.model && { model:product.model }) },

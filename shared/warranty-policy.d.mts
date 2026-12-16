@@ -1,0 +1,14 @@
+import type { Category,Product,SaleLine,StockUnit } from '../src/types/database';
+export type WarrantyUnit = 'Days'|'Months'|'Years';
+export type WarrantyProvider = 'Shop'|'Supplier'|'Manufacturer';
+export type CoveredWarranty = {available:true;duration:number;unit:WarrantyUnit;provider:WarrantyProvider;terms:string;exclusions:string};
+export type WarrantyPolicy = {available:false}|CoveredWarranty;
+export type WarrantySnapshot = {available:false}|(CoveredWarranty & {starts:string;expires:string});
+export type Eligibility = 'Warranty valid'|'Warranty expired'|'No warranty'|'Warranty information unavailable';
+export const warrantyUnits:WarrantyUnit[];
+export const warrantyProviders:WarrantyProvider[];
+export function validWarrantyPolicy(policy:unknown):policy is WarrantyPolicy;
+export function warrantyExpiry(day:string,duration:number,unit:WarrantyUnit):string;
+export function warrantySaleFields(product:Product,unit:StockUnit|undefined,categories:Category[],soldAt:string):Partial<SaleLine>;
+export function validWarrantyLine(line:SaleLine,soldAt:string):boolean;
+export function warrantyEligibility(line:SaleLine|undefined,day:string):Eligibility;

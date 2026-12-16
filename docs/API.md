@@ -1,5 +1,9 @@
 # Atlas development API
 
+## Warranty Claims v1
+
+The existing POST /api/atlas endpoint has warranty:v1:lookup, list, detail, receipt, verification and write actions. Owner and Manager reads are separate from authorized protected decisions. Hosted writes remain disabled pending release approval. [Endpoint details](../QA_REPORTS/warranty-claims/04_DATABASE_API.md)
+
 ## Phone Leasing v1
 
 Owner-only `lease:v1:list`, `detail`, `create`, `pay` and `reverse` actions use the existing `POST /api/atlas` endpoint. List accepts exact customer ID, date range, text search, status and 10, 25 or 50 rows. Write commands use a stable UUID, explicit input fields and the expected workspace revision. The handlers derive roles from the verified profile and use the existing transaction and request records. Hosted posting is disabled. Local verification uses an explicitly opted-in loopback test handler.

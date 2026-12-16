@@ -1,3 +1,4 @@
+import { availableQuantity } from '../../shared/stock-consumption.mjs';
 import { useRef, useState } from 'react';
 import type { FormEvent } from 'react';
 import { usePreferences } from '../locales/Preferences';
@@ -36,7 +37,7 @@ export default function RepairParts({ db, job, allowed, onSave }: {
     if (saving.current || !allowed || job.status === 'Collected') return;
     const quantity = Number(amount);
     const prior = job.parts?.find((part) => part.productId === productId);
-    if (!selected || !Number.isSafeInteger(quantity) || quantity <= 0 || quantity > selected.available) {
+    if (!selected || !availableQuantity({ active:true, stock:selected.available },quantity)) {
       setMessage(t('Choose a part and enter a quantity within its available stock or invoice balance.')); return;
     }
     if (prior && Boolean(prior.saleId) !== (source === 'pos')) {

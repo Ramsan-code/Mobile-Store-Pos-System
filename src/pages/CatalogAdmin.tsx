@@ -1,3 +1,4 @@
+import { validWarrantyPolicy, warrantyProviders, warrantyUnits, type CoveredWarranty } from '../../shared/warranty-policy.mjs';
 import RecordAction from '../components/RecordAction';
 import { removalBlock } from '../../shared/record-removal.mjs';
 import { useId, useRef, useState } from 'react';
@@ -38,6 +39,10 @@ function ProductEditor({ db, onSave, product, onClose }: CatalogProps & { produc
   const [draft, setDraft] = useState(product);
   const uploads = useStagedMedia();
   const [busy, setBusy] = useState(false);
+  const warranty = draft.warrantyPolicy?.available ? draft.warrantyPolicy : undefined;
+  const patchWarranty = (change: Partial<CoveredWarranty>) => {
+    if(warranty) patch({warrantyPolicy:{ ...warranty, ...change }});
+  };
   const [error, setError] = useState('');
   const exists = db.products.some((item) => item.id === product.id);
   const trackingLocked = product.stock > 0 || db.stockUnits.some((unit) => unit.productId === product.id) ||
@@ -69,6 +74,10 @@ function ProductEditor({ db, onSave, product, onClose }: CatalogProps & { produc
       (next.barcode && item.barcode.toLowerCase() === next.barcode.toLowerCase())))) {
       setError(t('That SKU or barcode is already in use.')); return;
     }
+    if(next.warrantyPolicy!==undefined&&!validWarrantyPolicy(next.warrantyPolicy)){
+      setError(t('Enter a valid warranty duration and provider.'));return;
+    }
+    if(next.warrantyPolicy===undefined) delete next.warrantyPolicy;
     const products = exists ? db.products.map((item) => item.id === next.id ? { ...next, stock: item.stock } : item) : [...db.products, next];
     try {
       const saved = uploads.records().filter((item) => item.id === next.imageId);
@@ -81,7 +90,7 @@ function ProductEditor({ db, onSave, product, onClose }: CatalogProps & { produc
     <header className="modal-header"><h2 id="product-editor-title">{label(exists ? 'Edit product' : 'Add product')}</h2></header>
     <form className="module-form" onSubmit={(event) => { event.preventDefault(); save(); }}>
       {(['name', 'sku', 'barcode', 'brand', 'model', 'warranty'] as const).map((key) =>
-        <label key={key}>{label({ name: 'Name', sku: 'SKU', barcode: 'Barcode', brand: 'Brand', model: 'Model', warranty: 'Warranty' }[key])}
+        <label key={key}>{label({ name: 'Name', sku: 'SKU', barcode: 'Barcode', brand: 'Brand', model: 'Model', warranty: 'Legacy warranty note' }[key])}
           <input required={key === 'name' || key === 'sku'} value={draft[key] ?? ''} onChange={(e) => patch({ [key]: e.target.value })}/>
         </label>)}
       <label className="form-wide">{label('Description')}<textarea value={draft.description ?? ''} onChange={(e) => patch({ description: e.target.value })}/></label>
@@ -111,6 +120,23 @@ function ProductEditor({ db, onSave, product, onClose }: CatalogProps & { produc
       })}
       <label className="checkbox-line"><input type="checkbox" checked={tracksUnits(draft)} disabled={trackingLocked} onChange={(e) => patch({ serialized: e.target.checked })}/>{label('Track individual IMEIs')}</label>
       {!exists && <label className="checkbox-line"><input type="checkbox" checked={draft.active} onChange={(e) => patch({ active: e.target.checked })}/>{label('Active')}</label>}
+      <label>{t('Warranty available')}<select aria-label={t('Warranty available')}
+        value={warranty?'yes':draft.warrantyPolicy?'no':''} onChange={(e)=>patch({
+          warrantyPolicy:e.target.value==='yes'?{available:true,duration:0,unit:'Months',provider:'Shop',terms:'',exclusions:''}:e.target.value==='no'?{available:false}:undefined,
+        })}>
+        <option value="">{t('Unconfigured')}</option><option value="yes">{t('Yes')}</option><option value="no">{t('No')}</option>
+      </select></label>
+      {warranty&&<>
+        <label>{t('Warranty duration')}<input type="number" min="1" step="1" required value={warranty.duration||''} onChange={(e)=>patchWarranty({duration:e.target.valueAsNumber})}/></label>
+        <label>{t('Duration unit')}<select aria-label={t('Duration unit')} value={warranty.unit} onChange={(e)=>patchWarranty({unit:e.target.value as CoveredWarranty['unit']})}>
+          {warrantyUnits.map((unit)=><option key={unit} value={unit}>{t(unit)}</option>)}
+        </select></label>
+        <label>{t('Warranty provider')}<select aria-label={t('Warranty provider')} value={warranty.provider} onChange={(e)=>patchWarranty({provider:e.target.value as CoveredWarranty['provider']})}>
+          {warrantyProviders.map((provider)=><option key={provider} value={provider}>{t(provider)}</option>)}
+        </select></label>
+        <label className="form-wide">{t('Warranty terms')}<textarea maxLength={1200} value={warranty.terms} onChange={(e)=>patchWarranty({terms:e.target.value})}/></label>
+        <label className="form-wide">{t('Warranty exclusions')}<textarea maxLength={1200} value={warranty.exclusions} onChange={(e)=>patchWarranty({exclusions:e.target.value})}/></label>
+      </>}
       <ImageUpload title="Upload product image" purpose="product" replacing={draft.imageId} onBusy={setBusy} onUpload={(item) => {
         uploads.stage(item); patch({ imageId: item.id });
       }}/>

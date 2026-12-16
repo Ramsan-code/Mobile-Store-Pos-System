@@ -1,3 +1,4 @@
+import { assertSupplierIdentifiersAvailable, warrantyActions, warrantyIndexes, claimCollection, verificationCollection } from './warranty.mjs';
 import { Decimal128 } from 'mongodb';
 import { createHash, randomUUID } from 'node:crypto';
 import { isDeepStrictEqual } from 'node:util';
@@ -30,7 +31,8 @@ function counterResponse(value) {
   return value;
 }
 
-const workspaceCollections = ['shop_settings', 'migration_records', 'checkout_requests', ...Object.values(collections)];
+const warrantyCollections={warrantyClaims:claimCollection,warrantyVerifications:verificationCollection};
+const workspaceCollections = ['shop_settings', 'migration_records', 'checkout_requests', ...Object.values(collections),...Object.values(warrantyCollections)];
 const firebaseCollections = ['auth_profiles', 'auth_setup', 'auth_audit', 'cloud_upload_receipts'];
 
 export async function workspaceInitializationState(db, session) {
@@ -61,6 +63,7 @@ export async function ensureCollections(db, { firebase = false } = {}) {
   await db.collection('sales').createIndex({ 'record.soldAt': 1 });
   await db.collection('payments').createIndex({ 'record.customerId': 1, 'record.receivedAt': 1 });
   await db.collection('stock_movements').createIndex({ 'record.productId': 1, 'record.occurredAt': 1 });
+  for(const [name,fields,index] of warrantyIndexes) await db.collection(name).createIndex(fields,{name:index});
   if (firebase) {
     for (const [name, fields, index, options] of historyIndexes) await db.collection(name).createIndex(fields, { ...options, name: index });
     for (const [name, field] of financeIndexes) await db.collection(name).createIndex({ ['record.'+field]: 1 }, { name: 'finance_'+field.replaceAll('.', '_') });
@@ -86,6 +89,15 @@ export function atlasRepository({ client, db }) {
     for (const [key, name] of Object.entries(collections)) {
       const rows = await db.collection(name).find({}, { session }).sort({ order: 1, _id: 1 }).toArray();
       result[key] = rows.map((row) => transform(row.record,false));
+    }
+    return result;
+  }
+
+  async function readWarranty(snapshot,session,keys=Object.keys(warrantyCollections)){
+    const result={...snapshot};
+    for(const key of keys){
+      const rows=await db.collection(warrantyCollections[key]).find({},{session}).sort({order:1,_id:1}).toArray();
+      if(rows.length)result[key]=rows.map(({record})=>transform(record,false));
     }
     return result;
   }
@@ -170,6 +182,8 @@ export function atlasRepository({ client, db }) {
   }
 
   return {
+    warranty:warrantyActions({db,transaction,readRoot,decode:(value)=>transform(value,false),encode:(value)=>transform(value,true),
+      advanceRevision,appendRecords,updateCheckoutRecords,recordActivity}),
     lease: leaseActions({ db, transaction, readRoot, decode: (value) => transform(value,false),
       advanceRevision, appendRecords, updateCheckoutRecords, recordActivity }),
     finance: financeActions({ db, transaction, readRoot, decode: (value) => transform(value,false),
@@ -227,6 +241,8 @@ export function atlasRepository({ client, db }) {
 
       const products = await checkoutRecords('products', [...new Set(lines.map((line) => line.productId))], session);
       const categories = await checkoutRecords('categories', [...new Set(products.map((product) => product.category))], session);
+      const parents = [...new Set(categories.flatMap(({parentId})=>parentId?[parentId]:[]))];
+      categories.push(...await checkoutRecords('categories',parents,session));
       const stockUnits = await checkoutRecords('stock_units', [...new Set(lines.map((line) => line.unitId).filter(Boolean))], session);
       const customers = await checkoutRecords('customers', customerId ? [customerId] : [], session);
       const now = new Date();
@@ -257,7 +273,7 @@ export function atlasRepository({ client, db }) {
       return profile ? visibleWorkspace(database, profile.role) : database;
     }),
     backup: (profile) => transaction(async (session) => {
-      const database = await readSnapshot(session);
+      const database = await readWarranty(await readSnapshot(session),session);
       await recordActivity(db, profile._id, 'backup_snapshot_issued', 'shop', session);
       return database;
     }),
@@ -278,6 +294,7 @@ export function atlasRepository({ client, db }) {
         if (!receipt) throw new AtlasError(403,'forbidden');
       }) : { next: snapshot, actions: ['workspace_saved'] };
       validateUpdate(current,next,{requireLegacyAdmin: !profile});
+      await assertSupplierIdentifiersAvailable(db,current.stockUnits,next.stockUnits,session);
       if (profile) {
         for (const action of actions) await recordActivity(db, profile._id, action, 'shop', session);
         for (const key of ['products', 'categories', 'customers', 'employees', 'stockUnits']) {
@@ -336,13 +353,16 @@ export function atlasRepository({ client, db }) {
       const migrations = db.collection('migration_records');
       if (await migrations.findOne({ _id: fingerprint },{session})) return { applied: false };
       if (await settings.findOne({ _id: 'shop' },{session})) throw new AtlasError(409,'initialized');
-      for (const name of Object.values(collections)) {
+      for (const name of [...Object.values(collections),...Object.values(warrantyCollections)]) {
         if (await db.collection(name).findOne({}, { session, projection: { _id: 1 } })) throw new AtlasError(409,'initialized');
       }
       await settings.insertOne({ _id: 'shop', revision: snapshot.revision, schemaVersion: 4,
         settings: transform(snapshot.settings,true), updatedAt: new Date() },{session});
       await writeRecords(snapshot,null,session);
-      const restored = await readSnapshot(session);
+      for(const [key,name] of Object.entries(warrantyCollections))if(snapshot[key]?.length)await appendRecords(name,snapshot[key],session);
+      const warrantyKeys=Object.keys(warrantyCollections).filter((key)=>Object.hasOwn(snapshot,key));
+      const restored = await readWarranty(await readSnapshot(session),session,warrantyKeys);
+      for(const key of warrantyKeys)restored[key]??=[];
       if (!isDeepStrictEqual(restored,snapshot)) throw new AtlasError(500,'migration_verification');
       await migrations.insertOne({ _id: fingerprint, createdAt: new Date(),
         counts: Object.fromEntries(Object.keys(collections).map((key) => [key,snapshot[key].length])) },{session});

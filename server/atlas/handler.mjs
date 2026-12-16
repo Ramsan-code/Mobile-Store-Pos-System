@@ -35,7 +35,7 @@ async function payload(req, maxBytes = limit) {
   catch { throw new AtlasError(400,'json'); }
 }
 
-export function atlasHandler(env, { local = false, testLeasePosting = false, identity, repository = async () => atlasRepository(await connectAtlas(env)) } = {}) {
+export function atlasHandler(env, { local = false, testLeasePosting = false, testWarrantyPosting = false, identity, repository = async () => atlasRepository(await connectAtlas(env)) } = {}) {
   const authenticate = requestProfile(env, identity);
   let windowEnd = 0;
   let attempts = 0;
@@ -62,6 +62,11 @@ export function atlasHandler(env, { local = false, testLeasePosting = false, ide
           const input = await payload(req, counterCommandLimit);
           const key = env.HISTORY_CURSOR_SECRET || env.FIREBASE_PRIVATE_KEY;
           return reply(res, 200, await repo.history(action.slice('history:v1:'.length), input, context.profile, key));
+        }
+        if (typeof action==='string'&&action.startsWith('warranty:v1:')) {
+          requirePermission(context.profile,'warranty:manage');
+          const writable=local&&testWarrantyPosting&&env.VERCEL_ENV!=='production';
+          return reply(res,200,await repo.warranty(action.slice('warranty:v1:'.length),await payload(req,200*1024),context.profile,writable));
         }
         if (typeof action === 'string' && action.startsWith('lease:v1:')) {
           requirePermission(context.profile,'finance');

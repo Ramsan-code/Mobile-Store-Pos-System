@@ -1,5 +1,9 @@
 # Database Schema
 
+## Optional v4 warranty records
+
+Structured product warranty policy and sale-line snapshots are optional on older records. Separate warranty claim and verification collections are included in protected backups. Routine stock edits cannot create or recycle Warranty issued units or append warranty movements.
+
 ## Phone leases in v4 snapshots
 
 Phone leases add optional immutable `sales.lease` terms and `paymentMethod: Lease` on the handset sale. The existing `payments` collection stores a down payment, repayments and dated reversals. Events keep linked sale and customer IDs, sequence, receipt identity, exact installment component allocations, payment amount, dates and recording actor. A reversal adds an event and references the original payment. The original event is immutable. The existing product, stock unit and movement collections record the handover only once. Amounts in the lease terms and component snapshots are integer LKR cents. Existing v4 backups without leasing fields remain supported. [Compatibility and rollout](../QA_REPORTS/phone-leasing/README.md)

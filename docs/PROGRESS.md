@@ -1,5 +1,9 @@
 # Progress
 
+## Warranty Claims
+
+Added structured catalog coverage, immutable sale-line snapshots and the Owner and Manager claims workflow. Historical verification, supplier and service-centre custody, approved shop replacement, collection, receipts and audit passed local verification. Reviewed database, checkout, repair, finance, leasing, backup, roles and localization. [Evidence](../QA_REPORTS/warranty-claims/10_FINAL_READINESS.md)
+
 ## Phone Leasing
 
 Added the Owner’s in-app lease workflow at `/leases`, exact installment allocation, audited full repayment reversals, invoice and finance integration, and thermal receipt output. Reviewed role checks, business rules, data model, portable backup compatibility, accessibility and localization. Production posting remains disabled pending final commercial approval. [Local and simulated evidence](../QA_REPORTS/phone-leasing/README.md)

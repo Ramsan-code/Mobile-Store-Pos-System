@@ -1,0 +1,13 @@
+{
+  "browser": "149.0.7827.55",
+  "headed": true,
+  "workers": 1,
+  "cases": [
+    "Configured product warranty captured at checkout and printed, Manager invoice lookup and intake with a validated condition photograph, acceptance receipt, service dispatch and return",
+    "Manager request holds stock, exact Owner approval, one replacement movement, collection, preserved sale and payments, all page sizes and status filter",
+    "Manager requests historical verification and records provisional intake; Owner approves evidence then coverage without updating the original invoice",
+    "320, 375, 768, 1024 and 1440 px with no page overflow, Tamil 130%, English and Tamil thermal PDF, Cashier route and menu denied"
+  ],
+  "errors": [],
+  "apiRequests": []
+}

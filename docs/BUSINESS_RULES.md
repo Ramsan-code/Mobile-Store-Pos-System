@@ -1,5 +1,9 @@
 # Business Rules
 
+## Warranty coverage and replacements
+
+Warranty claims require an original Gunam POS purchase and effective terms. Calculate expiry in Colombo and include the expiry date. Missing historical terms require separate approved evidence. Continue Original is the proposed replacement default. Restart and custom coverage require authorization and cannot shorten the recorded expiry. Original sales, returns, expenses, reimbursements and lease terms remain independent of warranty posting.
+
 ## Phone leasing local approval
 
 A handset sale records price and COGS once at handover. The down payment goes to the handset principal first and may cover service only after the handset portion is paid. Monthly flat interest uses the financed amount after the down payment and agreed term. Each installment carries a proportional share of remaining handset principal, service charge and interest. Payments fill oldest unpaid installments and pay principal, service, then interest within each. Only collected service and interest affect POS profit. The ordinary customer credit field excludes lease receivables. Full repayment reversals use a new dated event and the exact original allocation. Keep production posting disabled until client and accounting approval.

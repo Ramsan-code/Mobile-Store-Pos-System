@@ -1,5 +1,9 @@
 # Testing
 
+## Warranty Claims verification
+
+Node 24 verification passed 190 automated tests, forced TypeScript, the Firebase-mode build, headed warranty acceptance, 10 existing browser regression cases and a disposable MongoDB 7.0.29 replica-set run. [Execution matrix](../QA_REPORTS/warranty-claims/08_REGRESSION_RESULTS.md)
+
 ## Phone Leasing verification
 
 Run the Node 24 suite, TypeScript and a Firebase-mode production build. `qa/lease-browser.cjs` runs one headed Chromium browser against a disposable credential-free localhost fixture. `qa/lease-local-mongo.mjs` uses a fresh loopback MongoDB replica set, seeds synthetic records and removes its temporary data directory after the run. The test handler verifies authenticated API behavior with simulated identities separately. The final run passed 180 automated tests, forced TypeScript verification, the production build, headed browser lease acceptance, seven existing browser cases, and a disposable MongoDB 7.0.29 replica-set run. [Execution and evidence](../QA_REPORTS/phone-leasing/README.md)
