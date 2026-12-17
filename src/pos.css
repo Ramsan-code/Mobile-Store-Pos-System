@@ -14,3 +14,38 @@
 
 .cart-price-type { display: grid; gap: .15rem; max-width: 100%; min-width: 0; color: var(--muted-ink); }
 .cart-price-type select { width: 100%; }
+
+.pos-discount-box {
+  min-width: 0;
+  display: grid;
+  gap: .5rem;
+  margin-block: .5rem;
+  padding: .75rem;
+  border: 1px solid var(--input-border, #68756e);
+  border-radius: .75rem;
+}
+
+.pos-discount-box label,
+.pos-line-adjustment label {
+  min-width: 0;
+  display: grid;
+  gap: .25rem;
+}
+
+.pos-line-adjustment {
+  min-width: 0;
+  margin-block: .3rem;
+}
+
+.pos-line-adjustment summary {
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+
+.pos-discount-box input,
+.pos-discount-box select,
+.pos-line-adjustment input,
+.pos-line-adjustment select {
+  width: 100%;
+  min-width: 0;
+}

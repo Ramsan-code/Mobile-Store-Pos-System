@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react';
 import type { FormEvent } from 'react';
+import { useEmployeeAccount } from '../components/EmployeeAccess';
 import { X } from 'lucide-react';
 import ModalBackdrop from '../components/ModalBackdrop';
 import { usePreferences } from '../locales/Preferences';
@@ -15,6 +16,7 @@ export default function LeaseForm({db,posting,revision,customer,onClose,onCreate
   db:Database; posting:boolean; revision:number; customer:string; onClose:()=>void; onCreate:(command:LeaseCommand)=>Promise<void>;
 }) {
   const {t}=usePreferences();
+  const account=useEmployeeAccount();
   const today=dayInColombo(new Date());
   const [customerId,setCustomer]=useState(customer);
   const [productId,setProduct]=useState('');
@@ -42,10 +44,13 @@ export default function LeaseForm({db,posting,revision,customer,onClose,onCreate
   const input:LeaseInput={price:readCents(price),service:readCents(service),downMode,down:readCents(down),rateBps:readCents(interest),months,start,firstDue};
   let quote: ReturnType<typeof quoteLease> | undefined;
   try { quote=quoteLease(input); } catch { /* The form can be completed in any field order. */ }
+  const product=phones.find((row)=>row.id===productId);
+  const belowMinimum=product?.minimumPrice !== undefined && input.price < Math.round(product.minimumPrice*100);
+  const unapprovedReduction=!!account && account.role !== 'admin' && !!product && input.price < Math.round(product.unitPrice*100);
   const loss=!!unit&&input.price<Math.round(unit.costPrice*100);
   const submit=async(event:FormEvent<HTMLFormElement>)=>{
     event.preventDefault();
-    if (!posting||lock.current) return;
+    if (!posting||lock.current||belowMinimum||unapprovedReduction) return;
     if (!quote||!client||!unit||!confirmation||start>today||loss&&!lossReason.trim()) {
       setError(t('Check the lease terms and confirm the handover.'));return;
     }
@@ -91,6 +96,8 @@ export default function LeaseForm({db,posting,revision,customer,onClose,onCreate
         <label>{t('Down payment method')}<select aria-label={t('Down payment method')} value={method} onChange={(e)=>setMethod(e.target.value as LeaseMethod)}>
           {leaseMethods.map((item)=><option key={item} value={item}>{t(item)}</option>)}
         </select></label>
+        {belowMinimum && <p className="form-error form-wide" role="alert">{t('{name} is below its minimum selling price.',{name:product?.name ?? ''})}</p>}
+        {unapprovedReduction && <p className="form-error form-wide" role="alert">{t('This discount is outside your assigned permissions.')}</p>}
         {loss&&<label className="form-wide">{t('Reason for below-cost sale')} · {money(unit!.costPrice)}
           <input required maxLength={240} value={lossReason} onChange={(e)=>setLossReason(e.target.value)}/></label>}
         {quote&&<section className="form-wide lease-quote" aria-label={t('Repayment schedule preview')}>
@@ -107,7 +114,7 @@ export default function LeaseForm({db,posting,revision,customer,onClose,onCreate
         {error&&<p className="form-error form-wide" role="alert">{error}</p>}
         <footer className="modal-footer form-wide">
           <button className="secondary-button" type="button" onClick={close} disabled={busy}>{t('Cancel')}</button>
-          <button className="primary-button" type="submit" disabled={!posting||busy||!quote||!confirmation}>{t('Confirm lease')}</button>
+          <button className="primary-button" type="submit" disabled={belowMinimum||unapprovedReduction||!posting||busy||!quote||!confirmation}>{t('Confirm lease')}</button>
         </footer>
       </form>
     </section>

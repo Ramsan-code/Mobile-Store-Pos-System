@@ -1,3 +1,4 @@
+import type { DiscountPolicy } from '../../shared/checkout-pricing.mjs';
 import { initializeApp } from '@firebase/app';
 import { browserLocalPersistence, initializeAuth } from '@firebase/auth';
 import type { UserRole } from '../types/database';
@@ -15,6 +16,7 @@ export interface AccountProfile {
   permissionVersion?: number;
   permissionMode?: 'protected' | 'legacy' | 'explicit';
   permissionsUpdatedAt?: string;
+  discountPolicy?: DiscountPolicy;
 }
 
 export function firebaseAuth() {

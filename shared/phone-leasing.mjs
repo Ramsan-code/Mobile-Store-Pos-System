@@ -180,6 +180,7 @@ export function leaseMutation(db, operation, input, actor, now) {
     if (!customer || !serialized || !category || !unit || !/^\d{14,16}$/.test(unit.imei) || entry.start>today ||
         !zero(inCents(unit.costPrice))) reject('lease_stock');
     const terms=quoteLease(entry);
+    if (product.minimumPrice !== undefined && terms.price<inCents(product.minimumPrice)) reject('minimum_price');
     const cost=inCents(unit.costPrice);
     const lossReason=entry.lossReason?.trim();
     if (terms.price<cost && !lossReason) reject('loss_approval');
@@ -192,7 +193,10 @@ export function leaseMutation(db, operation, input, actor, now) {
     const sale={
       id:'sale-'+key, invoiceNumber, origin:'gunam-pos', soldAt:at, customerId:customer.id, customerName:customer.name, customerPhone:customer.phone,
       items:[{ productId:product.id, productName:product.name, sku:product.sku, unitId:unit.id, imei:unit.imei,
-        quantity:1,unitPrice:terms.price/100,unitCost:cost/100,lineTotal:terms.price/100,...warrantySaleFields(product,unit,db.categories,at) }],
+        quantity:1,unitPrice:terms.price/100,unitCost:cost/100,lineTotal:terms.price/100,
+        pricing:{ referenceUnitPrice:product.unitPrice,configuredUnitPrice:terms.price/100,manualDiscount:0,productDiscount:0,invoiceDiscount:0,
+          netAmount:terms.price/100,pricingVersion:product.pricingVersion??0,...(product.minimumPrice !== undefined && {minimumPrice:product.minimumPrice}) },
+        ...warrantySaleFields(product,unit,db.categories,at) }],
       subtotal:terms.price/100, discount:0, total:terms.price/100, amountPaid:terms.downSplit.phone/100, paymentMethod:'Lease',
       lease:{ ...terms, number:'LSE-'+suffix, actor, customerPhone:customer.phone, customerEmail:customer.email,
         serial:unit.serialNumber, ...(product.model && { model:product.model }) },

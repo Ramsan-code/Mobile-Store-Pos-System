@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { Readable } from 'node:stream';
+import { effectiveGrants } from '../../shared/employee-access.mjs';
 import { describe, expect, it } from 'vitest';
 import { counterBackend, counterFixture } from '../../qa/counter-fixture.mjs';
 
@@ -47,6 +48,12 @@ async function saveScope(backend, scope, actor, baseline, next) {
   const result = await call(backend,'workspace:v1:save',{scope,revision:next.revision,changes},actor);
   if (result.status === 200) result.json = await openScope(backend,scope,actor);
   return result;
+}
+
+function grantDiscounts(backend,uid) {
+  const profile = backend.documents.get('auth_profiles').get(uid);
+  profile.access = {version:1,grants:[...effectiveGrants(profile),'pos.discount.bill','pos.discount.fixed']};
+  profile.discountPolicy = {manual:true,maximumBps:4000};
 }
 
 describe('versioned counter contract', () => {
@@ -264,6 +271,7 @@ describe('configured selling prices', () => {
     fixture.products[0].creditPrice = 1600;
     fixture.products[0].discountPrice = 1400;
     const backend = counterBackend(fixture, origin);
+    grantDiscounts(backend,'cashier');
     const order = command(fixture.revision, { lines: [{ productId, quantity: 1, priceType }], paid, discount, method });
     const sale = await call(backend, prefix + 'checkout', order, 'cashier');
     expect(sale).toMatchObject({ status: 200, json: { sale: { items: [{ unitPrice }], total: paid, paymentMethod: method } } });
@@ -304,6 +312,8 @@ describe('configured selling prices', () => {
 it('requires Owner confirmation for a below-cost order and audits the actual loss', async () => {
   const fixture = counterFixture();
   const backend = counterBackend(fixture, origin);
+  grantDiscounts(backend,'cashier');
+  grantDiscounts(backend,'manager');
   for (const actor of ['cashier', 'manager', 'owner']) {
     const belowCost = command(fixture.revision, { discount: 501, paid: 999,
       ...(actor !== 'owner' && { lossApprovalReason: 'Forged approval' }) });

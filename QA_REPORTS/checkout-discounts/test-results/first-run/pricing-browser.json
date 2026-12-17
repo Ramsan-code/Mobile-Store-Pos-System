@@ -1,0 +1,53 @@
+{
+  "timestamp": "2026-12-17T10:08:44.628Z",
+  "node": "v24.19.0",
+  "cases": [
+    {
+      "id": "owner-minimum-and-employee-limit",
+      "console": [
+        "No `HydrateFallback` element provided to render during initial hydration",
+        "No `HydrateFallback` element provided to render during initial hydration"
+      ],
+      "network": [
+        {
+          "action": "account:session",
+          "status": 200,
+          "requestBytes": 0
+        },
+        {
+          "action": "read",
+          "status": 200,
+          "requestBytes": 0
+        },
+        {
+          "action": "save",
+          "status": 200,
+          "requestBytes": 4830
+        },
+        {
+          "action": "account:session",
+          "status": 200,
+          "requestBytes": 0
+        },
+        {
+          "action": "read",
+          "status": 200,
+          "requestBytes": 0
+        },
+        {
+          "action": "account:list",
+          "status": 200,
+          "requestBytes": 0
+        }
+      ],
+      "status": "FAIL",
+      "error": "locator.selectOption: Timeout 8000ms exceeded. Call log: \u001b[2m  - waiting for getByLabel('Employee account', { exact: true })\u001b[22m ",
+      "durationMs": 10158
+    }
+  ],
+  "measurements": [],
+  "environment": "Loopback only. Actual built app and checkout handlers. Synthetic Firebase identity and serial transactional in-memory adapter.",
+  "chromium": "149.0.7827.55",
+  "headed": true,
+  "workers": 1
+}

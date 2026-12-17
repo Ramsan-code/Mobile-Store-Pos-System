@@ -362,3 +362,8 @@ The earlier provider comparison is historical. The localhost-first path replaces
 - Local registry, Owner controls, effective route filtering, API projections and permission audit implemented.
 - Run the prepared headed suite when local browser execution is available. Verify visual layout, focus and interval revocation.
 - Keep hosted verification pending separate approval for isolated Firebase identities and a cleanup-authorized test workspace.
+
+## Pricing deployment gates
+
+- Owner-configured product minima and employee limits implemented locally.
+- Hosted verification remains deferred pending approval for a specific isolated workspace. Configure actual rates and minima with the Owner before production acceptance. Use [pricing QA](../QA_REPORTS/checkout-discounts/00_READINESS.md) for the current evidence.

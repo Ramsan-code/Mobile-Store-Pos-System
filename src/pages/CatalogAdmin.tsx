@@ -1,3 +1,5 @@
+import { Lock } from 'lucide-react';
+import { atlasMessage } from '../repositories/atlasRepository';
 import { useAccess } from '../components/EmployeeAccess';
 import { validWarrantyPolicy, warrantyProviders, warrantyUnits, type CoveredWarranty } from '../../shared/warranty-policy.mjs';
 import RecordAction from '../components/RecordAction';
@@ -15,10 +17,10 @@ import { useDraftGuard } from '../components/useDraftGuard';
 import { byCategoryOrder, catalogCategoryColor, categoryLabel } from '../utils/catalogCategories';
 import { duplicateCategoryName } from '../../shared/catalog-categories.mjs';
 
-interface CatalogProps { db: Database; onSave: (db: Database) => Promise<void> }
+interface CatalogProps { db: Database; onSave: (db: Database,minimumPriceReasons?: Record<string,string>) => Promise<void> }
 
-export function CatalogControls({ db, onSave, editing, setEditing }: CatalogProps & {
-  editing: Product | null; setEditing: (product: Product | null) => void;
+export function CatalogControls({ db, onSave, editing, setEditing, owner, maySeeMinimum }: CatalogProps & {
+  owner: boolean; maySeeMinimum: boolean; editing: Product | null; setEditing: (product: Product | null) => void;
 }) {
   const { label } = usePreferences();
   const grant = useAccess();
@@ -31,15 +33,20 @@ export function CatalogControls({ db, onSave, editing, setEditing }: CatalogProp
       })}><Plus size={24}/>{label('Add product')}</button>}
       {grant('catalog.categories') && <button className="secondary-button" onClick={() => setCategoriesOpen(true)}>{label('Manage categories')}</button>}
     </div>
-    {editing && <ProductEditor key={editing.id} db={db} onSave={onSave} product={editing} onClose={() => setEditing(null)}/>}
+    {editing && <ProductEditor key={editing.id} db={db} onSave={onSave} product={editing} manageMinimum={owner} maySeeMinimum={maySeeMinimum} onClose={() => setEditing(null)}/>}
     {categoriesOpen && <CategoryEditor db={db} onSave={onSave} onClose={() => setCategoriesOpen(false)}/>}
   </>;
 }
 
-function ProductEditor({ db, onSave, product, onClose }: CatalogProps & { product: Product; onClose: () => void }) {
+function ProductEditor({ db, onSave, product, onClose, manageMinimum, maySeeMinimum }: CatalogProps & { product: Product; manageMinimum: boolean; maySeeMinimum: boolean; onClose: () => void }) {
   const { label, t, preferences } = usePreferences();
   const grant = useAccess();
   const [draft, setDraft] = useState(product);
+  const [minimumInput,setMinimumInput] = useState(product.minimumPrice === undefined ? '' : String(product.minimumPrice));
+  const [minimumReason,setMinimumReason] = useState('');
+  const minimum = minimumInput === '' ? undefined : Number(minimumInput);
+  const minimumChanged = manageMinimum && minimum !== product.minimumPrice;
+  const minimumReduced = minimumChanged && product.minimumPrice !== undefined && (minimum === undefined || minimum < product.minimumPrice);
   const uploads = useStagedMedia();
   const [busy, setBusy] = useState(false);
   const warranty = draft.warrantyPolicy?.available ? draft.warrantyPolicy : undefined;
@@ -57,15 +64,23 @@ function ProductEditor({ db, onSave, product, onClose }: CatalogProps & { produc
   const children = db.categories.filter((item) => item.parentId === parentId && (item.active || item.id === draft.category)).sort(byCategoryOrder);
   const assignCategory = (category: string) => patch({ category, serialized: tracksUnits(draft) });
   const patch = (change: Partial<Product>) => setDraft((current) => ({ ...current, ...change }));
-  useDraftGuard(busy || draft !== product);
+  useDraftGuard(busy || draft !== product || minimumChanged);
   const cancel = () => {
-    if (busy || (draft !== product && !window.confirm(t('Discard unsaved changes?')))) return;
+    if (busy || ((draft !== product || minimumChanged) && !window.confirm(t('Discard unsaved changes?')))) return;
     uploads.finish();
     onClose();
   };
   const save = async () => {
     const next = { ...draft, name: draft.name.trim(), sku: draft.sku.trim(), barcode: draft.barcode.trim() };
-    const amounts = [next.unitPrice, next.costPrice, next.creditPrice, next.discountPrice].filter((value) => value !== undefined);
+    if (manageMinimum) {
+      if (minimum === undefined) delete next.minimumPrice;
+      else next.minimumPrice = minimum;
+    }
+    if (minimumReduced && !minimumReason.trim()) {setError(t('Enter a reason to reduce or remove the minimum selling price.'));return;}
+    if (next.minimumPrice !== undefined && [next.unitPrice,next.creditPrice,next.discountPrice].some((value) => value !== undefined && value < next.minimumPrice!)) {
+      setError(t('All configured selling prices must meet the minimum selling price.'));return;
+    }
+    const amounts = [next.unitPrice, next.costPrice, next.creditPrice, next.discountPrice,next.minimumPrice].filter((value) => value !== undefined);
     if (!next.name || !next.sku || !Number.isSafeInteger(next.lowStockAt) || next.lowStockAt < 0 ||
         amounts.some((value) => !Number.isFinite(value) || value < 0 || value > 1e12 ||
           Math.abs(value * 100 - Math.round(value * 100)) > 0.00001)) {
@@ -85,10 +100,10 @@ function ProductEditor({ db, onSave, product, onClose }: CatalogProps & { produc
     const products = exists ? db.products.map((item) => item.id === next.id ? { ...next, stock: item.stock } : item) : [...db.products, next];
     try {
       const saved = uploads.records().filter((item) => item.id === next.imageId);
-      await onSave(audited({ ...db, products, media: [...db.media, ...saved] }, 'Product saved', next.id));
+      await onSave(audited({ ...db, products, media: [...db.media, ...saved] }, 'Product saved', next.id), minimumChanged ? {[next.id]:minimumReason.trim()} : undefined);
       uploads.finish(saved);
       onClose();
-    } catch { setError(t('Could not save changes in this browser.')); }
+    } catch (failure) { setError(t(atlasMessage(failure))); }
   };
   return <ModalBackdrop onClose={cancel}><section className="repair-modal module-modal" role="dialog" aria-modal="true" aria-labelledby="product-editor-title">
     <header className="modal-header"><h2 id="product-editor-title">{label(exists ? 'Edit product' : 'Add product')}</h2></header>
@@ -123,6 +138,14 @@ function ProductEditor({ db, onSave, product, onClose }: CatalogProps & { produc
             onChange={(event) => patch({ [key]: optional && !event.target.value ? undefined : event.target.valueAsNumber })}/>
         </label>;
       })}
+      {manageMinimum ? <>
+        <label>{label('Minimum selling price')} · LKR<input type="number" min="0" step="0.01"
+          value={minimumInput} placeholder={t('Not configured')} onChange={(event) => setMinimumInput(event.target.value)}/></label>
+        {minimum !== undefined && minimum < draft.costPrice && <p className="form-hint">{t('The minimum is below purchase cost. Below-cost approval still applies.')}</p>}
+        {minimumReduced && <label>{label('Reason for minimum price change')}<input required maxLength={240}
+          value={minimumReason} onChange={(event) => setMinimumReason(event.target.value)}/></label>}
+      </> : <p className="form-hint"><Lock size={16} aria-hidden="true"/> {t('Only the Owner can change minimum selling prices.')}
+        {maySeeMinimum && <> · {product.minimumPrice === undefined ? t('Not configured') : product.minimumPrice.toLocaleString('en-LK',{style:'currency',currency:'LKR'})}</>}</p>}
       <label className="checkbox-line"><input type="checkbox" checked={tracksUnits(draft)} disabled={trackingLocked || !detailsEditable} onChange={(e) => patch({ serialized: e.target.checked })}/>{label('Track individual IMEIs')}</label>
       {!exists && <label className="checkbox-line"><input type="checkbox" checked={draft.active} onChange={(e) => patch({ active: e.target.checked })}/>{label('Active')}</label>}
       <label>{t('Warranty available')}<select disabled={!detailsEditable} aria-label={t('Warranty available')}

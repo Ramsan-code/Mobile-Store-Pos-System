@@ -1,3 +1,4 @@
+import type { DiscountAdjustment } from '../../shared/checkout-pricing.mjs';
 import type { Claim,ClaimFilters,ClaimPage,Verification,WarrantyCommand,WarrantyResult } from '../types/warranty';
 import type { LookupTarget } from '../../shared/warranty-workflow.mjs';
 import type { LeaseCommand, LeaseFilters, LeaseList, LeaseOperation, LeaseSale } from '../../shared/phone-leasing.mjs';
@@ -6,13 +7,14 @@ import type { FinancePage, FinancePerson, FinanceQuery } from '../../shared/fina
 import type { Customer, Database, MediaRecord, PaymentMethod, PriceType, Product, SaleRecord, StockUnit } from '../types/database';
 
 export class AtlasRequestError extends Error {
-  constructor(public code: string) { super(code); }
+  constructor(public code: string, public product?: string) { super(code); }
 }
 export interface CheckoutRequest {
-  lines: { productId: string; unitId?: string; quantity: number; priceType?: PriceType }[];
+  lines: { productId: string; unitId?: string; quantity: number; priceType?: PriceType; priceOverride?: number; lineDiscount?: DiscountAdjustment; pricingVersion?: number }[];
   customerId: string;
   method: PaymentMethod;
-  discount: number;
+  discount?: number;
+  billDiscount?: DiscountAdjustment;
   paid: number;
   lossApprovalReason?: string;
 }
@@ -62,7 +64,7 @@ export function atlasConnection(credential: string | (() => Promise<string>), ui
         window.dispatchEvent(new Event('pos-session-revalidate'));
       }
       if (uid && response.status === 403 && parsed.error === 'forbidden') window.dispatchEvent(new Event('pos-permissions-check'));
-      if (!response.ok) throw new AtlasRequestError(parsed.error ?? 'unavailable');
+      if (!response.ok) throw new AtlasRequestError(parsed.error ?? 'unavailable',typeof parsed.product === 'string' ? parsed.product : undefined);
       return parsed as T;
     } catch (error) {
       if (error instanceof AtlasRequestError) throw error;
@@ -230,7 +232,10 @@ export function atlasConnection(credential: string | (() => Promise<string>), ui
       historyRequest<HistoryPage<T>>(action, filters, signal),
     invoice: (invoice: string, signal?: AbortSignal) => historyRequest<HistoricalInvoice>('invoice', { invoice }, signal),
     counter,
-    save: (database: Database) => send<Database>('save', database),
+    save: (database: Database,minimumPriceReasons?: Record<string,string>) =>
+      send<Database>('save',minimumPriceReasons ? {snapshot:database,minimumPriceReasons} : database),
+    quoteCheckout: (input: Pick<CheckoutRequest,'lines'|'billDiscount'>, revision: number, signal: AbortSignal) =>
+      counterRequest<{version:1;total:number;maximumBillBps?:number}>('quote',{...input,revision},signal),
     recoverCheckout: () => recover((key) => send<LegacyReceipt>('lookup_checkout', { key })),
     recoverCounter: () => recover((key) => counterRequest<CounterReceipt>('lookup', { key })),
     checkout: (request: CheckoutRequest, revision: number) =>
@@ -297,6 +302,14 @@ export function atlasMessage(error: unknown) {
     case 'lease_reversal': return 'This repayment cannot be reversed again.';
     case 'lease_posting_disabled': return 'Lease posting is disabled in this workspace.';
     case 'loss_approval': return 'A below-cost sale requires owner approval and a reason.';
+    case 'price_changed': return 'Prices or stock changed. Reload Atlas records and review your cart.';
+    case 'minimum_price': return 'A product is below its minimum selling price.';
+    case 'minimum_config': return 'All configured selling prices must meet the minimum selling price.';
+    case 'minimum_reason': return 'Enter a reason to reduce or remove the minimum selling price.';
+    case 'minimum_remove_first': return 'Remove the configured minimum price before deleting this product.';
+    case 'discount_value': return 'Enter a valid discount with up to two decimal places.';
+    case 'discount_limit': return 'The combined discount exceeds your employee limit.';
+    case 'discount_forbidden': return 'This discount is outside your assigned permissions.';
     case 'price': return 'A selected selling price is no longer available.';
     case 'price_discount': return 'Remove the order discount before using a discount price.';
     case 'stock': return 'Stock changed or the item is unavailable.';

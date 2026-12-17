@@ -67,5 +67,5 @@ export function publicProfile(profile) {
   const { _id: firebaseUid, fullName, email, phoneNumber, employeeId, role, status, createdAt, updatedAt, lastLoginAt } = profile;
   return { firebaseUid, fullName, email, phoneNumber, employeeId, role, status, createdAt, updatedAt, lastLoginAt, permissions: effectiveGrants(profile),
     permissionVersion: accessVersion(profile), permissionMode: role === 'admin' ? 'protected' : Object.hasOwn(profile, 'access') ? 'explicit' : 'legacy',
-    permissionsUpdatedAt: profile.access?.updatedAt };
+    permissionsUpdatedAt: profile.access?.updatedAt, discountPolicy: profile.discountPolicy };
 }

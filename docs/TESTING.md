@@ -379,3 +379,9 @@ All 26 automated tests and the production build passed. Local Chrome rendered th
 - **BLOCKED** Hosted sign-in, real Atlas transactions and connected cloud workflows require separately approved isolated targets and credentials. The production acceptance matrix retains its prior 3 PASS and 15 BLOCKED.
 
 See the [employee access QA index](../QA_REPORTS/employee-access-control/00_PROGRESS.md) and [readiness assessment](../QA_REPORTS/employee-access-control/11_FINAL_READINESS.md).
+
+## Minimum selling price and decimal discounts
+
+- PASS 216 automated tests across 18 files and the Firebase-mode production build including TypeScript. The Vite bundle-size warning remains.
+- PASS headed Chromium with the built app and synthetic Firebase and database fixtures. Owner and Cashier flows ran on desktop and Tamil checkout at 390 CSS pixels. English 80 mm and Tamil 58 mm browser receipts were generated and visually checked. A Cashier session picked up a lower employee cap on focus and rejected the previous discount.
+- Pending physical thermal printers and separately authorized isolated hosted acceptance. See [discount QA evidence](../QA_REPORTS/checkout-discounts/00_READINESS.md).

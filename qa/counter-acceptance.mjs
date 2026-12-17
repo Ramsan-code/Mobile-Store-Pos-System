@@ -19,7 +19,7 @@ const type = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css
 const results = { timestamp: new Date().toISOString(), node: process.version, cases: [], measurements: [],
   environment: 'Loopback only. Actual built app and checkout handlers. Synthetic Firebase identity and serial transactional in-memory adapter.' };
 for (const folder of ['test-results', 'screenshots', 'traces', 'receipts']) await mkdir(resolve(report, folder), { recursive: true });
-const file = resolve(report, 'test-results', (mode === 'finance-browser' ? 'finance-' : mode?.startsWith('history-') ? 'stage-b-' : 'stage-a-') + (mode?.endsWith('benchmark') ? 'capacity' : 'browser') + '.json');
+const file = resolve(report, 'test-results', (mode === 'pricing-browser' ? 'pricing-' : mode === 'finance-browser' ? 'finance-' : mode?.startsWith('history-') ? 'stage-b-' : 'stage-a-') + (mode?.endsWith('benchmark') ? 'capacity' : 'browser') + '.json');
 const persist = () => writeFile(file, JSON.stringify(results, null, 2) + '\n');
 let backend;
 const server = createServer(async (req, res) => {
@@ -638,6 +638,103 @@ async function financeBrowser() {
   if (results.cases.some(({status})=>status==='FAIL')) process.exitCode=1;
 }
 
+async function pricingBrowser() {
+  await launchBrowser();
+  const fixture = counterFixture();
+  reset(fixture);
+  await checkCase('owner-minimum-and-employee-limit',async () => {
+    const owner = await openCounter('owner','/products',{viewport:{width:1440,height:960}});
+    await button(owner,'Edit QA USB-C cable').click();
+    const form = owner.getByRole('dialog');
+    await form.getByLabel(/Minimum selling price/).fill('1425');
+    await owner.screenshot({path:resolve(report,'screenshots','owner-minimum-editor.png')});
+    const saved = owner.waitForResponse((res) => res.request().headers()['x-atlas-action'] === 'save');
+    await button(form,'Save').click();
+    assert.equal((await saved).status(),200);
+    await form.waitFor({state:'hidden'});
+    await owner.goto(origin+'/users');
+    await owner.getByLabel('Employee account',{exact:true}).selectOption('cashier');
+    await owner.getByRole('checkbox',{name:'Allow total bill discount',exact:true}).check();
+    await owner.getByRole('checkbox',{name:'Allow percentage discounts',exact:true}).check();
+    await owner.getByRole('checkbox',{name:'Allow manual discount entry',exact:true}).check();
+    await owner.getByLabel('Maximum employee discount (%)',{exact:true}).fill('7.5');
+    await owner.getByLabel('Reason for change',{exact:true}).fill('Synthetic decimal checkout acceptance');
+    owner.on('dialog',dialog => void dialog.accept());
+    const response = owner.waitForResponse((res) => res.request().headers()['x-atlas-action'] === 'account:permissions');
+    await button(owner,'Save permissions').click();
+    assert.equal((await response).status(),200);
+    await owner.getByRole('status').filter({hasText:'Permissions saved.'}).waitFor();
+    assert.equal(Number(backend.documents.get('products').get('qa-cable').record.minimumPrice.toString()),1425);
+    assert.equal(backend.documents.get('auth_profiles').get('cashier').discountPolicy.maximumBps,750);
+  });
+  if (results.cases.some(({status})=>status==='FAIL')) {process.exitCode=1;return;}
+  await checkCase('cashier-decimal-and-floor',async () => {
+    const page = await openCounter('cashier','/pos',{viewport:{width:1280,height:950}});
+    await waitCounter(page);
+    await add(page);
+    await add(page);
+    const amount=page.getByLabel('Discount percentage (%)',{exact:true});
+    await amount.fill('7.5');
+    await page.getByRole('alert').filter({hasText:'QA USB-C cable is below its minimum selling price.'}).waitFor();
+    assert.equal(await page.locator('.checkout-button').isDisabled(),true);
+    await page.screenshot({path:resolve(report,'screenshots','cashier-minimum-block.png'),fullPage:true});
+    await amount.fill('3.75');
+    await pay(page);
+    await heading(page,'Sale completed').waitFor();
+    const receipt = page.locator('.print-invoice');
+    const sale = [...backend.documents.get('sales').values()].at(-1).record;
+    assert.equal(Number(sale.total.toString()),2887.5);
+    assert.equal(sale.pricing.billPercentBps,375);
+    const words = await receipt.textContent();
+    assert.match(words,/3\.75%/);
+    assert.doesNotMatch(words,/minimum selling price|purchase cost|gross profit/i);
+    await page.emulateMedia({media:'print'});
+    await page.pdf({path:resolve(report,'receipts','discount-en-80mm.pdf'),width:'80mm',height:'150mm'});
+    await page.emulateMedia({media:'screen'});
+    await page.goto(origin+'/settings');
+    await page.getByRole('combobox',{name:/^Language/}).selectOption('ta');
+    await page.setViewportSize({width:390,height:844});
+    await page.goto(origin+'/pos');
+    const scan = page.locator('.pos-search input');
+    await scan.fill('2026121500012');
+    await scan.press('Enter');
+    await page.getByLabel('தள்ளுபடி சதவீதம் (%)',{exact:true}).fill('2.5');
+    const cashierPay = page.locator('.checkout-button');
+    await cashierPay.scrollIntoViewIfNeeded();
+    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
+    await page.screenshot({path:resolve(report,'screenshots','cashier-tamil-mobile.png'),fullPage:true});
+    await cashierPay.click();
+    await page.getByRole('dialog').locator('footer .primary-button').click();
+    await page.locator('.sale-success').waitFor();
+    assert.match(await receipt.textContent(),/2\.5%/);
+    await page.emulateMedia({media:'print'});
+    await page.pdf({path:resolve(report,'receipts','discount-ta-58mm.pdf'),width:'58mm',height:'150mm'});
+    assert.ok(!active.console.some((error)=>/TypeError|ReferenceError|Uncaught/.test(error)));
+  });
+  await checkCase('cashier-active-limit-refresh',async () => {
+    const page = await openCounter('cashier','/pos',{viewport:{width:1024,height:920}});
+    await waitCounter(page);
+    await add(page);
+    await page.getByLabel('Discount percentage (%)',{exact:true}).fill('3.75');
+    await page.locator('.checkout-button:enabled').waitFor();
+    const employee = backend.documents.get('auth_profiles').get('cashier');
+    const changed = await api('account:permissions',{
+      uid:'cashier', version:employee.access.version, grants:employee.access.grants,
+      discountPolicy:{manual:true,maximumBps:200},reason:'Synthetic active-session limit reduction',
+    });
+    assert.equal(changed.status,200);
+    const checked = page.waitForResponse((res) => res.request().headers()['x-atlas-action'] === 'account:session');
+    await page.evaluate(() => window.dispatchEvent(new Event('focus')));
+    assert.equal((await (await checked).json()).discountPolicy.maximumBps,200);
+    await page.getByText('Your cart is ready',{exact:true}).waitFor();
+    await add(page);
+    await page.getByLabel('Discount percentage (%)',{exact:true}).fill('3.75');
+    await page.getByRole('alert').filter({hasText:'The combined discount exceeds your employee limit.'}).waitFor();
+    assert.equal(await page.locator('.checkout-button').isDisabled(),true);
+  });
+  if (results.cases.some(({status})=>status==='FAIL')) process.exitCode=1;
+}
+
 async function historyBenchmark() {
   for (const addedSales of [100,500,1000,2500,4500,5000,10000,25000,32400,50000,54000]) {
     reset(historyFixture({ sales: addedSales }));
@@ -670,7 +767,8 @@ async function historyBenchmark() {
 }
 
 try {
-  if (mode === 'finance-browser') await financeBrowser();
+  if (mode === 'pricing-browser') await pricingBrowser();
+  else if (mode === 'finance-browser') await financeBrowser();
   else if (mode === 'history-browser') await historyBrowser();
   else if (mode === 'history-benchmark') await historyBenchmark();
   else if (mode === 'benchmark') {

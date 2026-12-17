@@ -1,19 +1,20 @@
+import { pricingFields } from '../../shared/checkout-pricing.mjs';
 import { assertSupplierIdentifiersAvailable, warrantyActions, warrantyIndexes, claimCollection, verificationCollection } from './warranty.mjs';
 import { Decimal128 } from 'mongodb';
 import { createHash, randomUUID } from 'node:crypto';
 import { isDeepStrictEqual } from 'node:util';
 import { AtlasError } from './connection.mjs';
 import { collections, minor, validateSnapshot, validateUpdate } from './schema.mjs';
-import { accessVersion, hasAccess } from '../../shared/employee-access.mjs';
+import { accessVersion } from '../../shared/employee-access.mjs';
 import { scopedFilter, scopedRow, scopedSale, scopedSettings, scopedUpdate, workspaceSections } from '../auth/scoped-workspace.mjs';
 import { visibleWorkspace, visibleSale, authorizedUpdate } from '../auth/access.mjs';
 import { ensureAuthIndexes, recordActivity } from '../auth/accounts.mjs';
 import { leaseActions, leaseIndexes } from './leases.mjs';
 import { financeActions, financeIndexes } from './finance.mjs';
 import { historyQueries, historyIndexes } from './history.mjs';
-import { checkout, checkoutInvoicePrefix, validateCheckoutRequest } from './checkout.mjs';
+import { checkout, checkoutInvoicePrefix, checkoutPricing, validateCheckoutRequest } from './checkout.mjs';
 
-const moneyFields = new Set('monthlySalary creditLimit outstanding unitPrice creditPrice discountPrice costPrice unitCost lineTotal total subtotal discount amountPaid amount estimatedCost actualCost charge providerCost chargedAmount expectedCommission profit netAmount totalCost lossAmount'.split(' '));
+const moneyFields = new Set('monthlySalary creditLimit outstanding unitPrice creditPrice discountPrice costPrice unitCost lineTotal total subtotal discount amountPaid amount estimatedCost actualCost charge providerCost chargedAmount expectedCommission profit netAmount totalCost lossAmount minimumPrice referenceUnitPrice configuredUnitPrice manualDiscount productDiscount invoiceDiscount grossProfit'.split(' '));
 function transform(value, encode) {
   if (value instanceof Decimal128) return Number(value.toString());
   if (Array.isArray(value)) return value.map((row) => transform(row, encode));
@@ -170,7 +171,7 @@ export function atlasRepository({ client, db }) {
     return counterResponse(page);
   }
 
-  async function saveWorkspace(snapshot,profile,session,scoped = false) {
+  async function saveWorkspace(snapshot,profile,session,scoped = false, minimumPriceReasons) {
     const current = await readSnapshot(session);
     if (snapshot?.revision !== current.revision) throw new AtlasError(409,'conflict');
     const verifyMedia = async (media) => {
@@ -181,6 +182,29 @@ export function atlasRepository({ client, db }) {
     };
     const { next, actions } = scoped ? await scopedUpdate(current,snapshot,profile,verifyMedia)
       : profile ? await authorizedUpdate(current,snapshot,profile,verifyMedia) : { next:snapshot, actions:['workspace_saved'] };
+    const before = new Map(current.products.map((row) => [row.id,row]));
+    const retained = new Set(next.products.map((row) => row.id));
+    if (current.products.some((row) => row.minimumPrice !== undefined && !retained.has(row.id))) {
+      throw new AtlasError(422,'minimum_remove_first');
+    }
+    const priceEvents = [];
+    next.products = next.products.map((row) => {
+      const old = before.get(row.id);
+      if (row.pricingVersion !== old?.pricingVersion) throw new AtlasError(409,'price_changed');
+      if ((!old && row.minimumPrice === undefined) || !pricingFields.some((field) => old?.[field] !== row[field])) return row;
+      const version = (old?.pricingVersion ?? 0) + 1;
+      if (old?.minimumPrice !== row.minimumPrice) {
+        if (profile && profile.role !== 'admin') throw new AtlasError(403,'forbidden');
+        const reason = Object.hasOwn(minimumPriceReasons ?? {},row.id) ? minimumPriceReasons[row.id] : undefined;
+        if (reason !== undefined && (typeof reason !== 'string' || reason.length > 240) ||
+            old?.minimumPrice !== undefined && (row.minimumPrice === undefined || row.minimumPrice < old.minimumPrice) && !reason?.trim()) {
+          throw new AtlasError(422,'minimum_reason');
+        }
+        priceEvents.push({ productId:row.id,productName:row.name,previous:old?.minimumPrice ?? null,
+          minimum:row.minimumPrice ?? null,version,reason:reason?.trim() || null });
+      }
+      return { ...row,pricingVersion:version };
+    });
     validateUpdate(current,next,{requireLegacyAdmin: !profile});
     await assertSupplierIdentifiersAvailable(db,current.stockUnits,next.stockUnits,session);
     if (profile) {
@@ -195,6 +219,7 @@ export function atlasRepository({ client, db }) {
         }
       }
     }
+    for (const event of priceEvents) await recordActivity(db,profile?._id ?? 'local-atlas-operator','minimum_price_changed',event.productId,session,event);
     const saved = await store(current,next,session,actions,profile?._id);
     return scoped ? { revision:saved.revision } : profile ? visibleWorkspace(saved,profile.role) : saved;
   }
@@ -239,6 +264,15 @@ export function atlasRepository({ client, db }) {
       updateOne: { filter: { _id: id }, update: { $set: { ['record.' + field]: transform({ [field]: value }, true)[field] } } },
     })), { session, ordered: true });
     if (result.matchedCount !== updates.length) throw new AtlasError(409, 'conflict');
+  }
+
+  async function checkoutCatalog(lines,session) {
+    const products = await checkoutRecords('products',[...new Set(lines.map((line) => line.productId))],session);
+    const categories = await checkoutRecords('categories',[...new Set(products.map((product) => product.category))],session);
+    const parents = [...new Set(categories.flatMap(({parentId}) => parentId ? [parentId] : []))];
+    categories.push(...await checkoutRecords('categories',parents,session));
+    const stockUnits = await checkoutRecords('stock_units',[...new Set(lines.map((line) => line.unitId).filter(Boolean))],session);
+    return { products,categories,stockUnits };
   }
 
   return {
@@ -292,26 +326,27 @@ export function atlasRepository({ client, db }) {
       if (!previous || previous.actor !== profile._id) throw new AtlasError(404,'checkout_unconfirmed');
       return storedReceipt(previous, (await readRoot(session)).revision, profile, session);
     }),
+    counterQuote: (input,profile) => transaction(async (session) => {
+      if (!input || Object.keys(input).some((key) => !['revision','lines','billDiscount'].includes(key))) throw new AtlasError(422,'checkout');
+      const command = { ...input,key:randomUUID(),customerId:'',method:'Cash' };
+      validateCheckoutRequest(command);
+      const root = await readRoot(session);
+      const workspace = await checkoutCatalog(input.lines,session);
+      if (input.revision !== root.revision) throw new AtlasError(409,'price_changed');
+      return counterResponse(checkoutPricing(workspace,command,profile,{quote:true}));
+    }),
     counterCheckout: (request, profile) => transaction(async (session) => {
       validateCheckoutRequest(request);
-      if ((request.discount > 0 || request.lines.some((line) => line.priceType === 'discount')) && !hasAccess(profile,'pos.discount')) {
-        throw new AtlasError(403,'forbidden');
-      }
-      const { key, lines, customerId, method, discount, paid, lossApprovalReason } = request;
-      const fingerprint = digest({ lines, customerId, method, discount, paid, lossApprovalReason });
+      const { key, lines, customerId, method, discount, paid, lossApprovalReason, billDiscount } = request;
+      const fingerprint = digest({ lines, customerId, method, discount, paid, lossApprovalReason, billDiscount });
       const root = await readRoot(session);
       const previous = await requests.findOne({ _id: key }, { session });
       if (previous) {
         if (previous.actor !== profile._id || previous.fingerprint !== fingerprint) throw new AtlasError(409,'idempotency');
         return storedReceipt(previous, root.revision, profile, session);
       }
-      if (request.revision !== root.revision) throw new AtlasError(409,'conflict');
-
-      const products = await checkoutRecords('products', [...new Set(lines.map((line) => line.productId))], session);
-      const categories = await checkoutRecords('categories', [...new Set(products.map((product) => product.category))], session);
-      const parents = [...new Set(categories.flatMap(({parentId})=>parentId?[parentId]:[]))];
-      categories.push(...await checkoutRecords('categories',parents,session));
-      const stockUnits = await checkoutRecords('stock_units', [...new Set(lines.map((line) => line.unitId).filter(Boolean))], session);
+      if (request.revision !== root.revision) throw new AtlasError(409,lines.some((line) => line.pricingVersion !== undefined) ? 'price_changed' : 'conflict');
+      const { products,categories,stockUnits } = await checkoutCatalog(lines,session);
       const customers = await checkoutRecords('customers', customerId ? [customerId] : [], session);
       const now = new Date();
       const invoices = await db.collection('sales').find({ 'record.invoiceNumber': { $regex: '^' + checkoutInvoicePrefix(now) } },
@@ -352,13 +387,13 @@ export function atlasRepository({ client, db }) {
       const database = await readSnapshot(session);
       return checkoutView(database, database.sales.find((sale) => sale.id === previous.saleId), profile);
     }),
-    save: (snapshot,profile) => transaction((session) => saveWorkspace(snapshot,profile,session),profile),
+    save: (snapshot,profile,minimumPriceReasons) => transaction((session) => saveWorkspace(snapshot,profile,session,false,minimumPriceReasons),profile),
     checkout: (request, profile) => transaction(async (session) => {
       const key = request?.key;
       if (typeof key !== 'string' || !/^[a-f\d-]{36}$/.test(key)) throw new AtlasError(422,'checkout');
       const current = await readSnapshot(session);
       const previous = await requests.findOne({ _id: key }, { session });
-      const fingerprint = digest({ lines: request.lines, customerId: request.customerId, method: request.method, discount: request.discount, paid: request.paid, lossApprovalReason: request.lossApprovalReason });
+      const fingerprint = digest({ lines: request.lines, customerId: request.customerId, method: request.method, discount: request.discount, paid: request.paid, lossApprovalReason: request.lossApprovalReason, billDiscount:request.billDiscount });
       if (previous) {
         if ((profile && previous.actor !== profile._id) || previous.fingerprint !== fingerprint) throw new AtlasError(409,'idempotency');
         return checkoutView(current, current.sales.find((sale) => sale.id === previous.saleId), profile);

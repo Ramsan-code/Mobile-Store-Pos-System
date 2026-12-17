@@ -51,3 +51,7 @@ An empty Firebase-managed workspace starts at revision 0 in `shop_settings`. Bus
 ## Employee access profile fields
 
 Authenticated profiles can carry `access: { version, grants, updatedAt }` and an internal `operationSequence` used to serialize employee writes with permission changes. Missing `access` indicates legacy defaults. An explicit empty grant array represents a restricted account. The `auth_setup` document `permission-templates` contains versioned Manager, Cashier and Repairer defaults. The existing `auth_audit` collection retains permission changes with the target login UID, linked employee ID, reason, administrator UID, timestamp, version and complete grant diff. No seed or business schema migration is required.
+
+## Minimum prices and discount snapshots
+
+Products support optional `minimumPrice` and server-managed `pricingVersion` in schema v4. The bundled legacy seed deliberately omits minimum prices. Only approved Owner edits set them. An employee login profile can hold `discountPolicy` with `manual` and `maximumBps`. Policy changes share the existing optimistic access version and audit transaction. Checkout records save optional pricing snapshots with canonical reference, discounts, allocated amounts, net line revenue, minimum and pricing version. Sale pricing records carry the discount percentage, amount, gross profit and staff identity. Existing sale records and backups keep their original values.

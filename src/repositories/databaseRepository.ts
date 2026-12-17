@@ -52,7 +52,8 @@ function validOptionalPrice(price: unknown) {
 function validProductCategories(categories: Database['categories'], products: Database['products']) {
   const categoryIds = new Set(categories.map((item) => item.id));
   return products.every((product) => product && categoryIds.has(product.category) &&
-    validOptionalPrice(product.creditPrice) && validOptionalPrice(product.discountPrice) &&
+    validOptionalPrice(product.creditPrice) && validOptionalPrice(product.discountPrice) && validOptionalPrice(product.minimumPrice) &&
+    (product.minimumPrice === undefined || [product.unitPrice,product.creditPrice,product.discountPrice].every((price) => price === undefined || price >= product.minimumPrice!)) &&
     (product.warrantyPolicy===undefined||validWarrantyPolicy(product.warrantyPolicy)));
 }
 

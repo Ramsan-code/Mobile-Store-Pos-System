@@ -78,7 +78,14 @@ export function scopedFilter(scope, section, settings) {
 export function scopedSale(row, profile, scope) {
   if (!row || profile.role === 'admin') return row;
   const safe = omit(row,['lossApproval','lease']);
-  if (safe.items && !costPermission(profile,scope)) safe.items = safe.items.map((line) => omit(line,['unitCost']));
+  if (safe.pricing) safe.pricing = omit(safe.pricing,hasAccess(profile,'pos.profit') && scope === 'pos' ? ['actor'] : ['actor','grossProfit']);
+  if (safe.items) safe.items = safe.items.map((line) => {
+    const projected = costPermission(profile,scope) ? { ...line } : omit(line,['unitCost']);
+    if (projected.pricing) projected.pricing = omit(projected.pricing,[
+      ...(scope === 'pos' && hasAccess(profile,'pos.minimum.view') ? [] : ['minimumPrice']), 'pricingVersion',
+    ]);
+    return projected;
+  });
   return safe;
 }
 
@@ -102,7 +109,11 @@ export function scopedRow(key, row, profile, scope) {
     if (key === 'payments') return pick(row,['id','kind','amount','method','receivedAt','components']);
     if (key === 'incomes' || key === 'expenses') return pick(row,['id','date','amount','category']);
   }
-  if (key === 'products' || key === 'stockUnits') return costPermission(profile,scope) || scope === 'repairs' && see('repairs.parts') ? row : { ...row, costPrice:0 };
+  if (key === 'products' || key === 'stockUnits') {
+    const safe = key === 'products' && !(scope === 'products' && see('catalog.minimum.view') || scope === 'pos' && see('pos.minimum.view'))
+      ? omit(row,['minimumPrice']) : row;
+    return costPermission(profile,scope) || scope === 'repairs' && see('repairs.parts') ? safe : { ...safe,costPrice:0 };
+  }
   if (key === 'customers') {
     if (scope === 'repairs' || scope === 'pos' && !see('pos.sell') || scope === 'reloads' && !see('reloads.record')) {
       return { ...pick(row,['id','name','phone','active']),email:'',creditLimit:0,outstanding:0 };
@@ -138,6 +149,9 @@ function productPermission(scope, profile, after, keys) {
 function authorizeChange(scope, key, before, after, keys, profile) {
   const check = (id) => requireAccess(profile,id);
   if (key === 'products') {
+    if ((!before && after && (own(after,'minimumPrice') || own(after,'pricingVersion'))) ||
+        (before && !after && before.minimumPrice !== undefined) ||
+        keys.some((field) => ['minimumPrice','pricingVersion'].includes(field))) deny();
     if (!before) {
       if (scope !== 'products') deny();
       check('catalog.create');

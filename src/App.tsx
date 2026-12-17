@@ -47,7 +47,7 @@ import ProductImage from './components/ProductImage';
 import type { CSSProperties } from 'react';
 import { canAccessPath, hasAccess } from '../shared/employee-access.mjs';
 import { accountHome, accountScope, type WorkspaceScope } from './repositories/employeeAccess';
-import { AccessProvider, useAccess } from './components/EmployeeAccess';
+import { AccessProvider, useAccess, useEmployeeAccount } from './components/EmployeeAccess';
 import type { AccountProfile } from './repositories/firebaseAuth';
 import Accounts from './pages/Accounts';
 
@@ -190,7 +190,7 @@ export default function App({ atlas, initialDatabase, initialCounterSaleCount, i
     setAtlasStatus('');
     try { return await run(); }
     catch (error) {
-      if (error instanceof AtlasRequestError && ['conflict', 'unavailable', 'atlas_unavailable'].includes(error.code)) setConflict(true);
+      if (error instanceof AtlasRequestError && ['conflict', 'price_changed', 'unavailable', 'atlas_unavailable'].includes(error.code)) setConflict(true);
       setAtlasStatus(atlasMessage(error));
       throw error;
     } finally {
@@ -198,12 +198,21 @@ export default function App({ atlas, initialDatabase, initialCounterSaleCount, i
       setSaving(false);
     }
   }
-  const persist = async (next: Database) => {
+  const persist = async (next: Database,minimumPriceReasons?:Record<string,string>) => {
     if (!atlas) {
       const potentialDuplicates=(db.warrantyClaims??[]).flatMap(({replacement})=>replacement?.source==='Supplier'?[replacement]:[]);
       if(potentialDuplicates.length&&next.stockUnits.some((unit)=>potentialDuplicates.some((replacement)=>
           (unit.imei&&replacement.imei===unit.imei)||(unit.serialNumber&&replacement.serial.toLowerCase()===unit.serialNumber.toLowerCase())))){
         throw new Error('Check the IMEI or serial number.');
+      }
+      if (minimumPriceReasons) {
+        if (activeUser?.role !== 'admin') throw new AtlasRequestError('forbidden');
+        for (const row of next.products) {
+          if (!Object.hasOwn(minimumPriceReasons,row.id)) continue;
+          const before = db.products.find(({id})=>id === row.id);
+          next = audited(next,'minimum_price_changed',row.id);
+          row.pricingVersion = (before?.pricingVersion ?? 0)+1;
+        }
       }
       setDb(saveDatabase(next, db.revision));return;
     }
@@ -213,7 +222,7 @@ export default function App({ atlas, initialDatabase, initialCounterSaleCount, i
         !db.media.some((previous) => previous.id === item.id) && item.storageProvider === 'local'
           ? { ...item, syncStatus: 'pending' as const } : item),
     } : next;
-    await atlasOperation(async () => { setDb(scope === 'full' ? await atlas.save(pending) : await atlas.scopedSave(scope.slice('employee:'.length),db,pending)); });
+    await atlasOperation(async () => { setDb(scope === 'full' ? await atlas.save(pending,minimumPriceReasons) : await atlas.scopedSave(scope.slice('employee:'.length),db,pending)); });
   };
   const localLeasePosting = !atlas && activeUser?.role === 'admin' && ['127.0.0.1','localhost','[::1]'].includes(window.location.hostname);
   const localWarrantyPosting = !atlas && ['admin','manager'].includes(activeUser?.role??'') &&
@@ -374,7 +383,7 @@ export default function App({ atlas, initialDatabase, initialCounterSaleCount, i
         {!account && <a className="secondary-button" href="/?mode=demo">{t('Open browser demo')}</a>}
       </section>}
       <div inert={!!atlas && (!online || saving || conflict)}>
-      {!allowed(pathname) ? <Navigate to={account ? home : demoEntered ? '/' : '/login'} replace/> : scopeReady && <Routes><Route path="/login" element={<Navigate to={home} replace/>}/><Route path="/" element={<Dashboard db={db} canManage={allowed("/products")} excludePayroll={!!account && account.role !== 'admin'} />} /><Route path="/pos" element={<Pos canApproveLoss={account ? account.role === 'admin' : atlas ? true : activeUser?.role === 'admin'} canSeeCost={grant('pos.cost')} db={db} onSave={persist} atlasCheckout={checkout} savedSaleCount={scope === 'counter' ? counterSaleCount : undefined} authenticated={!!account} recoverCheckout={atlas?.hasPendingCheckout() ? recoverCheckout : undefined} />} /><Route path="/products" element={<Products db={db} search={search} onSave={persist} />} /><Route path="/inventory" element={<Inventory db={db} search={search} onSave={persist} />} /><Route path="/customers" element={<CustomerManager canManageLeases={allowed("/leases")} db={db} search={search} onSave={persist} historyConnection={initialCounterSaleCount === undefined || !allowed("/invoices") ? undefined : atlas} />} /><Route path="/leases/:leaseId?" element={<PhoneLeasing db={db} connection={account ? atlas : undefined}
+      {!allowed(pathname) ? <Navigate to={account ? home : demoEntered ? '/' : '/login'} replace/> : scopeReady && <Routes><Route path="/login" element={<Navigate to={home} replace/>}/><Route path="/" element={<Dashboard db={db} canManage={allowed("/products")} excludePayroll={!!account && account.role !== 'admin'} />} /><Route path="/pos" element={<Pos canApproveLoss={account ? account.role === 'admin' : atlas ? true : activeUser?.role === 'admin'} canSeeCost={grant('pos.cost')} db={db} onSave={persist} atlasCheckout={checkout} quoteCheckout={account ? atlas?.quoteCheckout : undefined} savedSaleCount={scope === 'counter' ? counterSaleCount : undefined} authenticated={!!account} recoverCheckout={atlas?.hasPendingCheckout() ? recoverCheckout : undefined} />} /><Route path="/products" element={<Products db={db} search={search} onSave={persist} owner={activeUser?.role === "admin"} />} /><Route path="/inventory" element={<Inventory db={db} search={search} onSave={persist} />} /><Route path="/customers" element={<CustomerManager canManageLeases={allowed("/leases")} db={db} search={search} onSave={persist} historyConnection={initialCounterSaleCount === undefined || !allowed("/invoices") ? undefined : atlas} />} /><Route path="/leases/:leaseId?" element={<PhoneLeasing db={db} connection={account ? atlas : undefined}
     localPosting={localLeasePosting} onWrite={writeLease}/>}/><Route path="/repairs" element={<Repairs canManageParts={account ? grant('repairs.parts') && grant('repairs.cost') : allowed('/inventory')} db={db} search={search} onSave={persist} preserveRecords={!!atlas} hideCosts={!grant('repairs.cost')} />} /><Route path="/warranty/:claimId?" element={<WarrantyClaims db={db} owner={activeUser?.role==='admin'} connection={account?atlas:undefined}
     localPosting={localWarrantyPosting} onWrite={writeWarranty}/>}/><Route path="/finance" element={<Finance db={db} onSave={persist} connection={scope === 'finance' ? atlas : undefined}
     directory={scope === 'finance' ? financeDirectory : undefined} connected={!!atlas}
@@ -387,17 +396,21 @@ export default function App({ atlas, initialDatabase, initialCounterSaleCount, i
   </div></MediaCatalog.Provider></AccessProvider>;
 }
 
-function Products({ db, search, onSave }: { db: Database; search: string; onSave: (database: Database) => Promise<void> }) {
+function Products({ db, search, onSave, owner }: { db: Database; search: string; owner: boolean; onSave: (database: Database,minimumPriceReasons?:Record<string,string>) => Promise<void> }) {
   const { t, label, preferences } = usePreferences();
   const grant = useAccess();
+  const [missingMinimum, setMissingMinimum] = useState(false);
+  const employee = useEmployeeAccount();
+  const maySeeMinimum = owner || !!employee && grant('catalog.minimum.view');
   const [selection, setSelection] = useState<CategorySelection>({ parent: '', child: '' });
   const [unitProduct, setUnitProduct] = useState<Database['products'][number] | null>(null);
   const categories = useMemo(() => new Map(db.categories.map((item) => [item.id, item])), [db.categories]);
   const [message, setMessage] = useState('');
   const [editing, setEditing] = useState<Database['products'][number] | null>(null);
   const filtered = useMemo(() => db.products.filter((product) =>
-    matchesCategory(product, categories, selection.parent, selection.child) && matchesProductSearch(product, search)),
-  [db.products, categories, selection, search]);
+    matchesCategory(product, categories, selection.parent, selection.child) && matchesProductSearch(product, search) &&
+      (!missingMinimum || product.minimumPrice === undefined)),
+  [db.products, categories, selection, search,missingMinimum]);
   const saveProductState = async (product: Database['products'][number], active?: boolean) => {
     const products = active === undefined ? db.products.filter((item) => item.id !== product.id)
       : db.products.map((item) => item.id === product.id ? { ...item, active } : item);
@@ -415,18 +428,18 @@ function Products({ db, search, onSave }: { db: Database; search: string; onSave
     const changed = newUnits.flatMap((unit) => { const old = oldUnits.find((item) => item.id === unit.id); return old && old.status !== unit.status ? [{ id: `mov-${Date.now()}-${unit.id}`, productId, unitId: unit.id, quantityChange: (unit.status === 'In stock' ? 1 : 0) - (old.status === 'In stock' ? 1 : 0), type: 'Status changed' as const, occurredAt: now, note: `IMEI ${unit.imei || 'not recorded'}: ${old.status} → ${unit.status}` }] : []; });
     await onSave({ ...db, stockUnits: units, stockMovements: [...added, ...removed, ...changed, ...db.stockMovements], products: db.products.map((product) => product.id === productId ? { ...product, stock: inStock } : product) });
   };
-  return <div className="page-content"><div className="page-heading"><div><div className="eyebrow">{t("CATALOGUE")} <span className="live-dot"/> {db.products.length} {t("PRODUCTS")}</div><h1>{label("Products")}</h1><p>{t("Keep your catalogue, individual phone IMEIs and stock levels in one place.")}</p></div></div>{message && <p role="status">{message}</p>}<CatalogControls db={db} onSave={onSave} editing={editing} setEditing={setEditing}/><section className="panel table-panel"><div className="table-toolbar"><CategoryFilters categories={db.categories} selection={selection} onSelect={setSelection}/><span className="result-count">{filtered.length} {t("products")}</span></div><div className="table-wrap" tabIndex={0} role="region" aria-label={t("Scrollable table")}><table><thead><tr><th>{t("PRODUCT")}</th><th>{t("SKU / BARCODE")}</th><th>{t("CATEGORY")}</th><th>{t("Cash selling price")}</th>{grant('catalog.cost') && <th>{t("PURCHASE COST")}</th>}<th>{t("IN STOCK")}</th><th>{t("IMEI TRACKING")}</th><th>{t("STATUS")}</th></tr></thead><tbody>{filtered.map((product) => { const isPhone = tracksUnits(product); const item = categories.get(product.category); const parent = item?.parentId ? categories.get(item.parentId) : undefined; const units = db.stockUnits.filter((unit) => unit.productId === product.id); return <tr key={product.id}><td className="record-cell"><div className="table-product"><ProductImage product={product} categories={db.categories} fallback={<div className="product-thumb" aria-hidden="true">{isPhone ? <Smartphone size={17}/> : <Package size={17}/>}</div>}/><strong>{product.name}</strong></div><div className="record-actions">{['catalog.edit','catalog.price','catalog.cost.write','catalog.media'].some(grant) && <button className="subtle-button" onClick={() => setEditing(product)} aria-label={t("Edit {name}", { name: product.name })}><Pencil size={18}/>{t("Edit")}</button>}
+  return <div className="page-content"><div className="page-heading"><div><div className="eyebrow">{t("CATALOGUE")} <span className="live-dot"/> {db.products.length} {t("PRODUCTS")}</div><h1>{label("Products")}</h1><p>{t("Keep your catalogue, individual phone IMEIs and stock levels in one place.")}</p></div></div>{message && <p role="status">{message}</p>}<CatalogControls db={db} onSave={onSave} owner={owner} maySeeMinimum={maySeeMinimum} editing={editing} setEditing={setEditing}/><section className="panel table-panel"><div className="table-toolbar"><CategoryFilters categories={db.categories} selection={selection} onSelect={setSelection}/>{maySeeMinimum && <label className="checkbox-line"><input type="checkbox" checked={missingMinimum} onChange={(event) => setMissingMinimum(event.target.checked)}/>{t('Without a minimum price')}</label>}<span className="result-count">{filtered.length} {t("products")}</span></div><div className="table-wrap" tabIndex={0} role="region" aria-label={t("Scrollable table")}><table><thead><tr><th>{t("PRODUCT")}</th><th>{t("SKU / BARCODE")}</th><th>{t("CATEGORY")}</th><th>{t("Cash selling price")}</th>{grant('catalog.cost') && <th>{t("PURCHASE COST")}</th>}{maySeeMinimum && <th>{t('Minimum selling price')}</th>}<th>{t("IN STOCK")}</th><th>{t("IMEI TRACKING")}</th><th>{t("STATUS")}</th></tr></thead><tbody>{filtered.map((product) => { const isPhone = tracksUnits(product); const item = categories.get(product.category); const parent = item?.parentId ? categories.get(item.parentId) : undefined; const units = db.stockUnits.filter((unit) => unit.productId === product.id); return <tr key={product.id}><td className="record-cell"><div className="table-product"><ProductImage product={product} categories={db.categories} fallback={<div className="product-thumb" aria-hidden="true">{isPhone ? <Smartphone size={17}/> : <Package size={17}/>}</div>}/><strong>{product.name}</strong></div><div className="record-actions">{['catalog.edit','catalog.price','catalog.cost.write','catalog.media'].some(grant) && <button className="subtle-button" onClick={() => setEditing(product)} aria-label={t("Edit {name}", { name: product.name })}><Pencil size={18}/>{t("Edit")}</button>}
     {grant('catalog.archive') && <RecordAction action={product.active ? 'Archive' : 'Restore'} recordType="Product" name={product.name}
       details={product.active ? 'This product will leave the POS catalogue. Stock, photos and history are retained. You can restore it.' : 'This product will return to the POS catalogue.'}
       blocked={!product.active && (!item?.active || (parent && !parent.active)) ? 'Restore the category before restoring this product.' : undefined}
       onConfirm={() => saveProductState(product, !product.active)}/>}
     {grant('catalog.delete') && <RecordAction action="Delete" recordType="Product" name={product.name}
-      details="Permanently delete this unused product. Its saved photo is retained." blocked={removalBlock(db, 'products', product)}
+      details="Permanently delete this unused product. Its saved photo is retained." blocked={product.minimumPrice !== undefined ? 'Remove the configured minimum price before deleting this product.' : removalBlock(db, 'products', product)}
       onConfirm={() => saveProductState(product)}/>}
     </div></td><td><span className="mono">{product.sku}</span><small className="barcode">{product.barcode}</small></td><td><span className="category-badge" data-category-color={item && catalogCategoryColor(item)}>{parent && `${categoryLabel(parent, preferences.language)} / `}{item ? categoryLabel(item, preferences.language) : product.category}</span></td><td className="price-cell">{currency(product.unitPrice)}
       {product.creditPrice !== undefined && <small className="barcode">{t('Credit price')}: {currency(product.creditPrice)}</small>}
       {product.discountPrice !== undefined && <small className="barcode">{t('Discount price')}: {currency(product.discountPrice)}</small>}
-    </td>{grant('catalog.cost') && <td>{currency(product.costPrice)}</td>}<td><strong>{product.stock}</strong><span className="muted"> {t("units")}</span></td><td>{isPhone && grant('inventory.move') ? <button className="imei-link" onClick={() => setUnitProduct(product)}><Smartphone size={13}/>{units.length} {t("devices")}</button> : <span className="muted">—</span>}</td><td><span className={`status ${product.stock === 0 ? 'status-red' : product.stock <= product.lowStockAt ? 'status-amber' : 'status-green'}`}><i/>{t(!product.active ? 'Inactive' : product.stock === 0 ? 'Out of stock' : product.stock <= product.lowStockAt ? 'Low stock' : 'In stock')}</span></td></tr>; })}</tbody></table>{filtered.length === 0 && <div className="table-empty">{t("No products match this search.")}</div>}</div></section><div className="repair-note"><span className="simulated-badge">{t("IMEI INVENTORY")}</span><span>{t("Phones are tracked per device. Accessories remain quantity-based.")}</span></div>{unitProduct && grant('inventory.move') && <PhoneUnits db={db} product={unitProduct} onClose={() => setUnitProduct(null)} onSave={persistUnits}/>}</div>;
+    </td>{grant('catalog.cost') && <td>{currency(product.costPrice)}</td>}{maySeeMinimum && <td>{product.minimumPrice === undefined ? t('Not configured') : currency(product.minimumPrice)}</td>}<td><strong>{product.stock}</strong><span className="muted"> {t("units")}</span></td><td>{isPhone && grant('inventory.move') ? <button className="imei-link" onClick={() => setUnitProduct(product)}><Smartphone size={13}/>{units.length} {t("devices")}</button> : <span className="muted">—</span>}</td><td><span className={`status ${product.stock === 0 ? 'status-red' : product.stock <= product.lowStockAt ? 'status-amber' : 'status-green'}`}><i/>{t(!product.active ? 'Inactive' : product.stock === 0 ? 'Out of stock' : product.stock <= product.lowStockAt ? 'Low stock' : 'In stock')}</span></td></tr>; })}</tbody></table>{filtered.length === 0 && <div className="table-empty">{t("No products match this search.")}</div>}</div></section><div className="repair-note"><span className="simulated-badge">{t("IMEI INVENTORY")}</span><span>{t("Phones are tracked per device. Accessories remain quantity-based.")}</span></div>{unitProduct && grant('inventory.move') && <PhoneUnits db={db} product={unitProduct} onClose={() => setUnitProduct(null)} onSave={persistUnits}/>}</div>;
 }
 
 function PhoneUnits({ db, product, onClose, onSave }: { db: Database; product: Database['products'][number]; onClose: () => void; onSave: (units: StockUnit[], productId: string) => Promise<void> }) {

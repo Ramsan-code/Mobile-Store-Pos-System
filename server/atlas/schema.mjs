@@ -32,8 +32,8 @@ const amounts = {
 };
 const optional = {
   users: 'employeeId', categories: 'parentId', media: 'syncStatus cloudinaryPublicId secureUrl', employees: 'email', customers: 'address active',
-  products: 'serialized description brand model warranty warrantyPolicy imageId creditPrice discountPrice', stockMovements: 'unitId quantityChange repairId warrantyClaimId',
-  sales: 'customerId customerPhone origin items subtotal discount invoiceBrand lossApproval lease', payments: 'saleId customerId actor at sequence reference notes components allocations reverses reason reversalKind', repairs: 'imei paidAt batteryReceived memoryCardReceived receivedAccessories collectedOn parts',
+  products: 'serialized description brand model warranty warrantyPolicy imageId creditPrice discountPrice minimumPrice pricingVersion', stockMovements: 'unitId quantityChange repairId warrantyClaimId',
+  sales: 'customerId customerPhone origin items subtotal discount invoiceBrand lossApproval lease pricing', payments: 'saleId customerId actor at sequence reference notes components allocations reverses reason reversalKind', repairs: 'imei paidAt batteryReceived memoryCardReceived receivedAccessories collectedOn parts',
   incomes: 'reloadId party reference notes', expenses: 'party reference notes', reloads: 'customerId employeeId commissionMethod commissionRateBps expectedCommission commissionNote', auditLogs: 'action target at actor', suppliers: 'name phone email address active',
   returns: 'saleId date amount note items',
 };
@@ -124,9 +124,9 @@ export function validateSnapshot(data, { migration = false, requireLegacyAdmin =
         if (boolFields.has(field) && typeof value !== 'boolean') fail(key);
         if (integerFields.has(field) && (!Number.isSafeInteger(value) || (field !== 'quantityChange' && value < 0))) fail(key);
         if (['subtotal','discount','profit'].includes(field)) minor(value);
-        if (['creditPrice','discountPrice'].includes(field) && minor(value) < 0) fail('price');
+        if (['creditPrice','discountPrice','minimumPrice'].includes(field) && minor(value) < 0) fail('price');
         if (!requiredMoney.includes(field) && !boolFields.has(field) && !integerFields.has(field) &&
-            !['subtotal','discount','profit','items','invoiceBrand','creditPrice','discountPrice','lossApproval','commissionRateBps','expectedCommission','parts','party','lease','components','allocations','warrantyPolicy'].includes(field) && !text(value)) fail(key);
+            !['subtotal','discount','profit','items','invoiceBrand','creditPrice','discountPrice','minimumPrice','pricingVersion','pricing','lossApproval','commissionRateBps','expectedCommission','parts','party','lease','components','allocations','warrantyPolicy'].includes(field) && !text(value)) fail(key);
       }
       if ((key === 'incomes' || key === 'expenses') && row.party !== undefined &&
           (!isObject(row.party) || Object.keys(row.party).some((field) => !['type','id','name'].includes(field)) ||
@@ -156,6 +156,17 @@ export function validateSnapshot(data, { migration = false, requireLegacyAdmin =
       if (key === 'stockUnits' && row.imei && !/^\d{14,16}$/.test(row.imei)) fail('imei');
       if (key === 'media' && row.storageProvider === 'hybrid' &&
           !cloudinaryDeliveryUrl(row.cloudinaryPublicId, row.secureUrl)) fail('media');
+      if (key === 'products') {
+        if (row.pricingVersion !== undefined && (!Number.isSafeInteger(row.pricingVersion) || row.pricingVersion < 0)) fail('price');
+        if (row.minimumPrice !== undefined && [row.unitPrice,row.creditPrice,row.discountPrice]
+            .some((price) => price !== undefined && minor(price) < minor(row.minimumPrice))) fail('minimum_config');
+      }
+      if (key === 'sales' && row.pricing !== undefined) {
+        const price = row.pricing;
+        if (!isObject(price) || Object.keys(price).some((field) => !['actor','invoiceDiscount','billPercentBps','grossProfit'].includes(field)) ||
+          !validId(price.actor) || minor(price.invoiceDiscount)<0 || price.grossProfit !== undefined && !Number.isSafeInteger(minor(price.grossProfit)) ||
+          price.billPercentBps !== undefined && (!Number.isInteger(price.billPercentBps) || price.billPercentBps < 0 || price.billPercentBps > 10000)) fail('sales');
+      }
       if (key === 'products' && row.warrantyPolicy!==undefined && !validWarrantyPolicy(row.warrantyPolicy)) fail('warranty_policy');
       if (key === 'sales' && row.origin!==undefined && row.origin!=='gunam-pos') fail('sales');
       if (key === 'reloads' && !['Cash','Card','Credit'].includes(row.paymentMethod)) fail('reloads');
@@ -176,10 +187,18 @@ export function validateSnapshot(data, { migration = false, requireLegacyAdmin =
       if (key === 'sales' && row.items !== undefined) {
         if (!Array.isArray(row.items)) fail('sales');
         for (const line of row.items) {
-          if (!isObject(line) || Object.keys(line).some((field) => !['productId','productName','sku','unitId','imei','quantity','priceType','unitPrice','unitCost','lineTotal','warranty','categoryId','categoryName','subcategoryName','serialNumber'].includes(field)) ||
+          if (!isObject(line) || Object.keys(line).some((field) => !['productId','productName','sku','unitId','imei','quantity','priceType','unitPrice','unitCost','lineTotal','warranty','categoryId','categoryName','subcategoryName','serialNumber','pricing'].includes(field)) ||
             !validWarrantyLine(line,row.soldAt) || !validId(line.productId) || !text(line.productName) || !text(line.sku) || !Number.isSafeInteger(line.quantity) || line.quantity < 1 ||
             (line.priceType !== undefined && !priceTypes.includes(line.priceType)) ||
             minor(line.unitPrice) < 0 || minor(line.lineTotal) < 0 || (line.unitCost !== undefined && minor(line.unitCost) < 0)) fail('sales');
+          if (line.pricing !== undefined) {
+            const price = line.pricing;
+            const money = ['referenceUnitPrice','configuredUnitPrice','manualDiscount','productDiscount','invoiceDiscount','netAmount'];
+            if (!isObject(price) || Object.keys(price).some((field) => ![...money,'minimumPrice','pricingVersion','linePercentBps'].includes(field)) ||
+                money.some((field) => minor(price[field]) < 0) || !Number.isSafeInteger(price.pricingVersion) || price.pricingVersion < 0 ||
+                (price.minimumPrice !== undefined && (minor(price.minimumPrice)<0 || minor(price.netAmount)<minor(price.minimumPrice)*line.quantity)) ||
+                (price.linePercentBps !== undefined && (!Number.isInteger(price.linePercentBps) || price.linePercentBps < 0 || price.linePercentBps > 10000))) fail('sales');
+          }
         }
       }
     }

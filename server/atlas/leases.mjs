@@ -6,7 +6,7 @@ import { AtlasError } from './connection.mjs';
 const safeSale = (sale, profile) => {
   if (profile.role === 'admin' || !sale) return sale;
   const { lossApproval, ...projection } = sale;
-  return { ...projection, items: projection.items?.map(({ unitCost, ...line }) => line) };
+  return { ...projection, items: projection.items?.map(({ unitCost, pricing, ...line }) => line) };
 };
 const safePayment = (payment, profile) => {
   if (profile.role === 'admin' || !payment) return payment;
@@ -101,6 +101,9 @@ export function leaseActions({db,transaction,readRoot,decode,advanceRevision,app
           workspace.payments=await read('payments',{...paymentFilter,'record.saleId':entry.saleId},session);
         }
         const result=leaseMutation(workspace,operation,input,profile._id,now);
+        if (operation === 'create' && profile.role !== 'admin' && result.sale.total < workspace.products[0].unitPrice) {
+          throw new AtlasError(403,'discount_forbidden');
+        }
         if (operation === 'create' && result.sale.lossApproval && profile.role !== 'admin') throw new AtlasError(403,'loss_approval');
         await advanceRevision(root.revision,session);
         if (operation==='create') {

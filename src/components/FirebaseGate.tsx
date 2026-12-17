@@ -82,7 +82,7 @@ export default function FirebaseGate() {
         const load = async () => {
           const profile = await connection.request<AccountProfile>('account:session', undefined, signal);
           signal.throwIfAborted();
-          const fingerprint = JSON.stringify([profile.role, profile.permissionVersion, profile.permissions]);
+          const fingerprint = JSON.stringify([profile.role, profile.permissionVersion, profile.permissions, profile.discountPolicy]);
           if (fingerprint === currentAccess) return;
           setSession(undefined);
           setChecking(true);

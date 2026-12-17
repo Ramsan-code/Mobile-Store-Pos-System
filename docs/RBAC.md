@@ -29,3 +29,7 @@ Employees receive bounded page responses with authorized fields. Full-workspace 
 The server reloads the active profile on each protected request. Employee transaction writes serialize against concurrent permission changes on the affected profile. The browser checks at initialization, on focus or visibility, on relevant authorization failures and every 60 seconds while visible. A changed grant version unmounts the old workspace and reloads the authorized destination. Access to information already seen or printed cannot be recalled.
 
 See the [registry](../shared/employee-access.mjs) for the maintained IDs and [local QA](../QA_REPORTS/employee-access-control/11_FINAL_READINESS.md) for verified evidence and remaining gates.
+
+## Checkout discounts
+
+The Owner controls product minimum prices and employee percentage caps. The POS registry distinguishes preset discount prices, total bill discounts, product discounts, percentage and fixed amounts, manual price adjustments and the visibility of costs and minimum prices. A saved permission and a configured employee limit are both required to apply an employee discount. See [Selling prices and checkout discounts](PRICING.md).

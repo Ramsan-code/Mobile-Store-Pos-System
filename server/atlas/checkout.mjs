@@ -1,5 +1,7 @@
 import { warrantySaleFields } from '../../shared/warranty-policy.mjs';
-import { priceTypes, saleMargins, sellingPrice } from '../../shared/pos-pricing.mjs';
+import { priceTypes } from '../../shared/pos-pricing.mjs';
+import { evaluatePricing, linePricingSnapshot, maximumBillBps, PricingError } from '../../shared/checkout-pricing.mjs';
+import { hasAccess } from '../../shared/employee-access.mjs';
 import { AtlasError } from './connection.mjs';
 import { minor } from './schema.mjs';
 
@@ -12,61 +14,78 @@ export function validateCheckoutRequest(request) {
   const fail = (code) => { throw new AtlasError(422, code); };
   if (!request || typeof request !== 'object') fail('checkout');
   const { key, revision, lines, customerId, method } = request;
-  if (Object.keys(request).some((field) => !['key','revision','lines','customerId','method','discount','paid','lossApprovalReason'].includes(field)) ||
+  if (Object.keys(request).some((field) => !['key','revision','lines','customerId','method','discount','billDiscount','paid','lossApprovalReason'].includes(field)) ||
       typeof key !== 'string' || !/^[a-f\d]{8}(?:-[a-f\d]{4}){3}-[a-f\d]{12}$/.test(key) ||
       !Number.isSafeInteger(revision) || !Array.isArray(lines) || lines.length < 1 || lines.length > 250 ||
       (request.lossApprovalReason !== undefined && (typeof request.lossApprovalReason !== 'string' || request.lossApprovalReason.length > 240)) ||
+      (request.billDiscount !== undefined && request.discount !== undefined && request.discount !== 0) ||
       typeof customerId !== 'string' || !['Cash','Card','Credit'].includes(method)) fail('checkout');
   for (const line of lines) {
-    if (!line || typeof line.productId !== 'string' || Object.keys(line).some((field) => !['productId','unitId','quantity','priceType'].includes(field)) ||
+    if (!line || typeof line.productId !== 'string' || Object.keys(line).some((field) => !['productId','unitId','quantity','priceType','priceOverride','lineDiscount','pricingVersion'].includes(field)) ||
+        (line.pricingVersion !== undefined && (!Number.isSafeInteger(line.pricingVersion) || line.pricingVersion < 0)) ||
         (line.priceType !== undefined && !priceTypes.includes(line.priceType)) ||
         (line.unitId !== undefined && typeof line.unitId !== 'string') ||
         !Number.isSafeInteger(line.quantity) || line.quantity < 1 || line.quantity > 10000) fail('checkout');
   }
 }
 
-export function checkout(current, request, now = new Date(), profile) {
-  validateCheckoutRequest(request);
-  const fail = (code) => { throw new AtlasError(422, code); };
-  const { key, lines, customerId, method, discount, paid } = request;
-  const paidCents = minor(paid);
-  const discountCents = minor(discount);
-  if (discountCents !== 0 && lines.some((line) => line.priceType === 'discount')) fail('price_discount');
-  const timestamp = now.toISOString();
-  const prefix = checkoutInvoicePrefix(now);
-  const seq = current.sales.reduce((highest, sale) => sale.invoiceNumber.startsWith(prefix)
-    ? Math.max(highest, Number(sale.invoiceNumber.slice(prefix.length)) || 0) : highest, 0);
-  const invoiceNumber = prefix + String(seq + 1).padStart(3,'0');
+export function checkoutPricing(current, request, profile, { quote = false } = {}) {
+  const fail = (code) => { throw new AtlasError(code === 'price_changed' ? 409 : 422, code); };
   const quantities = new Map();
   const units = new Set();
-  let subtotal = 0;
-  const items = lines.map((line) => {
+  const input = request.lines.map((line) => {
     const product = current.products.find((item) => item.id === line.productId);
-    if (!product?.active || !current.categories.some((category) => category.id === product.category && category.active)) fail('stock');
+    const category = current.categories.find((item) => item.id === product?.category && item.active);
+    if (!product?.active || !category || category.parentId && !current.categories.some((item) => item.id === category.parentId && item.active)) fail('stock');
+    if (line.pricingVersion !== undefined && line.pricingVersion !== (product.pricingVersion ?? 0)) fail('price_changed');
     const quantity = (quantities.get(product.id) ?? 0) + line.quantity;
     if (quantity > product.stock) fail('stock');
-    quantities.set(product.id, quantity);
+    quantities.set(product.id,quantity);
     const tracked = product.serialized ?? product.category === 'Mobile Phones';
     const unit = tracked ? current.stockUnits.find((item) => item.id === line.unitId && item.productId === product.id) : undefined;
     if (tracked && (!unit || !unit.imei || unit.status !== 'In stock' || line.quantity !== 1 || units.has(unit.id))) fail('stock');
     if (!tracked && line.unitId !== undefined) fail('checkout');
     if (unit) units.add(unit.id);
-    const unitPrice = sellingPrice(product, line.priceType);
-    if (unitPrice === undefined) fail('price');
-    const lineCents = minor(unitPrice) * line.quantity;
-    subtotal += lineCents;
-    if (!Number.isSafeInteger(subtotal)) fail('money');
+    return { ...line,product,unit,unitCost:unit?.costPrice ?? product.costPrice };
+  });
+  try {
+    const pricing = evaluatePricing(input,request.billDiscount ?? {kind:'fixed',value:request.discount ?? 0},profile,{
+      quote, legacy:request.billDiscount === undefined && request.discount !== undefined,
+    });
+    if (!quote) return { input,pricing,quantities,units };
+    const canSeeSafe = hasAccess(profile,'pos.minimum.view') && hasAccess(profile,'pos.cost') && hasAccess(profile,'pos.discount');
+    return { version:1, total:pricing.total/100, ...(canSeeSafe && { maximumBillBps:maximumBillBps(input,profile) }) };
+  } catch (error) {
+    if (!(error instanceof PricingError)) throw error;
+    const failure = new AtlasError(error.code === 'discount_forbidden' ? 403 : 422,error.code);
+    if (error.code === 'minimum_price' && error.index !== undefined) failure.product = input[error.index].product.name;
+    throw failure;
+  }
+}
+
+export function checkout(current, request, now = new Date(), profile) {
+  validateCheckoutRequest(request);
+  const fail = (code) => { throw new AtlasError(422, code); };
+  const { key, customerId, method, paid } = request;
+  const paidCents = minor(paid);
+  const timestamp = now.toISOString();
+  const prefix = checkoutInvoicePrefix(now);
+  const seq = current.sales.reduce((highest, sale) => sale.invoiceNumber.startsWith(prefix)
+    ? Math.max(highest, Number(sale.invoiceNumber.slice(prefix.length)) || 0) : highest, 0);
+  const invoiceNumber = prefix + String(seq + 1).padStart(3,'0');
+  const { input, pricing, quantities, units } = checkoutPricing(current,request,profile);
+  const { subtotal, total, discount, billPercentBps, invoiceDiscount, lines:margins } = pricing;
+  const items = input.map(({product,unit,quantity,priceType,unitCost},index) => {
+    const line = margins[index];
     return {
-      productId: product.id, productName: product.name, sku: product.sku, quantity: line.quantity,
-      unitPrice, ...(line.priceType && { priceType: line.priceType }), unitCost: unit?.costPrice ?? product.costPrice, lineTotal: lineCents/100,
+      productId:product.id, productName:product.name, sku:product.sku, quantity,
+      unitPrice:line.gross / quantity / 100, ...(priceType && { priceType }), unitCost, lineTotal:line.gross/100,
+      pricing:linePricingSnapshot(line),
       ...warrantySaleFields(product,unit,current.categories,timestamp),
-      ...(unit ? { unitId: unit.id, imei: unit.imei } : {}),
+      ...(unit ? {unitId:unit.id,imei:unit.imei} : {}),
     };
   });
-  const total = subtotal - discountCents;
-  if (discountCents < 0 || total <= 0 || paidCents < 0 || paidCents > total || (method !== 'Credit' && paidCents !== total)) fail('payment');
-  const margins = saleMargins(items, discountCents);
-  if (!margins) fail('money');
+  if (paidCents < 0 || paidCents > total || (method !== 'Credit' && paidCents !== total)) fail('payment');
   const losses = margins.flatMap((item, index) => {
     if (!item.loss) return [];
     const { productId, unitId, quantity } = items[index];
@@ -86,7 +105,9 @@ export function checkout(current, request, now = new Date(), profile) {
   const sale = {
     id, invoiceNumber, origin:'gunam-pos', soldAt: timestamp, customerName: customer?.name ?? 'Walk-in customer',
     ...(customer ? { customerId: customer.id, customerPhone:customer.phone } : {}),
-    ...(lossApproval && { lossApproval }), items, subtotal: subtotal/100, discount, total: total/100, amountPaid: paid, paymentMethod: method,
+    ...(lossApproval && { lossApproval }), items, subtotal: subtotal/100, discount:discount/100, total: total/100, amountPaid: paid, paymentMethod: method,
+    pricing:{ actor:profile?._id ?? 'local-atlas-operator',invoiceDiscount:invoiceDiscount/100,
+      ...(billPercentBps !== undefined && {billPercentBps}),grossProfit:(total-pricing.cost)/100 },
     invoiceBrand: {
       shopName: settings.shopName, phones: invoice.showPhone ? [settings.phone, settings.secondaryPhone, ...settings.additionalPhones].filter(Boolean) : [],
       address: invoice.showAddress ? settings.address : '', email: invoice.showEmail ? settings.email : '',

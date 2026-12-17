@@ -300,3 +300,7 @@ Implemented the Firebase browser and server boundary, single-shop owner bootstra
 ## Individual employee access
 
 Implemented persistent, versioned page and action grants, role templates, audit history, employee-only scoped responses and session revalidation. Reviewed and updated access, account, database and security documentation. Production verification retains its existing status. Local evidence and the headed-browser blocker are recorded in the [employee access QA report](../QA_REPORTS/employee-access-control/11_FINAL_READINESS.md).
+
+## Minimum prices and employee-controlled discount limits
+
+Implemented Owner product minima, decimal checkout discounts, versioned employee discount settings, server quotes and authoritative payment validation. Reviewed [pricing](PRICING.md), product and sale snapshots in [database](DATABASE.md), access in [RBAC](RBAC.md), and both [minimum-price](../QA_REPORTS/minimum-selling-price/10_FINAL_READINESS.md) and [checkout-discount](../QA_REPORTS/checkout-discounts/00_READINESS.md) acceptance evidence.

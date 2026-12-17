@@ -9,7 +9,7 @@ import { accountsAction } from '../auth/accounts.mjs';
 const limit = 4 * 1024 * 1024;
 const counterCommandLimit = 256 * 1024;
 function atlasFailure(res, error) {
-  if (error instanceof AtlasError) return reply(res,error.status,{error:error.code});
+  if (error instanceof AtlasError) return reply(res,error.status,{error:error.code,...(error.product && {product:error.product})});
   if (error.code === 11000 || error.code === 'auth/email-already-exists') return reply(res,409,{error:'duplicate'});
   if (error instanceof MongoServerSelectionError || error instanceof MongoNetworkError || error instanceof MongoOperationTimeoutError) {
     return reply(res,503,{error:'atlas_unavailable'});
@@ -67,6 +67,7 @@ export function atlasHandler(env, { local = false, testLeasePosting = false, tes
           const input = await payload(req, counterCommandLimit);
           if (action === 'counter:v1:page') return reply(res,200,await repo.counterPage(input,profile));
           requireAccess(profile,'pos.sell');
+          if (action === 'counter:v1:quote') return reply(res,200,await repo.counterQuote(input,profile));
           if (action === 'counter:v1:checkout') return reply(res,200,await repo.counterCheckout(input,profile));
           if (action === 'counter:v1:lookup') return reply(res,200,await repo.counterLookup(input?.key,profile));
           throw new AtlasError(400,'action');
@@ -105,7 +106,10 @@ export function atlasHandler(env, { local = false, testLeasePosting = false, tes
         if (['read','save','checkout','lookup_checkout','backup'].includes(action)) {
           requirePermission(profile, 'accounts');
           if (action === 'read') return reply(res,200,await repo.read(profile));
-          if (action === 'save') return reply(res,200,await repo.save(await payload(req),profile));
+          if (action === 'save') {
+            const input = await payload(req);
+            return reply(res,200,await repo.save(input?.snapshot ?? input,profile,input?.minimumPriceReasons));
+          }
           if (action === 'backup') {
             const database = await repo.backup(profile);
             return reply(res,200,{ ...database, backupMediaCloud:env.CLOUDINARY_CLOUD_NAME });
@@ -145,7 +149,7 @@ export function atlasHandler(env, { local = false, testLeasePosting = false, tes
       if (!['read','save','checkout','lookup_checkout'].includes(action)) throw new AtlasError(400,'action');
       const input = action === 'read' ? null : await payload(req);
       const repo = await repository();
-      const data = action === 'read' ? await repo.read() : action === 'save' ? await repo.save(input) : action === 'checkout' ? await repo.checkout(input) : await repo.lookupCheckout(input?.key);
+      const data = action === 'read' ? await repo.read() : action === 'save' ? await repo.save(input?.snapshot ?? input,undefined,input?.minimumPriceReasons) : action === 'checkout' ? await repo.checkout(input) : await repo.lookupCheckout(input?.key);
       return reply(res,200,data);
     } catch (error) {
       return atlasFailure(res, error);

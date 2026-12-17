@@ -1,7 +1,8 @@
-import { useAccess } from '../components/EmployeeAccess';
+import { useAccess, useEmployeeAccount } from '../components/EmployeeAccess';
 import { warrantySaleFields } from '../../shared/warranty-policy.mjs';
-import { priceTypes, saleMargins, sellingPrice } from '../../shared/pos-pricing.mjs';
-import { atlasMessage } from '../repositories/atlasRepository';
+import { priceTypes, sellingPrice } from '../../shared/pos-pricing.mjs';
+import { evaluatePricing, linePricingSnapshot, PricingError, type DiscountAdjustment } from '../../shared/checkout-pricing.mjs';
+import { AtlasRequestError, atlasMessage, type AtlasConnection } from '../repositories/atlasRepository';
 import type { CheckoutRequest } from '../repositories/atlasRepository';
 import ModalBackdrop from '../components/ModalBackdrop';
 import { usePreferences } from '../locales/Preferences';
@@ -16,15 +17,16 @@ import ProductImage from '../components/ProductImage';
 import { counterLogo } from '../components/StoreBrand';
 import type { Database, PaymentMethod, PaymentRecord, PriceType, Product, SaleLine, SaleRecord, StockMovement, StockUnit } from '../types/database';
 
-type CartLine = { productId: string; unitId?: string; quantity: number; priceType?: PriceType };
+type CartLine = CheckoutRequest['lines'][number];
 const priceLabel = { cash: 'Cash price', credit: 'Credit price', discount: 'Discount price' } as const;
 const money = (amount: number) => new Intl.NumberFormat('en-LK', { style: 'currency', currency: 'LKR', minimumFractionDigits: 0, maximumFractionDigits: 2 }).format(amount);
 const receiptAmount = new Intl.NumberFormat('en-LK', { maximumFractionDigits: 2 });
 const colomboDate = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Colombo' }).format(new Date());
 
-export default function Pos({ db, onSave, atlasCheckout, recoverCheckout, savedSaleCount, authenticated, canApproveLoss, canSeeCost }: { canApproveLoss?: boolean; canSeeCost?: boolean; db: Database; authenticated?: boolean; savedSaleCount?: number; onSave: (database: Database) => Promise<void>; atlasCheckout?: (request: CheckoutRequest) => Promise<SaleRecord>; recoverCheckout?: () => Promise<SaleRecord> }) {
+export default function Pos({ db, onSave, atlasCheckout, quoteCheckout, recoverCheckout, savedSaleCount, authenticated, canApproveLoss, canSeeCost }: { canApproveLoss?: boolean; canSeeCost?: boolean; db: Database; authenticated?: boolean; savedSaleCount?: number; onSave: (database: Database) => Promise<void>; atlasCheckout?: (request: CheckoutRequest) => Promise<SaleRecord>; quoteCheckout?: AtlasConnection['quoteCheckout']; recoverCheckout?: () => Promise<SaleRecord> }) {
   const { t, label } = usePreferences();
   const grant = useAccess();
+  const profile = useEmployeeAccount();
 
   const [term, setTerm] = useState('');
   const [selection, setSelection] = useState<CategorySelection>({ parent: '', child: '' });
@@ -34,7 +36,16 @@ export default function Pos({ db, onSave, atlasCheckout, recoverCheckout, savedS
   const [customerId, setCustomerId] = useState('');
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>('Cash');
   const [amountPaid, setAmountPaid] = useState('');
-  const [discount, setDiscount] = useState('0');
+  const [discount, setDiscount] = useState('');
+  const [discountKind,setDiscountKind] = useState<DiscountAdjustment['kind']>('percent');
+  const [verifiedQuote,setVerifiedQuote] = useState<{key:string;error?:AtlasRequestError;maximumBillBps?:number}>();
+  const manualEntry = !profile || profile.role === 'admin' || profile.discountPolicy?.manual === true;
+  const employeeLimit = profile?.discountPolicy?.maximumBps;
+  const billAllowed = grant('pos.discount') && grant('pos.discount.bill') && manualEntry;
+  const lineAllowed = grant('pos.discount') && grant('pos.discount.line') && manualEntry;
+  const canPercent = grant('pos.discount.percent');
+  const canFixed = grant('pos.discount.fixed');
+  const invoiceKind = canPercent ? discountKind : 'fixed';
   const [lossReason, setLossReason] = useState('');
   const [lossConfirmed, setLossConfirmed] = useState(false);
   const [error, setError] = useState('');
@@ -69,15 +80,52 @@ export default function Pos({ db, onSave, atlasCheckout, recoverCheckout, savedS
     const unitPrice = sellingPrice(product, line.priceType);
     return [{ ...line, product, unit, unitPrice, lineTotal: Math.round((unitPrice ?? 0) * 100) * line.quantity / 100 }];
   });
-  const subtotal = cartDetails.reduce((sum, item) => sum + Math.round(item.lineTotal * 100), 0) / 100;
-  const hasDiscountPrice = cart.some((line) => line.priceType === 'discount');
+  const billDiscount: DiscountAdjustment | undefined = discount === '' || Number(discount) === 0
+    ? undefined : {kind:invoiceKind,value:Number(discount)};
+  const pricingLines = cartDetails.map((line) => ({...line,unitCost:line.unit?.costPrice ?? line.product.costPrice}));
   const missingPrice = cartDetails.some((line) => line.unitPrice === undefined);
-  const safeDiscount = hasDiscountPrice ? 0 : Math.min(Math.max(Number(discount) || 0, 0), subtotal);
-  const total = (Math.round(subtotal * 100) - Math.round(safeDiscount * 100)) / 100;
-  const margins = canSeeCost ? saleMargins(cartDetails.map((item) => ({
-    quantity: item.quantity, unitPrice: item.unitPrice ?? 0, unitCost: item.unit?.costPrice ?? item.product.costPrice,
-  })), Math.round(safeDiscount * 100)) : undefined;
+  const preview = (() => {
+    if (!pricingLines.length) return {};
+    try {
+      const amounts = evaluatePricing(pricingLines.map((line) => ({ ...line, product:{...line.product,minimumPrice:undefined} })),billDiscount);
+      try {
+        evaluatePricing(pricingLines,billDiscount,profile);
+        return {amounts};
+      } catch (failure) { return {amounts,failure}; }
+    } catch (failure) { return {failure}; }
+  })();
+  const subtotal = (preview.amounts?.subtotal ?? Math.round(cartDetails.reduce((sum,line) => sum+line.lineTotal,0)*100))/100;
+  const safeDiscount = (preview.amounts?.discount ?? 0)/100;
+  const total = (preview.amounts?.total ?? Math.round(subtotal*100))/100;
+  const margins = canSeeCost ? preview.amounts?.lines : undefined;
   const hasLoss = margins?.some((line) => line.loss > 0) ?? false;
+  const checkoutLines = cart.map((line) => ({
+    ...line,pricingVersion:db.products.find(({id}) => id === line.productId)?.pricingVersion ?? 0,
+  }));
+  const quoteKey = JSON.stringify({lines:checkoutLines,billDiscount});
+  const quoteRequired = !!quoteCheckout && !!cart.length && !preview.failure && !missingPrice;
+  const currentQuote = verifiedQuote?.key === quoteKey+'@'+db.revision ? verifiedQuote : undefined;
+  useEffect(() => {
+    if (!quoteCheckout || !quoteRequired) return;
+    const controller = new AbortController();
+    const timer = window.setTimeout(() => {
+      void quoteCheckout(JSON.parse(quoteKey) as Pick<CheckoutRequest,'lines'|'billDiscount'>,db.revision,controller.signal)
+        .then((result) => { if (!controller.signal.aborted) setVerifiedQuote({key:quoteKey+'@'+db.revision,maximumBillBps:result.maximumBillBps}); })
+        .catch((failure: unknown) => {
+          if (!controller.signal.aborted) setVerifiedQuote({key:quoteKey+'@'+db.revision,error:failure instanceof AtlasRequestError ? failure : new AtlasRequestError('unavailable')});
+        });
+    },150);
+    return () => { window.clearTimeout(timer); controller.abort(); };
+  },[quoteCheckout,quoteRequired,quoteKey,db.revision]);
+  const pricingError = preview.failure instanceof PricingError
+    ? new AtlasRequestError(preview.failure.code,preview.failure.index !== undefined ? pricingLines[preview.failure.index]?.product.name : undefined)
+    : currentQuote?.error;
+  const formatError = (failure: unknown) => failure instanceof AtlasRequestError && failure.code === 'minimum_price' && failure.product
+    ? t('{name} is below its minimum selling price.',{name:failure.product}) : t(atlasMessage(failure));
+  const maximum = currentQuote?.maximumBillBps;
+  const checkoutBlocked = missingPrice || !!pricingError || quoteRequired && !currentQuote;
+  const hasDiscountPrice = cart.some((line) => line.priceType === 'discount');
+  const mayUseDiscountPrice = grant('pos.discount') && (!profile || profile.role === 'admin' || employeeLimit !== undefined);
   const chosenCustomer = db.customers.find((customer) => customer.id === customerId && customer.active !== false);
   const paidAmount = Number(amountPaid || 0);
   const dueAmount = Math.max(0, Math.round(total * 100) - Math.round(paidAmount * 100)) / 100;
@@ -139,24 +187,29 @@ export default function Pos({ db, onSave, atlasCheckout, recoverCheckout, savedS
     else setCart((items) => items.map((item) => item === line ? { ...item, quantity: next } : item));
     setError('');
   };
+  const patchLine = (line:CartLine,patch:Partial<CartLine>) => {
+    setCart((items) => items.map((item) => item.productId===line.productId && item.unitId===line.unitId ? {...item,...patch} : item));
+    setError('');
+  };
   const selectPrice = (line: CartLine, type: PriceType) => {
     setCart((items) => items.map((item) => item.productId === line.productId && item.unitId === line.unitId
-      ? { ...item, priceType: type === 'cash' ? undefined : type } : item));
-    if (type === 'discount') setDiscount('0');
+      ? { ...item, priceType: type === 'cash' ? undefined : type, ...(type === 'discount' && {lineDiscount:undefined,priceOverride:undefined}) } : item));
     setError('');
   };
   const openCheckout = () => {
-    if (!cart.length || missingPrice) return;
+    if (!cart.length || checkoutBlocked) return;
     setLossReason(''); setLossConfirmed(false); setPaymentMethod('Cash'); setAmountPaid(String(total)); setError(''); setCheckoutOpen(true);
   };
   const complete = (sale: SaleRecord) => {
-    setLastSale(sale); setCart([]); setDiscount('0'); setCheckoutOpen(false); setCustomerId(''); setError('');
+    setLastSale(sale); setCart([]); setDiscount(''); setCheckoutOpen(false); setCustomerId(''); setError('');
   };
   const finishSale = async () => {
     if (missingPrice) { setError(t('A selected selling price is no longer available.')); return; }
     if (cartDetails.length !== cart.length || !cartDetails.length || total <= 0) { setError(t("Add items and make sure the total is greater than zero.")); return; }
-    const enteredDiscount = hasDiscountPrice ? 0 : Number(discount || 0);
-    if (!Number.isFinite(enteredDiscount) || enteredDiscount < 0 || enteredDiscount >= subtotal) { setError(t("Enter a non-negative discount lower than the subtotal.")); return; }
+    if (checkoutBlocked || !preview.amounts) {
+      if (pricingError) setError(formatError(pricingError));
+      return;
+    }
     if (!Number.isFinite(paidAmount) || paidAmount < 0 || paidAmount > total) { setError(t("Enter a valid payment amount no greater than the sale total.")); return; }
     if (paymentMethod !== 'Credit' && paidAmount !== total) { setError(t("Cash and card sales must be paid in full. Choose Credit for a balance.")); return; }
     if ((customerId || paymentMethod === 'Credit') && !chosenCustomer) { setError(t("Choose a customer for a credit sale.")); return; }
@@ -166,11 +219,12 @@ export default function Pos({ db, onSave, atlasCheckout, recoverCheckout, savedS
     }
     const lossApprovalReason = hasLoss ? lossReason.trim() : undefined;
     if (atlasCheckout) {
-      try { complete(await atlasCheckout({ lines: cart, customerId, method: paymentMethod, discount: enteredDiscount, paid: paidAmount, lossApprovalReason })); }
+      try { complete(await atlasCheckout({ lines:checkoutLines, customerId, method:paymentMethod, billDiscount, paid: paidAmount, lossApprovalReason })); }
       catch (error) {
         const message = atlasMessage(error);
         setError(t(message === 'A below-cost sale requires owner approval and a reason.' &&
           !canApproveLoss && grant('pos.request') ? 'Ask the Owner to complete this below-cost sale.' : message));
+        if (error instanceof AtlasRequestError && error.code === 'minimum_price') setError(formatError(error));
       }
       return;
     }
@@ -180,14 +234,16 @@ export default function Pos({ db, onSave, atlasCheckout, recoverCheckout, savedS
     const invoiceNumber = `${invoicePrefix}${String(lastSequence + 1).padStart(3, '0')}`;
     const id = `sale-${Date.now()}`;
     const soldAt = new Date().toISOString();
-    const saleLines: SaleLine[] = cartDetails.map((item) => ({ productId: item.productId, productName: item.product.name, sku: item.product.sku, ...(item.unit ? { unitId: item.unit.id, imei: item.unit.imei } : {}), quantity: item.quantity, unitPrice: item.unitPrice ?? 0, ...(item.priceType && { priceType: item.priceType }), unitCost: item.unit?.costPrice ?? item.product.costPrice, lineTotal: item.lineTotal, ...warrantySaleFields(item.product,item.unit,db.categories,soldAt) }));
+    const saleLines: SaleLine[] = cartDetails.map((item,index) => ({ productId: item.productId, productName: item.product.name, sku: item.product.sku, ...(item.unit ? { unitId: item.unit.id, imei: item.unit.imei } : {}), quantity: item.quantity, unitPrice: (preview.amounts!.lines[index].gross / item.quantity)/100, ...(item.priceType && { priceType: item.priceType }), unitCost: item.unit?.costPrice ?? item.product.costPrice, lineTotal:preview.amounts!.lines[index].gross/100, pricing:linePricingSnapshot(preview.amounts!.lines[index]), ...warrantySaleFields(item.product,item.unit,db.categories,soldAt) }));
     const lossApproval = lossApprovalReason && margins ? { actor: sessionStorage.getItem('mobile-store-demo-profile') ?? 'demo-owner',
       at: soldAt, reason: lossApprovalReason, lines: margins.flatMap((line, index) => {
         const { productId, unitId, quantity } = saleLines[index];
         return line.loss ? [{ productId, ...(unitId && { unitId }), quantity, netAmount: line.net / 100,
           totalCost: line.cost / 100, lossAmount: line.loss / 100 }] : [];
       }) } : undefined;
-    const sale: SaleRecord = { ...(lossApproval && { lossApproval }), id, invoiceNumber, origin:'gunam-pos', invoiceBrand: invoiceBrand(db.settings), soldAt, customerName: chosenCustomer?.name ?? 'Walk-in customer', ...(chosenCustomer ? { customerId: chosenCustomer.id, customerPhone:chosenCustomer.phone } : {}), items: saleLines, subtotal, discount: safeDiscount, total, amountPaid: paidAmount, paymentMethod };
+    const sale: SaleRecord = { ...(lossApproval && { lossApproval }), id, invoiceNumber, origin:'gunam-pos', invoiceBrand: invoiceBrand(db.settings), soldAt, customerName: chosenCustomer?.name ?? 'Walk-in customer', ...(chosenCustomer ? { customerId: chosenCustomer.id, customerPhone:chosenCustomer.phone } : {}), items: saleLines, pricing:{actor:'local-demo',grossProfit:(preview.amounts.total-preview.amounts.cost)/100,
+      invoiceDiscount:preview.amounts.invoiceDiscount/100,...(preview.amounts.billPercentBps && {billPercentBps:preview.amounts.billPercentBps})},
+      subtotal, discount: safeDiscount, total, amountPaid: paidAmount, paymentMethod };
     const paymentMethodRecorded = paymentMethod === 'Credit' ? 'Cash' : paymentMethod;
     const newPayments: PaymentRecord[] = paidAmount > 0 ? [{ id: `pay-${Date.now()}`, saleId: id, ...(chosenCustomer ? { customerId: chosenCustomer.id } : {}), amount: paidAmount, method: paymentMethodRecorded, kind: 'Sale payment', receivedAt: new Date().toISOString() }] : [];
     const soldUnitIds = new Set(cart.filter((line) => line.unitId).map((line) => line.unitId));
@@ -236,17 +292,39 @@ export default function Pos({ db, onSave, atlasCheckout, recoverCheckout, savedS
         })}{visibleProducts.length === 0 && <div className="pos-empty"><Search size={22}/><strong>{t("No matching products")}</strong><span>{t("Try a different search or category.")}</span></div>}</div>
       </section>
       <section className="panel cart-panel" id="pos-cart" tabIndex={-1}><div className="cart-heading"><div><span className="cart-heading-icon"><ShoppingCart size={18}/></span><div><h2>{t("Current sale")}</h2><p>{cart.length} {t(cart.length === 1 ? 'line item' : 'line items')}</p></div></div>{cart.length > 0 && <button className="clear-cart" onClick={() => { setCart([]); setError(''); }}>{t("Clear")}</button>}</div>
-        <div className="cart-lines">{cartDetails.map((item) => <article className="cart-line" key={`${item.productId}:${item.unitId ?? 'bulk'}`}><div className="cart-line-copy"><strong>{item.product.name}</strong><small>{item.unit ? `IMEI ${item.unit.imei}` : item.product.sku}</small><span>{item.unitPrice === undefined ? t('Price unavailable') : `${money(item.unitPrice)} ${t('each')}`}</span>
+        <div className="cart-lines">{cartDetails.map((item,index) => <article className="cart-line" key={`${item.productId}:${item.unitId ?? 'bulk'}`}><div className="cart-line-copy"><strong>{item.product.name}</strong><small>{item.unit ? `IMEI ${item.unit.imei}` : item.product.sku}</small><span>{item.unitPrice === undefined ? t('Price unavailable') : `${money(item.unitPrice)} ${t('each')}`}</span>
           {item.product.creditPrice !== undefined || item.product.discountPrice !== undefined || item.priceType ? <label className="cart-price-type">
             {t('Selling price type')}<select aria-label={t('Selling price for {name}', { name: item.product.name })}
               value={item.priceType ?? 'cash'} onChange={(event) => selectPrice(item, event.target.value as PriceType)}>
               {priceTypes.filter((type) => sellingPrice(item.product, type) !== undefined || type === item.priceType)
-                .map((type) => <option key={type} value={type} disabled={sellingPrice(item.product, type) === undefined || type === 'discount' && !grant('pos.discount')}>{t(priceLabel[type])}</option>)}
+                .map((type) => <option key={type} value={type} disabled={sellingPrice(item.product, type) === undefined || type === 'discount' && !mayUseDiscountPrice}>{t(priceLabel[type])}</option>)}
             </select>
-          </label> : <small>{t('Cash price')}</small>}</div>{item.unit ? <button className="icon-button cart-remove" aria-label={t('Remove {name}', { name: item.product.name })} onClick={() => removeLine(item)}><Trash2 size={15}/></button> : <div className="quantity-control"><button aria-label={t("Decrease quantity")} onClick={() => changeQuantity(item.product, -1)}><Minus size={13}/></button><span>{item.quantity}</span><button aria-label={t("Increase quantity")} onClick={() => changeQuantity(item.product, 1)}><Plus size={13}/></button></div>}<strong className="cart-line-total">{money(item.lineTotal)}</strong></article>)}{cart.length === 0 && <div className="cart-empty"><span><ShoppingCart size={23}/></span><strong>{t("Your cart is ready")}</strong><small>{t("Choose a product to start a sale.")}</small></div>}</div>
-        <div className="cart-summary"><label className="discount-row"><span>{t("Discount (LKR)")}</span><input type="number" min="0" max={subtotal} step="1" value={discount} onChange={(event) => setDiscount(event.target.value)} disabled={!grant('pos.discount') || !subtotal || hasDiscountPrice}/></label>
-          {hasDiscountPrice && <p className="pos-secure-note">{t('Order discount is unavailable with a discount price.')}</p>}
-          <div><span>{t("Subtotal")}</span><strong>{money(subtotal)}</strong></div><div><span>{t("Discount")}</span><strong className="discount-value">− {money(safeDiscount)}</strong></div><div className="cart-total"><span>{t("Total due")}</span><strong>{money(total)}</strong></div><button className="primary-button checkout-button" disabled={!grant('pos.sell') || !cart.length || missingPrice} onClick={openCheckout}><CreditCard size={17}/> {label("Continue to payment")} <span>{money(total)}</span></button><p className="pos-secure-note">{t(authenticated ? "Payments are recorded in the POS." : "Demo checkout · no external payment is processed")}</p></div>
+          </label> : <small>{t('Cash price')}</small>}
+          {item.priceType !== 'discount' && (grant('pos.price.adjust') || lineAllowed && (canFixed || canPercent)) && <details className="pos-line-adjustment">
+            <summary>{t('Adjust {name}',{name:item.product.name})}</summary>
+            {grant('pos.price.adjust') && <label>{t('Adjusted selling price (LKR)')}<input type="number" min="0" step="0.01"
+              value={item.priceOverride ?? ''} placeholder={String(item.unitPrice ?? '')} onChange={(event) => patchLine(item,{priceOverride:event.target.value === '' ? undefined : event.target.valueAsNumber})}/></label>}
+            {lineAllowed && (canFixed || canPercent) && <DiscountControls
+              kind={item.lineDiscount?.kind ?? (canPercent ? 'percent' : 'fixed')}
+              value={item.lineDiscount?.value ? String(item.lineDiscount.value) : ''} canFixed={canFixed} canPercent={canPercent}
+              onKind={(kind) => patchLine(item,{lineDiscount:{kind,value:0}})}
+              onValue={(value) => patchLine(item,{lineDiscount:{kind:item.lineDiscount?.kind ?? (canPercent ? 'percent' : 'fixed'),value:Number(value)}})}/>}
+          </details>}
+          {(profile ? grant('pos.minimum.view') : canApproveLoss) && item.product.minimumPrice !== undefined && <small>{t('Minimum selling price')} {money(item.product.minimumPrice)}</small>}
+</div>{item.unit ? <button className="icon-button cart-remove" aria-label={t('Remove {name}', { name: item.product.name })} onClick={() => removeLine(item)}><Trash2 size={15}/></button> : <div className="quantity-control"><button aria-label={t("Decrease quantity")} onClick={() => changeQuantity(item.product, -1)}><Minus size={13}/></button><span>{item.quantity}</span><button aria-label={t("Increase quantity")} onClick={() => changeQuantity(item.product, 1)}><Plus size={13}/></button></div>}<strong className="cart-line-total">{money((preview.amounts?.lines[index]?.net ?? Math.round(item.lineTotal*100))/100)}</strong></article>)}{cart.length === 0 && <div className="cart-empty"><span><ShoppingCart size={23}/></span><strong>{t("Your cart is ready")}</strong><small>{t("Choose a product to start a sale.")}</small></div>}</div>
+        <div className="cart-summary">
+          {billAllowed && (canFixed || canPercent) && <fieldset className="pos-discount-box">
+            <legend>{label('Total bill discount')}</legend>
+            <DiscountControls kind={invoiceKind} value={discount} canFixed={canFixed} canPercent={canPercent}
+              onKind={(kind) => {setDiscountKind(kind);setDiscount('');setError('');}} onValue={(value) => {setDiscount(value);setError('');}}/>
+            <button type="button" className="secondary-button" onClick={() => setDiscount('')}>{t('Clear discount')}</button>
+            {maximum !== undefined && grant('pos.minimum.view') && <small>{t('Maximum safe total bill discount')} {maximum/100}%</small>}
+          </fieldset>}
+          {hasDiscountPrice && <p className="pos-secure-note">{t('Items using the discount selling price are excluded from additional discounts.')}</p>}
+          {pricingError && <p className="form-error" role="alert">{pricingError.code === 'loss_approval' && grant('pos.request')
+            ? t('Ask the Owner to complete this below-cost sale.') : formatError(pricingError)}</p>}
+          {quoteRequired && !currentQuote && <p role="status">{t('Checking checkout prices…')}</p>}
+          <div><span>{t("Subtotal")}</span><strong>{money(subtotal)}</strong></div><div><span>{t("Discount")}</span><strong className="discount-value">− {money(safeDiscount)}</strong></div>{canSeeCost && grant('pos.profit') && preview.amounts && <div><span>{t('Gross profit')}</span><strong>{money((preview.amounts.total-preview.amounts.cost)/100)}</strong></div>}<div className="cart-total"><span>{t("Total due")}</span><strong>{money(total)}</strong></div><button className="primary-button checkout-button" disabled={!grant('pos.sell') || !cart.length || checkoutBlocked} onClick={openCheckout}><CreditCard size={17}/> {label("Continue to payment")} <span>{money(total)}</span></button><p className="pos-secure-note">{t(authenticated ? "Payments are recorded in the POS." : "Demo checkout · no external payment is processed")}</p></div>
       </section>
     </div>
     {phonePicker && <ModalBackdrop onClose={() => setPhonePicker(null)}><section className="repair-modal phone-picker" role="dialog" aria-modal="true" aria-labelledby="phone-picker-title"><header className="modal-header"><div><span className="eyebrow">{t("SELECT INDIVIDUAL DEVICE")}</span><h2 id="phone-picker-title">{phonePicker.name}</h2><p>{t("Select the IMEI being sold. Each device can only be sold once.")}</p></div><button className="icon-button" onClick={() => setPhonePicker(null)} aria-label={t("Close device selector")}><X size={19}/></button></header><div className="picker-units">{db.stockUnits.filter((unit) => unit.productId === phonePicker.id && unit.status === 'In stock' && !cart.some((line) => line.unitId === unit.id)).map((unit) => <button className="picker-unit" key={unit.id} onClick={() => addPhoneUnit(phonePicker, unit)} disabled={!unit.imei}><span className="picker-phone-icon"><Smartphone size={18}/></span><span><strong>{unit.imei ? `IMEI ${unit.imei}` : t('IMEI required before sale')}</strong><small>{unit.color} · {t(unit.condition)}{unit.serialNumber ? ` · S/N ${unit.serialNumber}` : ''}</small></span><span className={`picker-unit-state ${unit.imei ? '' : 'needs-imei'}`}>{t(unit.imei ? 'Select' : 'Update stock')}</span></button>)}{db.stockUnits.filter((unit) => unit.productId === phonePicker.id && unit.status === 'In stock' && !cart.some((line) => line.unitId === unit.id)).length === 0 && <div className="pos-empty"><Smartphone size={22}/><strong>{t("No sellable phones available")}</strong><span>{t("Check the unit statuses in Products.")}</span></div>}</div><footer className="modal-footer"><button className="secondary-button" onClick={() => setPhonePicker(null)}>{t("Cancel")}</button></footer></section></ModalBackdrop>}
@@ -256,12 +334,29 @@ export default function Pos({ db, onSave, atlasCheckout, recoverCheckout, savedS
         <label>{t('Reason for below-cost sale')}<input maxLength={240} value={lossReason} onChange={(event) => { setLossReason(event.target.value); setLossConfirmed(false); }}/></label>
         <label className="checkbox-line"><input type="checkbox" checked={lossConfirmed} onChange={(event) => setLossConfirmed(event.target.checked)}/>{t('Approve below-cost sale')}</label>
       </>}
-    </div>}{error && <div className="form-error" role="alert">{error}</div>}<div className="checkout-total"><span>{t("Total")}</span><strong>{money(total)}</strong></div></div><footer className="modal-footer"><button className="secondary-button" onClick={() => setCheckoutOpen(false)}>{t("Back to sale")}</button><button className="primary-button" onClick={finishSale}><Check size={16}/> {label("Complete sale")}</button></footer></section></ModalBackdrop>}
+    </div>}{error && <div className="form-error" role="alert">{error}</div>}<div className="checkout-total"><span>{t("Total")}</span><strong>{money(total)}</strong></div></div><footer className="modal-footer"><button className="secondary-button" onClick={() => setCheckoutOpen(false)}>{t("Back to sale")}</button><button className="primary-button" disabled={checkoutBlocked} onClick={finishSale}><Check size={16}/> {label("Complete sale")}</button></footer></section></ModalBackdrop>}
     {lastSale && <ModalBackdrop onClose={() => setLastSale(null)} receipt><section className="repair-modal sale-success" role="dialog" aria-modal="true" aria-labelledby="sale-success-title"><div className="success-mark"><Check size={24}/></div><h2 id="sale-success-title">{t("Sale completed")}</h2><p>{t("Invoice")} <strong>{lastSale.invoiceNumber}</strong> {t("has been saved.")}</p><div className="success-total">{money(lastSale.total)}</div>{lastSale.total > lastSale.amountPaid && <div className="success-credit">{t("Credit balance:")} {money(lastSale.total - lastSale.amountPaid)}</div>}{grant('pos.print') && <button className="primary-button print-button" onClick={printInvoice}><Printer size={16}/> {label("Print invoice")}</button>}<button className="secondary-button new-sale-button" onClick={() => setLastSale(null)}>{t("Start another sale")}</button>{grant('pos.print') && <InvoicePrint sale={lastSale} authenticated={authenticated}/>}</section></ModalBackdrop>}
   </div>;
 }
 
 function PackageCount() { return <ShoppingCart size={14}/>; }
+
+function DiscountControls({kind,value,canFixed,canPercent,onKind,onValue}: {
+  kind:DiscountAdjustment['kind'];value:string;canFixed:boolean;canPercent:boolean;
+  onKind:(kind:DiscountAdjustment['kind'])=>void;onValue:(value:string)=>void;
+}) {
+  const {t}=usePreferences();
+  return <>
+    <label>{t('Discount type')}<select value={kind} onChange={(event) => onKind(event.target.value as DiscountAdjustment['kind'])}>
+      {canPercent && <option value="percent">{t('Percentage (%)')}</option>}
+      {canFixed && <option value="fixed">{t('Fixed amount (LKR)')}</option>}
+    </select></label>
+    <label>{t(kind === 'percent' ? 'Discount percentage (%)' : 'Discount (LKR)')}
+      <input type="number" min="0" step="0.01" max={kind === 'percent' ? 100 : undefined}
+        inputMode="decimal" value={value} onChange={(event) => onValue(event.target.value)}/>
+    </label>
+  </>;
+}
 
 export function InvoicePrint({ sale, preview = false, authenticated, legacyBrand = legacyInvoiceBrand, serialNumbers }: { serialNumbers?: Record<string, string>; sale: SaleRecord; preview?: boolean; authenticated?: boolean; legacyBrand?: NonNullable<SaleRecord['invoiceBrand']> }) {
   const { t } = usePreferences();
@@ -310,7 +405,8 @@ export function InvoicePrint({ sale, preview = false, authenticated, legacyBrand
       ) : lines}
       <div className="print-totals">
         <p>{t("Subtotal:")} {money(sale.subtotal ?? sale.total)}</p>
-        <p>{t("Discount:")} {money(sale.discount ?? 0)}</p>
+        <p>{t("Discount:")}{!!sale.pricing?.billPercentBps && sale.pricing.invoiceDiscount === sale.discount && ` (${sale.pricing.billPercentBps/100}%)`} −{money(sale.discount ?? 0)}</p>
+        {!!sale.pricing?.billPercentBps && sale.pricing.invoiceDiscount !== sale.discount && <p>{t('Includes total bill discount')} ({sale.pricing.billPercentBps/100}%) −{money(sale.pricing.invoiceDiscount)}</p>}
         <p><strong>{t("Total:")} {money(sale.total)}</strong></p>
         <p>{t(sale.paymentMethod === "Lease" ? "Phone amount received at handover:" : "Received:")} {money(sale.amountPaid)}</p>
         <p>{t(sale.paymentMethod === "Lease" ? "Phone balance at handover:" : "Balance:")} {money(Math.max(0, sale.total - sale.amountPaid))}</p>

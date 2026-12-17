@@ -90,3 +90,7 @@ Use `npm run db:init` to preview an empty Atlas development workspace. Run `npm 
 ## Dynamic employee access
 
 Use `shared/employee-access.mjs` for registered authenticated pages and action IDs. Update both server enforcement and visible controls for new actions. Keep unknown routes denied, personal Settings and sign-out available, and distinguish absent legacy grants from an explicit empty assignment. Firebase identities and versioned MongoDB profiles remain authoritative. Use scoped workspace APIs for employee reads and writes. Document grants and tested revocation in [Employee access control](docs/RBAC.md) and [employee access QA](QA_REPORTS/employee-access-control/11_FINAL_READINESS.md).
+
+## Selling prices and checkout discounts
+
+Keep product minimum changes Owner-only and audited. Preserve employee settings in the versioned account profile. Use the shared cents and allocation rules in [Pricing](docs/PRICING.md) for both checkout preview and server validation. Keep the minimum and below-cost checks separate and validate both before stock or financial mutations.

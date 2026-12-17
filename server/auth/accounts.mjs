@@ -1,3 +1,4 @@
+import { validDiscountPolicy } from '../../shared/checkout-pricing.mjs';
 import { randomBytes } from 'node:crypto';
 import { AtlasError } from '../atlas/connection.mjs';
 import { publicProfile, requirePermission } from './identity.mjs';
@@ -62,10 +63,11 @@ function validGrants(role, input) {
   return grants;
 }
 
-function auditPermissions(db, actor, target, updated, version, reason, session) {
+function auditPermissions(db, actor, target, updated, version, reason, session, discountPolicy = target.discountPolicy) {
   const previous = effectiveGrants(target);
   return recordActivity(db, actor, 'permissions_changed', target._id, session, {
     employeeId: target.employeeId ?? null, previous, updated,
+    previousDiscountPolicy:target.discountPolicy ?? null, discountPolicy:discountPolicy ?? null,
     granted: updated.filter((id) => !previous.includes(id)),
     revoked: previous.filter((id) => !updated.includes(id)), version, reason,
   });
@@ -151,13 +153,15 @@ export async function accountsAction(action, input, { profile, identity, auth, d
       if (!previous || previous.lifecycleOperation) throw new AtlasError(409, 'account_busy');
       if (accessVersion(previous) !== version) throw new AtlasError(409, 'permission_conflict');
       const grants = validGrants(previous.role, input);
+      if (input.discountPolicy !== undefined && !validDiscountPolicy(input.discountPolicy)) throw new AtlasError(422,'invalid_permissions');
+      const discountPolicy = input.discountPolicy ?? previous.discountPolicy;
       const now = new Date();
       const access = { grants, version: version + 1, updatedAt: now };
       const revision = previous.access ? { 'access.version': version } : { access: { $exists: false } };
-      const result = await profiles.updateOne({ ...selector, ...revision }, { $set: { access, updatedAt: now } }, { session });
+      const result = await profiles.updateOne({ ...selector, ...revision }, { $set: { access, updatedAt: now, ...(discountPolicy && { discountPolicy }) } }, { session });
       if (!result.matchedCount) throw new AtlasError(409, 'permission_conflict');
-      await auditPermissions(db, profile._id, previous, grants, access.version, trim(input.reason, 500), session);
-      return publicProfile({ ...previous, access, updatedAt: now });
+      await auditPermissions(db, profile._id, previous, grants, access.version, trim(input.reason, 500), session, discountPolicy);
+      return publicProfile({ ...previous, access, updatedAt: now, discountPolicy });
     });
   }
   if (action === 'edit') {

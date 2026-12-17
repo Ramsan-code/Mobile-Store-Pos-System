@@ -1,3 +1,4 @@
+import type { LinePricingSnapshot } from '../../shared/checkout-pricing.mjs';
 import type { Claim,Verification } from './warranty';
 import type { WarrantyPolicy, WarrantySnapshot } from '../../shared/warranty-policy.mjs';
 import type { LeaseContract, LeaseMethod, Parts } from '../../shared/phone-leasing.mjs';
@@ -6,16 +7,16 @@ import type { CommissionConfig, CommissionQuote, ReloadNetwork } from '../../sha
 export type UserRole = 'admin' | 'manager' | 'cashier' | 'repairer';
 export interface User { id: string; name: string; username: string; employeeId?: string; role: UserRole; active: boolean }
 export type PriceType = 'cash' | 'credit' | 'discount';
-export interface Product { warrantyPolicy?: WarrantyPolicy; id: string; name: string; category: string; serialized?: boolean; description?: string; brand?: string; model?: string; warranty?: string; imageId?: string; sku: string; barcode: string; unitPrice: number; creditPrice?: number; discountPrice?: number; costPrice: number; stock: number; lowStockAt: number; active: boolean }
+export interface Product { warrantyPolicy?: WarrantyPolicy; id: string; name: string; category: string; serialized?: boolean; description?: string; brand?: string; model?: string; warranty?: string; imageId?: string; sku: string; barcode: string; unitPrice: number; creditPrice?: number; discountPrice?: number; minimumPrice?: number; pricingVersion?: number; costPrice: number; stock: number; lowStockAt: number; active: boolean }
 export type StockUnitStatus = 'In stock' | 'Reserved' | 'Sold' | 'In repair' | 'Warranty issued';
 export interface StockUnit { id: string; productId: string; imei: string; serialNumber: string; color: string; condition: 'New' | 'Used' | 'Refurbished'; status: StockUnitStatus; costPrice: number; receivedAt: string }
-export interface SaleLine { warranty?: WarrantySnapshot; categoryId?: string; categoryName?: string; subcategoryName?: string; serialNumber?: string; productId: string; productName: string; sku: string; unitId?: string; imei?: string; quantity: number; priceType?: PriceType; unitPrice: number; unitCost?: number; lineTotal: number }
+export interface SaleLine { pricing?: LinePricingSnapshot; warranty?: WarrantySnapshot; categoryId?: string; categoryName?: string; subcategoryName?: string; serialNumber?: string; productId: string; productName: string; sku: string; unitId?: string; imei?: string; quantity: number; priceType?: PriceType; unitPrice: number; unitCost?: number; lineTotal: number }
 export type PaymentMethod = 'Cash' | 'Card' | 'Credit';
 export interface LossApproval {
   actor: string; reason: string; at: string;
   lines: { productId: string; unitId?: string; quantity: number; netAmount: number; totalCost: number; lossAmount: number }[];
 }
-export interface SaleRecord { origin?: "gunam-pos"; customerPhone?: string; lease?: LeaseContract; lossApproval?: LossApproval; id: string; invoiceNumber: string; soldAt: string; invoiceBrand?: InvoiceBrand; customerName: string; customerId?: string; items?: SaleLine[]; subtotal?: number; discount?: number; total: number; amountPaid: number; paymentMethod: PaymentMethod | 'Lease' }
+export interface SaleRecord { pricing?: { actor: string; billPercentBps?: number; invoiceDiscount: number; grossProfit?: number }; origin?: "gunam-pos"; customerPhone?: string; lease?: LeaseContract; lossApproval?: LossApproval; id: string; invoiceNumber: string; soldAt: string; invoiceBrand?: InvoiceBrand; customerName: string; customerId?: string; items?: SaleLine[]; subtotal?: number; discount?: number; total: number; amountPaid: number; paymentMethod: PaymentMethod | 'Lease' }
 export interface PaymentRecord { id: string; saleId?: string; customerId?: string; amount: number; method: LeaseMethod; kind: 'Sale payment' | 'Credit repayment' | 'Lease down payment' | 'Lease repayment' | 'Lease reversal'; receivedAt: string;
   actor?: string; at?: string; sequence?: number; reference?: string; notes?: string;
   components?: Parts; allocations?: {number:number; parts:Parts}[]; reverses?: string; reason?: string; reversalKind?: 'Correction' | 'Customer refund' }
