@@ -1,0 +1,119 @@
+{
+  "timestamp": "2026-12-17T13:12:34.627Z",
+  "node": "v24.19.0",
+  "cases": [
+    {
+      "id": "receive-100-new-phones",
+      "console": [
+        "No `HydrateFallback` element provided to render during initial hydration",
+        "No `HydrateFallback` element provided to render during initial hydration"
+      ],
+      "network": [
+        {
+          "action": "account:session",
+          "status": 200,
+          "requestBytes": 0
+        },
+        {
+          "action": "workspace:v1:root",
+          "status": 200,
+          "requestBytes": 19
+        },
+        {
+          "action": "purchase:v1:suppliers",
+          "status": 200,
+          "requestBytes": 99
+        },
+        {
+          "action": "purchase:v1:supplier",
+          "status": 200,
+          "requestBytes": 177
+        },
+        {
+          "action": "purchase:v1:suppliers",
+          "status": 200,
+          "requestBytes": 99
+        },
+        {
+          "action": "account:session",
+          "status": 200,
+          "requestBytes": 0
+        },
+        {
+          "action": "workspace:v1:root",
+          "status": 200,
+          "requestBytes": 19
+        },
+        {
+          "action": "purchase:v1:list",
+          "status": 200,
+          "requestBytes": 99
+        },
+        {
+          "action": "purchase:v1:supplier-options",
+          "status": 200,
+          "requestBytes": 47
+        },
+        {
+          "action": "purchase:v1:catalogue",
+          "status": 200,
+          "requestBytes": 32
+        },
+        {
+          "action": "purchase:v1:supplier-options",
+          "status": 200,
+          "requestBytes": 32
+        },
+        {
+          "action": "purchase:v1:catalogue",
+          "status": 200,
+          "requestBytes": 32
+        },
+        {
+          "action": "purchase:v1:draft",
+          "status": 200,
+          "requestBytes": 10392
+        },
+        {
+          "action": "purchase:v1:detail",
+          "status": 200,
+          "requestBytes": 49
+        },
+        {
+          "action": "purchase:v1:list",
+          "status": 200,
+          "requestBytes": 99
+        },
+        {
+          "action": "purchase:v1:confirm",
+          "status": 200,
+          "requestBytes": 117
+        },
+        {
+          "action": "purchase:v1:detail",
+          "status": 200,
+          "requestBytes": 49
+        },
+        {
+          "action": "purchase:v1:list",
+          "status": 200,
+          "requestBytes": 99
+        }
+      ],
+      "measurement": {
+        "stockBefore": 2,
+        "stockAfter": 102,
+        "quantity": 100,
+        "paid": 0,
+        "totalLkr": 1000000
+      },
+      "status": "PASS",
+      "durationMs": 4240
+    }
+  ],
+  "measurements": [],
+  "environment": "Loopback only. Actual built app and checkout handlers. Synthetic Firebase identity and serial transactional in-memory adapter.",
+  "chromium": "149.0.7827.55",
+  "headed": true,
+  "workers": 1
+}
