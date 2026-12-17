@@ -5,6 +5,7 @@ import { X } from 'lucide-react';
 import ModalBackdrop from '../components/ModalBackdrop';
 import { usePreferences } from '../locales/Preferences';
 import { tracksUnits } from '../repositories/shopSettings';
+import { pricingProduct } from '../../shared/pos-pricing.mjs';
 import { dayInColombo, money } from '../utils/presentation';
 import { leaseDueDate, leaseMethods, quoteLease, type LeaseCommand, type LeaseInput, type LeaseMethod } from '../../shared/phone-leasing.mjs';
 import { leaseMoney } from './LeaseDocuments';
@@ -45,8 +46,10 @@ export default function LeaseForm({db,posting,revision,customer,onClose,onCreate
   let quote: ReturnType<typeof quoteLease> | undefined;
   try { quote=quoteLease(input); } catch { /* The form can be completed in any field order. */ }
   const product=phones.find((row)=>row.id===productId);
-  const belowMinimum=product?.minimumPrice !== undefined && input.price < Math.round(product.minimumPrice*100);
-  const unapprovedReduction=!!account && account.role !== 'admin' && !!product && input.price < Math.round(product.unitPrice*100);
+  const priced=product&&pricingProduct(product,unit);
+  const fixed=unit?.condition==='Used'&&!!unit.purchaseId;
+  const belowMinimum=priced?.minimumPrice !== undefined && input.price < Math.round(priced.minimumPrice*100);
+  const unapprovedReduction=!!account && account.role !== 'admin' && !!priced && input.price < Math.round(priced.unitPrice*100);
   const loss=!!unit&&input.price<Math.round(unit.costPrice*100);
   const submit=async(event:FormEvent<HTMLFormElement>)=>{
     event.preventDefault();
@@ -75,11 +78,14 @@ export default function LeaseForm({db,posting,revision,customer,onClose,onCreate
         <label>{t('Phone model')}<select aria-label={t('Phone model')} required value={productId} onChange={(e)=>{
           setProduct(e.target.value);setUnit('');setPrice(String(phones.find((item)=>item.id===e.target.value)?.unitPrice??''));
         }}><option value="">{t('Select a phone')}</option>{phones.map((row)=><option key={row.id} value={row.id}>{row.name}</option>)}</select></label>
-        <label>{t('IMEI or serial number')}<select aria-label={t('IMEI or serial number')} required value={unitId} onChange={(e)=>setUnit(e.target.value)}>
+        <label>{t('IMEI or serial number')}<select aria-label={t('IMEI or serial number')} required value={unitId} onChange={(event)=>{
+          const next=units.find((row)=>row.id===event.target.value);setUnit(event.target.value);
+          if(product&&(fixed||next?.purchaseId&&next.condition==='Used')) setPrice(String(pricingProduct(product,next).unitPrice??''));
+        }}>
           <option value="">{t('Select an in-stock device')}</option>
           {units.map((row)=><option key={row.id} value={row.id}>{row.imei} {row.serialNumber&&'· '+row.serialNumber}</option>)}
         </select></label>
-        <label>{t('Selling price (LKR)')}<input required type="number" min="0.01" step="0.01" value={price} onChange={(e)=>setPrice(e.target.value)}/></label>
+        <label>{t('Selling price (LKR)')}<input required type="number" min="0.01" step="0.01" readOnly={fixed} value={price} onChange={(e)=>setPrice(e.target.value)}/></label>
         <label>{t('Service charge (LKR)')}<input required type="number" min="0" step="0.01" value={service} onChange={(e)=>setService(e.target.value)}/></label>
         <label>{t('Down payment basis')}<select aria-label={t('Down payment basis')} value={downMode} onChange={(e)=>{setDownMode(e.target.value as LeaseInput['downMode']);setDown('');}}>
           <option value="percentage">{t('Percentage (%)')}</option><option value="amount">{t('Amount (LKR)')}</option>

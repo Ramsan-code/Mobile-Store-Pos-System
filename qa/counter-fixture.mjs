@@ -123,6 +123,7 @@ function matches(row, filter) {
         if (operator === '$eq') return scalar(value) === scalar(operand);
         if (operator === '$gt') return scalar(value) > scalar(operand);
         if (operator === '$lt') return scalar(value) < scalar(operand);
+        if (operator === '$lte') return scalar(value) <= scalar(operand);
         if (operator === '$gte') return scalar(value) >= scalar(operand);
         if (operator === '$exists') return (value !== undefined) === operand;
         if (operator === '$type') return typeof value === operand;
@@ -147,7 +148,7 @@ function project(row, projection) {
   return result;
 }
 
-export function counterBackend(snapshot, origin, { failCollection, onlyLegacy = false, noHistory = false, local = false, leasePosting = false, warrantyPosting = false, production = false } = {}) {
+export function counterBackend(snapshot, origin, { failCollection, onlyLegacy = false, noHistory = false, local = false, leasePosting = false, warrantyPosting = false, purchasePosting = false, production = false } = {}) {
   const documents = new Map(Object.entries(collections).map(([key, name]) => [name,
     new Map(snapshot[key].map((record, order) => [record.id, { _id: record.id, record, order,
       ...(key === 'sales' && { invoiceNumberKey: record.invoiceNumber.toLowerCase() }),
@@ -158,6 +159,7 @@ export function counterBackend(snapshot, origin, { failCollection, onlyLegacy = 
   documents.set('warranty_claims', new Map());
   documents.set('warranty_verifications', new Map());
   documents.set('auth_audit', new Map());
+  for (const name of ['supplier_purchases','supplier_returns','supplier_ledger','supplier_identity']) documents.set(name,new Map());
   documents.set('auth_setup',new Map());
   documents.set('auth_profiles', new Map(Object.values(profiles).map((profile) => [profile._id, {
     ...profile, shopId: 'shop', fullName: `QA ${profile.role}`, email: `${profile._id}@qa.example.invalid`,
@@ -242,12 +244,18 @@ export function counterBackend(snapshot, origin, { failCollection, onlyLegacy = 
         queries.push({ collection: name, pipeline });
         return { toArray: () => pipeline.reduce((list, step) => {
           if (step.$group) {
-            const counts = new Map();
+            const found = new Map();
             for (const row of list) {
-              const key = field(row,step.$group._id.slice(1));
-              counts.set(key,(counts.get(key) ?? 0)+1);
+              const key = typeof step.$group._id==='string' ? field(row,step.$group._id.slice(1)) : step.$group._id;
+              const result=found.get(key)??{_id:key};
+              for (const [name,expression] of Object.entries(step.$group)) {
+                if (name==='_id') continue;
+                const value=typeof expression.$sum==='string'?field(row,expression.$sum.slice(1)):expression.$sum;
+                result[name]=(result[name]??0)+Number(value??0);
+              }
+              found.set(key,result);
             }
-            return [...counts].map(([_id,count]) => ({_id,count}));
+            return [...found.values()];
           }
           if (step.$match) return list.filter((row) => matches(row, step.$match));
           if (step.$set) return list.map((row) => {
@@ -280,10 +288,10 @@ export function counterBackend(snapshot, origin, { failCollection, onlyLegacy = 
       },
     };
   } };
-  const handler = atlasHandler({ POS_AUTH_MODE: 'firebase', POS_ALLOWED_ORIGIN: origin, HISTORY_CURSOR_SECRET: 'synthetic-counter-history-fixture',
+  const handler = atlasHandler({ POS_PURCHASE_PRIVATE_KEY:'4'.repeat(64), POS_AUTH_MODE: 'firebase', POS_ALLOWED_ORIGIN: origin, HISTORY_CURSOR_SECRET: 'synthetic-counter-history-fixture',
     ...(production&&{VERCEL_ENV:'production'}),
   }, {
-    local, testLeasePosting:leasePosting, testWarrantyPosting:warrantyPosting,
+    local, testLeasePosting:leasePosting, testWarrantyPosting:warrantyPosting, testPurchasePosting:purchasePosting,
     identity: {
       getAdmin: () => ({ updateUser:async () => {}, revokeRefreshTokens:async () => {}, verifyIdToken: (token) => {
         const [header, payload] = token.split('.');

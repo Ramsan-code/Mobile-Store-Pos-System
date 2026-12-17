@@ -32,9 +32,9 @@ const amounts = {
 };
 const optional = {
   users: 'employeeId', categories: 'parentId', media: 'syncStatus cloudinaryPublicId secureUrl', employees: 'email', customers: 'address active',
-  products: 'serialized description brand model warranty warrantyPolicy imageId creditPrice discountPrice minimumPrice pricingVersion', stockMovements: 'unitId quantityChange repairId warrantyClaimId',
+  products: 'serialized description brand model warranty warrantyPolicy imageId creditPrice discountPrice minimumPrice pricingVersion', stockUnits: 'imei2 purchaseId purchaseLineId purchasePricing ownership inspectionStatus inspection replacementFor supplierReturnId intakeBrand intakeModel ram storage', stockMovements: 'unitId quantityChange repairId warrantyClaimId purchaseId',
   sales: 'customerId customerPhone origin items subtotal discount invoiceBrand lossApproval lease pricing', payments: 'saleId customerId actor at sequence reference notes components allocations reverses reason reversalKind', repairs: 'imei paidAt batteryReceived memoryCardReceived receivedAccessories collectedOn parts',
-  incomes: 'reloadId party reference notes', expenses: 'party reference notes', reloads: 'customerId employeeId commissionMethod commissionRateBps expectedCommission commissionNote', auditLogs: 'action target at actor', suppliers: 'name phone email address active',
+  incomes: 'reloadId party reference notes', expenses: 'party reference notes', reloads: 'customerId employeeId commissionMethod commissionRateBps expectedCommission commissionNote', auditLogs: 'action target at actor', suppliers: 'name phone email address active type businessName notes',
   returns: 'saleId date amount note items',
 };
 const extra = {
@@ -126,7 +126,7 @@ export function validateSnapshot(data, { migration = false, requireLegacyAdmin =
         if (['subtotal','discount','profit'].includes(field)) minor(value);
         if (['creditPrice','discountPrice','minimumPrice'].includes(field) && minor(value) < 0) fail('price');
         if (!requiredMoney.includes(field) && !boolFields.has(field) && !integerFields.has(field) &&
-            !['subtotal','discount','profit','items','invoiceBrand','creditPrice','discountPrice','minimumPrice','pricingVersion','pricing','lossApproval','commissionRateBps','expectedCommission','parts','party','lease','components','allocations','warrantyPolicy'].includes(field) && !text(value)) fail(key);
+            !['subtotal','discount','profit','items','invoiceBrand','creditPrice','discountPrice','minimumPrice','pricingVersion','pricing','lossApproval','commissionRateBps','expectedCommission','parts','party','lease','components','allocations','warrantyPolicy','purchasePricing','inspection'].includes(field) && !text(value)) fail(key);
       }
       if ((key === 'incomes' || key === 'expenses') && row.party !== undefined &&
           (!isObject(row.party) || Object.keys(row.party).some((field) => !['type','id','name'].includes(field)) ||
@@ -152,8 +152,14 @@ export function validateSnapshot(data, { migration = false, requireLegacyAdmin =
       if (key === 'stockMovements' && row.repairId !== undefined && row.type !== 'Repair part consumed') fail('repair_parts');
       if(key==='stockMovements' && (['Warranty part consumed','Warranty replacement'].includes(row.type)
         ? !validId(row.warrantyClaimId)||!Number.isSafeInteger(row.quantityChange)||row.quantityChange>=0 : row.warrantyClaimId!==undefined))fail('stock');
-      if (key === 'stockUnits' && !['In stock','Reserved','Sold','In repair','Warranty issued'].includes(row.status)) fail(key);
-      if (key === 'stockUnits' && row.imei && !/^\d{14,16}$/.test(row.imei)) fail('imei');
+      if (key === 'stockUnits' && !['In stock','Reserved','Sold','In repair','Warranty issued','Pending ownership','Pending inspection','Inspection failed','Supplier return pending','Returned to supplier'].includes(row.status)) fail(key);
+      if (key === 'stockUnits' && [row.imei,row.imei2].some((value)=>value && !/^\d{14,16}$/.test(value))) fail('imei');
+      if (key === 'stockUnits' && row.purchasePricing) {
+        const price=row.purchasePricing;
+        if (!isObject(price)||Object.keys(price).some((field)=>!['unitPrice','creditPrice','discountPrice','minimumPrice','warrantyPolicy'].includes(field))||
+           minor(price.unitPrice)<=0||!validWarrantyPolicy(price.warrantyPolicy)||
+           [price.unitPrice,price.creditPrice,price.discountPrice].some((value)=>value!==undefined&&minor(value)<minor(price.minimumPrice??0))) fail('price');
+      }
       if (key === 'media' && row.storageProvider === 'hybrid' &&
           !cloudinaryDeliveryUrl(row.cloudinaryPublicId, row.secureUrl)) fail('media');
       if (key === 'products') {
@@ -202,6 +208,11 @@ export function validateSnapshot(data, { migration = false, requireLegacyAdmin =
         }
       }
     }
+  }
+  const identifiers=new Set();
+  for (const unit of data.stockUnits) for (const value of [unit.imei,unit.imei2].filter(Boolean)) {
+    if (identifiers.has(value)) fail('imei');
+    identifiers.add(value);
   }
   unique(data.products,'barcode','barcode'); unique(data.products,'sku','sku'); unique(data.stockUnits,'imei','imei');
   unique(data.sales,'invoiceNumber','invoice'); unique(data.users,'username','username');
@@ -306,6 +317,10 @@ export function validateUpdate(current, next, options) {
     const old = new Map(current[key].map((row) => [row.id,row]));
     const updated = new Map(next[key].map((row) => [row.id,row]));
     for (const [id, row] of old) {
+      if (key==='stockUnits'&&row.purchaseId) {
+        const saved=updated.get(id);
+        if (!saved||!isDeepStrictEqual(row,saved)) fail('purchase_stock');
+      }
       if (!updated.has(id)) {
         if (!removable.has(key)) fail('delete');
         if (removalBlock(current, key, row)) fail('record_in_use');
@@ -336,6 +351,7 @@ export function validateUpdate(current, next, options) {
       if (!person || person.active === false || person.name !== row.party.name) fail('relationship');
     }
   }
+  if (next.stockUnits.some((unit)=>unit.purchaseId&&!current.stockUnits.some(({id})=>id===unit.id))) fail('purchase_stock');
   if (next.stockUnits.some((unit) => ['Sold','Warranty issued'].includes(unit.status) && !current.stockUnits.some((old) => old.id === unit.id && old.status === unit.status))) fail('checkout');
   const oldUnits = new Map(current.stockUnits.map((unit) => [unit.id, unit]));
   const serialCounts = new Map();
@@ -348,7 +364,7 @@ export function validateUpdate(current, next, options) {
         serialCounts.get(unit.serialNumber.trim().toLowerCase()) > 1) fail('serial');
   }
   const movements = added('stockMovements');
-  if (movements.some((row) => ['Sold','Warranty part consumed','Warranty replacement'].includes(row.type) || !Number.isSafeInteger(row.quantityChange))) fail('stock');
+  if (movements.some((row) => ['Sold','Warranty part consumed','Warranty replacement','Supplier return'].includes(row.type) || row.purchaseId!==undefined || !Number.isSafeInteger(row.quantityChange))) fail('stock');
   const removals = movements.filter((row) => row.type === 'Stock removed');
   if (removals.length !== removedUnits.size ||
       new Set(removals.map((row) => row.unitId)).size !== removals.length ||

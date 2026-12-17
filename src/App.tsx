@@ -1,3 +1,4 @@
+import Purchasing from './pages/Purchasing';
 import Products from './pages/Products';
 import { warrantyMutation,WarrantyError } from '../shared/warranty-workflow.mjs';
 import type { WarrantyCommand } from './types/warranty';
@@ -58,6 +59,11 @@ const navItems = [
 ];
 const manageItems = [
   { label: 'Inventory', path: '/inventory', icon: Boxes },
+  { label:'Purchases',path:'/purchases',icon:Package },
+  { label:'Suppliers',path:'/suppliers',icon:Users },
+  { label:'Supplier returns',path:'/supplier-returns',icon:RotateCw },
+  { label:'Supplier payments',path:'/supplier-payments',icon:Wallet },
+  { label:'Supplier statements',path:'/supplier-statements',icon:FileText },
   { label: 'Finance', path: '/finance', icon: Wallet },
   { label: 'Invoices', path: '/invoices', icon: FileText },
   { label: 'Employees', path: '/employees', icon: UserRound },
@@ -389,7 +395,12 @@ export default function App({ atlas, initialDatabase, initialCounterSaleCount, i
             ? {...item,syncStatus:'pending' as const} : item)};
           await atlas.catalogueSave(before,pending,reasons);
           await loadAtlasWorkspace('employee:catalog');
-        })} paused={saving || conflict}/>} /><Route path="/inventory" element={<Inventory db={db} search={search} onSave={persist} />} /><Route path="/customers" element={<CustomerManager canManageLeases={allowed("/leases")} db={db} search={search} onSave={persist} historyConnection={initialCounterSaleCount === undefined || !allowed("/invoices") ? undefined : atlas} />} /><Route path="/leases/:leaseId?" element={<PhoneLeasing db={db} connection={account ? atlas : undefined}
+        })} paused={saving || conflict}/>} /><Route path="/purchases" element={<Purchasing key="purchases" mode="list" connection={account?atlas:undefined}/>}/>
+      <Route path="/suppliers" element={<Purchasing key="suppliers" mode="suppliers" connection={account?atlas:undefined}/>}/>
+      <Route path="/supplier-returns" element={<Purchasing key="returns" mode="returns" connection={account?atlas:undefined}/>}/>
+      <Route path="/supplier-payments" element={<Purchasing key="payments" mode="payments" connection={account?atlas:undefined}/>}/>
+      <Route path="/supplier-statements" element={<Purchasing key="statement" mode="statement" connection={account?atlas:undefined}/>}/>
+      <Route path="/inventory" element={<Inventory db={db} search={search} onSave={persist} />} /><Route path="/customers" element={<CustomerManager canManageLeases={allowed("/leases")} db={db} search={search} onSave={persist} historyConnection={initialCounterSaleCount === undefined || !allowed("/invoices") ? undefined : atlas} />} /><Route path="/leases/:leaseId?" element={<PhoneLeasing db={db} connection={account ? atlas : undefined}
     localPosting={localLeasePosting} onWrite={writeLease}/>}/><Route path="/repairs" element={<Repairs canManageParts={account ? grant('repairs.parts') && grant('repairs.cost') : allowed('/inventory')} db={db} search={search} onSave={persist} preserveRecords={!!atlas} hideCosts={!grant('repairs.cost')} />} /><Route path="/warranty/:claimId?" element={<WarrantyClaims db={db} owner={activeUser?.role==='admin'} connection={account?atlas:undefined}
     localPosting={localWarrantyPosting} onWrite={writeWarranty}/>}/><Route path="/finance" element={<Finance db={db} onSave={persist} connection={scope === 'finance' ? atlas : undefined}
     directory={scope === 'finance' ? financeDirectory : undefined} connected={!!atlas}

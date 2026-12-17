@@ -78,7 +78,7 @@ describe('Hosted Firebase boundary', () => {
     const identity = identityFor(owner);
     const audit = vi.fn();
     const settings = { findOne: async () => ({ schemaVersion: seed.schemaVersion, revision: seed.revision, settings: seed.settings }) };
-    const empty = { find: () => ({ sort: () => ({ toArray: async () => [] }) }) };
+    const empty = { findOne: async () => null, find: () => ({ sort: () => ({ toArray: async () => [] }) }) };
     const db = { collection: (name) => ({
       auth_profiles: identity.users, shop_settings: settings, auth_audit: { insertOne: audit },
     }[name] ?? empty) };

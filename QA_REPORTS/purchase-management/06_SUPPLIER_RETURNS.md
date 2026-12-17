@@ -1,0 +1,3 @@
+# Supplier returns
+
+A request identifies an exact purchase and serialized device or supported quantity. Owner approval revalidates stock before moving it out of sellable inventory. Dispatch records supplier custody separately. Replacement stock links to the original device and return. Repair and rejection restoration require inspected receipt. Credits and refunds enter the supplier ledger only after Owner confirmation. Ordinary returns reject sold stock, conflicting pending requests and unavailable quantities. Quantity-stock eligibility conservatively accounts for later depletion because existing sales do not identify a supplier lot.

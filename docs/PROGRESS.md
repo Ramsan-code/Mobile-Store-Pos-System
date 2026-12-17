@@ -308,3 +308,9 @@ Implemented Owner product minima, decimal checkout discounts, versioned employee
 ## Product catalogue filtering and views
 
 Reproduced the parent-only Samsung fixture and Add Product preselection defect on the original build. Products now uses bounded catalogue reads, category counts, relevant search and clear states, with List/Grid and product details. Reviewed [catalogue behavior](CATALOGUE.md), [database relationships](DATABASE.md) and [access policy](RBAC.md). Production records and the acceptance matrix remain unchanged. [QA evidence](../QA_REPORTS/product-catalogue-improvements/00_READINESS.md)
+
+## Purchase management
+
+Added the five purchasing routes, shared inventory and serialized-device pricing integration, and an isolated supplier ledger. Reviewed the feature register, roadmap, database and backup boundaries. Local implementation and verification are recorded in the [QA evidence](../QA_REPORTS/purchase-management/00_PROGRESS.md). Phase 08 and production posting remain gated.
+
+Reviewed employee grants, used-device pricing, hardware tests and restricted evidence handling. See [RBAC](RBAC.md), [Pricing](PRICING.md), [Hardware QA](HARDWARE_QA.md) and [Security](SECURITY.md).

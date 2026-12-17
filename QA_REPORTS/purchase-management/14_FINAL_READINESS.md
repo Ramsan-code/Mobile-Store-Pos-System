@@ -1,0 +1,5 @@
+# Readiness
+
+The implementation is eligible for synthetic local QA. Production posting and client handover remain NO-GO. Before enabling the module, obtain approval for quantity-stock costing, supplier credit and refund posting, reconciliation and accounting classification. Confirm secure evidence handling and retention. Complete a backed-up supplier-ledger recovery plan, approved isolated Atlas transaction/readback checks and physical scanner and printer runs. An Owner may then authorize an isolated connected write run separately.
+
+The local proposed policy allocates a payment to one explicit purchase. Unapplied supplier credit stays separate. Quantity-stock sales keep the existing catalogue cost, and seller evidence uses encrypted reference metadata with an optional masked NIC suffix. A separate secure document-storage decision is required if the shop must retain original evidence files. Existing portable backup export is guarded for purchasing workspaces until dedicated recovery is available.

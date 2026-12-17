@@ -372,3 +372,10 @@ The earlier provider comparison is historical. The localhost-first path replaces
 
 - Review the headed evidence for parent and child filters, add/edit preselection, List/Grid and product image zoom.
 - Verify the specific reported production category assignments only with approved read-only access. The Owner can manually assign confirmed parent-only or unassigned records.
+
+## Purchasing release gates
+
+- [x] Implement bulk inward, used device checks, supplier returns, payment vouchers and statements in the local fixture.
+- [ ] Approve production inventory costing, credit/refund allocation and accounting treatment.
+- [ ] Approve and verify private evidence storage, retention and full supplier-ledger recovery.
+- [ ] Authorize and run isolated Atlas, physical scanner and printer acceptance before promotion.

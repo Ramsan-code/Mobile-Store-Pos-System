@@ -1,6 +1,6 @@
 import { useAccess, useEmployeeAccount } from '../components/EmployeeAccess';
 import { warrantySaleFields } from '../../shared/warranty-policy.mjs';
-import { priceTypes, sellingPrice } from '../../shared/pos-pricing.mjs';
+import { priceTypes, pricingProduct, sellingPrice } from '../../shared/pos-pricing.mjs';
 import { evaluatePricing, linePricingSnapshot, PricingError, type DiscountAdjustment } from '../../shared/checkout-pricing.mjs';
 import { AtlasRequestError, atlasMessage, type AtlasConnection } from '../repositories/atlasRepository';
 import type { CheckoutRequest } from '../repositories/atlasRepository';
@@ -77,8 +77,9 @@ export default function Pos({ db, onSave, atlasCheckout, quoteCheckout, recoverC
     const product = db.products.find((item) => item.id === line.productId);
     if (!product) return [];
     const unit = line.unitId ? db.stockUnits.find((item) => item.id === line.unitId) : undefined;
-    const unitPrice = sellingPrice(product, line.priceType);
-    return [{ ...line, product, unit, unitPrice, lineTotal: Math.round((unitPrice ?? 0) * 100) * line.quantity / 100 }];
+    const priced=pricingProduct(product,unit);
+    const unitPrice = sellingPrice(priced,line.priceType);
+    return [{ ...line, product:priced, unit, unitPrice, lineTotal: Math.round((unitPrice ?? 0) * 100) * line.quantity / 100 }];
   });
   const billDiscount: DiscountAdjustment | undefined = discount === '' || Number(discount) === 0
     ? undefined : {kind:invoiceKind,value:Number(discount)};
@@ -155,7 +156,7 @@ export default function Pos({ db, onSave, atlasCheckout, quoteCheckout, recoverC
     const exact = db.products.find((item) => eligible(item) && [item.barcode, item.sku].some((code) => code.toLowerCase() === value));
     if (exact) { addProduct(exact); setTerm(''); return; }
 
-    const unit = db.stockUnits.find((item) => item.imei === value) ??
+    const unit = db.stockUnits.find((item) => item.imei === value || item.imei2 === value) ??
       db.stockUnits.find((item) => item.serialNumber.toLowerCase() === value);
     if (unit) {
       const product = db.products.find((item) => item.id === unit.productId && eligible(item) && tracksUnits(item));

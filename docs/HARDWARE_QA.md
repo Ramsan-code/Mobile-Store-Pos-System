@@ -28,3 +28,7 @@ The app uses the browser print dialog. Paper width and cutting are controlled by
 - [ ] Compare a known barcode, wrong barcode, out-of-stock item, cash, card and credit across the same workflow. Note number of steps and observed time under the shop's normal setup. Confirm errors are visible before attempting another sale.
 
 The PDFs confirmed embedded Inter and Noto Sans Tamil and readable labels in the sample. The interactive browser host was unavailable, so actual screen sizing, layout, timing and hardware behavior still need this checklist.
+
+## Supplier purchasing checks
+
+Scan each IMEI into its own device row and verify the second IMEI selects the same physical phone in POS. Confirm duplicate scans are rejected. Print supplier vouchers on the shop's 58 mm and 80 mm printer configurations. Review paper width, long references, amounts, signatures and cutting. Review the supplier statement on A4. Chromium keyboard entry and PDF output are covered in the [purchase QA results](../QA_REPORTS/purchase-management/11_BROWSER_TEST_RESULTS.md).

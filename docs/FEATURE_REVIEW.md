@@ -47,3 +47,7 @@ The original [PRD](PRD.md) and [business rules](BUSINESS_RULES.md) were reviewed
 | Errors and loading | Exercised missing credit customer, invalid stock removal and repair amount, stale repair save, offline Atlas rejection and image save states. Reviewed session checking, backup preparation and progress/status announcements. | Verify visible loading, errors and recovery on the actual browser, including offline/reconnect and clean-browser backup. |
 
 The browser automation host and physical printer were unavailable. jsdom provides event, state and record assertions. It cannot verify font shapes, touch layout, a scanner driver, or thermal output. [Client acceptance checklist](TESTING.md#client-acceptance-checklist) · [Minimum connected test setup](ACCEPTANCE_ENVIRONMENT.md)
+
+## Supplier purchasing
+
+Bulk inward, used-device ownership and inspections, supplier returns, supplier payment vouchers and statements are implemented for synthetic local testing. Connected persistence and physical devices require separately approved verification. See the [client requirement register](../QA_REPORTS/purchase-management/01_FINAL_CLIENT_REQUIREMENTS.md).

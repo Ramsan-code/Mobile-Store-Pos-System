@@ -1,3 +1,4 @@
+import { purchaseActions,purchaseCollections,purchaseIndexes } from './purchases.mjs';
 import { pricingFields } from '../../shared/checkout-pricing.mjs';
 import { assertSupplierIdentifiersAvailable, warrantyActions, warrantyIndexes, claimCollection, verificationCollection } from './warranty.mjs';
 import { Decimal128 } from 'mongodb';
@@ -37,7 +38,7 @@ function counterResponse(value) {
 
 const warrantyCollections={warrantyClaims:claimCollection,warrantyVerifications:verificationCollection};
 const workspaceCollections = ['shop_settings', 'migration_records', 'checkout_requests', ...Object.values(collections),...Object.values(warrantyCollections)];
-const firebaseCollections = ['auth_profiles', 'auth_setup', 'auth_audit', 'cloud_upload_receipts'];
+const firebaseCollections = ['auth_profiles', 'auth_setup', 'auth_audit', 'cloud_upload_receipts',...purchaseCollections];
 
 export async function workspaceInitializationState(db, session) {
   const options = { session, projection: { _id: 1 } };
@@ -74,6 +75,7 @@ export async function ensureCollections(db, { firebase = false } = {}) {
     for (const [name,fields,index] of leaseIndexes) await db.collection(name).createIndex(fields,{name:index});
     await db.collection('products').createIndex({ 'record.category':1, _id:1 },{name:'catalogue_category_page'});
     await db.collection('stock_units').createIndex({ 'record.productId':1, _id:1 },{name:'catalogue_product_units'});
+    for (const [name,fields,index] of purchaseIndexes) await db.collection(name).createIndex(fields,{name:index});
     await ensureAuthIndexes(db);
   }
 }
@@ -255,8 +257,9 @@ export function atlasRepository({ client, db }) {
     const start = (last?.order ?? -1) + 1;
     await collection.bulkWrite(records.map((record, index) => ({
       insertOne: { document: {
-        _id: record.id, order: start + index, record: transform(record, true),
+        _id: record.id, order: start + index, record: purchaseCollections.includes(name) ? record : transform(record, true),
         ...(name === 'sales' && { invoiceNumberKey: record.invoiceNumber.toLowerCase() }),
+        ...(name === 'stock_units' && record.imei && {imeiKey:record.imei}),
       } },
     })), { session, ordered: true });
   }
@@ -279,6 +282,7 @@ export function atlasRepository({ client, db }) {
   }
 
   return {
+    purchase:(...args)=>purchaseActions({db,transaction,readRoot,decode:(record)=>transform(record,false),encode:(record)=>transform(record,true),advanceRevision,appendRecords,updateCheckoutRecords,recordActivity,limitResponse:counterResponse})(...args),
     warranty:warrantyActions({db,transaction,readRoot,decode:(value)=>transform(value,false),encode:(value)=>transform(value,true),
       advanceRevision,appendRecords,updateCheckoutRecords,recordActivity}),
     lease: leaseActions({ db, transaction, readRoot, decode: (value) => transform(value,false),
@@ -380,6 +384,7 @@ export function atlasRepository({ client, db }) {
       return profile ? visibleWorkspace(database, profile.role) : database;
     }),
     backup: (profile) => transaction(async (session) => {
+      if(await db.collection('supplier_purchases').findOne({}, {session,projection:{_id:1}})) throw new AtlasError(409,'purchase_backup');
       const database = await readWarranty(await readSnapshot(session),session);
       await recordActivity(db, profile._id, 'backup_snapshot_issued', 'shop', session);
       return database;
@@ -431,11 +436,12 @@ export function atlasRepository({ client, db }) {
     }),
     migrate: (snapshot) => transaction(async (session) => {
       validateSnapshot(snapshot,{migration:true});
+      if(snapshot.stockUnits.some((unit)=>unit.purchaseId)||snapshot.stockMovements.some((move)=>move.purchaseId)) throw new AtlasError(409,'purchase_backup');
       const fingerprint = digest(snapshot);
       const migrations = db.collection('migration_records');
       if (await migrations.findOne({ _id: fingerprint },{session})) return { applied: false };
       if (await settings.findOne({ _id: 'shop' },{session})) throw new AtlasError(409,'initialized');
-      for (const name of [...Object.values(collections),...Object.values(warrantyCollections)]) {
+      for (const name of [...Object.values(collections),...Object.values(warrantyCollections),...purchaseCollections]) {
         if (await db.collection(name).findOne({}, { session, projection: { _id: 1 } })) throw new AtlasError(409,'initialized');
       }
       await settings.insertOne({ _id: 'shop', revision: snapshot.revision, schemaVersion: 4,

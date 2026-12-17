@@ -27,7 +27,7 @@ export function warrantyExpiry(day,duration,unit) {
 export function warrantySaleFields(product,unit,categories,soldAt) {
   const category=categories.find(({id})=>id===product.category);
   const parent=category?.parentId && categories.find(({id})=>id===category.parentId);
-  const policy=product.warrantyPolicy;
+  const policy=unit?.condition==='Used' ? unit.purchasePricing?.warrantyPolicy??{available:false} : product.warrantyPolicy;
   const starts=colomboRepairDay(new Date(soldAt));
   const warranty=validWarrantyPolicy(policy) && (policy.available
     ? {...policy,starts,expires:warrantyExpiry(starts,policy.duration,policy.unit)} : {available:false});

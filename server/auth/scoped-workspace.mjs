@@ -111,8 +111,10 @@ export function scopedRow(key, row, profile, scope) {
     if (key === 'incomes' || key === 'expenses') return pick(row,['id','date','amount','category']);
   }
   if (key === 'products' || key === 'stockUnits') {
+    const stock = key === 'stockUnits' ? {...omit(row,['inspection','ownership','inspectionStatus']),
+      ...(row.purchasePricing&&{purchasePricing:omit(row.purchasePricing,scope==='pos'&&see('pos.minimum.view')?[]:['minimumPrice'])})} : row;
     const safe = key === 'products' && !(scope === 'products' && see('catalog.minimum.view') || scope === 'pos' && see('pos.minimum.view'))
-      ? omit(row,['minimumPrice']) : row;
+      ? omit(row,['minimumPrice']) : stock;
     return costPermission(profile,scope) || scope === 'repairs' && see('repairs.parts') ? safe : { ...safe,costPrice:0 };
   }
   if (key === 'customers') {

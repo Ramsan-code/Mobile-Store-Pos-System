@@ -1,3 +1,4 @@
+import { pricingProduct } from './pos-pricing.mjs';
 import { warrantySaleFields } from './warranty-policy.mjs';
 import { colomboRepairDay, validRepairDay } from './repair-dates.mjs';
 
@@ -180,7 +181,9 @@ export function leaseMutation(db, operation, input, actor, now) {
     if (!customer || !serialized || !category || !unit || !/^\d{14,16}$/.test(unit.imei) || entry.start>today ||
         !zero(inCents(unit.costPrice))) reject('lease_stock');
     const terms=quoteLease(entry);
-    if (product.minimumPrice !== undefined && terms.price<inCents(product.minimumPrice)) reject('minimum_price');
+    const deviceProduct=pricingProduct(product,unit);
+    if (unit.condition==='Used' && unit.purchaseId && terms.price!==inCents(deviceProduct.unitPrice)) reject('lease_terms');
+    if (deviceProduct.minimumPrice !== undefined && terms.price<inCents(deviceProduct.minimumPrice)) reject('minimum_price');
     const cost=inCents(unit.costPrice);
     const lossReason=entry.lossReason?.trim();
     if (terms.price<cost && !lossReason) reject('loss_approval');

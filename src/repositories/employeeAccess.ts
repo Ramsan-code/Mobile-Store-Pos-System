@@ -9,6 +9,7 @@ export function accountHome(profile: AccountProfile, paths: string[]) {
 
 export function accountScope(profile: AccountProfile, path: string): WorkspaceScope {
   const page = canAccessPath(profile,path) ? pageForPath(path)?.id : undefined;
+  if (page && ['purchases','suppliers','supplier-returns','supplier-payments','supplier-statements'].includes(page)) return 'employee:account';
   if (page === 'products') return 'employee:catalog';
   if (page === 'pos') return 'counter';
   if (page === 'invoices') return 'history';

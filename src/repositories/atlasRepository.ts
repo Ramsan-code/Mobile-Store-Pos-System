@@ -195,6 +195,7 @@ export function atlasConnection(credential: string | (() => Promise<string>), ui
 
   return {
     request: send,
+    purchasing: <T>(operation:string,input:unknown,signal?:AbortSignal) => send<T>('purchase:v1:'+operation,input,signal),
     getToken,
     expectRole: (role: string, version?: number) => { expectedRole = role; permissionVersion = version; },
     scopedWorkspace,
@@ -314,6 +315,22 @@ export function atlasMessage(error: unknown) {
     case 'lease_reversal': return 'This repayment cannot be reversed again.';
     case 'lease_posting_disabled': return 'Lease posting is disabled in this workspace.';
     case 'loss_approval': return 'A below-cost sale requires owner approval and a reason.';
+    case 'purchase_posting_disabled': return 'Purchasing writes are enabled only in the isolated QA workspace.';
+    case 'purchase_imei': return 'Check quantities and unique device identifiers.';
+    case 'supplier_overpayment': return 'This payment exceeds the allocated purchase balance.';
+    case 'supplier_duplicate': return 'This supplier phone, invoice, or payment reference is already registered.';
+    case 'supplier_return_stock': return 'The original unsold stock is unavailable for this return.';
+    case 'purchase_ownership': return 'Enter the ownership decision and supporting evidence.';
+    case 'purchase_inspection': return 'Record the required device checks and activation status.';
+    case 'purchase_device_price': return 'Check the individual selling prices and warranty terms.';
+    case 'purchase_private_configuration': return 'Private seller reference storage is unavailable.';
+    case 'purchase_state': return 'This action is unavailable in the current purchase or return status.';
+    case 'purchase_reversal': return 'The original transaction cannot be safely reversed.';
+    case 'purchase_stock': return 'Check stock availability. Purchased devices must be managed through their purchase.';
+    case 'purchase_backup': return 'Portable backup is unavailable for this purchasing workspace until supplier-ledger recovery is supported.';
+    case 'purchase_missing': return 'The supplier record was not found.';
+    case 'purchase_invalid': case 'supplier_invalid': case 'supplier_payment': case 'supplier_return':
+    case 'purchase_date': case 'purchase_quantity': return 'Check the required purchasing fields and amounts.';
     case 'price_changed': return 'Prices or stock changed. Reload Atlas records and review your cart.';
     case 'minimum_price': return 'A product is below its minimum selling price.';
     case 'minimum_config': return 'All configured selling prices must meet the minimum selling price.';

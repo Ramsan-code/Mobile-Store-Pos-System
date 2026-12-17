@@ -295,3 +295,7 @@ Added the branded bilingual sign-in screen, Firebase Admin token verification, A
 - Products now uses bounded listing, category counts, combined search and filters, List/Grid and product details with image zoom.
 - Add Product preselects the active category or subcategory. Legacy product assignments keep their existing IDs.
 - Scoped catalogue writes keep existing minimum-price, inventory and record-removal controls.
+
+## Supplier purchasing
+
+Added local bulk inward and individual used-phone intake, supplier return lifecycle, reconciled payable ledger, historical vouchers and supplier statements. Purchases reuse current catalogue, warranty, checkout and employee permissions. Supplier posting requires the synthetic local fixture.

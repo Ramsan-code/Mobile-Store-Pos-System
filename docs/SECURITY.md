@@ -96,3 +96,7 @@ The manual image flow keeps public writes disabled. Neither a demo administrator
 ## Dynamic employee grants
 
 The verified Firebase UID maps to the active, shop-scoped MongoDB profile. Employee workspace calls carry page scopes, and the server authorizes each section and changed record against current grants. The authenticated legacy snapshot endpoints are Owner-only. Administrative actions, destructive restore, payroll, protected warranty approvals, lease reversal and financial corrections remain Owner-only. Read responses use field projections for restricted costs and ledgers. Revocation applies to subsequent API requests independently of the browser refresh interval. See [Employee access control](RBAC.md).
+
+## Restricted supplier evidence
+
+In isolated purchasing QA, the app accepts a private evidence reference and optional NIC suffix. AES-256-GCM protects these values in a separate collection and authenticated Owner reads are audited. The production posting gate remains disabled while the shop confirms private document custody, key recovery, retention and recovery of supplier records. See [seller data security](../QA_REPORTS/purchase-management/04_SELLER_DATA_SECURITY.md).

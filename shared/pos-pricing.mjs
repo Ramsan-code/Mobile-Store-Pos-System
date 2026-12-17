@@ -1,3 +1,9 @@
+export function pricingProduct(product,unit) {
+  if (unit?.condition !== 'Used' || !unit.purchaseId) return product;
+  const own=unit.purchasePricing;
+  return {...product,unitPrice:own?.unitPrice,creditPrice:own?.creditPrice,discountPrice:own?.discountPrice,minimumPrice:own?.minimumPrice};
+}
+
 export const priceTypes = ['cash', 'credit', 'discount'];
 
 export function sellingPrice(product, type = 'cash') {

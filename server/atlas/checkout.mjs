@@ -1,5 +1,5 @@
 import { warrantySaleFields } from '../../shared/warranty-policy.mjs';
-import { priceTypes } from '../../shared/pos-pricing.mjs';
+import { priceTypes,pricingProduct } from '../../shared/pos-pricing.mjs';
 import { evaluatePricing, linePricingSnapshot, maximumBillBps, PricingError } from '../../shared/checkout-pricing.mjs';
 import { hasAccess } from '../../shared/employee-access.mjs';
 import { AtlasError } from './connection.mjs';
@@ -46,7 +46,7 @@ export function checkoutPricing(current, request, profile, { quote = false } = {
     if (tracked && (!unit || !unit.imei || unit.status !== 'In stock' || line.quantity !== 1 || units.has(unit.id))) fail('stock');
     if (!tracked && line.unitId !== undefined) fail('checkout');
     if (unit) units.add(unit.id);
-    return { ...line,product,unit,unitCost:unit?.costPrice ?? product.costPrice };
+    return { ...line,product:pricingProduct(product,unit),unit,unitCost:unit?.costPrice ?? product.costPrice };
   });
   try {
     const pricing = evaluatePricing(input,request.billDiscount ?? {kind:'fixed',value:request.discount ?? 0},profile,{

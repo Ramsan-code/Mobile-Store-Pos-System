@@ -391,3 +391,13 @@ See the [employee access QA index](../QA_REPORTS/employee-access-control/00_PROG
 - PASS 221 automated tests across 19 files on Node 24.19.0. TypeScript and the Firebase-mode production build passed with Vite’s bundle-size warning.
 - PASS headed before/after checks using the actual built app and a synthetic Firebase and Atlas fixture. Checked relation-aware filtering, selected-category creation, reassignment, search, pagination, details, list/grid, image zoom, permission boundaries, Tamil layouts and the POS scanner path. The three headed pricing regression scenarios passed on the same build.
 - NOT TESTED Live product assignments, live provider delivery and hosted performance. See [catalogue QA](../QA_REPORTS/product-catalogue-improvements/00_READINESS.md).
+
+## Supplier purchasing and bulk inward
+
+- **PASS** 231 automated tests across 20 files, including 10 purchasing regression cases.
+- **PASS** TypeScript and the Vite production build on Node 24.19.0. Vite reported its existing bundle-size warning.
+- **PASS** Three headed Playwright cases in Chromium 149 with one worker. The built app ran against synthetic Firebase identities and an in-memory transaction adapter on loopback. The cases verified mixed receipt and payable, used-device inspection and checkout, a supplier credit, Cashier denial and Tamil at 390 CSS pixels.
+- **PASS** Chromium rendered A4, 58 mm and 80 mm supplier voucher PDFs and an A4 supplier statement. Extracted PDF text confirmed amounts and signature fields.
+- **BLOCKED** Connected Atlas acceptance, production posting, supplier-ledger recovery and physical scanning/printing are separate release gates. The live production acceptance matrix remains 3 PASS and 15 BLOCKED.
+
+See the [purchase QA index](../QA_REPORTS/purchase-management/00_PROGRESS.md) and [browser execution results](../QA_REPORTS/purchase-management/test-results/purchase-browser.json).

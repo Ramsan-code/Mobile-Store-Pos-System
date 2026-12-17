@@ -1,6 +1,7 @@
 import { useAccess, useEmployeeAccount } from '../components/EmployeeAccess';
 import { useEffect, useMemo, useState } from 'react';
 import { ArrowDownRight, Banknote, CircleDollarSign, Download, Plus, Receipt, TrendingUp, X } from 'lucide-react';
+import { Link } from 'react-router-dom';
 import ModalBackdrop from '../components/ModalBackdrop';
 import { usePreferences } from '../locales/Preferences';
 import { audited } from '../repositories/shopSettings';
@@ -158,9 +159,10 @@ export default function Finance({ db, onSave, connection, directory, connected, 
   return <div className="page-content module-page finance-page">
     <div className="page-heading">
       <div><h1>{label('Finance')}</h1><p>{t(account && account.role !== 'admin' ? 'Manual finance entries' : 'Review money received, recorded costs and individual statements.')}</p></div>
-      {canCreate && <div className="finance-actions">
-        {grant('finance.income') && <button className="secondary-button" onClick={()=>setEntry({ type: 'income' })}><Plus size={16}/>{t('Add income')}</button>}
-        {grant('finance.expense') && <button className="primary-button" onClick={()=>setEntry({ type: 'expense' })}><Plus size={16}/>{label('Add expense')}</button>}
+      {(canCreate||connection&&grant('page.supplier-statements')) && <div className="finance-actions">
+        {connection&&grant('page.supplier-statements')&&<Link className="secondary-button" to="/supplier-statements">{t('Supplier statements')}</Link>}
+        {canCreate&&grant('finance.income') && <button className="secondary-button" onClick={()=>setEntry({ type: 'income' })}><Plus size={16}/>{t('Add income')}</button>}
+        {canCreate&&grant('finance.expense') && <button className="primary-button" onClick={()=>setEntry({ type: 'expense' })}><Plus size={16}/>{label('Add expense')}</button>}
       </div>}
     </div>
     <section className="panel finance-filters" aria-label={t('Finance filters')}>

@@ -59,3 +59,7 @@ Products support optional `minimumPrice` and server-managed `pricingVersion` in 
 ## Bounded product catalogue reads
 
 The Products page reads current category metadata and paginated product documents. The catalogue summary groups products by stored category ID, rolls children into the parent total and lets the Owner identify existing unresolved IDs. Checkout and stock records keep their existing references. Existing legacy orphaned IDs can be retained as-is during an unrelated validated update. New assignments must point to a valid category. The bounded catalogue and product-device indexes are declared in the existing initialization path. No production schema migration was run.
+
+## Supplier inward stock and payable ledger
+
+The Atlas-only purchasing module adds `supplier_purchases`, `supplier_returns`, `supplier_ledger` and `supplier_identity`. Purchase and return monetary values use integer LKR cents. The existing serialized stock record stores acquisition cost and price terms in LKR through the normal Decimal128 conversion. A purchase links its catalogue lines, stock units and movements with stable IDs. `supplier_identity` contains encrypted reference payloads on a separate Owner-only path. No demo seed changes are needed for these optional fields. See [schema and architecture notes](../QA_REPORTS/purchase-management/02_EXISTING_ARCHITECTURE.md).

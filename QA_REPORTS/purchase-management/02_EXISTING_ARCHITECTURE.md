@@ -1,0 +1,3 @@
+# Architecture
+
+Purchasing extends the existing Atlas request router, optimistic workspace revision and transactions. The four dedicated collections are `supplier_purchases`, `supplier_returns`, `supplier_ledger` and `supplier_identity`. The module reuses `suppliers`, `products`, `stock_units`, `stock_movements` and checkout idempotency storage. POS, Phone Leasing and Warranty reuse authoritative serialized-device data. Reads expose paginated lists and explicitly projected details. The five routes are `/purchases`, `/suppliers`, `/supplier-returns`, `/supplier-payments` and `/supplier-statements`.

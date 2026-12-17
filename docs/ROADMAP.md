@@ -54,7 +54,7 @@ The [20-feature review](FEATURE_REVIEW.md) records tested behavior separately fr
 | Area | Status |
 |---|---|
 | App foundation, responsive navigation, seed data and LocalStorage | Complete |
-| Phone IMEI tracking and accessory stock adjustments/history | Partial: device records and movements delivered; product and category editing delivered; supplier workflows and receiving remain |
+| Phone IMEI tracking and accessory stock adjustments/history | Partial: device records and movements delivered; product and category editing delivered; supplier workflows and receiving are implemented locally and await isolated acceptance |
 | POS and billing | Partial: search, cart, discounts, cash/card/credit, IMEI checkout and printable invoices delivered; returns/refunds and split tender remain |
 | Customers and credit | Partial: customer CRUD, history and balance repayment delivered; deeper account ledger remains |
 | Repairs | Partial: ticket lifecycle and cost/charge/receipt tracking delivered; dedicated payment ledger and parts use remain |
@@ -67,3 +67,5 @@ The [20-feature review](FEATURE_REVIEW.md) records tested behavior separately fr
 | Authentication and authorization | Demo route checks, Firebase email verification and server roles implemented. Live Owner sign-in is developer-confirmed and public API rejection is verified. Owner reload, explicit workspace readback and live employee authorization remain pending. |
 
 Reload and payment records remain simulated where applicable. Real external services require separate authorization.
+
+Supplier purchasing promotion additionally requires approved costing, private seller evidence handling and supplier-ledger recovery. See the [readiness gates](../QA_REPORTS/purchase-management/14_FINAL_READINESS.md).

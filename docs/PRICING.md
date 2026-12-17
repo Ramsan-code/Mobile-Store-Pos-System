@@ -24,3 +24,7 @@ The server’s quote response identifies affected products. It returns a maximum
 Receipts show the subtotal, total discount, bill percentage where applicable, amount paid and balance. Recorded discounts reduce sales revenue once. Gross profit uses net revenue less historical COGS. The printed receipt excludes pricing policy, inventory costs and gross profit.
 
 Phone Leasing validates the base phone selling price independently of service charges and interest. Lease posting still uses the existing local-only gate. Staff cannot use the lease form to apply a price reduction below the configured cash price. Existing lease schedules, allocations and reversals use their agreed terms.
+
+## Used-device selling prices
+
+The checkout resolves the price, cost and minimum from the selected used purchasing unit. Its cash, credit and preset discount terms are independent of the catalogue model. Existing employee discount limits still apply. The original invoice records the charged price, exact device acquisition cost and agreed warranty. Pre-sale pricing changes require the Owner and a reason. See [used-device QA](../QA_REPORTS/purchase-management/05_DEVICE_PRICING_AND_WARRANTY.md).

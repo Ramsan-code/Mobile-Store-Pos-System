@@ -8,8 +8,8 @@ export type UserRole = 'admin' | 'manager' | 'cashier' | 'repairer';
 export interface User { id: string; name: string; username: string; employeeId?: string; role: UserRole; active: boolean }
 export type PriceType = 'cash' | 'credit' | 'discount';
 export interface Product { warrantyPolicy?: WarrantyPolicy; id: string; name: string; category: string; serialized?: boolean; description?: string; brand?: string; model?: string; warranty?: string; imageId?: string; sku: string; barcode: string; unitPrice: number; creditPrice?: number; discountPrice?: number; minimumPrice?: number; pricingVersion?: number; costPrice: number; stock: number; lowStockAt: number; active: boolean }
-export type StockUnitStatus = 'In stock' | 'Reserved' | 'Sold' | 'In repair' | 'Warranty issued';
-export interface StockUnit { id: string; productId: string; imei: string; serialNumber: string; color: string; condition: 'New' | 'Used' | 'Refurbished'; status: StockUnitStatus; costPrice: number; receivedAt: string }
+export type StockUnitStatus = 'In stock' | 'Reserved' | 'Sold' | 'In repair' | 'Warranty issued' | 'Pending ownership' | 'Pending inspection' | 'Inspection failed' | 'Supplier return pending' | 'Returned to supplier';
+export interface StockUnit { imei2?:string;purchaseId?:string;purchaseLineId?:string;purchasePricing?:Pick<Product,'unitPrice'|'creditPrice'|'discountPrice'|'minimumPrice'|'warrantyPolicy'>; id: string; productId: string; imei: string; serialNumber: string; color: string; condition: 'New' | 'Used' | 'Refurbished'; status: StockUnitStatus; costPrice: number; receivedAt: string }
 export interface SaleLine { pricing?: LinePricingSnapshot; warranty?: WarrantySnapshot; categoryId?: string; categoryName?: string; subcategoryName?: string; serialNumber?: string; productId: string; productName: string; sku: string; unitId?: string; imei?: string; quantity: number; priceType?: PriceType; unitPrice: number; unitCost?: number; lineTotal: number }
 export type PaymentMethod = 'Cash' | 'Card' | 'Credit';
 export interface LossApproval {
@@ -20,7 +20,7 @@ export interface SaleRecord { pricing?: { actor: string; billPercentBps?: number
 export interface PaymentRecord { id: string; saleId?: string; customerId?: string; amount: number; method: LeaseMethod; kind: 'Sale payment' | 'Credit repayment' | 'Lease down payment' | 'Lease repayment' | 'Lease reversal'; receivedAt: string;
   actor?: string; at?: string; sequence?: number; reference?: string; notes?: string;
   components?: Parts; allocations?: {number:number; parts:Parts}[]; reverses?: string; reason?: string; reversalKind?: 'Correction' | 'Customer refund' }
-export interface StockMovement { warrantyClaimId?: string; repairId?: string; id: string; productId: string; unitId?: string; type: 'Stock received' | 'Status changed' | 'Stock removed' | 'Sold' | 'Quantity adjusted' | 'Repair part consumed' | 'Warranty part consumed' | 'Warranty replacement'; quantityChange?: number; occurredAt: string; note: string }
+export interface StockMovement { warrantyClaimId?: string; repairId?: string; id: string; productId: string; unitId?: string; type: 'Stock received' | 'Status changed' | 'Stock removed' | 'Sold' | 'Quantity adjusted' | 'Repair part consumed' | 'Warranty part consumed' | 'Warranty replacement' | 'Supplier return'; quantityChange?: number; occurredAt: string; note: string }
 export interface FinancePartyRef { type: 'customer' | 'employee' | 'supplier'; id: string; name: string }
 export interface FinanceMetadata { party?: FinancePartyRef; reference?: string; notes?: string }
 export interface ExpenseRecord extends FinanceMetadata { id: string; date: string; category: string; description: string; amount: number; paymentMethod: 'Cash' | 'Card' | 'Bank transfer' }

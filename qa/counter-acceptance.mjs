@@ -19,7 +19,7 @@ const type = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css
 const results = { timestamp: new Date().toISOString(), node: process.version, cases: [], measurements: [],
   environment: 'Loopback only. Actual built app and checkout handlers. Synthetic Firebase identity and serial transactional in-memory adapter.' };
 for (const folder of ['test-results', 'screenshots', 'traces', 'receipts']) await mkdir(resolve(report, folder), { recursive: true });
-const file = resolve(report, 'test-results', (mode?.startsWith('catalog') ? mode + '-' : mode === 'pricing-browser' ? 'pricing-' : mode === 'finance-browser' ? 'finance-' : mode?.startsWith('history-') ? 'stage-b-' : 'stage-a-') + (mode?.endsWith('benchmark') ? 'capacity' : 'browser') + '.json');
+const file = resolve(report, 'test-results', (mode==='purchase-browser' ? 'purchase-' : mode?.startsWith('catalog') ? mode + '-' : mode === 'pricing-browser' ? 'pricing-' : mode === 'finance-browser' ? 'finance-' : mode?.startsWith('history-') ? 'stage-b-' : 'stage-a-') + (mode?.endsWith('benchmark') ? 'capacity' : 'browser') + '.json');
 const persist = () => writeFile(file, JSON.stringify(results, null, 2) + '\n');
 let backend;
 const server = createServer(async (req, res) => {
@@ -888,6 +888,147 @@ async function pricingBrowser() {
   if (results.cases.some(({status})=>status==='FAIL')) process.exitCode=1;
 }
 
+async function purchaseBrowser() {
+  await launchBrowser();
+  const widths=[['A4','210mm','297mm'],['58 mm','58mm','150mm'],['80 mm','80mm','150mm']];
+  const dialog=(page)=>page.getByRole('dialog').last();
+  const fill=(page,label,value)=>dialog(page).getByLabel(label,{exact:true}).fill(value);
+  let purchaseId,supplierId,unitId;
+  await checkCase('purchase-owner-receive-and-pay',async()=>{
+    reset(counterFixture(),{purchasePosting:true});
+    const page=await openCounter('owner','/suppliers',{viewport:{width:1440,height:1000}});
+    page.on('dialog',(question)=>question.accept());
+    await button(page,'New supplier').click();
+    await fill(page,'Name','QA Browser Supplier');
+    await fill(page,'Phone','0710008765');
+    await dialog(page).getByLabel('Supplier type',{exact:true}).selectOption('Distributor');
+    await button(dialog(page),'Save').click();
+    await tableRow(page,'QA Browser Supplier').waitFor();
+    supplierId=(await api('purchase:v1:suppliers',{page:1,size:10})).data.records[0].id;
+    await page.goto(origin+'/purchases');
+    await button(page,'New purchase').click();
+    await dialog(page).getByRole('option',{name:'QA Browser Supplier',exact:true}).waitFor({state:'attached'});
+    await dialog(page).getByLabel('Supplier',{exact:true}).selectOption(supplierId);
+    await fill(page,'Supplier invoice reference','QA-BROWSER-INV');
+    await dialog(page).getByRole('option',{name:/QA Android handset/}).waitFor({state:'attached'});
+    await dialog(page).getByLabel('Product',{exact:true}).selectOption('qa-phone');
+    await fill(page,'Quantity','2');
+    await fill(page,'Unit acquisition cost (LKR)','10000');
+    await dialog(page).locator('textarea[name="devices-0"]').fill('880000000000001,881000000000001,QA-B-NEW,New,Black\n880000000000002,881000000000002,QA-B-USED,Used,Silver');
+    await button(dialog(page),'Add purchase line').click();
+    const second=dialog(page).locator('fieldset').nth(1);
+    await second.getByRole('option',{name:/QA USB-C cable/}).waitFor({state:'attached'});
+    await second.getByLabel('Product',{exact:true}).selectOption('qa-cable');
+    await second.getByLabel('Quantity',{exact:true}).fill('3');
+    await second.getByLabel('Unit acquisition cost (LKR)',{exact:true}).fill('250');
+    await button(dialog(page),'Save purchase draft').click();
+    await button(dialog(page),'Confirm purchase').click();
+    await button(dialog(page),'Verify ownership').waitFor();
+    const rows=(await api('purchase:v1:list',{page:1,size:10})).data.records;
+    assert.equal(rows.length,1);
+    assert.equal(rows[0].status,'Confirmed');
+    assert.equal(rows[0].total,2075000);
+    purchaseId=rows[0].id;
+    const purchase=(await api('purchase:v1:detail',{id:purchaseId})).data.record;
+    unitId=purchase.lines[0].devices[1].unitId;
+    assert.equal(backend.documents.get('stock_units').get(unitId).record.status,'Pending ownership');
+    await page.screenshot({path:resolve(report,'screenshots','mixed-receipt.png')});
+    await button(dialog(page),'Verify ownership').click();
+    await fill(page,'NIC last four characters','1234');
+    await fill(page,'Private evidence reference','QA-PRIVATE-ORIGINAL');
+    await button(dialog(page),'Save').click();
+    await button(dialog(page),'Record inspection').click();
+    await dialog(page).getByLabel('Inspection decision',{exact:true}).selectOption('Passed');
+    for(const check of ['Touchscreen','Camera','Audio','Charging','Network']) await dialog(page).getByLabel(check,{exact:true}).selectOption('Pass');
+    await dialog(page).getByLabel('Activation lock',{exact:true}).selectOption('Clear');
+    await fill(page,'Selling price (LKR)','18000');
+    await fill(page,'Minimum selling price (LKR)','17500');
+    const inspected=page.waitForResponse((response)=>response.request().headers()['x-atlas-action']==='purchase:v1:inspect');
+    await button(dialog(page),'Save').click();
+    assert.equal((await inspected).status(),200);
+    assert.equal(backend.documents.get('stock_units').get(unitId).record.status,'In stock');
+    await dialog(page).getByRole('link',{name:'Supplier payments',exact:true}).click();
+    await button(page,'Record supplier payment').click();
+    assert.equal(await dialog(page).getByLabel('Purchase ID',{exact:true}).inputValue(),purchaseId);
+    await fill(page,'Payment amount (LKR)','5000');
+    await fill(page,'Payment reference','QA-B-PAY-001');
+    await button(dialog(page),'Save').click();
+    await button(page,'Print voucher').click();
+    await dialog(page).getByText('QA-B-PAY-001',{exact:false}).waitFor();
+    for(const [size,width,height] of widths) {
+      await dialog(page).getByLabel('Paper size',{exact:true}).selectOption(size);
+      await page.evaluate(()=>{window.print=()=>{document.body.dataset.qaPrinted='yes';};});
+      await button(dialog(page),'Print').click();
+      assert.equal(await page.locator('body').getAttribute('data-qa-printed'),'yes');
+      await page.pdf({path:resolve(report,'receipts','supplier-voucher-'+size.replace(' ','')+'.pdf'),width,height,margin:{top:'2mm',bottom:'2mm',left:'2mm',right:'2mm'}});
+    }
+    assert.equal(backend.documents.get('supplier_ledger').size,2);
+    await page.goto(origin+'/supplier-statements?supplier='+supplierId);
+    await button(page,'Print statement').click();
+    await dialog(page).getByText('Closing outstanding balance',{exact:false}).waitFor();
+    assert.match(await dialog(page).innerText(),/15,750/);
+    await page.pdf({path:resolve(report,'receipts','supplier-statement-A4.pdf'),format:'A4'});
+    active.measurement={purchaseTotal:20750,outstanding:15750,usedRelease:'In stock',voucherPrintLayouts:widths.map(([name])=>name)};
+  });
+  await checkCase('purchase-return-and-tamil-mobile',async()=>{
+    assert.ok(purchaseId&&supplierId);
+    const page=await openCounter('owner','/supplier-returns?purchase='+purchaseId,{viewport:{width:1024,height:900}});
+    page.on('dialog',(question)=>question.accept());
+    await button(page,'New supplier return').click();
+    await dialog(page).locator('[name="items"]').fill('line-1,,1');
+    await fill(page,'Reason','QA open box');
+    await fill(page,'Defect or condition','Damaged retail packaging');
+    await dialog(page).getByLabel('Requested resolution',{exact:true}).selectOption('Credit');
+    await button(dialog(page),'Save').click();
+    await button(page,'View').click();
+    await button(dialog(page),'Approve return').click();
+    await fill(page,'Reason','Verified quantity');
+    const approved=page.waitForResponse((response)=>response.request().headers()['x-atlas-action']==='purchase:v1:approve-return');
+    await button(dialog(page),'Save').click();
+    assert.equal((await approved).status(),200);
+    await button(page,'View').click();
+    await button(dialog(page),'Record dispatch').click();
+    await fill(page,'Reference','QA-B-DISPATCH');
+    await fill(page,'Dispatch details','Packed and sent');
+    await button(dialog(page),'Save').click();
+    await button(page,'View').click();
+    await button(dialog(page),'Record supplier resolution').click();
+    await dialog(page).getByLabel('Supplier resolution',{exact:true}).selectOption('Credit');
+    await fill(page,'Reason','Supplier accepted');
+    await fill(page,'Supplier response reference','QA-B-CREDIT');
+    await fill(page,'Refund or credit amount (LKR)','250');
+    await button(dialog(page),'Save').click();
+    const browserTa=await openCounter('owner','/supplier-statements?supplier='+supplierId,{viewport:{width:390,height:850},language:'ta',displaySize:'extra-large'});
+    await browserTa.locator('.purchasing table tbody tr').last().waitFor();
+    assert.doesNotMatch(await browserTa.locator('h1').innerText(),/Supplier statements/);
+    assert.match(await browserTa.locator('.purchasing').innerText(),/15,500/);
+    assert.ok(await browserTa.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+    const cashier=await openCounter('cashier','/purchases');
+    await heading(cashier,'Point of Sale').waitFor();
+    assert.equal((await api('purchase:v1:list',{page:1,size:10},'cashier')).status,403);
+    active.measurement={supplierCredit:250,outstanding:15500,tamilViewport:390,roleDenied:'cashier'};
+  });
+  await checkCase('purchase-used-device-secondary-imei-checkout',async()=>{
+    assert.ok(unitId);
+    const page=await openCounter('owner','/pos',{viewport:{width:1180,height:900}});
+    await waitCounter(page);
+    await add(page,'881000000000002');
+    const cart=page.locator('.cart-panel');
+    await cart.getByText('QA Android handset',{exact:true}).waitFor();
+    assert.match(await cart.innerText(),/18,000/);
+    await pay(page);
+    await heading(page,'Sale completed').waitFor();
+    assert.equal(backend.documents.get('stock_units').get(unitId).record.status,'Sold');
+    const sold=[...backend.documents.get('sales').values()].map(({record})=>record)
+      .find((record)=>record.items.some((item)=>item.unitId===unitId));
+    assert.equal(Number(sold.items[0].unitPrice.toString()),18000);
+    assert.equal(Number(sold.items[0].unitCost.toString()),10000);
+    assert.deepEqual(sold.items[0].warranty,{available:false});
+    active.measurement={matchedSecondaryImei:true,sellingPrice:18000,acquisitionCost:10000,preservedHistoricalSales:backend.documents.get('sales').size-1};
+  });
+  if(results.cases.some(({status})=>status==='FAIL')) process.exitCode=1;
+}
+
 async function historyBenchmark() {
   for (const addedSales of [100,500,1000,2500,4500,5000,10000,25000,32400,50000,54000]) {
     reset(historyFixture({ sales: addedSales }));
@@ -922,6 +1063,7 @@ async function historyBenchmark() {
 try {
   if (mode === 'catalog-before') await catalogueBefore();
   else if (mode === 'catalog-browser') await catalogueBrowser();
+  else if (mode === 'purchase-browser') await purchaseBrowser();
   else if (mode === 'pricing-browser') await pricingBrowser();
   else if (mode === 'finance-browser') await financeBrowser();
   else if (mode === 'history-browser') await historyBrowser();

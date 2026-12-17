@@ -1,0 +1,407 @@
+{
+  "timestamp": "2026-12-17T11:36:54.195Z",
+  "node": "v24.19.0",
+  "cases": [
+    {
+      "id": "purchase-owner-receive-and-pay",
+      "console": [
+        "No `HydrateFallback` element provided to render during initial hydration",
+        "No `HydrateFallback` element provided to render during initial hydration",
+        "No `HydrateFallback` element provided to render during initial hydration"
+      ],
+      "network": [
+        {
+          "action": "account:session",
+          "status": 200,
+          "requestBytes": 0
+        },
+        {
+          "action": "workspace:v1:root",
+          "status": 200,
+          "requestBytes": 19
+        },
+        {
+          "action": "purchase:v1:suppliers",
+          "status": 200,
+          "requestBytes": 99
+        },
+        {
+          "action": "purchase:v1:supplier",
+          "status": 200,
+          "requestBytes": 182
+        },
+        {
+          "action": "purchase:v1:suppliers",
+          "status": 200,
+          "requestBytes": 99
+        },
+        {
+          "action": "account:session",
+          "status": 200,
+          "requestBytes": 0
+        },
+        {
+          "action": "workspace:v1:root",
+          "status": 200,
+          "requestBytes": 19
+        },
+        {
+          "action": "purchase:v1:list",
+          "status": 200,
+          "requestBytes": 99
+        },
+        {
+          "action": "purchase:v1:supplier-options",
+          "status": 200,
+          "requestBytes": 47
+        },
+        {
+          "action": "purchase:v1:catalogue",
+          "status": 200,
+          "requestBytes": 32
+        },
+        {
+          "action": "purchase:v1:supplier-options",
+          "status": 200,
+          "requestBytes": 32
+        },
+        {
+          "action": "purchase:v1:catalogue",
+          "status": 200,
+          "requestBytes": 32
+        },
+        {
+          "action": "purchase:v1:catalogue",
+          "status": 200,
+          "requestBytes": 32
+        },
+        {
+          "action": "purchase:v1:draft",
+          "status": 200,
+          "requestBytes": 578
+        },
+        {
+          "action": "purchase:v1:detail",
+          "status": 200,
+          "requestBytes": 49
+        },
+        {
+          "action": "purchase:v1:list",
+          "status": 200,
+          "requestBytes": 99
+        },
+        {
+          "action": "purchase:v1:confirm",
+          "status": 200,
+          "requestBytes": 117
+        },
+        {
+          "action": "purchase:v1:detail",
+          "status": 200,
+          "requestBytes": 49
+        },
+        {
+          "action": "purchase:v1:list",
+          "status": 200,
+          "requestBytes": 99
+        },
+        {
+          "action": "purchase:v1:ownership",
+          "status": 200,
+          "requestBytes": 234
+        },
+        {
+          "action": "purchase:v1:detail",
+          "status": 200,
+          "requestBytes": 49
+        },
+        {
+          "action": "purchase:v1:list",
+          "status": 200,
+          "requestBytes": 99
+        },
+        {
+          "action": "purchase:v1:inspect",
+          "status": 200,
+          "requestBytes": 467
+        },
+        {
+          "action": "purchase:v1:detail",
+          "status": 200,
+          "requestBytes": 49
+        },
+        {
+          "action": "purchase:v1:list",
+          "status": 200,
+          "requestBytes": 99
+        },
+        {
+          "action": "purchase:v1:payments",
+          "status": 200,
+          "requestBytes": 99
+        },
+        {
+          "action": "purchase:v1:supplier-options",
+          "status": 200,
+          "requestBytes": 51
+        },
+        {
+          "action": "purchase:v1:payments",
+          "status": 200,
+          "requestBytes": 213
+        },
+        {
+          "action": "purchase:v1:payments",
+          "status": 200,
+          "requestBytes": 99
+        },
+        {
+          "action": "purchase:v1:voucher",
+          "status": 200,
+          "requestBytes": 56
+        },
+        {
+          "action": "account:session",
+          "status": 200,
+          "requestBytes": 0
+        },
+        {
+          "action": "workspace:v1:root",
+          "status": 200,
+          "requestBytes": 19
+        },
+        {
+          "action": "purchase:v1:statement",
+          "status": 200,
+          "requestBytes": 139
+        },
+        {
+          "action": "purchase:v1:statement",
+          "status": 200,
+          "requestBytes": 139
+        },
+        {
+          "action": "purchase:v1:supplier-options",
+          "status": 200,
+          "requestBytes": 52
+        }
+      ],
+      "measurement": {
+        "purchaseTotal": 20750,
+        "outstanding": 15750,
+        "usedRelease": "In stock",
+        "voucherPrintLayouts": [
+          "A4",
+          "58 mm",
+          "80 mm"
+        ]
+      },
+      "status": "PASS",
+      "durationMs": 6569
+    },
+    {
+      "id": "purchase-return-and-tamil-mobile",
+      "console": [
+        "No `HydrateFallback` element provided to render during initial hydration",
+        "No `HydrateFallback` element provided to render during initial hydration",
+        "No `HydrateFallback` element provided to render during initial hydration"
+      ],
+      "network": [
+        {
+          "action": "account:session",
+          "status": 200,
+          "requestBytes": 0
+        },
+        {
+          "action": "workspace:v1:root",
+          "status": 200,
+          "requestBytes": 19
+        },
+        {
+          "action": "purchase:v1:returns",
+          "status": 200,
+          "requestBytes": 99
+        },
+        {
+          "action": "purchase:v1:supplier-options",
+          "status": 200,
+          "requestBytes": 50
+        },
+        {
+          "action": "purchase:v1:request-return",
+          "status": 200,
+          "requestBytes": 298
+        },
+        {
+          "action": "purchase:v1:returns",
+          "status": 200,
+          "requestBytes": 99
+        },
+        {
+          "action": "purchase:v1:approve-return",
+          "status": 200,
+          "requestBytes": 146
+        },
+        {
+          "action": "purchase:v1:returns",
+          "status": 200,
+          "requestBytes": 99
+        },
+        {
+          "action": "purchase:v1:dispatch",
+          "status": 200,
+          "requestBytes": 172
+        },
+        {
+          "action": "purchase:v1:returns",
+          "status": 200,
+          "requestBytes": 99
+        },
+        {
+          "action": "purchase:v1:resolve",
+          "status": 200,
+          "requestBytes": 207
+        },
+        {
+          "action": "purchase:v1:returns",
+          "status": 200,
+          "requestBytes": 99
+        },
+        {
+          "action": "account:session",
+          "status": 200,
+          "requestBytes": 0
+        },
+        {
+          "action": "workspace:v1:root",
+          "status": 200,
+          "requestBytes": 19
+        },
+        {
+          "action": "purchase:v1:statement",
+          "status": 200,
+          "requestBytes": 139
+        },
+        {
+          "action": "purchase:v1:supplier-options",
+          "status": 200,
+          "requestBytes": 52
+        },
+        {
+          "action": "account:session",
+          "status": 200,
+          "requestBytes": 0
+        },
+        {
+          "action": "workspace:v1:root",
+          "status": 200,
+          "requestBytes": 19
+        },
+        {
+          "action": "counter:v1:bootstrap",
+          "status": 200,
+          "requestBytes": 0
+        },
+        {
+          "action": "counter:v1:page",
+          "status": 200,
+          "requestBytes": 38
+        },
+        {
+          "action": "counter:v1:page",
+          "status": 200,
+          "requestBytes": 36
+        },
+        {
+          "action": "counter:v1:page",
+          "status": 200,
+          "requestBytes": 38
+        },
+        {
+          "action": "counter:v1:page",
+          "status": 200,
+          "requestBytes": 37
+        },
+        {
+          "action": "counter:v1:page",
+          "status": 200,
+          "requestBytes": 33
+        }
+      ],
+      "measurement": {
+        "supplierCredit": 250,
+        "outstanding": 15500,
+        "tamilViewport": 390,
+        "roleDenied": "cashier"
+      },
+      "status": "PASS",
+      "durationMs": 4435
+    },
+    {
+      "id": "purchase-used-device-secondary-imei-checkout",
+      "console": [
+        "No `HydrateFallback` element provided to render during initial hydration"
+      ],
+      "network": [
+        {
+          "action": "account:session",
+          "status": 200,
+          "requestBytes": 0
+        },
+        {
+          "action": "counter:v1:bootstrap",
+          "status": 200,
+          "requestBytes": 0
+        },
+        {
+          "action": "counter:v1:page",
+          "status": 200,
+          "requestBytes": 38
+        },
+        {
+          "action": "counter:v1:page",
+          "status": 200,
+          "requestBytes": 36
+        },
+        {
+          "action": "counter:v1:page",
+          "status": 200,
+          "requestBytes": 38
+        },
+        {
+          "action": "counter:v1:page",
+          "status": 200,
+          "requestBytes": 37
+        },
+        {
+          "action": "counter:v1:page",
+          "status": 200,
+          "requestBytes": 33
+        },
+        {
+          "action": "counter:v1:quote",
+          "status": 200,
+          "requestBytes": 142
+        },
+        {
+          "action": "counter:v1:checkout",
+          "status": 200,
+          "requestBytes": 232
+        }
+      ],
+      "measurement": {
+        "matchedSecondaryImei": true,
+        "sellingPrice": 18000,
+        "acquisitionCost": 10000,
+        "preservedHistoricalSales": 2
+      },
+      "status": "PASS",
+      "durationMs": 1417
+    }
+  ],
+  "measurements": [],
+  "environment": "Loopback only. Actual built app and checkout handlers. Synthetic Firebase identity and serial transactional in-memory adapter.",
+  "chromium": "149.0.7827.55",
+  "headed": true,
+  "workers": 1
+}

@@ -94,3 +94,7 @@ Use `shared/employee-access.mjs` for registered authenticated pages and action I
 ## Selling prices and checkout discounts
 
 Keep product minimum changes Owner-only and audited. Preserve employee settings in the versioned account profile. Use the shared cents and allocation rules in [Pricing](docs/PRICING.md) for both checkout preview and server validation. Keep the minimum and below-cost checks separate and validate both before stock or financial mutations.
+
+## Supplier purchase management
+
+The approved purchase, used-phone, supplier-return and payment scope is implemented for synthetic local testing. Keep the hosted write gate disabled until the owner approves the financial and valuation policy, private evidence handling, complete supplier-ledger recovery and isolated connected acceptance. Treat seller evidence as restricted and reuse the existing stock, checkout and warranty paths. See [Purchase QA](QA_REPORTS/purchase-management/00_PROGRESS.md).

@@ -39,6 +39,7 @@ export async function assertSupplierIdentifiersAvailable(db,previous,updated,ses
     const original=prior.get(unit.id);
     const fields=[];
     if(unit.imei&&unit.imei!==original?.imei)fields.push({'record.replacement.imei':unit.imei});
+    if(unit.imei2&&unit.imei2!==original?.imei2)fields.push({'record.replacement.imei':unit.imei2});
     if(unit.serialNumber&&unit.serialNumber.toLowerCase()!==original?.serialNumber?.toLowerCase()){
       fields.push({'record.replacement.serial':regex(unit.serialNumber,true)});
     }
@@ -174,7 +175,7 @@ export function warrantyActions({db,transaction,readRoot,decode,encode,advanceRe
     if(stock?.source==='Supplier'){
       const fields=[...(stock.imei?[['imei',stock.imei]]:[]),...(stock.serial?[['serialNumber',stock.serial]]:[])];
       if(fields.length){
-        const duplicates=await records('stock_units',{$or:fields.map(([key,value])=>({['record.'+key]:regex(value,true)}))},session,['id','imei','serialNumber']);
+        const duplicates=await records('stock_units',{$or:fields.flatMap(([key,value])=>[{['record.'+key]:regex(value,true)},...(key==='imei'?[{'record.imei2':regex(value,true)}]:[])])},session,['id','imei','serialNumber']);
         context.units.push(...duplicates);
         const claims=await records(claimCollection,{$or:fields.map(([key,value])=>({['record.replacement.'+(key==='imei'?'imei':'serial')]:regex(value,true)}))},session,['id','replacement']);
         context.claims.push(...claims.filter((row)=>!context.claims.some(({id})=>id===row.id)));

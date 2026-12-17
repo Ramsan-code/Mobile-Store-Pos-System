@@ -36,7 +36,7 @@ async function payload(req, maxBytes = limit) {
   catch { throw new AtlasError(400,'json'); }
 }
 
-export function atlasHandler(env, { local = false, testLeasePosting = false, testWarrantyPosting = false, identity, repository = async () => atlasRepository(await connectAtlas(env)) } = {}) {
+export function atlasHandler(env, { local = false, testLeasePosting = false, testWarrantyPosting = false, testPurchasePosting = false, identity, repository = async () => atlasRepository(await connectAtlas(env)) } = {}) {
   const authenticate = requestProfile(env, identity);
   let windowEnd = 0;
   let attempts = 0;
@@ -53,6 +53,12 @@ export function atlasHandler(env, { local = false, testLeasePosting = false, tes
         if (action !== 'account:session' && (expectedRole && expectedRole !== profile.role ||
             expectedVersion !== undefined && expectedVersion !== String(accessVersion(profile)))) throw new AtlasError(409, 'profile_changed');
         const repo = atlasRepository(context);
+        if (typeof action === 'string' && action.startsWith('purchase:v1:')) {
+          const operation = action.slice('purchase:v1:'.length);
+          const input = await payload(req,256*1024);
+          const writable = local && testPurchasePosting && env.VERCEL_ENV !== 'production';
+          return reply(res,200,await repo.purchase(operation,input,profile,writable,env));
+        }
         if (typeof action === 'string' && action.startsWith('catalog:v1:')) {
           requireAccess(profile,'page.products');
           const input = await payload(req,8192);

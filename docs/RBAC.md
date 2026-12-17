@@ -18,7 +18,7 @@ Manager, Cashier and Repairer templates are starting points. Apply a template to
 | Finance | Delegated Finance shows permitted manual entries. Separate grants cover recording income, recording expenses and exporting statements. Payroll, operating sources outside the delegated view and existing financial corrections stay protected. |
 | Reports and cost data | Reports, financial totals, historical cost reporting, current product costs, stock costs and invoice line costs have distinct grants. Report CSV requires the report export and historical cost grants. |
 | POS | Sales, discounts, cost visibility and application print controls have separate grants. The below-cost request control directs staff to the Owner. The Owner completes the transaction using the existing confirmation and reason requirement. |
-| Other business records | Independent action gates cover catalogue, category maintenance, stock movements, customer changes, credit, repair operations and reload recording. Repair cancellation, supplier management and purchase management have no dedicated current workflow. |
+| Other business records | Independent action gates cover catalogue, category maintenance, stock movements, customer changes, credit, repair operations and reload recording. Purchasing and supplier records use dedicated page and action grants for the isolated local workflow. |
 
 Employees receive bounded page responses with authorized fields. Full-workspace read, save, backup and legacy checkout are Owner-only in Firebase mode. Staff use the versioned counter, history and scoped workspace APIs. Application print and export controls respect grants. Standard browser functions can still copy or print data the browser legitimately received.
 
@@ -37,3 +37,8 @@ The Owner controls product minimum prices and employee percentage caps. The POS 
 ## Product details and device visibility
 
 Products permission covers bounded lists and details. Purchase costs and minimum prices use their separate existing grants. Exact IMEI search and the device list also require Inventory page access. Product mutations, stock changes and protected minimum-price edits keep their existing action and Owner checks.
+
+
+## Supplier purchasing grants
+
+Purchases, Suppliers, Supplier Returns, Supplier Payments and Supplier Statements each require their own page grant. Grant drafts, IMEI entry, inspections, cost visibility, return requests, payment history and document printing separately. Supplier edits, purchase or payment posting and reversal, ownership evidence, device price changes, return approval and financial resolution require the Owner on the server. Existing employee accounts inherit no purchasing grants. See [purchase permissions QA](../QA_REPORTS/purchase-management/10_PERMISSION_SECURITY.md).
