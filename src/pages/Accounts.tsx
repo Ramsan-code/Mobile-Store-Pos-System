@@ -1,3 +1,4 @@
+import PermissionManagement from './PermissionManagement';
 import RecordAction from '../components/RecordAction';
 import { useEffect, useState } from 'react';
 import { usePreferences } from '../locales/Preferences';
@@ -8,7 +9,7 @@ import { money } from '../utils/presentation';
 import type { Employee, LossApproval } from '../types/database';
 
 type Activity = { actor: string; action: string; target: string; at: string; details?: LossApproval };
-type AccountList = { profiles: AccountProfile[]; events: Activity[] };
+type AccountList = { profiles: AccountProfile[]; events: Activity[]; templates: Partial<Record<AccountProfile['role'],string[]>>; templateVersion: number };
 const empty = { fullName: '', email: '', phoneNumber: '', employeeId: '', role: 'cashier' as AccountProfile['role'] };
 const activityLabels: Record<string, string> = {
   record_deleted: 'Record removed', record_archived: 'Record archived', record_restored: 'Record restored',
@@ -31,7 +32,7 @@ export default function Accounts({ connection, employees }: { connection: AtlasC
   const [error, setError] = useState('');
   const [message, setMessage] = useState('');
   const date = (value: string) => new Date(value).toLocaleString(language === 'en' ? 'en-LK' : 'ta-LK', { timeZone: 'Asia/Colombo' });
-  const roleName = (role: AccountProfile['role']) => t(role === 'admin' ? 'Administrator' : role === 'manager' ? 'Manager' : 'Cashier');
+  const roleName = (role: AccountProfile['role']) => t(role === 'admin' ? 'Administrator' : role === 'manager' ? 'Manager' : role === 'repairer' ? 'Repairer' : 'Cashier');
   useEffect(() => {
     let active = true;
     void connection.request<AccountList>('account:list')
@@ -91,7 +92,7 @@ export default function Accounts({ connection, employees }: { connection: AtlasC
           {employees.map((employee) => <option key={employee.id} value={employee.id}>{employee.name}</option>)}
         </select></label>
         <label>{t('Role')}<select value={form.role} onChange={(event) => setForm({ ...form, role: event.target.value as AccountProfile['role'] })}>
-          <option value="cashier">{roleName('cashier')}</option><option value="manager">{roleName('manager')}</option>
+          <option value="cashier">{roleName('cashier')}</option><option value="manager">{roleName('manager')}</option><option value="repairer">{roleName('repairer')}</option>
         </select></label>
         <div className="admin-links">
           <button className="primary-button" disabled={busy}>{label(edit ? 'Save changes' : 'Create account')}</button>
@@ -124,6 +125,8 @@ export default function Accounts({ connection, employees }: { connection: AtlasC
         </div>}
       </li>)}</ul>
     </section>
+    {list && <PermissionManagement connection={connection} profiles={list.profiles} employees={employees}
+      templates={list.templates ?? {}} templateVersion={list.templateVersion ?? 0} reload={reload}/>}
     <section className="panel settings-panel">
       <h2>{label('Recent account and shop activity')}</h2>
       <ul className="cloud-media-list">{list?.events.map((event, index) => <li key={event.at + index}>

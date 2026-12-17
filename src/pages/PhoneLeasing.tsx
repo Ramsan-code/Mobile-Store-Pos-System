@@ -1,3 +1,4 @@
+import { useAccess } from '../components/EmployeeAccess';
 import { useEffect, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
 import { flushSync } from 'react-dom';
@@ -27,6 +28,7 @@ const pill=(status:string)=>status==='Completed'||status==='Paid'?'green':status
 export default function PhoneLeasing({db,connection,localPosting,onWrite}:{
   db:Database;connection?:AtlasConnection;localPosting:boolean;onWrite:Write;
 }) {
+  const grant = useAccess();
   const {t,label}=usePreferences();
   const {leaseId}=useParams();
   const [params]=useSearchParams();
@@ -87,7 +89,7 @@ export default function PhoneLeasing({db,connection,localPosting,onWrite}:{
   return <div className="page-content module-page lease-page">
     <div className="page-heading"><div><h1>{label('Phone Leasing')}</h1>
       <p>{t('Track leased phones, upcoming installments and repayments.')}</p></div>
-      <button className="primary-button" onClick={()=>setNewLease(true)}><Plus size={17}/>{t('New lease')}</button>
+      {grant('leases.create') && <button className="primary-button" onClick={()=>setNewLease(true)}><Plus size={17}/>{t('New lease')}</button>}
     </div>
     {totals&&<div className="finance-stat-grid lease-metrics">
       {[
@@ -144,6 +146,7 @@ export default function PhoneLeasing({db,connection,localPosting,onWrite}:{
 }
 
 function LeaseDetails({detail,onWrite}:{detail:Detail;onWrite:(action:LeaseOperation,command:LeaseCommand)=>Promise<void>}) {
+  const grant = useAccess();
   const {t}=usePreferences();
   const {sale,payments}=detail;
   const terms=sale.lease;
@@ -176,9 +179,9 @@ function LeaseDetails({detail,onWrite}:{detail:Detail;onWrite:(action:LeaseOpera
         ['Outstanding installment balance',leaseMoney(balance.balance)],['Next payment date',balance.nextDue],
       ].map(([name,value])=><div key={name}><dt>{t(name!)}</dt><dd>{value||'—'}</dd></div>)}</dl>
       <div className="lease-actions">
-        {(['Lease receipt','Installment schedule','Customer lease statement'] as const).map((kind)=><button className="secondary-button" key={kind} onClick={()=>print(kind)}>
+        {grant('leases.print') && (['Lease receipt','Installment schedule','Customer lease statement'] as const).map((kind)=><button className="secondary-button" key={kind} onClick={()=>print(kind)}>
           <Printer size={16}/>{t(kind)}</button>)}
-        {detail.posting&&balance.balance>0&&<button className="primary-button" onClick={()=>setDialog('pay')}>{t('Record payment')}</button>}
+        {grant('leases.pay')&&detail.posting&&balance.balance>0&&<button className="primary-button" onClick={()=>setDialog('pay')}>{t('Record payment')}</button>}
       </div>
       {!detail.posting&&<p>{t('Lease posting is disabled in this workspace.')}</p>}
       {message&&<p role="status">{message}</p>}
@@ -201,8 +204,8 @@ function LeaseDetails({detail,onWrite}:{detail:Detail;onWrite:(action:LeaseOpera
             return <tr key={event.id}><td>{dayInColombo(event.receivedAt)}</td><td>{leaseReceipt(event)}</td><td>{money(paymentMovement(event))}</td>
               {leaseComponents.map((component)=><td key={component}>{leaseMoney((event.kind==='Lease reversal'?-1:1)*(event.components?.[component]??0))}</td>)}
               <td>{t(reversed?'Reversed':event.kind)}</td>
-              <td><div className="lease-actions"><button className="secondary-button" onClick={()=>print(event)}>{t('Print receipt')}</button>
-                {detail.posting&&event.kind==='Lease repayment'&&!reversed&&<button className="secondary-button" onClick={()=>setDialog(event)}>{t('Reverse repayment')}</button>}</div></td>
+              <td><div className="lease-actions">{grant('leases.print') && <button className="secondary-button" onClick={()=>print(event)}>{t('Print receipt')}</button>}
+                {grant('leases.reverse')&&detail.posting&&event.kind==='Lease repayment'&&!reversed&&<button className="secondary-button" onClick={()=>setDialog(event)}>{t('Reverse repayment')}</button>}</div></td>
             </tr>;
           })}</tbody>
         </table>

@@ -140,12 +140,15 @@ describe('isolated Atlas phone leasing',()=>{
     expect(leaseList(all,[],filters,day).records).toHaveLength(10);
     expect(leaseList(all,[],{...filters,size:25,page:2},day).records[0].number).toBe('LSE-FIXTURE-35');
     expect(leaseList(all,[],{...filters,size:50,page:2},day).records).toHaveLength(11);
-    const {json:manager}=await call(backend,'read',undefined,'manager','');
-    expect(manager.sales.at(-1)).not.toHaveProperty('lease');
-    const customer=manager.customers.find(({id})=>id===terms.customerId);
-    customer.outstanding-=50;
-    manager.payments.push({id:'qa-manager-credit',customerId:customer.id,receivedAt:new Date().toISOString(),method:'Cash',kind:'Credit repayment',amount:50});
-    expect((await call(backend,'save',manager,'manager','')).status).toBe(200);
+    const { json:{ revision } } = await call(backend,'root',{scope:'customers'},'manager','workspace:v1:');
+    const page = (section) => call(backend,'page',{scope:'customers',section,revision},'manager','workspace:v1:');
+    expect((await page('sales')).json.records.at(-1)).not.toHaveProperty('lease');
+    const customer = (await page('customers')).json.records.find(({id}) => id === terms.customerId);
+    customer.outstanding -= 50;
+    const payment = {id:'qa-manager-credit',customerId:customer.id,receivedAt:new Date().toISOString(),method:'Cash',kind:'Credit repayment',amount:50};
+    expect((await call(backend,'save',{scope:'customers',revision,changes:{
+      customers:[{id:customer.id,record:customer}],payments:[{id:payment.id,record:payment}],
+    }},'manager','workspace:v1:')).status).toBe(200);
     expect((await detail(backend,sale.id)).json.sale.lease).toEqual(sale.lease);
   });
 

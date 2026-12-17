@@ -1,6 +1,7 @@
 import { cert, getApps, initializeApp } from 'firebase-admin/app';
 import { getAuth } from 'firebase-admin/auth';
 import { AtlasError, connectAtlas } from '../atlas/connection.mjs';
+import { accessVersion, effectiveGrants, hasAccess } from '../../shared/employee-access.mjs';
 import { permits, roles } from '../../shared/permissions.mjs';
 
 export function adminAuth(env) {
@@ -20,6 +21,10 @@ const rejectedTokens = new Set([
 
 export function requirePermission(profile, permission) {
   if (!permits(profile.role, permission)) throw new AtlasError(403, 'forbidden');
+}
+
+export function requireAccess(profile, permission) {
+  if (!hasAccess(profile, permission)) throw new AtlasError(403, 'forbidden');
 }
 
 export function requestProfile(env, { getAdmin = () => adminAuth(env), connect = () => connectAtlas(env) } = {}) {
@@ -60,5 +65,7 @@ export function verifyOrigin(req, env, local) {
 
 export function publicProfile(profile) {
   const { _id: firebaseUid, fullName, email, phoneNumber, employeeId, role, status, createdAt, updatedAt, lastLoginAt } = profile;
-  return { firebaseUid, fullName, email, phoneNumber, employeeId, role, status, createdAt, updatedAt, lastLoginAt };
+  return { firebaseUid, fullName, email, phoneNumber, employeeId, role, status, createdAt, updatedAt, lastLoginAt, permissions: effectiveGrants(profile),
+    permissionVersion: accessVersion(profile), permissionMode: role === 'admin' ? 'protected' : Object.hasOwn(profile, 'access') ? 'explicit' : 'legacy',
+    permissionsUpdatedAt: profile.access?.updatedAt };
 }

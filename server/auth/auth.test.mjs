@@ -150,6 +150,7 @@ describe('Hosted Firebase boundary', () => {
 describe('Authenticated reload save', () => {
   function workspace(role = 'cashier', initial = seed) {
     const identity = identityFor({ ...cashier, role });
+    identity.users.updateOne = vi.fn().mockResolvedValue({matchedCount:1});
     const root = { schemaVersion: initial.schemaVersion, settings: initial.settings, revision: initial.revision };
     const records = Object.fromEntries(Object.entries(collections).map(([key, name]) => [
       name, new Map(initial[key].map((record, order) => [record.id, { record, order }])),
@@ -182,9 +183,22 @@ describe('Authenticated reload save', () => {
     const handler = atlasHandler(env, { identity });
     return {
       snapshot: visibleWorkspace(initial, role),
-      save: (value, headers = {}) => call(handler, {
-        'x-atlas-action': 'save', 'content-type': 'application/json', ...headers,
-      }, Buffer.isBuffer(value) ? value : Buffer.from(JSON.stringify(value))),
+      save: async (value, headers = {}) => {
+        if (role === 'admin') return call(handler,{
+          'x-atlas-action':'save','content-type':'application/json',...headers,
+        },Buffer.isBuffer(value) ? value : Buffer.from(JSON.stringify(value)));
+        const raw = Buffer.isBuffer(value);
+        const snapshot = raw ? JSON.parse(String(value).replace('1e309','"overflow"')) : value;
+        const changes = {};
+        for (const key of ['reloads','customers']) {
+          const initialRows = new Map(initial[key].map((record) => [record.id,record]));
+          changes[key] = snapshot[key].filter((record)=>key === 'reloads' ? !initialRows.has(record.id) :
+            JSON.stringify(initialRows.get(record.id)) !== JSON.stringify(record)).map((record)=>({id:record.id,record}));
+        }
+        let serialized = JSON.stringify({scope:'reloads',revision:snapshot.revision,changes});
+        if (raw) serialized = serialized.replace('"overflow"','1e309');
+        return call(handler,{'x-atlas-action':'workspace:v1:save','content-type':'application/json',...headers},Buffer.from(serialized));
+      },
       updateOne, bulkWrite, audit, identity,
     };
   }
@@ -258,15 +272,14 @@ describe('Authenticated reload save', () => {
     const submitted = { ...snapshot, reloads: [...snapshot.reloads, { ...reload, ...patch }] };
     const accepted = await save(submitted);
     expect(accepted.status).toBe(200);
-    expect(accepted.json.reloads.at(-1)).toMatchObject({
-      ...reload, ...patch, ...(role === 'cashier' ? { providerCost: 0, profit: 0 } : {}),
-    });
+    if (role === 'admin') expect(accepted.json.reloads.at(-1)).toMatchObject({ ...reload,...patch });
+    else expect(accepted.json).toEqual({revision:snapshot.revision+1});
     const replay = await save(submitted);
     expect(replay.json).toEqual({ error: 'conflict' });
     expect(replay.status).toBe(409);
-    const duplicate = await save({ ...accepted.json, reloads: [...accepted.json.reloads, accepted.json.reloads.at(-1)] });
-    expect(duplicate.json).toEqual({ error: 'reloads' });
-    expect(duplicate.status).toBe(422);
+    const duplicate = await save({ ...snapshot, revision:accepted.json.revision, reloads: [...snapshot.reloads,{ ...reload,...patch },{ ...reload,...patch }] });
+    expect(duplicate.json).toEqual({ error: role === 'admin' ? 'reloads' : role === 'cashier' ? 'forbidden' : 'invalid' });
+    expect(duplicate.status).toBe(role === 'cashier' ? 403 : 422);
     expect(updateOne).toHaveBeenCalledOnce();
     expect(audit).toHaveBeenCalledOnce();
   });

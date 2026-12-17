@@ -1,6 +1,7 @@
 import { createHmac, timingSafeEqual } from 'node:crypto';
-import { requirePermission } from '../auth/identity.mjs';
-import { visibleSale } from '../auth/access.mjs';
+import { hasAccess, accessVersion } from '../../shared/employee-access.mjs';
+import { scopedSale, scopedSettings } from '../auth/scoped-workspace.mjs';
+import { requireAccess } from '../auth/identity.mjs';
 import { AtlasError } from './connection.mjs';
 
 const budget = 1024 ** 2;
@@ -62,7 +63,7 @@ const saleFields = ['id', 'invoiceNumber', 'soldAt', 'customerName', 'customerId
 const paymentFields = ['id', 'saleId', 'customerId', 'amount', 'method', 'kind', 'receivedAt'];
 const unitFields = ['id', 'productId', 'imei', 'serialNumber', 'status', 'receivedAt'];
 const fieldsFrom = (fields) => Object.fromEntries(fields.map((key) => ['record.' + key, 1]));
-const permissions = { session: 'invoices', sales: 'invoices', invoice: 'invoices', payments: 'customers', customers: 'customers', units: 'catalog' };
+const permissions = { session: 'page.invoices', sales: 'page.invoices', invoice: 'page.invoices', payments: 'customers.credit', customers: 'page.customers', units: 'page.inventory' };
 const serialCollation = { locale: 'en', strength: 2 };
 
 export const historyIndexes = [
@@ -95,7 +96,7 @@ export function historyQueries({ db, transaction, readRoot, decode }) {
     shape(input, ['invoice']);
     const row = await findInvoice(text(input.invoice), session);
     if (!row) reject('invoice_missing', 404);
-    const sale = visibleSale(decode(row.record), profile.role);
+    const sale = scopedSale(decode(row.record), profile, 'invoices');
     const legacyBrand = sale.invoiceBrand ? undefined : root.settings.legacyInvoice;
     const logoId = (sale.invoiceBrand ?? legacyBrand)?.logoId;
     const logo = logoId ? await db.collection('media').findOne({ _id: logoId }, { session }) : null;
@@ -103,7 +104,7 @@ export function historyQueries({ db, transaction, readRoot, decode }) {
     const units = unitIds.length ? await db.collection('stock_units').find({ _id: { $in: unitIds } }, {
       session, projection: fieldsFrom(['id', 'serialNumber', 'imei']),
     }).toArray() : [];
-    const canReadLedger = profile.role !== 'cashier';
+    const canReadLedger = hasAccess(profile,'customers.credit');
     const customer = canReadLedger && sale.customerId ? await db.collection('customers').findOne({ _id: sale.customerId }, { session }) : null;
     return fit({ version: 1, sale, media: logo ? decode(logo.record) : null, legacyBrand,
       units: units.map(({ record: { id, imei, serialNumber } }) => ({ id, imei, serialNumber })),
@@ -116,7 +117,7 @@ export function historyQueries({ db, transaction, readRoot, decode }) {
     const { cursor, limit, ...filters } = input;
     const size = pageSize(limit);
     const signatureFilters = Object.entries(filters).sort(([a], [b]) => a.localeCompare(b));
-    const codec = cursorCodec(secret, JSON.stringify([profile._id, profile.shopId, profile.role, kind, signatureFilters]));
+    const codec = cursorCodec(secret, JSON.stringify([profile._id, profile.shopId, profile.role, accessVersion(profile), kind, signatureFilters]));
     const anchor = cursor === undefined ? null : codec.decode(cursor);
     if (anchor && anchor[0] !== root.revision) reject('history_changed', 409);
     const matches = [];
@@ -130,7 +131,7 @@ export function historyQueries({ db, transaction, readRoot, decode }) {
       if (sales) projection.lineCount = { $cond: [{ $isArray: '$record.items' }, { $size: '$record.items' }, null] };
       if (filters.customerId !== undefined) {
         const customerId = text(filters.customerId);
-        if (sales && profile.role === 'cashier') reject('forbidden', 403);
+        if (sales && !hasAccess(profile,'customers.credit')) reject('forbidden', 403);
         if (sales) {
           const customer = await db.collection('customers').findOne({ _id: customerId }, { session });
           matches.push({ $or: [{ 'record.customerId': customerId }, ...(customer ? [
@@ -152,7 +153,7 @@ export function historyQueries({ db, transaction, readRoot, decode }) {
         matches.push({ 'record.items.imei': imei });
       }
       if (sales && filters.serial !== undefined) {
-        requirePermission(profile, 'catalog');
+        requireAccess(profile, 'page.inventory');
         matches.push({ 'record.items.unitId': { $in: await serialUnits(text(filters.serial), session) } });
       }
       if (!sales && filters.saleId !== undefined) matches.push({ 'record.saleId': text(filters.saleId) });
@@ -194,6 +195,7 @@ export function historyQueries({ db, transaction, readRoot, decode }) {
     let bytesLeft = budget - 4096;
     for (const row of rows.slice(0, size)) {
       const record = decode(row.record);
+      if (kind === 'customers' && !hasAccess(profile,'customers.credit')) { delete record.creditLimit; delete record.outstanding; }
       if (kind === 'sales') record.lineCount = row.lineCount;
       bytesLeft -= Buffer.byteLength(JSON.stringify(record)) + 1;
       if (bytesLeft < 0) break;
@@ -209,7 +211,7 @@ export function historyQueries({ db, transaction, readRoot, decode }) {
 
   return (kind, input, profile, secret) => {
     if (!Object.hasOwn(permissions, kind)) reject('action', 400);
-    requirePermission(profile, permissions[kind]);
+    requireAccess(profile, permissions[kind]);
     if (!secret) reject('configuration', 503);
     if (!input || typeof input !== 'object' || Array.isArray(input)) reject();
     return transaction(async (session) => {
@@ -218,7 +220,7 @@ export function historyQueries({ db, transaction, readRoot, decode }) {
         shape(input, []);
         const logoId = root.settings.branding.logoId;
         const logo = logoId ? await db.collection('media').findOne({ _id: logoId }, { session }) : null;
-        return fit({ version: 1, ...root, media: logo ? [decode(logo.record)] : [] });
+        return fit({ version: 1, ...root, settings: scopedSettings(root.settings,profile,'invoices'), media: logo ? [decode(logo.record)] : [] });
       }
       return kind === 'invoice' ? invoice(input, profile, session, root) : page(kind, input, profile, session, root, secret);
     });

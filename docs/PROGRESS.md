@@ -296,3 +296,7 @@ Confirmed browser upload controls and local persistence in both environments. Fi
 ## 2026-12-09 — Firebase and role enforcement
 
 Implemented the Firebase browser and server boundary, single-shop owner bootstrap, employee lifecycle, route and navigation guards, Atlas role projection and write authorization, audited backup export, and role-based signed Cloudinary uploads. Reviewed and updated authentication, RBAC, user management, security, environment, architecture, database, API, admin, Cloudinary, MongoDB, deployment, offline, testing, backend, roadmap and decision documentation. Business seed, credentials and live data were unchanged. Firebase credentials, Atlas timeout, Cloudinary cleanup, live image lifecycle and authorized hosted operations remain pending.
+
+## Individual employee access
+
+Implemented persistent, versioned page and action grants, role templates, audit history, employee-only scoped responses and session revalidation. Reviewed and updated access, account, database and security documentation. Production verification retains its existing status. Local evidence and the headed-browser blocker are recorded in the [employee access QA report](../QA_REPORTS/employee-access-control/11_FINAL_READINESS.md).

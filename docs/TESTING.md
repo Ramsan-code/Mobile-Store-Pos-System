@@ -370,3 +370,12 @@ All 26 automated tests and the production build passed. Local Chrome rendered th
 - **PASS** `npm audit --omit=dev` reported zero known runtime dependency vulnerabilities for the final lockfile. The umbrella Firebase web SDK and older Admin package initially introduced advisories. The final build uses the web Auth/App packages and updated Admin SDK.
 - **BLOCKED** Live Firebase sign-in, password-reset delivery, owner bootstrap, employee lifecycle, authenticated Atlas transactions and authorized hosted requests. Firebase configuration and credentials for an approved target were unavailable. The existing Atlas timeout was not retested.
 - **NOT TESTED** Cloudinary live image lifecycle, Atlas reference persistence from the four file controls, hosted Vercel request handling, and physical invoice printing. The diagnostic-folder cleanup issue remains open. Hosted restore is disabled pending separate import approval.
+
+## Individual employee access QA
+
+- **PASS** 203 automated tests across 17 files on Node 24.19.0. The 11 new employee access tests exercised the real handlers against a synthetic transaction adapter, and two simulated DOM tests exercised English and Tamil Owner controls.
+- **PASS** TypeScript and Firebase-mode production bundle using synthetic build identifiers. Vite reported a bundle-size warning.
+- **BLOCKED** Headed Chromium. Automatic approval review reported exhausted workspace credits before execution. The prepared harness records local browser actions, API responses, screenshots and failure traces.
+- **BLOCKED** Hosted sign-in, real Atlas transactions and connected cloud workflows require separately approved isolated targets and credentials. The production acceptance matrix retains its prior 3 PASS and 15 BLOCKED.
+
+See the [employee access QA index](../QA_REPORTS/employee-access-control/00_PROGRESS.md) and [readiness assessment](../QA_REPORTS/employee-access-control/11_FINAL_READINESS.md).

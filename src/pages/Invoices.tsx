@@ -1,3 +1,4 @@
+import { useAccess } from '../components/EmployeeAccess';
 import { Link } from 'react-router-dom';
 import { leaseReceipt,paymentMovement } from '../../shared/phone-leasing.mjs';
 import { useEffect, useMemo, useState } from 'react';
@@ -21,6 +22,7 @@ export default function Invoices({ db, authenticated, connection, canReadLedger 
   db: Database; authenticated?: boolean; canManageLeases?:boolean; connection?: AtlasConnection; canReadLedger?: boolean; canFindStock?: boolean;
 }) {
   const { t, label } = usePreferences();
+  const grant = useAccess();
   const [query, setQuery] = useState('');
   const [exact, setExact] = useState('');
   const [imei, setImei] = useState('');
@@ -103,7 +105,7 @@ export default function Invoices({ db, authenticated, connection, canReadLedger 
             <td>{sale.paymentMethod==='Lease'&&canManageLeases&&<Link className="subtle-button" to={'/leases/'+sale.id}>{t('Open lease')}</Link>}
             <button type="button" className="subtle-button" onClick={() => setSelected({
               invoice: connection ? sale.id : sale.invoiceNumber, snapshot: connection ? undefined : sale,
-            })}><Printer size={13}/> {t('Reprint')}</button></td>
+            })}>{grant('invoices.print') && <Printer size={13}/>} {t(grant('invoices.print') ? 'Reprint' : 'View invoice')}</button></td>
           </tr>)}</tbody>
         </table>
       </div>
@@ -179,6 +181,7 @@ function InvoiceDialog({ db, target, authenticated, connection, onClose, onPayme
   onClose: () => void; onPayments?: (sale: SaleRecord) => void;
 }) {
   const { t, label } = usePreferences();
+  const grant = useAccess();
   const [result, setResult] = useState<HistoricalInvoice>();
   const [error, setError] = useState('');
   const [retry, setRetry] = useState(0);
@@ -213,7 +216,7 @@ function InvoiceDialog({ db, target, authenticated, connection, onClose, onPayme
     </div>
     <div className="modal-footer"><button type="button" className="secondary-button" onClick={onClose}>{t('Close')}</button>
       {onPayments && <button type="button" className="secondary-button" onClick={() => onPayments(sale)}>{t('View invoice payments')}</button>}
-      <button type="button" className="primary-button" onClick={() => window.print()}><Printer size={15}/> {label('Print invoice')}</button>
+      {grant('invoices.print') && <button type="button" className="primary-button" onClick={() => window.print()}><Printer size={15}/> {label('Print invoice')}</button>}
     </div>
     <MediaCatalog.Provider value={media}><InvoicePrint sale={sale} authenticated={authenticated}
       legacyBrand={result?.legacyBrand ?? db.settings.legacyInvoice} serialNumbers={serialNumbers}/></MediaCatalog.Provider></>}

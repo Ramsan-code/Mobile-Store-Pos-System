@@ -4,6 +4,8 @@ import { createHash, randomUUID } from 'node:crypto';
 import { isDeepStrictEqual } from 'node:util';
 import { AtlasError } from './connection.mjs';
 import { collections, minor, validateSnapshot, validateUpdate } from './schema.mjs';
+import { accessVersion, hasAccess } from '../../shared/employee-access.mjs';
+import { scopedFilter, scopedRow, scopedSale, scopedSettings, scopedUpdate, workspaceSections } from '../auth/scoped-workspace.mjs';
 import { visibleWorkspace, visibleSale, authorizedUpdate } from '../auth/access.mjs';
 import { ensureAuthIndexes, recordActivity } from '../auth/accounts.mjs';
 import { leaseActions, leaseIndexes } from './leases.mjs';
@@ -137,14 +139,72 @@ export function atlasRepository({ client, db }) {
     return saved;
   }
 
-  const transaction = (run) => client.withSession((session) => session.withTransaction(() => run(session), txn));
+  const transaction = (run, actor) => client.withSession((session) => session.withTransaction(async () => {
+    if (actor?.shopId === 'shop' && actor.role !== 'admin') {
+      const current = await db.collection('auth_profiles').findOne({ _id:actor._id, shopId:actor.shopId }, { session });
+      if (!current || current.status !== 'active') throw new AtlasError(403,'account_disabled');
+      if (current.role !== actor.role || accessVersion(current) !== accessVersion(actor)) throw new AtlasError(409,'profile_changed');
+      // Serialize financial and business writes against an Owner changing this profile.
+      await db.collection('auth_profiles').updateOne({ _id:actor._id }, { $inc:{ operationSequence:1 } }, { session });
+    }
+    return run(session);
+  }, txn));
+
+  async function scopeRoot(scope, profile, session) {
+    const sections = workspaceSections(profile,scope);
+    const root = await readRoot(session);
+    return { ...root, settings:scopedSettings(root.settings,profile,scope), sections };
+  }
+
+  async function deliverPage(documents, revision, profile, scope, section) {
+    const page = { version:1, revision, records:[], next:null };
+    let budget = counterResponseLimit - 2048;
+    for (const row of documents.slice(0,64)) {
+      const record = scopedRow(section,transform(row.record,false),profile,scope);
+      budget -= Buffer.byteLength(JSON.stringify(record)) + 1;
+      if (budget < 0) break;
+      page.records.push(record);
+    }
+    if (!page.records.length && documents.length) throw new AtlasError(422,'size');
+    if (page.records.length < documents.length) page.next = documents[page.records.length-1]._id;
+    return counterResponse(page);
+  }
+
+  async function saveWorkspace(snapshot,profile,session,scoped = false) {
+    const current = await readSnapshot(session);
+    if (snapshot?.revision !== current.revision) throw new AtlasError(409,'conflict');
+    const verifyMedia = async (media) => {
+      const receipt = await db.collection('cloud_upload_receipts').findOne({
+        _id: media.cloudinaryPublicId, shopId: profile.shopId, purpose: media.purpose, secureUrl: media.secureUrl,
+      }, { session });
+      if (!receipt) throw new AtlasError(403,'forbidden');
+    };
+    const { next, actions } = scoped ? await scopedUpdate(current,snapshot,profile,verifyMedia)
+      : profile ? await authorizedUpdate(current,snapshot,profile,verifyMedia) : { next:snapshot, actions:['workspace_saved'] };
+    validateUpdate(current,next,{requireLegacyAdmin: !profile});
+    await assertSupplierIdentifiersAvailable(db,current.stockUnits,next.stockUnits,session);
+    if (profile) {
+      for (const action of actions) await recordActivity(db, profile._id, action, 'shop', session);
+      for (const key of ['products', 'categories', 'customers', 'employees', 'stockUnits']) {
+        const updates = new Map(next[key].map((row) => [row.id, row]));
+        for (const previous of current[key]) {
+          const update = updates.get(previous.id);
+          const action = !update ? 'record_deleted' : (previous.active === false) !== (update.active === false)
+            ? update.active === false ? 'record_archived' : 'record_restored' : undefined;
+          if (action) await recordActivity(db, profile._id, action, `${key}/${previous.id}`, session);
+        }
+      }
+    }
+    const saved = await store(current,next,session,actions,profile?._id);
+    return scoped ? { revision:saved.revision } : profile ? visibleWorkspace(saved,profile.role) : saved;
+  }
 
   async function counterReceipt(sale, revision, profile, session, changes = null) {
     if (!sale) throw new AtlasError(404, 'checkout_unconfirmed');
     const logoId = sale.invoiceBrand?.logoId;
     const logo = logoId ? await db.collection('media').findOne({ _id: logoId }, { session }) : null;
     return counterResponse({
-      version: 1, revision, sale: visibleSale(sale, profile.role),
+      version: 1, revision, sale: scopedSale(sale, profile, 'pos'),
       media: logo ? transform(logo.record, false) : null, changes,
     });
   }
@@ -189,10 +249,28 @@ export function atlasRepository({ client, db }) {
     finance: financeActions({ db, transaction, readRoot, decode: (value) => transform(value,false),
       encode: (value) => transform(value,true), advanceRevision, appendRecords, recordActivity }),
     history: historyQueries({ db, transaction, readRoot, decode: (value) => transform(value, false) }),
-    counterBootstrap: () => transaction(async (session) => counterResponse({
-      version: 1, ...await readRoot(session),
+    scopeRoot: (scope,profile) => transaction(async (session) => counterResponse(await scopeRoot(scope,profile,session))),
+    scopePage: (input,profile) => transaction(async (session) => {
+      const { scope, section, revision, after } = input ?? {};
+      const root = await scopeRoot(scope,profile,session);
+      if (!root.sections.includes(section)) throw new AtlasError(403,'forbidden');
+      if (!Number.isSafeInteger(revision) || (after !== undefined && (typeof after !== 'string' || !after || after.length > 150))) {
+        throw new AtlasError(422,'invalid');
+      }
+      if (revision !== root.revision) throw new AtlasError(409,'conflict');
+      const documents = await db.collection(collections[section]).find({
+        ...scopedFilter(scope,section,root.settings), ...(after && { _id:{ $gt:after } }),
+      },{ session }).sort({_id:1}).limit(65).toArray();
+      return deliverPage(documents,revision,profile,scope,section);
+    }),
+    scopeSave: (input,profile) => transaction((session) => saveWorkspace(input,profile,session,true),profile),
+    counterBootstrap: (profile) => transaction(async (session) => {
+      const root = await readRoot(session);
+      return counterResponse({
+      version: 1, ...root, settings:scopedSettings(root.settings,profile,'pos'),
       saleCount: await db.collection('sales').countDocuments({}, { session, hint: '_id_' }),
-    })),
+      });
+    }),
     counterPage: (input, profile) => transaction(async (session) => {
       const { section, revision, after } = input ?? {};
       if (!counterCollections.has(section) || !Number.isSafeInteger(revision) ||
@@ -200,26 +278,13 @@ export function atlasRepository({ client, db }) {
       const root = await readRoot(session);
       if (root.revision !== revision) throw new AtlasError(409, 'conflict');
       const filter = {
+        ...scopedFilter('pos',section,root.settings),
         ...(after !== undefined && { _id: { $gt: after } }),
         ...(section === 'stockUnits' && { 'record.status': 'In stock' }),
         ...(section === 'products' && { 'record.active': true }),
       };
       const documents = await db.collection(collections[section]).find(filter, { session }).sort({ _id: 1 }).limit(65).toArray();
-      const records = documents.slice(0, 64).map((row) => transform(row.record, false));
-      const visible = visibleWorkspace({
-        products: [], stockUnits: [], customers: [], repairs: [], reloads: [], sales: [], payments: [], [section]: records,
-      }, profile.role)[section];
-      const page = { version: 1, revision, records: [], next: null };
-      // Reserve space for the envelope and the largest supported, JSON-escaped cursor.
-      let budget = counterResponseLimit - 2048;
-      for (const record of visible) {
-        budget -= Buffer.byteLength(JSON.stringify(record)) + 1;
-        if (budget < 0) break;
-        page.records.push(record);
-      }
-      if (!page.records.length && documents.length) throw new AtlasError(422, 'size');
-      if (page.records.length < documents.length) page.next = documents[page.records.length - 1]._id;
-      return counterResponse(page);
+      return deliverPage(documents,revision,profile,'pos',section);
     }),
     counterLookup: (key, profile) => transaction(async (session) => {
       if (typeof key !== 'string' || !checkoutKeyPattern.test(key)) throw new AtlasError(422,'checkout');
@@ -229,6 +294,9 @@ export function atlasRepository({ client, db }) {
     }),
     counterCheckout: (request, profile) => transaction(async (session) => {
       validateCheckoutRequest(request);
+      if ((request.discount > 0 || request.lines.some((line) => line.priceType === 'discount')) && !hasAccess(profile,'pos.discount')) {
+        throw new AtlasError(403,'forbidden');
+      }
       const { key, lines, customerId, method, discount, paid, lossApprovalReason } = request;
       const fingerprint = digest({ lines, customerId, method, discount, paid, lossApprovalReason });
       const root = await readRoot(session);
@@ -267,7 +335,7 @@ export function atlasRepository({ client, db }) {
       if (sale.lossApproval) await recordActivity(db, profile._id, 'below_cost_sale_approved', sale.id, session, sale.lossApproval);
       await requests.insertOne({ _id: key, fingerprint, actor: profile._id, saleId: sale.id, createdAt: now }, { session });
       return response;
-    }),
+    },profile),
     read: (profile) => transaction(async (session) => {
       const database = await readSnapshot(session);
       return profile ? visibleWorkspace(database, profile.role) : database;
@@ -284,32 +352,7 @@ export function atlasRepository({ client, db }) {
       const database = await readSnapshot(session);
       return checkoutView(database, database.sales.find((sale) => sale.id === previous.saleId), profile);
     }),
-    save: (snapshot, profile) => transaction(async (session) => {
-      const current = await readSnapshot(session);
-      if (snapshot?.revision !== current.revision) throw new AtlasError(409,'conflict');
-      const { next, actions } = profile ? await authorizedUpdate(current, snapshot, profile, async (media) => {
-        const receipt = await db.collection('cloud_upload_receipts').findOne({
-          _id: media.cloudinaryPublicId, shopId: profile.shopId, purpose: media.purpose, secureUrl: media.secureUrl,
-        }, { session });
-        if (!receipt) throw new AtlasError(403,'forbidden');
-      }) : { next: snapshot, actions: ['workspace_saved'] };
-      validateUpdate(current,next,{requireLegacyAdmin: !profile});
-      await assertSupplierIdentifiersAvailable(db,current.stockUnits,next.stockUnits,session);
-      if (profile) {
-        for (const action of actions) await recordActivity(db, profile._id, action, 'shop', session);
-        for (const key of ['products', 'categories', 'customers', 'employees', 'stockUnits']) {
-          const updates = new Map(next[key].map((row) => [row.id, row]));
-          for (const previous of current[key]) {
-            const update = updates.get(previous.id);
-            const action = !update ? 'record_deleted' : (previous.active === false) !== (update.active === false)
-              ? update.active === false ? 'record_archived' : 'record_restored' : undefined;
-            if (action) await recordActivity(db, profile._id, action, `${key}/${previous.id}`, session);
-          }
-        }
-      }
-      const saved = await store(current,next,session,actions,profile?._id);
-      return profile ? visibleWorkspace(saved, profile.role) : saved;
-    }),
+    save: (snapshot,profile) => transaction((session) => saveWorkspace(snapshot,profile,session),profile),
     checkout: (request, profile) => transaction(async (session) => {
       const key = request?.key;
       if (typeof key !== 'string' || !/^[a-f\d-]{36}$/.test(key)) throw new AtlasError(422,'checkout');

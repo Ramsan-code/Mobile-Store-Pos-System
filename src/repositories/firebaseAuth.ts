@@ -11,6 +11,10 @@ export interface AccountProfile {
   role: UserRole;
   status: 'active' | 'disabled';
   lastLoginAt?: string;
+  permissions?: string[];
+  permissionVersion?: number;
+  permissionMode?: 'protected' | 'legacy' | 'explicit';
+  permissionsUpdatedAt?: string;
 }
 
 export function firebaseAuth() {

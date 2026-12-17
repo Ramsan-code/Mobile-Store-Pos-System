@@ -1,3 +1,4 @@
+import { useAccess, useEmployeeAccount } from '../components/EmployeeAccess';
 import { useEffect, useMemo, useState } from 'react';
 import { ArrowDownRight, Banknote, CircleDollarSign, Download, Plus, Receipt, TrendingUp, X } from 'lucide-react';
 import ModalBackdrop from '../components/ModalBackdrop';
@@ -45,6 +46,8 @@ export default function Finance({ db, onSave, connection, directory, connected, 
   db: Database; onSave: (db: Database) => Promise<void>; connection?: AtlasConnection;
   directory?: FinancePerson[]; connected: boolean; canCreate: boolean; canEdit: boolean;
 }) {
+  const grant = useAccess();
+  const account = useEmployeeAccount();
   const { t, label } = usePreferences();
   const [query, setQuery] = useState(() => freshQuery(dateKey()));
   const [preset, setPreset] = useState('Today');
@@ -126,7 +129,7 @@ export default function Finance({ db, onSave, connection, directory, connected, 
       const rows: LedgerRow[] = [];
       for (let page = 1; page <= Math.max(1, Math.ceil(snapshot.count / filters.pageSize)); page++) {
         const input = { ...filters, page };
-        const result = connection ? await connection.financePage(input) : financePage(db, input, parties);
+        const result = connection ? await connection.financeExportPage(input) : financePage(db, input, parties);
         if (result.revision !== snapshot.revision || result.count !== snapshot.count || result.page !== page) throw new Error('conflict');
         rows.push(...result.records);
       }
@@ -154,10 +157,10 @@ export default function Finance({ db, onSave, connection, directory, connected, 
   const personPicker = (picked: string) => parties.find(({key}) => key === picked);
   return <div className="page-content module-page finance-page">
     <div className="page-heading">
-      <div><h1>{label('Finance')}</h1><p>{t('Review money received, recorded costs and individual statements.')}</p></div>
+      <div><h1>{label('Finance')}</h1><p>{t(account && account.role !== 'admin' ? 'Manual finance entries' : 'Review money received, recorded costs and individual statements.')}</p></div>
       {canCreate && <div className="finance-actions">
-        <button className="secondary-button" onClick={()=>setEntry({ type: 'income' })}><Plus size={16}/>{t('Add income')}</button>
-        <button className="primary-button" onClick={()=>setEntry({ type: 'expense' })}><Plus size={16}/>{label('Add expense')}</button>
+        {grant('finance.income') && <button className="secondary-button" onClick={()=>setEntry({ type: 'income' })}><Plus size={16}/>{t('Add income')}</button>}
+        {grant('finance.expense') && <button className="primary-button" onClick={()=>setEntry({ type: 'expense' })}><Plus size={16}/>{label('Add expense')}</button>}
       </div>}
     </div>
     <section className="panel finance-filters" aria-label={t('Finance filters')}>
@@ -218,9 +221,9 @@ export default function Finance({ db, onSave, connection, directory, connected, 
     </>}
     {person && <section className="panel finance-statement">
       <header><div><h2>{t('Individual finance statement')}</h2><p>{person.name} · {t(person.type)} · {person.phone || person.id}</p></div>
-        <button type="button" disabled={!current || exporting} className="secondary-button" onClick={exportStatement}>
+        {grant('finance.export') && <button type="button" disabled={!current || exporting} className="secondary-button" onClick={exportStatement}>
           <Download size={16}/>{t(exporting ? 'Exporting statement…' : 'Export statement CSV')}
-        </button></header>
+        </button>}</header>
       {exportError && <p className="form-error" role="alert">{t(exportError)}</p>}
       {current && <>
         <p>{t('Statement totals for {from} to {to}', { from: query.from, to: query.to })} · {t('Across all matching transactions')}</p>

@@ -1,3 +1,5 @@
+import { pages } from '../../shared/employee-access.mjs';
+import { accountHome, accountScope, type WorkspaceScope } from '../repositories/employeeAccess';
 import type { FinancePerson } from '../../shared/finance-ledger.mjs';
 import { useEffect, useRef, useState } from 'react';
 import { onAuthStateChanged, sendPasswordResetEmail, signInWithEmailAndPassword, signOut } from '@firebase/auth';
@@ -28,7 +30,8 @@ interface Session {
   profile: AccountProfile;
   connection: AtlasConnection;
   counter: CounterWorkspace;
-  initialHistory: boolean;
+  scope: WorkspaceScope;
+  fingerprint: string;
   initialFinance?: FinancePerson[];
 }
 
@@ -61,7 +64,7 @@ export default function FirebaseGate() {
   useEffect(() => {
     if (!user || !verified) return;
     let attempt: AbortController | undefined;
-    let currentRole: AccountProfile['role'] | undefined;
+    let currentAccess: string | undefined;
     const getToken = () => {
       if (auth?.currentUser !== user) throw new AtlasRequestError('unauthorized');
       return user.getIdToken();
@@ -73,23 +76,26 @@ export default function FirebaseGate() {
       attempt = request;
       const { signal } = request;
       setError('');
-      if (!currentRole) setChecking(true);
+      if (!currentAccess) setChecking(true);
       const deadline = window.setTimeout(() => request.abort('timeout'), sessionTimeoutMs);
       try {
         const load = async () => {
           const profile = await connection.request<AccountProfile>('account:session', undefined, signal);
           signal.throwIfAborted();
-          if (profile.role === currentRole) return;
+          const fingerprint = JSON.stringify([profile.role, profile.permissionVersion, profile.permissions]);
+          if (fingerprint === currentAccess) return;
           setSession(undefined);
           setChecking(true);
-          connection.expectRole(profile.role);
-          const initialHistory = /^\/invoices\/*$/i.test(currentPath.current);
-          const finance = profile.role === 'admin' && /^\/finance\/*$/i.test(currentPath.current)
-            ? await connection.financeSession(signal) : undefined;
-          const counter = finance ? { database: finance.database, saleCount: 0 } : initialHistory
-            ? { database: await connection.historySession(signal), saleCount: 0 }
-            : await connection.counter(signal);
-          return { profile, connection, counter, initialHistory, initialFinance: finance?.parties };
+          connection.expectRole(profile.role,profile.permissionVersion);
+          const path = currentPath.current === '/login' ? accountHome(profile,pages.filter(({id}) => id !== 'shop').map(({path}) => path)) : currentPath.current;
+          const scope = accountScope(profile,path);
+          const finance = scope === 'finance' ? await connection.financeSession(signal) : undefined;
+          const counter = scope === 'counter' ? await connection.counter(signal) : {
+            database: finance?.database ?? (scope === 'history' ? await connection.historySession(signal)
+              : scope === 'full' ? await connection.read(signal)
+              : await connection.scopedWorkspace(scope.slice('employee:'.length),signal)), saleCount:0,
+          };
+          return { profile, connection, counter, scope, fingerprint, initialFinance:finance?.parties };
         };
         const cancelled = new Promise<never>((_, reject) => {
           // The deadline also covers a Firebase token refresh that never resolves.
@@ -98,12 +104,12 @@ export default function FirebaseGate() {
         const result = await Promise.race([load(), cancelled]);
         if (attempt !== request) return;
         if (result) {
-          currentRole = result.profile.role;
+          currentAccess = result.fingerprint;
           setSession(result);
         }
       } catch (failure) {
         if (attempt !== request) return;
-        currentRole = undefined;
+        currentAccess = undefined;
         setSession(undefined);
         if (failure instanceof AtlasRequestError && failure.code === 'email_unverified') {
           setMessage('');
@@ -129,23 +135,25 @@ export default function FirebaseGate() {
     };
     const offline = () => {
       stopCheck();
-      currentRole = undefined;
+      currentAccess = undefined;
       setSession(undefined);
       setChecking(false);
       setError('Offline. Atlas changes and checkout are paused.');
     };
     const visible = () => {
-      if (currentRole && document.visibilityState === 'visible') void validate();
+      if (currentAccess && document.visibilityState === 'visible') void validate();
     };
     void validate();
     const timer = window.setInterval(visible, 60_000);
     document.addEventListener('visibilitychange', visible);
+    window.addEventListener('focus', visible);
+    window.addEventListener('pos-permissions-check', visible);
     window.addEventListener('offline', offline);
     const revalidate = () => {
-      if (!currentRole) return;
+      if (!currentAccess) return;
       stopCheck();
       setSession(undefined);
-      currentRole = undefined;
+      currentAccess = undefined;
       void validate();
     };
     window.addEventListener('online', validate);
@@ -154,6 +162,8 @@ export default function FirebaseGate() {
       stopCheck();
       window.clearInterval(timer);
       document.removeEventListener('visibilitychange', visible);
+      window.removeEventListener('focus', visible);
+      window.removeEventListener('pos-permissions-check', visible);
       window.removeEventListener('offline', offline);
       window.removeEventListener('online', validate);
       window.removeEventListener('pos-session-revalidate', revalidate);
@@ -177,10 +187,9 @@ export default function FirebaseGate() {
   };
 
   if (verified && session && session.profile.firebaseUid === user?.uid) {
-    if (pathname === '/login') return <Navigate to={session.profile.role === 'cashier' ? '/pos' : '/'} replace/>;
-    return <App key={session.profile.firebaseUid + session.profile.role} atlas={session.connection}
+    return <App key={session.profile.firebaseUid + session.fingerprint} atlas={session.connection}
       initialDatabase={session.counter.database} initialCounterSaleCount={session.counter.saleCount}
-      initialHistory={session.initialHistory} initialFinance={session.initialFinance}
+      initialScope={session.scope} initialFinance={session.initialFinance}
       account={session.profile} onLogout={logout} accountError={error}/>;
   }
   if ((!auth || user === null) && pathname !== '/login') return <Navigate to="/login" replace/>;

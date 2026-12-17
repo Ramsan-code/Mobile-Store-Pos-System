@@ -8,6 +8,7 @@ export const profiles = {
   owner: { _id: 'owner', role: 'admin', status: 'active' },
   manager: { _id: 'manager', role: 'manager', status: 'active' },
   cashier: { _id: 'cashier', role: 'cashier', status: 'active' },
+  repairer: { _id:'repairer', role:'repairer', status:'active', employeeId:'qa-employee' },
   disabled: { _id: 'disabled', role: 'cashier', status: 'disabled' },
 };
 
@@ -118,6 +119,7 @@ function matches(row, filter) {
       if (condition === null || typeof condition !== 'object' || condition instanceof Date) return scalar(value) === scalar(condition);
       return Object.entries(condition).every(([operator, operand]) => {
         if (operator === '$in') return operand.includes(value);
+        if (operator === '$nin') return !operand.includes(value);
         if (operator === '$eq') return scalar(value) === scalar(operand);
         if (operator === '$gt') return scalar(value) > scalar(operand);
         if (operator === '$lt') return scalar(value) < scalar(operand);
@@ -156,6 +158,7 @@ export function counterBackend(snapshot, origin, { failCollection, onlyLegacy = 
   documents.set('warranty_claims', new Map());
   documents.set('warranty_verifications', new Map());
   documents.set('auth_audit', new Map());
+  documents.set('auth_setup',new Map());
   documents.set('auth_profiles', new Map(Object.values(profiles).map((profile) => [profile._id, {
     ...profile, shopId: 'shop', fullName: `QA ${profile.role}`, email: `${profile._id}@qa.example.invalid`,
   }])));
@@ -204,8 +207,9 @@ export function counterBackend(snapshot, origin, { failCollection, onlyLegacy = 
         if (key.startsWith('record.')) replacement.record[key.slice(7)] = value;
         else replacement[key] = value;
       }
-      for (const [key, value] of Object.entries(update.$inc ?? {})) replacement[key] += value;
+      for (const [key, value] of Object.entries(update.$inc ?? {})) replacement[key] = (replacement[key] ?? 0) + value;
       for (const [key, value] of Object.entries(update.$max ?? {})) if (!replacement[key] || replacement[key] < value) replacement[key] = value;
+      for (const key of Object.keys(update.$unset ?? {})) delete replacement[key];
       put(previous._id, replacement);
       return { matchedCount: 1 };
     }
@@ -221,7 +225,7 @@ export function counterBackend(snapshot, origin, { failCollection, onlyLegacy = 
       },
       find: (filter, options) => {
         queries.push({ collection: name, filter });
-        let sort = {}, limit = Infinity, skip=0;
+        let sort = {}, limit = Infinity, skip=0, projection = options?.projection;
         const useCollation = options?.collation?.strength === 2 && typeof filter['record.serialNumber'] === 'string';
         const serial = useCollation ? new Intl.Collator(options.collation.locale, { sensitivity: 'accent' }) : undefined;
         const selected = () => serial ? [...rows.values()].filter((row) =>
@@ -230,7 +234,8 @@ export function counterBackend(snapshot, origin, { failCollection, onlyLegacy = 
           sort(value) { sort = value; return this; },
           skip(value) { skip=value; return this; },
           limit(value) { limit = value; return this; },
-          toArray: () => sorted(selected(), sort).slice(skip, skip+limit).map((row) => project(row, options?.projection)),
+          project(value) { projection = value; return this; },
+          toArray: () => sorted(selected(), sort).slice(skip, skip+limit).map((row) => project(row, projection)),
         };
       },
       aggregate: (pipeline) => {
@@ -272,7 +277,7 @@ export function counterBackend(snapshot, origin, { failCollection, onlyLegacy = 
   }, {
     local, testLeasePosting:leasePosting, testWarrantyPosting:warrantyPosting,
     identity: {
-      getAdmin: () => ({ verifyIdToken: (token) => {
+      getAdmin: () => ({ updateUser:async () => {}, revokeRefreshTokens:async () => {}, verifyIdToken: (token) => {
         const [header, payload] = token.split('.');
         const uid = header.startsWith('ey') ? JSON.parse(Buffer.from(payload, 'base64url')).sub : header;
         if (!Object.hasOwn(profiles, uid) && uid !== 'missing') throw Object.assign(new Error('fixture token'), { code: 'auth/invalid-id-token' });

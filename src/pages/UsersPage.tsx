@@ -7,7 +7,7 @@ import { usePreferences } from '../locales/Preferences';
 import { audited } from '../repositories/shopSettings';
 import type { Database, User, UserRole } from '../types/database';
 
-const roles: Record<UserRole, string> = { admin: 'Administrator', manager: 'Manager', cashier: 'Cashier' };
+const roles: Record<UserRole, string> = { admin: 'Administrator', manager: 'Manager', cashier: 'Cashier', repairer: 'Repairer' };
 
 export default function UsersPage({ db, onSave }: { db: Database; onSave: (database: Database) => Promise<void> }) {
   const { t, label } = usePreferences();

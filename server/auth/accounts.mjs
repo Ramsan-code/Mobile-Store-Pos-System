@@ -2,6 +2,8 @@ import { randomBytes } from 'node:crypto';
 import { AtlasError } from '../atlas/connection.mjs';
 import { publicProfile, requirePermission } from './identity.mjs';
 
+import { accessVersion, effectiveGrants, employeeRoles, normalizeGrants, suggestedTemplate } from '../../shared/employee-access.mjs';
+
 const profilesName = 'auth_profiles';
 
 export async function ensureAuthIndexes(db) {
@@ -48,8 +50,25 @@ function employeeDetails(input) {
   const phoneNumber = trim(input?.phoneNumber, 40);
   const employeeId = trim(input?.employeeId);
   const role = input?.role;
-  if (!fullName || !['manager', 'cashier'].includes(role)) throw new AtlasError(422, 'invalid');
+  if (!fullName || !employeeRoles.includes(role)) throw new AtlasError(422, 'invalid');
   return { fullName, phoneNumber, employeeId, role };
+}
+
+function validGrants(role, input) {
+  const grants = normalizeGrants(role, input.grants);
+  if (!Array.isArray(input.grants) || grants.length !== input.grants.length || !trim(input.reason, 500)) {
+    throw new AtlasError(422, 'invalid_permissions');
+  }
+  return grants;
+}
+
+function auditPermissions(db, actor, target, updated, version, reason, session) {
+  const previous = effectiveGrants(target);
+  return recordActivity(db, actor, 'permissions_changed', target._id, session, {
+    employeeId: target.employeeId ?? null, previous, updated,
+    granted: updated.filter((id) => !previous.includes(id)),
+    revoked: previous.filter((id) => !updated.includes(id)), version, reason,
+  });
 }
 
 export async function accountsAction(action, input, { profile, identity, auth, db, client }, env) {
@@ -65,10 +84,32 @@ export async function accountsAction(action, input, { profile, identity, auth, d
     const rows = await profiles.find({ shopId: 'shop' }).sort({ fullName: 1 }).toArray();
     const events = await db.collection('auth_audit').find({ shopId: 'shop' })
       .sort({ at: -1 }).limit(50).project({ _id: 0, actor: 1, action: 1, target: 1, at: 1, details: 1 }).toArray();
-    return { profiles: rows.map(publicProfile), events };
+    const templates = await db.collection('auth_setup').findOne({ _id: 'permission-templates' });
+    return { profiles: rows.map(publicProfile), events, templateVersion: templates?.version ?? 0,
+      templates: Object.fromEntries(employeeRoles.map((role) => [role, Object.hasOwn(templates?.grants ?? {}, role)
+        ? normalizeGrants(role, templates.grants[role]) : suggestedTemplate(role)])) };
   }
 
   const transaction = (run) => client.withSession((session) => session.withTransaction(() => run(session)));
+  if (action === 'template') {
+    const { role, version } = input ?? {};
+    if (!employeeRoles.includes(role) || !Number.isSafeInteger(version) || version < 0) throw new AtlasError(422, 'invalid');
+    const grants = validGrants(role, input);
+    const templates = db.collection('auth_setup');
+    await transaction(async (session) => {
+      const previous = await templates.findOne({ _id: 'permission-templates' }, { session });
+      if ((previous?.version ?? 0) !== version) throw new AtlasError(409, 'permission_conflict');
+      const values = { version: version + 1, grants: { ...previous?.grants, [role]: grants } };
+      if (previous) {
+        const result = await templates.updateOne({ _id: 'permission-templates', version }, { $set: values }, { session });
+        if (!result.matchedCount) throw new AtlasError(409, 'permission_conflict');
+      } else await templates.insertOne({ _id: 'permission-templates', ...values }, { session });
+      await recordActivity(db, profile._id, 'permission_template_changed', role, session, {
+        previous: previous?.grants[role] ?? suggestedTemplate(role), updated: grants, version: values.version, reason: trim(input.reason, 500),
+      });
+    });
+    return { ok: true };
+  }
   if (action === 'create') {
     const { employeeId, ...details } = employeeDetails(input);
     const email = trim(input.email, 254).toLowerCase();
@@ -81,7 +122,7 @@ export async function accountsAction(action, input, { profile, identity, auth, d
       await transaction(async (session) => {
         if (employeeId && !await db.collection('employees').findOne({ _id: employeeId }, { session })) throw new AtlasError(422, 'invalid');
         await profiles.insertOne({ _id: user.uid, shopId: 'shop', email, ...details,
-          ...(employeeId ? { employeeId } : {}), status: 'disabled', createdAt: now, updatedAt: now }, { session });
+          ...(employeeId ? { employeeId } : {}), access: { version: 1, grants: [], updatedAt: now }, status: 'disabled', createdAt: now, updatedAt: now }, { session });
         await recordActivity(db, profile._id, 'account_created', user.uid, session);
       });
     } catch (error) {
@@ -95,20 +136,49 @@ export async function accountsAction(action, input, { profile, identity, auth, d
   const uid = trim(input?.uid, 128);
   const target = await profiles.findOne({ _id: uid, shopId: 'shop' });
   if (!target || target.role === 'admin') throw new AtlasError(403, 'forbidden');
-  const selector = { _id: uid, shopId: 'shop', role: { $in: ['manager', 'cashier'] } };
+  const selector = { _id: uid, shopId: 'shop', role: { $in: employeeRoles } };
 
+  if (action === 'permission-history') {
+    const events = await db.collection('auth_audit').find({ shopId: 'shop', target: uid, action: 'permissions_changed' })
+      .sort({ at: -1 }).limit(50).project({ _id: 0, actor: 1, action: 1, target: 1, at: 1, details: 1 }).toArray();
+    return { events };
+  }
+  if (action === 'permissions') {
+    const { version } = input ?? {};
+    if (!Number.isSafeInteger(version) || version < 0) throw new AtlasError(422, 'invalid');
+    return transaction(async (session) => {
+      const previous = await profiles.findOne(selector, { session });
+      if (!previous || previous.lifecycleOperation) throw new AtlasError(409, 'account_busy');
+      if (accessVersion(previous) !== version) throw new AtlasError(409, 'permission_conflict');
+      const grants = validGrants(previous.role, input);
+      const now = new Date();
+      const access = { grants, version: version + 1, updatedAt: now };
+      const revision = previous.access ? { 'access.version': version } : { access: { $exists: false } };
+      const result = await profiles.updateOne({ ...selector, ...revision }, { $set: { access, updatedAt: now } }, { session });
+      if (!result.matchedCount) throw new AtlasError(409, 'permission_conflict');
+      await auditPermissions(db, profile._id, previous, grants, access.version, trim(input.reason, 500), session);
+      return publicProfile({ ...previous, access, updatedAt: now });
+    });
+  }
   if (action === 'edit') {
     const { employeeId, ...details } = employeeDetails(input);
     await transaction(async (session) => {
       const previous = await profiles.findOne(selector, { session });
       if (!previous) throw new AtlasError(403, 'forbidden');
       if (employeeId && !await db.collection('employees').findOne({ _id: employeeId }, { session })) throw new AtlasError(422, 'invalid');
+      const changedRole = previous.role !== details.role;
+      const now = new Date();
+      const grants = normalizeGrants(details.role, effectiveGrants(previous));
+      const access = changedRole ? { grants, version: accessVersion(previous) + 1, updatedAt: now } : undefined;
       await profiles.updateOne(selector, {
-        $set: { ...details, updatedAt: new Date(), ...(employeeId ? { employeeId } : {}) },
+        $set: { ...details, ...(access && { access }), updatedAt: now, ...(employeeId ? { employeeId } : {}) },
         ...(employeeId ? {} : { $unset: { employeeId: '' } }),
       }, { session });
       await recordActivity(db, profile._id, 'account_edited', uid, session);
-      if (previous.role !== details.role) await recordActivity(db, profile._id, 'role_changed', uid, session);
+      if (access) {
+        await recordActivity(db, profile._id, 'role_changed', uid, session);
+        await auditPermissions(db, profile._id, previous, grants, access.version, 'Account role changed', session);
+      }
     });
   } else if (action === 'disable' || action === 'activate') {
     // Serialize provider changes using an exclusive, recoverable profile state.

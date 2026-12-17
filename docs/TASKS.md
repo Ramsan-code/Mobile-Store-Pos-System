@@ -356,3 +356,9 @@ The earlier provider comparison is historical. The localhost-first path replaces
 - [ ] Retest the Atlas connection timeout and authenticated business transactions. Production import and hosted restore require separate approval.
 - [ ] Verify Cloudinary diagnostic-folder cleanup authority, then run the live image lifecycle through all four actual POS file controls and verify Atlas references.
 - [ ] Verify authorized hosted operations and runtime settings before enabling the cloud APIs. Review dependency advisories, durable rate limiting and audit retention.
+
+## Individual employee access release gates
+
+- Local registry, Owner controls, effective route filtering, API projections and permission audit implemented.
+- Run the prepared headed suite when local browser execution is available. Verify visual layout, focus and interval revocation.
+- Keep hosted verification pending separate approval for isolated Firebase identities and a cleanup-authorized test workspace.

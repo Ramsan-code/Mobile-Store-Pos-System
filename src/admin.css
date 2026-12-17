@@ -102,3 +102,45 @@
 .record-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem; }
 .record-cell .record-actions { margin-block-start: .35rem; max-inline-size: min(18rem, 72vw); }
 .record-cell .table-product strong { white-space: normal; overflow-wrap: anywhere; }
+
+.permission-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+  gap: 1rem;
+  margin-block: 1rem;
+}
+
+.permission-grid fieldset {
+  min-width: 0;
+  margin: 0;
+  padding: .75rem;
+  border: 1px solid var(--input-border, #68756e);
+  border-radius: .75rem;
+}
+
+.permission-grid legend {
+  padding-inline: .35rem;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.permission-grid .checkbox-line {
+  min-height: 2.75rem;
+  display: flex;
+  gap: .5rem;
+  align-items: center;
+  overflow-wrap: anywhere;
+}
+
+.permission-grid input[type="checkbox"] {
+  flex: none;
+  inline-size: 1.15rem;
+  block-size: 1.15rem;
+}
+
+.permission-search {
+  display: grid;
+  gap: .4rem;
+  margin-block: 1rem;
+  max-width: 34rem;
+}

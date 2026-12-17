@@ -92,3 +92,7 @@ Unauthenticated POSTs to both cloud APIs returned HTTP 401 locally and HTTP 403 
 ## Manual POS image upload verification on 2026-12-09
 
 The manual image flow keeps public writes disabled. Neither a demo administrator profile nor Vercel access to the page grants cloud-write permission. The live integration probe stopped before upload when isolated cleanup authority could not be verified.
+
+## Dynamic employee grants
+
+The verified Firebase UID maps to the active, shop-scoped MongoDB profile. Employee workspace calls carry page scopes, and the server authorizes each section and changed record against current grants. The authenticated legacy snapshot endpoints are Owner-only. Administrative actions, destructive restore, payroll, protected warranty approvals, lease reversal and financial corrections remain Owner-only. Read responses use field projections for restricted costs and ledgers. Revocation applies to subsequent API requests independently of the browser refresh interval. See [Employee access control](RBAC.md).

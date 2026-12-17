@@ -48,22 +48,26 @@ function removeUnit(snapshot, addMovement = true) {
 describe('safe record removal through the authenticated save API', () => {
   it('deletes independent unused records, retains their photo and history, and rejects a replay', async () => {
     const backend = counterBackend(fixture(), origin);
-    const old = (await call(backend, 'read', undefined, 'manager')).json;
-    const next = { ...old, customers: without(old.customers, customerId),
-      categories: without(old.categories, categoryId), products: without(old.products, productId) };
-    const response = await call(backend, 'save', next, 'manager');
-    expect(response.status).toBe(200);
-    expect(response.json).toMatchObject({ customers: next.customers, categories: next.categories, products: next.products,
-      sales: old.sales, stockMovements: old.stockMovements, payments: old.payments, media: old.media });
+    const old = (await call(backend,'read')).json;
+    const patch = {scope:'products',revision:old.revision,changes:{
+      categories:[{id:categoryId,record:null}],products:[{id:productId,record:null}],
+    }};
+    expect((await call(backend,'workspace:v1:save',patch,'manager')).status).toBe(200);
+    expect((await call(backend,'workspace:v1:save',{scope:'customers',revision:old.revision+1,
+      changes:{customers:[{id:customerId,record:null}]}},'manager')).status).toBe(200);
+    const view = (await call(backend,'read')).json;
+    expect(view).toMatchObject({customers:without(old.customers,customerId),categories:without(old.categories,categoryId),
+      products:without(old.products,productId),sales:old.sales,stockMovements:old.stockMovements,payments:old.payments,media:old.media});
     expect([...backend.documents.get('auth_audit').values()].filter(({ action }) => action === 'record_deleted').map(({ target }) => target).sort())
       .toEqual([`categories/${categoryId}`, `customers/${customerId}`, `products/${productId}`]);
-    expect(await call(backend, 'save', next, 'manager')).toMatchObject({ status: 409, json: { error: 'conflict' } });
+    expect(await call(backend,'workspace:v1:save',patch,'manager')).toMatchObject({ status: 409, json: { error: 'conflict' } });
   });
 
   it('rejects unauthorized, malformed, historical and dependency-removing writes', async () => {
     const backend = counterBackend(fixture(), origin);
-    const cashier = (await call(backend, 'read', undefined, 'cashier')).json;
-    expect(await call(backend, 'save', { ...cashier, customers: without(cashier.customers, customerId) }, 'cashier')).toMatchObject({ status: 403 });
+    expect(await call(backend,'workspace:v1:save',{scope:'customers',revision:0,changes:{
+      customers:[{id:customerId,record:null}],
+    }},'cashier')).toMatchObject({status:403});
     expect(await call(backend, 'save', {}, null)).toMatchObject({ status: 401 });
     const old = (await call(backend, 'read')).json;
     for (const patch of [

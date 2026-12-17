@@ -1,7 +1,7 @@
 import { cloudinaryAssetFolders, cloudinaryDeliveryUrl } from '../shared/cloudinary-folders.mjs';
 import { createHash, timingSafeEqual } from 'node:crypto';
 
-import { requestProfile, requirePermission, verifyOrigin } from './auth/identity.mjs';
+import { requestProfile, requireAccess, verifyOrigin } from './auth/identity.mjs';
 import { recordActivity } from './auth/accounts.mjs';
 
 const maxBytes = 4 * 1024 * 1024;
@@ -63,7 +63,7 @@ export function cloudinaryHandler(env, { local = false, identity, fetchUpload = 
         context = await authenticate(req);
         const purpose = req.headers['x-media-purpose'];
         if (req.headers['x-media-action'] !== 'upload' || !folders.has(purpose)) return reply(res, 403, { error: 'forbidden' });
-        requirePermission(context.profile, purpose === 'product' ? 'media:product' : 'media:branding');
+        requireAccess(context.profile, purpose === 'product' ? 'catalog.media' : 'page.shop');
       } catch (error) {
         return reply(res, error.status ?? 503, { error: error.status ? error.code : 'unavailable' });
       }

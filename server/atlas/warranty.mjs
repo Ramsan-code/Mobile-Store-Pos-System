@@ -70,7 +70,8 @@ export function warrantyActions({db,transaction,readRoot,decode,encode,advanceRe
   }
   function safeClaim(claim,profile){
     if(profile.role==='admin')return claim;
-    return {...claim,timeline:claim.timeline.filter((row)=>['create','inspect','dispatch','receive-back','repair','ready','collect','plan-replacement','request'].includes(row.action)),
+    const stripCost = ({ cost, ...row }) => row;
+    return {...claim,parts:claim.parts?.map(stripCost),...(claim.replacement&&{replacement:stripCost(claim.replacement)}),timeline:claim.timeline.filter((row)=>['create','inspect','dispatch','receive-back','repair','ready','collect','plan-replacement','request'].includes(row.action)),
       approvalHistory:claim.approvalHistory.map(({request,decision,at})=>({request,decision,at}))};
   }
   function filterList(input){
@@ -243,7 +244,7 @@ export function warrantyActions({db,transaction,readRoot,decode,encode,advanceRe
       await db.collection('checkout_requests').insertOne({_id:requestId,actor:profile._id,fingerprint,createdAt:now,
         ...(result.claim&&{claimId:result.claim.id}),...(result.verification&&{verificationId:result.verification.id})},{session});
       return bounded({...(result.claim&&{claim:safeClaim(result.claim,profile)}),...(result.verification&&{verification:result.verification}),revision:root.revision+1});
-    });}catch(error){
+    }, action==='write' && writable ? profile : undefined);}catch(error){
       if(error instanceof WarrantyError)throw new AtlasError(error.status,error.code);
       throw error;
     }

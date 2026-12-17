@@ -46,6 +46,7 @@ export type HistoricalInvoice = {
 export function atlasConnection(credential: string | (() => Promise<string>), uid?: string) {
   const getToken = async () => typeof credential === 'string' ? credential : await credential();
   let expectedRole: string | undefined;
+  let permissionVersion: number | undefined;
   const checkoutKey = uid ? pendingKey + ':' + uid : pendingKey;
   async function send<T>(action: string, input?: unknown, signal?: AbortSignal): Promise<T> {
     if (!navigator.onLine) throw new AtlasRequestError('offline');
@@ -53,13 +54,14 @@ export function atlasConnection(credential: string | (() => Promise<string>), ui
       const token = await getToken();
       const response = await fetch('/api/atlas', {
         method: 'POST', headers: { Authorization: `Bearer ${token}`, 'X-Atlas-Action': action, 'Content-Type': 'application/json',
-          ...(expectedRole && action !== 'account:session' ? { 'X-POS-Expected-Role': expectedRole } : {}) },
+          ...(expectedRole && action !== 'account:session' ? { 'X-POS-Expected-Role': expectedRole, ...(permissionVersion !== undefined && { 'X-POS-Permission-Version': String(permissionVersion) }) } : {}) },
         body: input === undefined ? undefined : JSON.stringify(input), signal: signal ?? AbortSignal.timeout(25000),
       });
       const parsed = await response.json();
       if (uid && (response.status === 401 || ['email_unverified', 'account_disabled', 'profile_changed'].includes(parsed.error))) {
         window.dispatchEvent(new Event('pos-session-revalidate'));
       }
+      if (uid && response.status === 403 && parsed.error === 'forbidden') window.dispatchEvent(new Event('pos-permissions-check'));
       if (!response.ok) throw new AtlasRequestError(parsed.error ?? 'unavailable');
       return parsed as T;
     } catch (error) {
@@ -118,6 +120,45 @@ export function atlasConnection(credential: string | (() => Promise<string>), ui
     return { saleCount, database: { ...emptyWorkspace({ schemaVersion, revision, settings }), categories, products, stockUnits, customers, media } };
   }
 
+  async function scopedWorkspace(scope: string, signal = AbortSignal.timeout(25000)) {
+    type Section = Exclude<keyof Database, keyof WorkspaceRoot | 'warrantyClaims' | 'warrantyVerifications'>;
+    const root = await send<WorkspaceRoot & { sections: Section[] }>('workspace:v1:root', { scope }, signal);
+    const database = emptyWorkspace(root);
+    await Promise.all(root.sections.map(async (section) => {
+      const records: Database[Section][number][] = [];
+      let after: string | undefined;
+      do {
+        const page: HistoryPage<Database[Section][number]> = await send('workspace:v1:page', { scope, section, revision: root.revision, after }, signal);
+        if (page.version !== 1 || page.revision !== root.revision || !Array.isArray(page.records) || page.records.length > 64 ||
+            page.next !== null && (!page.next || page.next === after || !page.records.length)) throw new AtlasRequestError('counter_version');
+        records.push(...page.records);
+        after = page.next ?? undefined;
+      } while (after);
+      Object.assign(database, { [section]: records });
+    }));
+    return database;
+  }
+
+  async function scopedSave(scope: string, before: Database, next: Database) {
+    const changes: Record<string, { id: string; record: unknown }[]> = {};
+    for (const section of Object.keys(before) as (keyof Database)[]) {
+      if (section === 'auditLogs') continue;
+      const original = before[section];
+      const updated = next[section];
+      if (!Array.isArray(original) || !Array.isArray(updated) || original === updated) continue;
+      const previous = new Map((original as {id:string}[]).map((row) => [row.id, row]));
+      const delta: { id: string; record: unknown }[] = [];
+      for (const row of updated as {id:string}[]) {
+        if (JSON.stringify(previous.get(row.id)) !== JSON.stringify(row)) delta.push({ id: row.id, record: row });
+        previous.delete(row.id);
+      }
+      for (const id of previous.keys()) delta.push({ id, record: null });
+      if (delta.length) changes[section] = delta;
+    }
+    if (Object.keys(changes).length) await send('workspace:v1:save', { scope, revision: before.revision, changes });
+    return scopedWorkspace(scope);
+  }
+
   async function recover<T>(lookup: (key: string) => Promise<T>) {
     const pending = JSON.parse(sessionStorage.getItem(checkoutKey) ?? 'null') as { key: string } | null;
     if (!pending) throw new AtlasRequestError('checkout_unconfirmed');
@@ -150,7 +191,8 @@ export function atlasConnection(credential: string | (() => Promise<string>), ui
   return {
     request: send,
     getToken,
-    expectRole: (role: string) => { expectedRole = role; },
+    expectRole: (role: string, version?: number) => { expectedRole = role; permissionVersion = version; },
+    scopedWorkspace, scopedSave,
     hasPendingCheckout: () => !!sessionStorage.getItem(checkoutKey),
     backup: async () => {
       const { backupMediaCloud, ...database } = await send<Database & { backupMediaCloud?: string }>('backup');
@@ -177,6 +219,7 @@ export function atlasConnection(credential: string | (() => Promise<string>), ui
     },
     financePage: (query: FinanceQuery, signal?: AbortSignal) =>
       send<FinancePage & { selectedParty: FinancePerson | null }>('finance:v1:page', query, signal),
+    financeExportPage: (query: FinanceQuery) => send<FinancePage & { selectedParty: FinancePerson | null }>('finance:v1:export',query),
     financeWrite: (operation: 'create' | 'edit', command: unknown) =>
       send<{ revision: number }>('finance:v1:' + operation, command),
     historySession: async (signal?: AbortSignal): Promise<Database> => {
@@ -204,6 +247,8 @@ export function atlasMessage(error: unknown) {
     case 'offline': return 'Offline. Atlas changes and checkout are paused.';
     case 'conflict': return 'Another device changed the data. Reload Atlas records before retrying.';
     case 'unauthorized': return 'Sign in again to continue.';
+    case 'permission_conflict': return 'Permissions changed on another device. Reload the account and try again.';
+    case 'invalid_permissions': return 'Check the permissions and enter a change reason.';
     case 'profile_changed': return 'Your permissions changed. Reloading your session.';
     case 'forbidden': return 'You do not have permission to access this workspace or perform this action.';
     case 'account_unlinked': return 'Your email is verified. Ask your POS administrator to link your account, then select Retry.';

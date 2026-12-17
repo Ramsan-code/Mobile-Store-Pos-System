@@ -26,6 +26,29 @@ async function call(backend, action, input, actor = 'owner', headers = {}) {
   return res;
 }
 
+async function openScope(backend, scope, actor) {
+  const result = await call(backend,'workspace:v1:root',{scope},actor);
+  expect(result.status).toBe(200);
+  const { revision, sections } = result.json;
+  const entries = await Promise.all(sections.map(async (section) => {
+    const response = await call(backend,'workspace:v1:page',{scope,section,revision},actor);
+    expect(response.status).toBe(200);
+    return [section,response.json.records];
+  }));
+  return { revision,...Object.fromEntries(entries) };
+}
+
+async function saveScope(backend, scope, actor, baseline, next) {
+  const changes = Object.fromEntries(Object.entries(next).filter(([key]) => key !== 'revision').map(([section,rows]) => {
+    const originals = new Map(baseline[section].map((row) => [row.id,row]));
+    const delta = rows.filter((row) => JSON.stringify(row) !== JSON.stringify(originals.get(row.id))).map((record) => ({id:record.id,record}));
+    return [section,delta];
+  }).filter(([,delta]) => delta.length));
+  const result = await call(backend,'workspace:v1:save',{scope,revision:next.revision,changes},actor);
+  if (result.status === 200) result.json = await openScope(backend,scope,actor);
+  return result;
+}
+
 describe('versioned counter contract', () => {
   it.each(['owner', 'manager', 'cashier'])('boots %s without returning or reading historical rows', async (actor) => {
     const backend = counterBackend(counterFixture({ sales: 100 }), origin);
@@ -182,18 +205,17 @@ describe('catalog hierarchy through the authenticated workspace API', () => {
     expect(created.json.sales).toEqual(fixture.sales);
     expect(created.json.payments).toEqual(fixture.payments);
 
-    const { json: manager } = await call(backend, 'read', undefined, 'manager');
+    const prior = await openScope(backend,'products','manager');
+    const manager = structuredClone(prior);
     manager.categories.find(({ id }) => id === child.id).parentId = 'qa-phones';
-    const moved = await call(backend, 'save', manager, 'manager');
-    expect(moved).toMatchObject({ status: 200, json: {
-      categories: expect.arrayContaining([{ ...child, parentId: 'qa-phones' }]),
-      products: expect.arrayContaining([{ ...fixture.products.find(({ id }) => id === productId), category: child.id }]),
+    const moved = await saveScope(backend,'products','manager',prior,manager);
+    expect(moved).toMatchObject({ status:200,json:{
+      categories:expect.arrayContaining([{...child,parentId:'qa-phones'}]),
+      products:expect.arrayContaining([{...fixture.products.find(({id}) => id === productId),category:child.id}]),
     } });
-
-    const { json: cashier } = await call(backend, 'read', undefined, 'cashier');
-    cashier.categories.find(({ id }) => id === child.id).active = false;
-    expect(await call(backend, 'save', cashier, 'cashier')).toMatchObject({ status: 403, json: { error: 'forbidden' } });
-    expect((await call(backend, 'save', cashier, null)).status).toBe(401);
+    const cashier = {scope:'products',revision:moved.json.revision,changes:{categories:[{id:child.id,record:{...child,active:false}}]}};
+    expect(await call(backend,'workspace:v1:save',cashier,'cashier')).toMatchObject({status:403,json:{error:'forbidden'}});
+    expect((await call(backend,'workspace:v1:save',cashier,null)).status).toBe(401);
     expect((await call(backend, prefix + 'page', { section: 'categories', revision: moved.json.revision }, 'cashier')).json.records)
       .toContainEqual({ ...child, parentId: 'qa-phones' });
     expect((await call(backend, prefix + 'checkout', command(moved.json.revision), 'cashier')).status).toBe(200);
@@ -269,7 +291,7 @@ describe('configured selling prices', () => {
       expect(await call(backend, prefix + 'checkout', command(fixture.revision, input), 'cashier'))
         .toMatchObject({ status: 422, json: { error } });
     }
-    const staff = (await call(backend, 'read', undefined, 'cashier')).json;
+    const staff = (await call(backend, 'read')).json;
     staff.products[0].discountPrice = 1;
     expect((await call(backend, 'save', staff, 'cashier')).status).toBe(403);
     const owner = (await call(backend, 'read')).json;
@@ -310,7 +332,7 @@ it('configures reloads independently, preserves historical rates and records rec
   const configs = { Dialog: { settlement: 'upfront', rateBps: 2500 },
     Mobitel: { settlement: 'deferred', rateBps: 5000 },
     Airtel: { settlement: 'manual', rateBps: 10000 }, Hutch: { rateBps: 150 } };
-  const { json: cashier } = await call(backend, 'read', undefined, 'cashier');
+  const { json: cashier } = await call(backend, 'read');
   cashier.settings.reloadCommissions = configs;
   expect((await call(backend, 'save', cashier, 'cashier')).status).toBe(403);
   settings.settings.reloadCommissions = { Dialog: { ...configs.Dialog, rateBps: 10001 } };
@@ -361,7 +383,8 @@ it('preserves repair intake details and the observed collection date', async () 
   const fixture = counterFixture();
   const backend = counterBackend(fixture, origin);
   const day = colomboRepairDay();
-  const { json: input } = await call(backend, 'read', undefined, 'cashier');
+  const initial = await openScope(backend,'repairs','cashier');
+  const input = structuredClone(initial);
   const customer = input.customers[0];
   const repair = {
     id: 'test-repair', ticketNumber: 'QA-IN-01', customerId: customer.id, customerName: customer.name,
@@ -370,14 +393,15 @@ it('preserves repair intake details and the observed collection date', async () 
     notes: '', batteryReceived: true, memoryCardReceived: false, receivedAccessories: 'Synthetic pouch',
   };
   input.repairs.push(repair);
-  expect((await call(backend, 'save', input, 'cashier')).status).toBe(200);
-  const { json: manager } = await call(backend, 'read', undefined, 'manager');
+  expect((await saveScope(backend,'repairs','cashier',initial,input)).status).toBe(200);
+  const prior = await openScope(backend,'repairs','manager');
+  const manager = structuredClone(prior);
   const saved = manager.repairs.find(({ id }) => id === repair.id);
   expect(saved).toEqual(repair);
   saved.status = 'Collected';
-  expect((await call(backend, 'save', manager, 'manager')).status).toBe(422);
+  expect((await saveScope(backend,'repairs','manager',prior,manager)).status).toBe(422);
   saved.collectedOn = day;
-  const collected = await call(backend, 'save', manager, 'manager');
+  const collected = await saveScope(backend,'repairs','manager',prior,manager);
   expect(collected.status).toBe(200);
   expect(collected.json.repairs.find(({ id }) => id === repair.id).collectedOn).toBe(day);
   expect(collected.json.repairs.find(({ id }) => id === fixture.repairs[0]?.id)).toEqual(fixture.repairs[0]);
@@ -388,7 +412,8 @@ it('deducts consumed repair stock atomically and links an already billed part wi
   const backend = counterBackend(fixture, origin);
   const { colomboRepairDay, collectionDeadline } = await import('../../shared/repair-dates.mjs');
   const receivedAt = colomboRepairDay();
-  const { json: workspace } = await call(backend, 'read', undefined, 'manager');
+  const empty = await openScope(backend,'repairs','manager');
+  const workspace = structuredClone(empty);
   const customer = workspace.customers[1];
   const repairs = ['qa-open-repair', 'qa-billed-repair'].map((id) => ({
     id, ticketNumber: id, customerId: customer.id, customerName: customer.name, customerPhone: customer.phone,
@@ -396,8 +421,9 @@ it('deducts consumed repair stock atomically and links an already billed part wi
     estimatedCost: 0, actualCost: 5, charge: 100, amountPaid: 0, notes: '',
   }));
   workspace.repairs.push(...repairs);
-  expect((await call(backend, 'save', workspace, 'manager')).status).toBe(200);
-  const { json: staged } = await call(backend, 'read', undefined, 'manager');
+  expect((await saveScope(backend,'repairs','manager',empty,workspace)).status).toBe(200);
+  const before = await openScope(backend,'repairs','manager');
+  const staged = structuredClone(before);
   const repair = staged.repairs.find(({ id }) => id === repairs[0].id);
   const product = staged.products.find(({ id }) => id === productId);
   const startingStock = product.stock;
@@ -410,30 +436,32 @@ it('deducts consumed repair stock atomically and links an already billed part wi
   repair.actualCost += part.unitCost * 2;
   const invalid = structuredClone(staged);
   invalid.repairs.find(({ id }) => id === repair.id).parts[0].unitCost += 1;
-  expect((await call(backend, 'save', invalid, 'manager')).status).toBe(422);
+  expect((await saveScope(backend,'repairs','manager',before,invalid)).status).toBe(422);
   const insufficient = structuredClone(staged);
   const oversized = insufficient.repairs.find(({ id }) => id === repair.id);
   oversized.parts[0].quantity = startingStock + 1;
   oversized.actualCost = 5 + part.unitCost * (startingStock + 1);
   insufficient.stockMovements.at(-1).quantityChange = -(startingStock + 1);
   insufficient.products.find(({ id }) => id === productId).stock = 0;
-  expect((await call(backend, 'save', insufficient, 'manager')).status).toBe(422);
-  const consumed = await call(backend, 'save', staged, 'manager');
+  expect((await saveScope(backend,'repairs','manager',before,insufficient)).status).toBe(422);
+  const consumed = await saveScope(backend,'repairs','manager',before,staged);
   expect(consumed.status).toBe(200);
-  expect((await call(backend, 'save', staged, 'manager')).status).toBe(409);
+  expect((await saveScope(backend,'repairs','manager',before,staged)).status).toBe(409);
   expect(consumed.json.products.find(({ id }) => id === productId).stock).toBe(startingStock - 2);
   const sold = await call(backend, prefix + 'checkout', command(consumed.json.revision, { customerId: customer.id }), 'cashier');
   expect(sold.status).toBe(200);
-  const { json: link } = await call(backend, 'read', undefined, 'manager');
+  const base = await openScope(backend,'repairs','manager');
+  const link = structuredClone(base);
   const billed = link.repairs.find(({ id }) => id === repairs[1].id);
   billed.parts = [{ ...part, id: 'qa-linked-part', saleId: sold.json.sale.id, quantity: 1, unitCost: 0 }];
-  const linked = await call(backend, 'save', link, 'manager');
+  const linked = await saveScope(backend,'repairs','manager',base,link);
   expect(linked.status).toBe(200);
   expect(linked.json.products.find(({ id }) => id === productId).stock).toBe(startingStock - 3);
   expect(linked.json.repairs.find(({ id }) => id === billed.id)).toMatchObject({ actualCost: 5, charge: 100 });
-  const duplicate = linked.json.repairs.find(({ id }) => id === billed.id);
+  const duplicated = structuredClone(linked.json);
+  const duplicate = duplicated.repairs.find(({ id }) => id === billed.id);
   duplicate.parts.push({ ...billed.parts[0], id: 'qa-other-link' });
-  expect((await call(backend, 'save', linked.json, 'manager')).status).toBe(422);
-  const { json: cashier } = await call(backend, 'read', undefined, 'cashier');
+  expect((await saveScope(backend,'repairs','manager',linked.json,duplicated)).status).toBe(422);
+  const cashier = await openScope(backend,'repairs','cashier');
   expect(cashier.repairs.find(({ id }) => id === repair.id)).not.toHaveProperty('parts');
 });

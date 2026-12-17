@@ -2,7 +2,8 @@ import { createHash, timingSafeEqual } from 'node:crypto';
 import { MongoNetworkError, MongoOperationTimeoutError, MongoServerSelectionError } from 'mongodb';
 import { AtlasError, connectAtlas } from './connection.mjs';
 import { atlasRepository } from './repository.mjs';
-import { requestProfile, requirePermission, verifyOrigin } from '../auth/identity.mjs';
+import { requestProfile, requireAccess, requirePermission, verifyOrigin } from '../auth/identity.mjs';
+import { accessVersion, warrantyPermissions } from '../../shared/employee-access.mjs';
 import { accountsAction } from '../auth/accounts.mjs';
 
 const limit = 4 * 1024 * 1024;
@@ -46,49 +47,71 @@ export function atlasHandler(env, { local = false, testLeasePosting = false, tes
         verifyOrigin(req, env, local);
         const context = await authenticate(req);
         const action = req.headers['x-atlas-action'];
-        if (action !== 'account:session' && req.headers['x-pos-expected-role'] &&
-            req.headers['x-pos-expected-role'] !== context.profile.role) throw new AtlasError(409, 'profile_changed');
+        const profile = context.profile;
+        const expectedRole = req.headers['x-pos-expected-role'];
+        const expectedVersion = req.headers['x-pos-permission-version'];
+        if (action !== 'account:session' && (expectedRole && expectedRole !== profile.role ||
+            expectedVersion !== undefined && expectedVersion !== String(accessVersion(profile)))) throw new AtlasError(409, 'profile_changed');
         const repo = atlasRepository(context);
+        if (typeof action === 'string' && action.startsWith('workspace:v1:')) {
+          const operation = action.slice('workspace:v1:'.length);
+          const input = await payload(req, operation === 'save' ? counterCommandLimit : 8192);
+          if (operation === 'root') return reply(res,200,await repo.scopeRoot(input?.scope,profile));
+          if (operation === 'page') return reply(res,200,await repo.scopePage(input,profile));
+          if (operation === 'save') return reply(res,200,await repo.scopeSave(input,profile));
+          throw new AtlasError(400,'action');
+        }
         if (typeof action === 'string' && action.startsWith('counter:v1:')) {
-          requirePermission(context.profile, 'checkout');
-          if (action === 'counter:v1:bootstrap') return reply(res,200,await repo.counterBootstrap());
+          requireAccess(profile, 'page.pos');
+          if (action === 'counter:v1:bootstrap') return reply(res,200,await repo.counterBootstrap(profile));
           const input = await payload(req, counterCommandLimit);
-          if (action === 'counter:v1:page') return reply(res,200,await repo.counterPage(input, context.profile));
-          if (action === 'counter:v1:checkout') return reply(res,200,await repo.counterCheckout(input, context.profile));
-          if (action === 'counter:v1:lookup') return reply(res,200,await repo.counterLookup(input?.key, context.profile));
+          if (action === 'counter:v1:page') return reply(res,200,await repo.counterPage(input,profile));
+          requireAccess(profile,'pos.sell');
+          if (action === 'counter:v1:checkout') return reply(res,200,await repo.counterCheckout(input,profile));
+          if (action === 'counter:v1:lookup') return reply(res,200,await repo.counterLookup(input?.key,profile));
           throw new AtlasError(400,'action');
         }
         if (typeof action === 'string' && action.startsWith('history:v1:')) {
           const input = await payload(req, counterCommandLimit);
           const key = env.HISTORY_CURSOR_SECRET || env.FIREBASE_PRIVATE_KEY;
-          return reply(res, 200, await repo.history(action.slice('history:v1:'.length), input, context.profile, key));
+          return reply(res, 200, await repo.history(action.slice('history:v1:'.length),input,profile,key));
         }
         if (typeof action==='string'&&action.startsWith('warranty:v1:')) {
-          requirePermission(context.profile,'warranty:manage');
+          requireAccess(profile,'page.warranty');
+          const operation = action.slice('warranty:v1:'.length);
+          const input = await payload(req,200*1024);
+          if (operation === 'lookup') requireAccess(profile,'warranty.intake');
+          if (operation === 'verification') requireAccess(profile,'warranty.request');
+          if (operation === 'write') requireAccess(profile,Object.hasOwn(warrantyPermissions,input?.action) ? warrantyPermissions[input.action] : '');
           const writable=local&&testWarrantyPosting&&env.VERCEL_ENV!=='production';
-          return reply(res,200,await repo.warranty(action.slice('warranty:v1:'.length),await payload(req,200*1024),context.profile,writable));
+          return reply(res,200,await repo.warranty(operation,input,profile,writable));
         }
         if (typeof action === 'string' && action.startsWith('lease:v1:')) {
-          requirePermission(context.profile,'finance');
-          // Hosted Vercel handlers never enable lease posting. Only opted-in loopback QA can exercise writes.
+          requireAccess(profile,'page.leases');
+          const operation = action.slice('lease:v1:'.length);
+          if (!['list','detail'].includes(operation)) requireAccess(profile,['create','pay','reverse'].includes(operation) ? 'leases.' + operation : '');
           const posting=local && testLeasePosting && env.VERCEL_ENV!=='production';
-          return reply(res,200,await repo.lease(action.slice('lease:v1:'.length),await payload(req,16*1024),context.profile,posting));
+          return reply(res,200,await repo.lease(operation,await payload(req,16*1024),profile,posting));
         }
         if (typeof action === 'string' && action.startsWith('finance:v1:')) {
-          requirePermission(context.profile, 'finance');
-          return reply(res, 200, await repo.finance(action.slice('finance:v1:'.length), await payload(req, 16 * 1024), context.profile));
+          requireAccess(profile,'page.finance');
+          const operation = action.slice('finance:v1:'.length);
+          const input = await payload(req,16*1024);
+          if (operation === 'edit') requireAccess(profile,'finance.correct');
+          if (operation === 'export') requireAccess(profile,'finance.export');
+          if (operation === 'create') requireAccess(profile,['income','expense'].includes(input?.type) ? 'finance.' + input.type : '');
+          return reply(res,200,await repo.finance(operation === 'export' ? 'page' : operation,input,profile));
         }
-        if (action === 'read') return reply(res,200,await repo.read(context.profile));
-        if (action === 'backup') {
-          requirePermission(context.profile, 'backup');
-          const database = await repo.backup(context.profile);
-          return reply(res,200,{ ...database, backupMediaCloud: env.CLOUDINARY_CLOUD_NAME });
-        }
-        if (action === 'save') return reply(res,200,await repo.save(await payload(req), context.profile));
-        if (action === 'checkout' || action === 'lookup_checkout') {
-          requirePermission(context.profile, 'checkout');
+        if (['read','save','checkout','lookup_checkout','backup'].includes(action)) {
+          requirePermission(profile, 'accounts');
+          if (action === 'read') return reply(res,200,await repo.read(profile));
+          if (action === 'save') return reply(res,200,await repo.save(await payload(req),profile));
+          if (action === 'backup') {
+            const database = await repo.backup(profile);
+            return reply(res,200,{ ...database, backupMediaCloud:env.CLOUDINARY_CLOUD_NAME });
+          }
           const input = await payload(req);
-          const result = action === 'checkout' ? await repo.checkout(input, context.profile) : await repo.lookupCheckout(input?.key, context.profile);
+          const result = action === 'checkout' ? await repo.checkout(input,profile) : await repo.lookupCheckout(input?.key,profile);
           return reply(res,200,result);
         }
         if (typeof action === 'string' && action.startsWith('account:')) {

@@ -1,3 +1,5 @@
+import { useAccess } from '../components/EmployeeAccess';
+import { warrantyPermissions } from '../../shared/employee-access.mjs';
 import { useEffect,useMemo,useState } from 'react';
 import { flushSync } from 'react-dom';
 import { Link,useNavigate,useParams } from 'react-router-dom';
@@ -26,6 +28,7 @@ const statusColor=(value:string)=>['Completed','Returned to customer','Repaired 
 export default function WarrantyClaims({db,owner,connection,localPosting,onWrite}:{
   db:Database;owner:boolean;connection?:AtlasConnection;localPosting:boolean;onWrite:WarrantyWrite;
 }){
+  const grant = useAccess();
   const {t,label}=usePreferences();
   const {claimId}=useParams();
   const navigate=useNavigate();
@@ -90,7 +93,7 @@ export default function WarrantyClaims({db,owner,connection,localPosting,onWrite
   return <div className="page-content module-page warranty-page">
     <div className="page-heading"><div><h1>{label('Warranty Claims')}</h1>
       <p>{t('Track warranty intake, product custody and customer collection.')}</p></div>
-      <button className="primary-button" onClick={()=>{setSearching(true);setMessage('');}}><Plus size={18}/>{t('New warranty claim')}</button>
+      {grant('warranty.intake') && <button className="primary-button" onClick={()=>{setSearching(true);setMessage('');}}><Plus size={18}/>{t('New warranty claim')}</button>}
     </div>
     {page&&!page.writable&&<p>{t('Warranty changes are disabled in this workspace.')}</p>}
     {message&&<p role="status">{message}</p>}
@@ -225,6 +228,7 @@ function WarrantyDetail({detail,owner,db,onWrite}:{detail:Detail;owner:boolean;d
   const {claim}=detail;
   const [action,setAction]=useState('');
   const [receipt,setReceipt]=useState<WarrantyReceiptType>();
+  const grant = useAccess();
   const [printing,setPrinting]=useState<WarrantyReceiptType>();
   const [message,setMessage]=useState('');
   const statuses=claim.status;
@@ -270,9 +274,9 @@ function WarrantyDetail({detail,owner,db,onWrite}:{detail:Detail;owner:boolean;d
       {claim.pending&&<p role="status">{t('Pending Owner Approval')} · {t(formTitle[claim.pending.action])} · {claim.pending.product} × {claim.pending.quantity}</p>}
       {!detail.writable&&<p>{t('Warranty changes are disabled in this workspace.')}</p>}
       <div className="warranty-actions">
-        {actions.map((name)=><button type="button" className={name==='approval'||name==='collect'?'primary-button':'secondary-button'} key={name} onClick={()=>setAction(name)}>{t(formTitle[name])}</button>)}
-        <button type="button" className="secondary-button" onClick={()=>setReceipt('acceptance')}><Printer size={16}/>{t('Preview acceptance receipt')}</button>
-        {claim.collection&&<button type="button" className="secondary-button" onClick={()=>setReceipt('collection')}><Printer size={16}/>{t('Preview collection receipt')}</button>}
+        {actions.filter((name) => grant(warrantyPermissions[['part','replace'].includes(name) ? 'request' : name])).map((name)=><button type="button" className={name==='approval'||name==='collect'?'primary-button':'secondary-button'} key={name} onClick={()=>setAction(name)}>{t(formTitle[name])}</button>)}
+        {grant('warranty.print') && <button type="button" className="secondary-button" onClick={()=>setReceipt('acceptance')}><Printer size={16}/>{t('Preview acceptance receipt')}</button>}
+        {grant('warranty.print')&&claim.collection&&<button type="button" className="secondary-button" onClick={()=>setReceipt('collection')}><Printer size={16}/>{t('Preview collection receipt')}</button>}
       </div>
       {message&&<p role="status">{message}</p>}
     </section>

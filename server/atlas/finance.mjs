@@ -1,5 +1,7 @@
 import { isDeepStrictEqual } from 'node:util';
 import { AtlasError } from './connection.mjs';
+import { hasAccess } from '../../shared/employee-access.mjs';
+import { scopedSettings } from '../auth/scoped-workspace.mjs';
 import { minor } from './schema.mjs';
 import { advanceBalances, financeMethods, financePage, financeParties, isLedgerDate, pageSizes, partyTypes } from '../../shared/finance-ledger.mjs';
 
@@ -39,27 +41,35 @@ export function financeActions({ db, transaction, readRoot, decode, encode, adva
     const projection = fields && Object.fromEntries(fields.split(' ').map((field) => ['record.'+field,1]));
     return (await db.collection(collection).find(filter, { session, projection }).toArray()).map(({ record }) => decode(record));
   }
-  const directory = async (session) => {
-    const entries = {};
-    for (const collection of Object.values(partyCollections)) {
-      entries[collection] = await read(collection, {}, session, 'id name phone active outstanding');
+  const directory = async (session, profile) => {
+    const entries = {customers:[],employees:[],suppliers:[]};
+    for (const collection of profile.role === 'admin' ? Object.values(partyCollections) : hasAccess(profile,'page.customers') ? ['customers'] : []) {
+      entries[collection] = await read(collection, {}, session, profile.role === 'admin' || hasAccess(profile,'customers.credit') ? 'id name phone active outstanding' : 'id name active');
     }
     return financeParties(entries);
   };
 
   return (action, input, profile) => transaction(async (session) => {
     const root = await readRoot(session);
+    const owner = profile.role === 'admin';
     if (action === 'session') {
       if (!shape(input, [])) invalid();
-      return responseCap({ version: 1, ...root, parties: await directory(session) });
+      return responseCap({ version: 1, ...root, settings:scopedSettings(root.settings,profile,'finance'), parties: await directory(session,profile) });
     }
     if (action === 'page') {
       validateQuery(input);
       if (input.revision !== undefined && input.revision !== root.revision) throw new AtlasError(409, 'conflict');
       const dates = range(input.from, nextDay(input.to));
       const times = range(earlierDay(input.from), nextDay(nextDay(input.to)));
-      const incomes = await read('incomes', { 'record.date': dates }, session);
-      const expenses = await read('expenses', { 'record.date': dates }, session);
+      const filter = { 'record.date':dates, ...(!owner && { 'record.reloadId':{$exists:false},
+        'record.party.type':{$nin:hasAccess(profile,'page.customers') ? ['employee','supplier'] : ['employee','supplier','customer']} }) };
+      const incomes = await read('incomes',filter,session);
+      const expenses = await read('expenses',filter,session);
+      if (!owner) {
+        const parties = await directory(session,profile);
+        return responseCap({ version:1,...financePage({ ...root,incomes,expenses,salaryPayments:[],payments:[],reloads:[],repairs:[],sales:[] },input,parties),
+          selectedParty:parties.find((party) => party.key === input.party) ?? null });
+      }
       const salaryPayments = await read('salary_payments', { 'record.date': dates }, session);
       const payments = await read('payments', { 'record.receivedAt': times }, session);
       const reloads = await read('reloads', { 'record.createdAt': times, 'record.status': 'Completed' }, session);
@@ -75,7 +85,7 @@ export function financeActions({ db, transaction, readRoot, decode, encode, adva
         sales.push(...await read('sales', { _id: { $in: missing.slice(start,start+100) } }, session,
           'id soldAt total amountPaid paymentMethod items customerId customerName invoiceNumber'));
       }
-      const parties = await directory(session);
+      const parties = await directory(session,profile);
       const selectedParty = parties.find((party) => party.key === input.party) ?? null;
       if (selectedParty?.type === 'employee') {
         const activity = await db.collection('salary_payments').find({
@@ -113,6 +123,7 @@ export function financeActions({ db, transaction, readRoot, decode, encode, adva
           !financeMethods.includes(entry.paymentMethod)) invalid();
       const row = { id: input.id, date: entry.date, amount: entry.amount, paymentMethod: entry.paymentMethod, ...details };
       if (entry.party !== undefined) {
+        if (!owner && (entry.party?.type !== 'customer' || !hasAccess(profile,'page.customers'))) throw new AtlasError(403,'forbidden');
         if (!shape(entry.party, ['type','id']) || !partyTypes.includes(entry.party.type) || !id(entry.party.id)) invalid();
         const party = previous?.party?.type === entry.party.type && previous.party.id === entry.party.id
           ? previous.party : (await db.collection(partyCollections[entry.party.type]).findOne({ _id: entry.party.id }, { session }))?.record;
@@ -129,5 +140,5 @@ export function financeActions({ db, transaction, readRoot, decode, encode, adva
       await recordActivity(db, profile._id, 'finance_entry_created', input.type+'/'+input.id, session);
     }
     return { version: 1, revision: root.revision+1 };
-  });
+  }, ['create','edit'].includes(action) ? profile : undefined);
 }

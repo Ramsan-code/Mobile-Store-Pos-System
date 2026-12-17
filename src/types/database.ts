@@ -3,7 +3,7 @@ import type { WarrantyPolicy, WarrantySnapshot } from '../../shared/warranty-pol
 import type { LeaseContract, LeaseMethod, Parts } from '../../shared/phone-leasing.mjs';
 import type { CommissionConfig, CommissionQuote, ReloadNetwork } from '../../shared/reload-commission.mjs';
 
-export type UserRole = 'admin' | 'manager' | 'cashier';
+export type UserRole = 'admin' | 'manager' | 'cashier' | 'repairer';
 export interface User { id: string; name: string; username: string; employeeId?: string; role: UserRole; active: boolean }
 export type PriceType = 'cash' | 'credit' | 'discount';
 export interface Product { warrantyPolicy?: WarrantyPolicy; id: string; name: string; category: string; serialized?: boolean; description?: string; brand?: string; model?: string; warranty?: string; imageId?: string; sku: string; barcode: string; unitPrice: number; creditPrice?: number; discountPrice?: number; costPrice: number; stock: number; lowStockAt: number; active: boolean }

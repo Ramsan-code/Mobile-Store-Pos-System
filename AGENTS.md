@@ -86,3 +86,7 @@ Before linking the first Owner in development Atlas, use `npm run auth:init-owne
 After linking, verify the Owner profile and the Atlas workspace separately. A linked Owner still requires the `shop_settings` root and an approved business dataset or explicit empty-workspace setup. Treat a hosted function error and a local Atlas connection error as separate findings. Use sanitized API results and read-only network and workspace checks before changing Atlas or Vercel settings.
 
 Use `npm run db:init` to preview an empty Atlas development workspace. Run `npm run db:init -- --apply` only after explicit approval for the checked target. Follow [Database Initialization](docs/DATABASE_INITIALIZATION.md) for a new workspace and [Database Migration](docs/DATABASE_MIGRATION.md) for an approved backup.
+
+## Dynamic employee access
+
+Use `shared/employee-access.mjs` for registered authenticated pages and action IDs. Update both server enforcement and visible controls for new actions. Keep unknown routes denied, personal Settings and sign-out available, and distinguish absent legacy grants from an explicit empty assignment. Firebase identities and versioned MongoDB profiles remain authoritative. Use scoped workspace APIs for employee reads and writes. Document grants and tested revocation in [Employee access control](docs/RBAC.md) and [employee access QA](QA_REPORTS/employee-access-control/11_FINAL_READINESS.md).

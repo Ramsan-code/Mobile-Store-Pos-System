@@ -277,3 +277,9 @@ Added key fingerprint comparison, override safeguards, inherited-role reporting,
 ## 2026-12-09 — Firebase authentication and permissions
 
 Added the branded bilingual sign-in screen, Firebase Admin token verification, Atlas user profiles, owner initialization and employee account management. Added scoped workspace responses, protected and audited backup export, role-authorized signed Cloudinary uploads, and server-attributed audit records. Production and demo modes use separate access paths.
+
+## Employee page and action permissions
+
+- Added Owner-managed individual access and configurable Manager, Cashier and Repairer templates.
+- Added transactional permission history, active-session refresh and scoped employee workspace APIs.
+- Preserved existing Owner-only policy, legacy account defaults and hosted warranty and lease posting gates.

@@ -1,3 +1,5 @@
+import { Link } from 'react-router-dom';
+import { useEmployeeAccount } from '../components/EmployeeAccess';
 import { advanceBalances } from '../../shared/finance-ledger.mjs';
 import RecordAction from '../components/RecordAction';
 import { audited, validPhone } from '../repositories/shopSettings';
@@ -12,6 +14,7 @@ const money=(n:number)=>new Intl.NumberFormat('en-LK',{style:'currency',currency
 
 export default function Employees({db,onSave}:{db:Database;onSave:(database:Database)=>Promise<void>}){
   const { t, label } = usePreferences();
+  const profile = useEmployeeAccount();
 
  const [employeeModal,setEmployeeModal]=useState<Employee|null|undefined>(undefined);const [paymentEmployee,setPaymentEmployee]=useState<Employee|null>(null);const [month,setMonth]=useState(dateToday().slice(0,7));
  const [message,setMessage]=useState('');
@@ -19,7 +22,7 @@ export default function Employees({db,onSave}:{db:Database;onSave:(database:Data
  const advances = advanceBalances(db.salaryPayments);
  const saveEmployee=async(employee:Employee)=>{await onSave(audited({...db,employees:db.employees.some(e=>e.id===employee.id)?db.employees.map(e=>e.id===employee.id?employee:e):[employee,...db.employees]}, "Employee saved", employee.id));setEmployeeModal(undefined);};
  const pay=async(payment:SalaryPayment)=>{await onSave({...db,salaryPayments:[payment,...db.salaryPayments]});setPaymentEmployee(null);};
- return <div className="page-content module-page"><div className="page-heading"><div><div className="eyebrow">{t("TEAM & PAYROLL")} <span className="live-dot"/></div><h1>{label("Employees")}</h1><p>{t("Manage staff profiles, monthly salaries and salary advances.")}</p></div><button className="primary-button" onClick={()=>setEmployeeModal(null)}><Plus size={16}/> {label("Add employee")}</button></div>
+ return <div className="page-content module-page"><div className="page-heading"><div><div className="eyebrow">{t("TEAM & PAYROLL")} <span className="live-dot"/></div><h1>{label("Employees")}</h1><p>{t("Manage staff profiles, monthly salaries and salary advances.")}</p></div><div className="admin-links">{profile?.role === 'admin' && <Link to="/users#employee-permissions" className="secondary-button">{t('Permission management')}</Link>}<button className="primary-button" onClick={()=>setEmployeeModal(null)}><Plus size={16}/> {label("Add employee")}</button></div></div>
  <div className="employee-stat-grid"><div className="finance-metric"><span className="finance-metric-icon blue"><UserRound size={18}/></span><small>{t("Active employees")}</small><strong>{active.length}</strong></div><div className="finance-metric"><span className="finance-metric-icon violet"><BadgeDollarSign size={18}/></span><small>{t("Monthly payroll")}</small><strong>{money(payroll)}</strong></div><div className="finance-metric"><span className="finance-metric-icon green"><CalendarDays size={18}/></span><small>{t("Salary paid this month")}</small><strong>{money(paidThisMonth)}</strong></div></div>
  {message && <p role="status">{message}</p>}
  <section className="panel employee-panel"><div className="panel-heading"><div><h2>{t("Team directory")}</h2><p>{t("Employee records and salary actions")}</p></div><label className="date-picker"><CalendarDays size={15}/><input type="month" aria-label={t("Select a month")} value={month} onChange={e=>setMonth(e.target.value)}/></label></div><div className="table-wrap" tabIndex={0} role="region" aria-label={t("Scrollable table")}><table><thead><tr><th>{t("EMPLOYEE")}</th><th>{t("POSITION")}</th><th>{t("PHONE")}</th><th>{t("STARTED")}</th><th>{t("MONTHLY SALARY")}</th><th>{t("ADVANCE BALANCE")}</th></tr></thead><tbody>{db.employees.map(employee=><tr key={employee.id}><td className="record-cell"><div className="table-product"><div className="customer-avatar">{employee.name.split(' ').map(x=>x[0]).slice(0,2).join('')}</div><strong>{employee.name}<small className="barcode">{employee.id} · {t(employee.active ? "Active" : "Inactive")}</small></strong></div><div className="record-actions"><button className="subtle-button" onClick={()=>setPaymentEmployee(employee)}><BadgeDollarSign size={13}/> {t("Pay")}</button><button className="icon-button" aria-label={t('Edit {name}', { name: employee.name })} onClick={()=>setEmployeeModal(employee)}><Pencil size={24}/>{t("Edit")}</button>

@@ -1,3 +1,4 @@
+import { useAccess } from '../components/EmployeeAccess';
 import { validWarrantyPolicy, warrantyProviders, warrantyUnits, type CoveredWarranty } from '../../shared/warranty-policy.mjs';
 import RecordAction from '../components/RecordAction';
 import { removalBlock } from '../../shared/record-removal.mjs';
@@ -20,14 +21,15 @@ export function CatalogControls({ db, onSave, editing, setEditing }: CatalogProp
   editing: Product | null; setEditing: (product: Product | null) => void;
 }) {
   const { label } = usePreferences();
+  const grant = useAccess();
   const [categoriesOpen, setCategoriesOpen] = useState(false);
   return <>
     <div className="admin-links">
-      <button className="primary-button" onClick={() => setEditing({
+      {grant('catalog.create') && grant('catalog.price') && <button className="primary-button" onClick={() => setEditing({
         id: crypto.randomUUID(), name: '', category: db.categories.find((item) => item.active && !item.parentId)?.id ?? '',
         sku: '', barcode: '', unitPrice: 0, costPrice: 0, stock: 0, lowStockAt: 0, active: true, serialized: false,
-      })}><Plus size={24}/>{label('Add product')}</button>
-      <button className="secondary-button" onClick={() => setCategoriesOpen(true)}>{label('Manage categories')}</button>
+      })}><Plus size={24}/>{label('Add product')}</button>}
+      {grant('catalog.categories') && <button className="secondary-button" onClick={() => setCategoriesOpen(true)}>{label('Manage categories')}</button>}
     </div>
     {editing && <ProductEditor key={editing.id} db={db} onSave={onSave} product={editing} onClose={() => setEditing(null)}/>}
     {categoriesOpen && <CategoryEditor db={db} onSave={onSave} onClose={() => setCategoriesOpen(false)}/>}
@@ -36,6 +38,7 @@ export function CatalogControls({ db, onSave, editing, setEditing }: CatalogProp
 
 function ProductEditor({ db, onSave, product, onClose }: CatalogProps & { product: Product; onClose: () => void }) {
   const { label, t, preferences } = usePreferences();
+  const grant = useAccess();
   const [draft, setDraft] = useState(product);
   const uploads = useStagedMedia();
   const [busy, setBusy] = useState(false);
@@ -45,6 +48,7 @@ function ProductEditor({ db, onSave, product, onClose }: CatalogProps & { produc
   };
   const [error, setError] = useState('');
   const exists = db.products.some((item) => item.id === product.id);
+  const detailsEditable = !exists || grant('catalog.edit');
   const trackingLocked = product.stock > 0 || db.stockUnits.some((unit) => unit.productId === product.id) ||
     db.stockMovements.some((move) => move.productId === product.id) || db.sales.some((sale) => sale.items?.some((item) => item.productId === product.id));
   const selected = db.categories.find((item) => item.id === draft.category);
@@ -91,59 +95,60 @@ function ProductEditor({ db, onSave, product, onClose }: CatalogProps & { produc
     <form className="module-form" onSubmit={(event) => { event.preventDefault(); save(); }}>
       {(['name', 'sku', 'barcode', 'brand', 'model', 'warranty'] as const).map((key) =>
         <label key={key}>{label({ name: 'Name', sku: 'SKU', barcode: 'Barcode', brand: 'Brand', model: 'Model', warranty: 'Legacy warranty note' }[key])}
-          <input required={key === 'name' || key === 'sku'} value={draft[key] ?? ''} onChange={(e) => patch({ [key]: e.target.value })}/>
+          <input required={key === 'name' || key === 'sku'} readOnly={!detailsEditable} value={draft[key] ?? ''} onChange={(e) => patch({ [key]: e.target.value })}/>
         </label>)}
-      <label className="form-wide">{label('Description')}<textarea value={draft.description ?? ''} onChange={(e) => patch({ description: e.target.value })}/></label>
-      <label>{label('Category')}<select required className="category-select"
+      <label className="form-wide">{label('Description')}<textarea readOnly={!detailsEditable} value={draft.description ?? ''} onChange={(e) => patch({ description: e.target.value })}/></label>
+      <label>{label('Category')}<select required disabled={!detailsEditable} className="category-select"
         data-category-color={selected ? catalogCategoryColor(selected) : undefined} value={parentId}
         onChange={(event) => assignCategory(event.target.value)}>
         <option value="" disabled>{t('Choose a category')}</option>
         {parents.map((item) => <option value={item.id} key={item.id}>{categoryLabel(item, preferences.language)}</option>)}
       </select></label>
       <label>{label('Subcategory')}<select className="category-select" value={selected?.parentId ? draft.category : ''}
-        disabled={!children.length} data-category-color={selected?.parentId ? catalogCategoryColor(selected) : undefined}
+        disabled={!detailsEditable || !children.length} data-category-color={selected?.parentId ? catalogCategoryColor(selected) : undefined}
         onChange={(event) => assignCategory(event.target.value || parentId)}>
         <option value="">{t('No subcategory')}</option>
         {children.map((item) => <option value={item.id} key={item.id}>{categoryLabel(item, preferences.language)}</option>)}
       </select></label>
       {(['costPrice', 'unitPrice', 'creditPrice', 'discountPrice', 'lowStockAt'] as const).map((key) => {
         const optional = key === 'creditPrice' || key === 'discountPrice';
+        if (key === 'costPrice' && !grant('catalog.cost')) return null;
         const value = draft[key];
         return <label key={key}>{label({
           costPrice: 'Purchase cost', unitPrice: 'Cash selling price', creditPrice: 'Credit selling price',
           discountPrice: 'Discount selling price', lowStockAt: 'Low stock threshold',
         }[key])}
-          <input type="number" min={0} step={key === 'lowStockAt' ? 1 : 0.01} required={!optional}
+          <input type="number" min={0} step={key === 'lowStockAt' ? 1 : 0.01} required={!optional} readOnly={key === 'costPrice' ? !grant('catalog.cost.write') : key === 'lowStockAt' ? !detailsEditable : !grant('catalog.price')}
             value={value === undefined || Number.isNaN(value) ? '' : value}
             onChange={(event) => patch({ [key]: optional && !event.target.value ? undefined : event.target.valueAsNumber })}/>
         </label>;
       })}
-      <label className="checkbox-line"><input type="checkbox" checked={tracksUnits(draft)} disabled={trackingLocked} onChange={(e) => patch({ serialized: e.target.checked })}/>{label('Track individual IMEIs')}</label>
+      <label className="checkbox-line"><input type="checkbox" checked={tracksUnits(draft)} disabled={trackingLocked || !detailsEditable} onChange={(e) => patch({ serialized: e.target.checked })}/>{label('Track individual IMEIs')}</label>
       {!exists && <label className="checkbox-line"><input type="checkbox" checked={draft.active} onChange={(e) => patch({ active: e.target.checked })}/>{label('Active')}</label>}
-      <label>{t('Warranty available')}<select aria-label={t('Warranty available')}
+      <label>{t('Warranty available')}<select disabled={!detailsEditable} aria-label={t('Warranty available')}
         value={warranty?'yes':draft.warrantyPolicy?'no':''} onChange={(e)=>patch({
           warrantyPolicy:e.target.value==='yes'?{available:true,duration:0,unit:'Months',provider:'Shop',terms:'',exclusions:''}:e.target.value==='no'?{available:false}:undefined,
         })}>
         <option value="">{t('Unconfigured')}</option><option value="yes">{t('Yes')}</option><option value="no">{t('No')}</option>
       </select></label>
       {warranty&&<>
-        <label>{t('Warranty duration')}<input type="number" min="1" step="1" required value={warranty.duration||''} onChange={(e)=>patchWarranty({duration:e.target.valueAsNumber})}/></label>
-        <label>{t('Duration unit')}<select aria-label={t('Duration unit')} value={warranty.unit} onChange={(e)=>patchWarranty({unit:e.target.value as CoveredWarranty['unit']})}>
+        <label>{t('Warranty duration')}<input type="number" min="1" step="1" required readOnly={!detailsEditable} value={warranty.duration||''} onChange={(e)=>patchWarranty({duration:e.target.valueAsNumber})}/></label>
+        <label>{t('Duration unit')}<select disabled={!detailsEditable} aria-label={t('Duration unit')} value={warranty.unit} onChange={(e)=>patchWarranty({unit:e.target.value as CoveredWarranty['unit']})}>
           {warrantyUnits.map((unit)=><option key={unit} value={unit}>{t(unit)}</option>)}
         </select></label>
-        <label>{t('Warranty provider')}<select aria-label={t('Warranty provider')} value={warranty.provider} onChange={(e)=>patchWarranty({provider:e.target.value as CoveredWarranty['provider']})}>
+        <label>{t('Warranty provider')}<select disabled={!detailsEditable} aria-label={t('Warranty provider')} value={warranty.provider} onChange={(e)=>patchWarranty({provider:e.target.value as CoveredWarranty['provider']})}>
           {warrantyProviders.map((provider)=><option key={provider} value={provider}>{t(provider)}</option>)}
         </select></label>
-        <label className="form-wide">{t('Warranty terms')}<textarea maxLength={1200} value={warranty.terms} onChange={(e)=>patchWarranty({terms:e.target.value})}/></label>
-        <label className="form-wide">{t('Warranty exclusions')}<textarea maxLength={1200} value={warranty.exclusions} onChange={(e)=>patchWarranty({exclusions:e.target.value})}/></label>
+        <label className="form-wide">{t('Warranty terms')}<textarea readOnly={!detailsEditable} maxLength={1200} value={warranty.terms} onChange={(e)=>patchWarranty({terms:e.target.value})}/></label>
+        <label className="form-wide">{t('Warranty exclusions')}<textarea readOnly={!detailsEditable} maxLength={1200} value={warranty.exclusions} onChange={(e)=>patchWarranty({exclusions:e.target.value})}/></label>
       </>}
-      <ImageUpload title="Upload product image" purpose="product" replacing={draft.imageId} onBusy={setBusy} onUpload={(item) => {
+      {grant('catalog.media') && <ImageUpload title="Upload product image" purpose="product" replacing={draft.imageId} onBusy={setBusy} onUpload={(item) => {
         uploads.stage(item); patch({ imageId: item.id });
-      }}/>
+      }}/>}
       {draft.imageId && <div className="photo-card"><ProductImage product={draft} categories={db.categories} className="product-image-staged"/>
-        <button type="button" className="secondary-button" disabled={busy} onClick={() => {
+        {grant('catalog.media') && <button type="button" className="secondary-button" disabled={busy} onClick={() => {
           if (window.confirm(t('Remove this image?'))) patch({ imageId: undefined });
-        }}>{label('Remove image')}</button>
+        }}>{label('Remove image')}</button>}
       </div>}
       {error && <p role="alert" className="form-wide form-error">{error}</p>}
       <footer className="modal-footer form-wide"><button type="button" className="secondary-button" disabled={busy} onClick={cancel}>{label('Cancel')}</button>

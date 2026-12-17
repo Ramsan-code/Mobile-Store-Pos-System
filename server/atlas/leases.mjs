@@ -3,6 +3,17 @@ import { colomboRepairDay, validRepairDay } from '../../shared/repair-dates.mjs'
 import { LeaseError, leaseList, leaseMutation, leaseReceipt, leaseStatuses, validateLeaseCommand } from '../../shared/phone-leasing.mjs';
 import { AtlasError } from './connection.mjs';
 
+const safeSale = (sale, profile) => {
+  if (profile.role === 'admin' || !sale) return sale;
+  const { lossApproval, ...projection } = sale;
+  return { ...projection, items: projection.items?.map(({ unitCost, ...line }) => line) };
+};
+const safePayment = (payment, profile) => {
+  if (profile.role === 'admin' || !payment) return payment;
+  const { actor, reason, notes, ...projection } = payment;
+  return projection;
+};
+
 const bounded = (value) => {
   if (Buffer.byteLength(JSON.stringify(value)) > 1024*1024) throw new AtlasError(422,'size');
   return { version:1,...value };
@@ -53,7 +64,7 @@ export function leaseActions({db,transaction,readRoot,decode,advanceRevision,app
           if (!shape(input,['id'])||!validId(input.id)) reject();
           const sale=await one('sales',input.id,session);
           if (!sale?.lease) throw new AtlasError(404,'lease_missing');
-          return bounded({sale,payments:await read('payments',{...paymentFilter,'record.saleId':sale.id},session),revision:root.revision,posting});
+          return bounded({sale:safeSale(sale,profile),payments:(await read('payments',{...paymentFilter,'record.saleId':sale.id},session)).map((row)=>safePayment(row,profile)),revision:root.revision,posting});
         }
         if (!posting) throw new AtlasError(403,'lease_posting_disabled');
         validateLeaseCommand(operation,input);
@@ -63,7 +74,7 @@ export function leaseActions({db,transaction,readRoot,decode,advanceRevision,app
         const previous=await requestCollection.findOne({_id:requestId},{session});
         if (previous) {
           if (previous.actor!==profile._id||previous.fingerprint!==hash) throw new AtlasError(409,'idempotency');
-          return bounded({sale:await one('sales',previous.saleId,session),payment:previous.paymentId?await one('payments',previous.paymentId,session):null,
+          return bounded({sale:safeSale(await one('sales',previous.saleId,session),profile),payment:previous.paymentId?safePayment(await one('payments',previous.paymentId,session),profile):null,
             revision:root.revision});
         }
         const now=new Date();
@@ -90,6 +101,7 @@ export function leaseActions({db,transaction,readRoot,decode,advanceRevision,app
           workspace.payments=await read('payments',{...paymentFilter,'record.saleId':entry.saleId},session);
         }
         const result=leaseMutation(workspace,operation,input,profile._id,now);
+        if (operation === 'create' && result.sale.lossApproval && profile.role !== 'admin') throw new AtlasError(403,'loss_approval');
         await advanceRevision(root.revision,session);
         if (operation==='create') {
           await updateCheckoutRecords('products',[result.product],'stock',session);
@@ -108,8 +120,8 @@ export function leaseActions({db,transaction,readRoot,decode,advanceRevision,app
           result.payment?.id??result.sale.id,session,audit);
         await requestCollection.insertOne({_id:requestId,actor:profile._id,fingerprint:hash,saleId:result.sale.id,
           ...(result.payment&&{paymentId:result.payment.id}),createdAt:now},{session});
-        return bounded({sale:result.sale,payment:result.payment??null,revision:root.revision+1});
-      });
+        return bounded({sale:safeSale(result.sale,profile),payment:safePayment(result.payment??null,profile),revision:root.revision+1});
+      }, ['create','pay','reverse'].includes(operation) && posting ? profile : undefined);
     } catch (error) {
       if (error instanceof LeaseError) throw new AtlasError(error.status,error.code);
       throw error;
