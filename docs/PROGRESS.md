@@ -304,3 +304,7 @@ Implemented persistent, versioned page and action grants, role templates, audit 
 ## Minimum prices and employee-controlled discount limits
 
 Implemented Owner product minima, decimal checkout discounts, versioned employee discount settings, server quotes and authoritative payment validation. Reviewed [pricing](PRICING.md), product and sale snapshots in [database](DATABASE.md), access in [RBAC](RBAC.md), and both [minimum-price](../QA_REPORTS/minimum-selling-price/10_FINAL_READINESS.md) and [checkout-discount](../QA_REPORTS/checkout-discounts/00_READINESS.md) acceptance evidence.
+
+## Product catalogue filtering and views
+
+Reproduced the parent-only Samsung fixture and Add Product preselection defect on the original build. Products now uses bounded catalogue reads, category counts, relevant search and clear states, with List/Grid and product details. Reviewed [catalogue behavior](CATALOGUE.md), [database relationships](DATABASE.md) and [access policy](RBAC.md). Production records and the acceptance matrix remain unchanged. [QA evidence](../QA_REPORTS/product-catalogue-improvements/00_READINESS.md)

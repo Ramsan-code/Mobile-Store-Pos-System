@@ -19,7 +19,7 @@ const type = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css
 const results = { timestamp: new Date().toISOString(), node: process.version, cases: [], measurements: [],
   environment: 'Loopback only. Actual built app and checkout handlers. Synthetic Firebase identity and serial transactional in-memory adapter.' };
 for (const folder of ['test-results', 'screenshots', 'traces', 'receipts']) await mkdir(resolve(report, folder), { recursive: true });
-const file = resolve(report, 'test-results', (mode === 'pricing-browser' ? 'pricing-' : mode === 'finance-browser' ? 'finance-' : mode?.startsWith('history-') ? 'stage-b-' : 'stage-a-') + (mode?.endsWith('benchmark') ? 'capacity' : 'browser') + '.json');
+const file = resolve(report, 'test-results', (mode?.startsWith('catalog') ? mode + '-' : mode === 'pricing-browser' ? 'pricing-' : mode === 'finance-browser' ? 'finance-' : mode?.startsWith('history-') ? 'stage-b-' : 'stage-a-') + (mode?.endsWith('benchmark') ? 'capacity' : 'browser') + '.json');
 const persist = () => writeFile(file, JSON.stringify(results, null, 2) + '\n');
 let backend;
 const server = createServer(async (req, res) => {
@@ -147,6 +147,10 @@ async function openCounter(actor = 'cashier', slug = '/pos', { viewport, languag
     if (url.hostname === 'identitytoolkit.googleapis.com' && url.pathname.endsWith('/accounts:lookup')) {
       return route.fulfill({ json: { users: [{ localId: actor, email: user.email, emailVerified: true, displayName: user.displayName,
         providerUserInfo: [{ providerId: 'password', rawId: user.email, email: user.email }] }] } });
+    }
+    if (url.hostname === 'res.cloudinary.com' && url.pathname.startsWith('/qa-catalogue/image/upload/')) {
+      return route.fulfill({contentType:'image/png',body:Buffer.from(
+        'iVBORw0KGgoAAAANSUhEUgAAABgAAAAYCAIAAABvFaqvAAAAH0lEQVR4nGMQSQmgCmIYNWjUoIE3CACyBcIQjugp9gAAAABJRU5ErkJggg==','base64')});
     }
     return route.abort();
   });
@@ -638,6 +642,155 @@ async function financeBrowser() {
   if (results.cases.some(({status})=>status==='FAIL')) process.exitCode=1;
 }
 
+function catalogueFixture() {
+  const snapshot = counterFixture({catalog:24});
+  snapshot.categories.find(({id})=>id==='qa-phones').en='New Phones';
+  snapshot.categories.push(
+    {id:'qa-samsung',en:'Samsung',ta:'சாம்சங்',parentId:'qa-phones',order:3,active:true},
+    {id:'qa-vivo',en:'Vivo',ta:'விவோ',parentId:'qa-phones',order:4,active:true},
+    {id:'qa-empty',en:'Honor',ta:'ஹானர்',parentId:'qa-phones',order:5,active:true},
+  );
+  const phone = snapshot.products.find(({id})=>id==='qa-phone');
+  Object.assign(phone,{name:'QA Samsung legacy phone',model:'A55'});
+  snapshot.products.push({...phone,id:'qa-vivo-phone',name:'QA Vivo Y28',category:'qa-vivo',model:'Y28',sku:'QA-VIVO',barcode:'990004000001',stock:0});
+  return snapshot;
+}
+
+async function catalogueBefore() {
+  await launchBrowser();
+  reset(catalogueFixture());
+  await checkCase('before-parent-only-samsung',async()=>{
+    const page=await openCounter('owner','/products',{viewport:{width:1440,height:1000}});
+    await button(page,'New Phones').click();
+    await page.getByText('QA Samsung legacy phone',{exact:true}).waitFor();
+    await button(page,'Samsung').click();
+    await page.getByText('No products match this search.',{exact:true}).waitFor();
+    await button(page,'Add product').click();
+    assert.equal(await page.getByRole('dialog').getByRole('combobox').first().inputValue(),'qa-accessories');
+    await page.keyboard.press('Escape');
+  });
+  if (results.cases.some(({status})=>status==='FAIL')) process.exitCode=1;
+}
+
+async function catalogueBrowser() {
+  await launchBrowser();
+  const fixture=catalogueFixture();
+  fixture.products[1].imageId='qa-catalogue-image';
+  const publicId='gunam-mobile/products/'+'a'.repeat(64);
+  fixture.products[1].minimumPrice=21000;
+  fixture.media.push({id:'qa-catalogue-image',storageKey:'qa-catalogue-image',storageProvider:'hybrid',purpose:'product',
+    secureUrl:'https://res.cloudinary.com/qa-catalogue/image/upload/v1/'+publicId+'.png',cloudinaryPublicId:publicId,
+    fileName:'qa-image.png',mimeType:'image/png',size:77,createdAt:'2026-12-16T00:00:00.000Z',updatedAt:'2026-12-16T00:00:00.000Z',syncStatus:'synced'});
+  reset(fixture);
+  await checkCase('after-category-filtering-editor',async()=>{
+    const page=await openCounter('owner','/products',{viewport:{width:1440,height:1000}});
+    await page.getByRole('button',{name:/^New Phones/}).click();
+    await page.getByText('QA Samsung legacy phone',{exact:true}).waitFor();
+    await page.getByRole('button',{name:/^Samsung/}).click();
+    await page.getByText('No products in this subcategory.',{exact:true}).waitFor();
+    await page.screenshot({path:resolve(report,'screenshots','after-empty-samsung.png')});
+    await button(page,'Add product').click();
+    const form=page.getByRole('dialog');
+    const selects=form.locator('select');
+    assert.equal(await selects.nth(0).inputValue(),'qa-phones');
+    assert.equal(await selects.nth(1).inputValue(),'qa-samsung');
+    await form.getByLabel('Name',{exact:true}).fill('QA Samsung Galaxy A16');
+    await form.getByLabel('Model',{exact:true}).fill('A16');
+    await form.getByLabel('SKU',{exact:true}).fill('QA-SAM-A16');
+    await form.getByLabel('Barcode',{exact:true}).fill('9000000000008');
+    await form.getByLabel('Cash selling price',{exact:true}).fill('45000');
+    const created=page.waitForResponse((res)=>res.request().headers()['x-atlas-action']==='workspace:v1:save');
+    await button(form,'Save').click();
+    const writeResult=await created;
+    assert.equal(writeResult.status(),200,await writeResult.text());
+    await page.getByText('QA Samsung Galaxy A16',{exact:true}).waitFor();
+    await page.screenshot({path:resolve(report,'screenshots','after-samsung-assignment.png')});
+    await button(page,'Edit QA Samsung Galaxy A16').click();
+    await selects.nth(1).selectOption('qa-vivo');
+    await button(form,'Save').click();
+    await form.waitFor({state:'hidden'});
+    await page.getByText('No products in this subcategory.',{exact:true}).waitFor();
+    await page.getByRole('button',{name:/^Vivo/}).click();
+    await page.getByText('QA Samsung Galaxy A16',{exact:true}).waitFor();
+    await page.getByText('QA Vivo Y28',{exact:true}).waitFor();
+    const search=page.getByRole('searchbox',{name:/search products/i});
+    await search.fill('9000000000008');
+    await page.getByText('1 product',{exact:true}).waitFor();
+    await search.fill('does not exist');
+    await page.getByText('No products match this search.',{exact:true}).waitFor();
+    await button(page,'Clear filters').click();
+    assert.equal(await search.inputValue(),'');
+    await page.getByLabel('Products per page').selectOption('10');
+    await button(page,'Next page').click();
+    await page.getByText('Page 2 of 3',{exact:true}).waitFor();
+    await page.getByLabel('Products per page').selectOption('25');
+    await page.getByText('Page 1 of 2',{exact:true}).waitFor();
+    assert.ok(active.network.every(({action})=>action!=='read' && action!=='save'));
+    assert.equal(backend.documents.get('stock_units').size,2);
+    assert.ok(!active.console.some((error)=>/TypeError|ReferenceError|Uncaught/.test(error)));
+  });
+
+  await checkCase('grid-details-image-zoom-and-imei',async()=>{
+    const page=await openCounter('owner','/products',{viewport:{width:1024,height:850}});
+    const search=page.getByRole('searchbox',{name:/search products/i});
+    await search.fill('990000000000001');
+    await page.getByText('QA Samsung legacy phone',{exact:true}).waitFor();
+    await button(page,'Grid').click();
+    const thumb=page.locator('.catalogue-card-image img');
+    await thumb.waitFor();
+    assert.match(await thumb.getAttribute('src'),/w_160,h_160/);
+    await button(page,'View product QA Samsung legacy phone').click();
+    const info=page.getByRole('dialog',{name:'QA Samsung legacy phone'});
+    await info.getByText('Minimum selling price',{exact:true}).waitFor();
+    await button(info,'Show devices').click();
+    await info.getByText(/990000000000001/).waitFor();
+    await page.screenshot({path:resolve(report,'screenshots','owner-product-detail.png')});
+    await button(info,'Preview image of QA Samsung legacy phone').click();
+    const viewer=page.locator('.product-image-dialog');
+    await viewer.locator('img').waitFor();
+    assert.match(await viewer.locator('img').getAttribute('src'),/w_1600,h_1600/);
+    const plus=button(viewer,'Zoom in');
+    await page.waitForFunction(()=>document.querySelector('.product-image-dialog [aria-label="Zoom in"]')?.getAttribute('aria-disabled')==='false');
+    await plus.click();
+    await viewer.getByText('150% zoom',{exact:true}).waitFor();
+    await page.screenshot({path:resolve(report,'screenshots','product-image-zoom.png')});
+    await page.keyboard.press('Escape');
+    await info.waitFor();
+    await page.keyboard.press('Escape');
+    await button(page,'List').click();
+    assert.equal(backend.documents.get('stock_units').size,2);
+  });
+
+  await checkCase('cashier-catalogue-and-tamil-mobile',async()=>{
+    const profile=backend.documents.get('auth_profiles').get('cashier');
+    profile.access={version:1,grants:['page.pos','pos.sell','page.products']};
+    const page=await openCounter('cashier','/products',{viewport:{width:390,height:844},language:'ta'});
+    await page.getByRole('heading',{name:'பொருட்கள்',exact:true}).waitFor();
+    await page.locator('.catalogue-search input').fill('A55');
+    await page.getByText('QA Samsung legacy phone',{exact:true}).waitFor();
+    await page.locator('.period-switch button').nth(1).click();
+    await page.locator('.catalogue-card button').last().click();
+    const info=page.getByRole('dialog');
+    await info.getByText('QA Samsung legacy phone',{exact:true}).waitFor();
+    assert.doesNotMatch(await info.textContent(),/குறைந்தபட்ச விற்பனை விலை|கொள்முதல் செலவு|990000000000001/u);
+    for (const width of [390,768,1440]) {
+      await page.setViewportSize({width,height:900});
+      assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
+    }
+    await page.setViewportSize({width:390,height:844});
+    await page.screenshot({path:resolve(report,'screenshots','cashier-tamil-mobile-detail.png')});
+    await page.keyboard.press('Escape');
+    await page.goto(origin+'/pos');
+    await page.locator('.pos-search input').fill('2026121500012');
+    await page.locator('.pos-search input').press('Enter');
+    await page.locator('.cart-line').filter({hasText:'QA USB-C cable'}).waitFor();
+    const repairer=await openCounter('repairer','/products',{viewport:{width:800,height:950}});
+    await repairer.getByText('You do not have permission to view products.',{exact:true}).waitFor();
+    assert.ok(!active.network.some(({status})=>status>=500));
+  });
+  if (results.cases.some(({status})=>status==='FAIL')) process.exitCode=1;
+}
+
 async function pricingBrowser() {
   await launchBrowser();
   const fixture = counterFixture();
@@ -648,7 +801,7 @@ async function pricingBrowser() {
     const form = owner.getByRole('dialog');
     await form.getByLabel(/Minimum selling price/).fill('1425');
     await owner.screenshot({path:resolve(report,'screenshots','owner-minimum-editor.png')});
-    const saved = owner.waitForResponse((res) => res.request().headers()['x-atlas-action'] === 'save');
+    const saved = owner.waitForResponse((res) => res.request().headers()['x-atlas-action'] === 'workspace:v1:save');
     await button(form,'Save').click();
     assert.equal((await saved).status(),200);
     await form.waitFor({state:'hidden'});
@@ -767,7 +920,9 @@ async function historyBenchmark() {
 }
 
 try {
-  if (mode === 'pricing-browser') await pricingBrowser();
+  if (mode === 'catalog-before') await catalogueBefore();
+  else if (mode === 'catalog-browser') await catalogueBrowser();
+  else if (mode === 'pricing-browser') await pricingBrowser();
   else if (mode === 'finance-browser') await financeBrowser();
   else if (mode === 'history-browser') await historyBrowser();
   else if (mode === 'history-benchmark') await historyBenchmark();

@@ -33,3 +33,7 @@ See the [registry](../shared/employee-access.mjs) for the maintained IDs and [lo
 ## Checkout discounts
 
 The Owner controls product minimum prices and employee percentage caps. The POS registry distinguishes preset discount prices, total bill discounts, product discounts, percentage and fixed amounts, manual price adjustments and the visibility of costs and minimum prices. A saved permission and a configured employee limit are both required to apply an employee discount. See [Selling prices and checkout discounts](PRICING.md).
+
+## Product details and device visibility
+
+Products permission covers bounded lists and details. Purchase costs and minimum prices use their separate existing grants. Exact IMEI search and the device list also require Inventory page access. Product mutations, stock changes and protected minimum-price edits keep their existing action and Owner checks.

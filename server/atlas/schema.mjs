@@ -80,7 +80,7 @@ const enumFields = {
 };
 
 const settingsKeys = new Set(['shopName','phone','secondaryPhone','additionalPhones','email','address','currency','timezone','branding','invoice','legacyInvoice','defaultLanguage','defaultDisplaySize','reloadCommissions']);
-export function validateSnapshot(data, { migration = false, requireLegacyAdmin = true } = {}) {
+export function validateSnapshot(data, { migration = false, requireLegacyAdmin = true, historicalCategories } = {}) {
   inspect(data);
   if (!isObject(data) || data.schemaVersion !== 4 || !Number.isSafeInteger(data.revision) || data.revision < 0 ||
       Object.keys(data).some((key) => !['settings','schemaVersion','revision','warrantyClaims','warrantyVerifications',...Object.keys(collections)].includes(key))) fail();
@@ -208,7 +208,8 @@ export function validateSnapshot(data, { migration = false, requireLegacyAdmin =
   if (!validCategoryHierarchy(data.categories)) fail('category_hierarchy');
   const includes = (key, id) => data[key].some((record) => record.id === id);
   if (requireLegacyAdmin && !data.users.some((user) => user.active && user.role === 'admin')) fail('owner');
-  if (data.products.some((row) => !includes('categories',row.category)) ||
+  if (data.products.some((row) => !includes('categories',row.category) &&
+      (!historicalCategories?.has(row.id) || historicalCategories.get(row.id) !== row.category)) ||
       data.stockUnits.some((row) => !includes('products',row.productId)) ||
       data.stockMovements.some((row) => !includes('products',row.productId)) ||
       data.sales.some((sale) => sale.items?.some((line) => !includes('products',line.productId))) ||
@@ -277,7 +278,9 @@ function validateRepairParts(data) {
 
 export function validateUpdate(current, next, options) {
   if(Object.hasOwn(next,'warrantyClaims')||Object.hasOwn(next,'warrantyVerifications'))fail('warranty_invalid');
-  validateSnapshot(next, options);
+  const previousCategories = new Set(current.categories.map(({id})=>id));
+  const historicalCategories = new Map(current.products.filter(({category})=>!previousCategories.has(category)).map(({id,category})=>[id,category]));
+  validateSnapshot(next,{...options,historicalCategories});
   const oldCategories = new Map(current.categories.map((item) => [item.id, item]));
   const nextCategories = new Map(next.categories.map((item) => [item.id, item]));
   const assignedCategories = new Set();
@@ -356,7 +359,7 @@ export function validateUpdate(current, next, options) {
     const change = movements.filter((row) => row.productId === product.id).reduce((sum,row) => sum+row.quantityChange,0);
     const tracked = product.serialized ?? product.category === 'Mobile Phones';
     if (product.active && (!old?.active || old.category !== product.category) && !nextCategories.get(product.category)?.active) fail('category_in_use');
-    if (old && old.category !== product.category && tracked !== (old.serialized ?? old.category === 'Mobile Phones') &&
+    if (old && tracked !== (old.serialized ?? old.category === 'Mobile Phones') &&
         (old.stock > 0 || current.stockUnits.some((unit) => unit.productId === product.id) ||
           current.stockMovements.some((move) => move.productId === product.id) ||
           current.sales.some((sale) => sale.items?.some((line) => line.productId === product.id)))) fail('stock');

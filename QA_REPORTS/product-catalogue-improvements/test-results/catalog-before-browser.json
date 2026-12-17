@@ -1,0 +1,31 @@
+{
+  "timestamp": "2026-12-17T10:23:00.275Z",
+  "node": "v24.19.0",
+  "cases": [
+    {
+      "id": "before-parent-only-samsung",
+      "console": [
+        "No `HydrateFallback` element provided to render during initial hydration"
+      ],
+      "network": [
+        {
+          "action": "account:session",
+          "status": 200,
+          "requestBytes": 0
+        },
+        {
+          "action": "read",
+          "status": 200,
+          "requestBytes": 0
+        }
+      ],
+      "status": "PASS",
+      "durationMs": 1457
+    }
+  ],
+  "measurements": [],
+  "environment": "Loopback only. Actual built app and checkout handlers. Synthetic Firebase identity and serial transactional in-memory adapter.",
+  "chromium": "149.0.7827.55",
+  "headed": true,
+  "workers": 1
+}

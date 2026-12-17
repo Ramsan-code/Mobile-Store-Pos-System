@@ -1,3 +1,4 @@
+import Products from './pages/Products';
 import { warrantyMutation,WarrantyError } from '../shared/warranty-workflow.mjs';
 import type { WarrantyCommand } from './types/warranty';
 import { leaseMutation, LeaseError, type LeaseCommand, type LeaseOperation } from '../shared/phone-leasing.mjs';
@@ -5,7 +6,7 @@ import type { FinancePerson } from '../shared/finance-ledger.mjs';
 import CloudMediaPanel from './components/CloudMediaPanel';
 import ModalBackdrop from './components/ModalBackdrop';
 import { usePreferences } from './locales/Preferences';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { collectionDeadline, collectionDaysLeft } from '../shared/repair-dates.mjs';
 import { Navigate, NavLink, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
@@ -17,7 +18,7 @@ import Settings from './pages/Settings';
 import { LocalizedLabel } from './locales/Preferences';
 import { dayInColombo, money as currency } from './utils/presentation';
 import { loadDatabase, saveDatabase } from './repositories/databaseRepository';
-import type { Database, RepairJob, RepairStatus, StockUnit, StockUnitStatus } from './types/database';
+import type { Database, RepairJob, RepairStatus } from './types/database';
 import Pos from './pages/Pos';
 import Inventory from './pages/Inventory';
 import Finance from './pages/Finance';
@@ -35,19 +36,13 @@ import { atlasMessage, AtlasRequestError } from './repositories/atlasRepository'
 import type { AtlasConnection, CheckoutRequest, CounterReceipt } from './repositories/atlasRepository';
 import './pos.css';
 import './admin.css';
-import { audited, brandPalette, canOpen, tracksUnits } from './repositories/shopSettings';
-import { CatalogControls } from './pages/CatalogAdmin';
-import CategoryFilters, { type CategorySelection } from './components/CategoryFilters';
-import { catalogCategoryColor, categoryLabel, matchesCategory, matchesProductSearch } from './utils/catalogCategories';
+import { audited, brandPalette, canOpen } from './repositories/shopSettings';
 import { cloudSession } from './repositories/cloudMedia';
 import { MediaCatalog } from './components/MediaImage';
-import RecordAction from './components/RecordAction';
-import { removalBlock } from '../shared/record-removal.mjs';
-import ProductImage from './components/ProductImage';
 import type { CSSProperties } from 'react';
 import { canAccessPath, hasAccess } from '../shared/employee-access.mjs';
 import { accountHome, accountScope, type WorkspaceScope } from './repositories/employeeAccess';
-import { AccessProvider, useAccess, useEmployeeAccount } from './components/EmployeeAccess';
+import { AccessProvider, useAccess } from './components/EmployeeAccess';
 import type { AccountProfile } from './repositories/firebaseAuth';
 import Accounts from './pages/Accounts';
 
@@ -177,7 +172,7 @@ export default function App({ atlas, initialDatabase, initialCounterSaleCount, i
   const palette = brandPalette(db.settings.branding) as CSSProperties;
   const initials = activeUser?.name.split(' ').map((part) => part[0]).slice(0, 2).join('');
   const currentPage = [...navItems, ...manageItems].find((item) => item.path === pathname)?.label ?? (pathname === '/settings' ? 'Settings' : 'Workspace');
-  const canSearch = ['/products', '/inventory', '/customers', '/repairs'].includes(pathname);
+  const canSearch = ['/inventory', '/customers', '/repairs'].includes(pathname);
   const setProfile = (id: string) => {
     if (id !== activeUserId) cloudSession.clear();
     setActiveUserId(id);
@@ -382,108 +377,29 @@ export default function App({ atlas, initialDatabase, initialCounterSaleCount, i
         }}>{t('Reload Atlas records')}</button>
         {!account && <a className="secondary-button" href="/?mode=demo">{t('Open browser demo')}</a>}
       </section>}
+      {!scopeReady && allowed(pathname) && /^\/products\/*$/i.test(pathname) &&
+        <div className="page-content">{atlasStatus ? <p role="alert">{t('Could not load products.')}</p> : <p role="status">{t('Loading products…')}</p>}</div>}
       <div inert={!!atlas && (!online || saving || conflict)}>
-      {!allowed(pathname) ? <Navigate to={account ? home : demoEntered ? '/' : '/login'} replace/> : scopeReady && <Routes><Route path="/login" element={<Navigate to={home} replace/>}/><Route path="/" element={<Dashboard db={db} canManage={allowed("/products")} excludePayroll={!!account && account.role !== 'admin'} />} /><Route path="/pos" element={<Pos canApproveLoss={account ? account.role === 'admin' : atlas ? true : activeUser?.role === 'admin'} canSeeCost={grant('pos.cost')} db={db} onSave={persist} atlasCheckout={checkout} quoteCheckout={account ? atlas?.quoteCheckout : undefined} savedSaleCount={scope === 'counter' ? counterSaleCount : undefined} authenticated={!!account} recoverCheckout={atlas?.hasPendingCheckout() ? recoverCheckout : undefined} />} /><Route path="/products" element={<Products db={db} search={search} onSave={persist} owner={activeUser?.role === "admin"} />} /><Route path="/inventory" element={<Inventory db={db} search={search} onSave={persist} />} /><Route path="/customers" element={<CustomerManager canManageLeases={allowed("/leases")} db={db} search={search} onSave={persist} historyConnection={initialCounterSaleCount === undefined || !allowed("/invoices") ? undefined : atlas} />} /><Route path="/leases/:leaseId?" element={<PhoneLeasing db={db} connection={account ? atlas : undefined}
+      {!allowed(pathname) && account && /^\/products\/*$/i.test(pathname) ?
+        <section className="panel page-content"><h1>{t('Product access unavailable')}</h1><p role="alert">{t('You do not have permission to view products.')}</p>
+          <NavLink to={home}>{t('Return to workspace')}</NavLink></section> : !allowed(pathname) ? <Navigate to={account ? home : demoEntered ? '/' : '/login'} replace/> : scopeReady && <Routes><Route path="/login" element={<Navigate to={home} replace/>}/><Route path="/" element={<Dashboard db={db} canManage={allowed("/products")} excludePayroll={!!account && account.role !== 'admin'} />} /><Route path="/pos" element={<Pos canApproveLoss={account ? account.role === 'admin' : atlas ? true : activeUser?.role === 'admin'} canSeeCost={grant('pos.cost')} db={db} onSave={persist} atlasCheckout={checkout} quoteCheckout={account ? atlas?.quoteCheckout : undefined} savedSaleCount={scope === 'counter' ? counterSaleCount : undefined} authenticated={!!account} recoverCheckout={atlas?.hasPendingCheckout() ? recoverCheckout : undefined} />} /><Route path="/products" element={<Products db={db} search={search} setSearch={setSearch} onSave={persist} owner={activeUser?.role === "admin"}
+        connection={account ? atlas : undefined} saveCatalogue={(before,next,reasons)=>atlasOperation(async()=>{
+          if (!atlas) return;
+          const pending = {...next,media:next.media.map((item)=>item.storageProvider==='local' && !before.media.some(({id})=>id===item.id)
+            ? {...item,syncStatus:'pending' as const} : item)};
+          await atlas.catalogueSave(before,pending,reasons);
+          await loadAtlasWorkspace('employee:catalog');
+        })} paused={saving || conflict}/>} /><Route path="/inventory" element={<Inventory db={db} search={search} onSave={persist} />} /><Route path="/customers" element={<CustomerManager canManageLeases={allowed("/leases")} db={db} search={search} onSave={persist} historyConnection={initialCounterSaleCount === undefined || !allowed("/invoices") ? undefined : atlas} />} /><Route path="/leases/:leaseId?" element={<PhoneLeasing db={db} connection={account ? atlas : undefined}
     localPosting={localLeasePosting} onWrite={writeLease}/>}/><Route path="/repairs" element={<Repairs canManageParts={account ? grant('repairs.parts') && grant('repairs.cost') : allowed('/inventory')} db={db} search={search} onSave={persist} preserveRecords={!!atlas} hideCosts={!grant('repairs.cost')} />} /><Route path="/warranty/:claimId?" element={<WarrantyClaims db={db} owner={activeUser?.role==='admin'} connection={account?atlas:undefined}
     localPosting={localWarrantyPosting} onWrite={writeWarranty}/>}/><Route path="/finance" element={<Finance db={db} onSave={persist} connection={scope === 'finance' ? atlas : undefined}
     directory={scope === 'finance' ? financeDirectory : undefined} connected={!!atlas}
     canCreate={account ? grant('finance.income') || grant('finance.expense') : activeUser?.role === 'admin'} canEdit={activeUser?.role === 'admin' && (!atlas || scope === 'finance')}/>} /><Route path="/reloads" element={<Reloads canConfigure={account ? grant('reloads.setup') : activeUser?.role === "admin"} db={db} onSave={persist} authenticated={!!account} hideProfit={!grant('reloads.cost')} />} /><Route path="/employees" element={<Employees db={db} onSave={persist} />} /><Route path="/reports" element={<Reports db={db} excludePayroll={!!account && account.role !== 'admin'} authenticated={!!account} />} /><Route path="/invoices" element={<Invoices canManageLeases={allowed("/leases")} db={db} authenticated={!!account} connection={initialCounterSaleCount === undefined ? undefined : atlas} canReadLedger={account ? grant('customers.credit') : allowed('/customers')} canFindStock={allowed("/inventory")} />} /><Route path="/users" element={account && atlas ? <Accounts connection={atlas} employees={db.employees}/> : <UsersPage db={db} onSave={persist} />} /><Route path="/backup" element={<Backup db={db} onSave={persist} atlas={!!atlas} serverExport={account ? atlas?.backup : undefined} />} /><Route path="/settings" element={<Settings db={db} onSave={persist} admin={activeUser?.role === "admin"} atlas={!!atlas}/>} /><Route path="*" element={<ComingSoon />} /></Routes>}
-        {scopeReady && (scope === 'full' || scope === 'employee:products') && (account ? grant('catalog.media') : activeUser?.role === 'admin') && <div className="page-content settings-page" hidden={pathname !== '/settings' || scope === 'employee:products'}>
+        {scopeReady && scope === 'full' && (account ? grant('catalog.media') : activeUser?.role === 'admin') && <div className="page-content settings-page" hidden={pathname !== '/settings'}>
           <CloudMediaPanel db={db} onSave={persist} atlas={!!atlas} paused={saving || conflict} getToken={account ? atlas?.getToken : undefined} productOnly={!!account && account.role !== 'admin'}/>
         </div>}
       </div>
     </main>
   </div></MediaCatalog.Provider></AccessProvider>;
-}
-
-function Products({ db, search, onSave, owner }: { db: Database; search: string; owner: boolean; onSave: (database: Database,minimumPriceReasons?:Record<string,string>) => Promise<void> }) {
-  const { t, label, preferences } = usePreferences();
-  const grant = useAccess();
-  const [missingMinimum, setMissingMinimum] = useState(false);
-  const employee = useEmployeeAccount();
-  const maySeeMinimum = owner || !!employee && grant('catalog.minimum.view');
-  const [selection, setSelection] = useState<CategorySelection>({ parent: '', child: '' });
-  const [unitProduct, setUnitProduct] = useState<Database['products'][number] | null>(null);
-  const categories = useMemo(() => new Map(db.categories.map((item) => [item.id, item])), [db.categories]);
-  const [message, setMessage] = useState('');
-  const [editing, setEditing] = useState<Database['products'][number] | null>(null);
-  const filtered = useMemo(() => db.products.filter((product) =>
-    matchesCategory(product, categories, selection.parent, selection.child) && matchesProductSearch(product, search) &&
-      (!missingMinimum || product.minimumPrice === undefined)),
-  [db.products, categories, selection, search,missingMinimum]);
-  const saveProductState = async (product: Database['products'][number], active?: boolean) => {
-    const products = active === undefined ? db.products.filter((item) => item.id !== product.id)
-      : db.products.map((item) => item.id === product.id ? { ...item, active } : item);
-    const action = active === undefined ? 'Product deleted.' : active ? 'Product restored.' : 'Product archived.';
-    await onSave(audited({ ...db, products }, action, product.id));
-    setMessage(t(action));
-  };
-  const persistUnits = async (units: StockUnit[], productId: string) => {
-    const inStock = units.filter((unit) => unit.productId === productId && unit.status === 'In stock').length;
-    const oldUnits = db.stockUnits.filter((unit) => unit.productId === productId);
-    const newUnits = units.filter((unit) => unit.productId === productId);
-    const now = new Date().toISOString();
-    const added = newUnits.filter((unit) => !oldUnits.some((old) => old.id === unit.id)).map((unit) => ({ id: `mov-${Date.now()}-${unit.id}`, productId, unitId: unit.id, quantityChange: 1, type: 'Stock received' as const, occurredAt: now, note: `IMEI ${unit.imei || 'not recorded'} received` }));
-    const removed = oldUnits.filter((unit) => !newUnits.some((next) => next.id === unit.id)).map((unit) => ({ id: `mov-${Date.now()}-${unit.id}`, productId, unitId: unit.id, quantityChange: -1, type: 'Stock removed' as const, occurredAt: now, note: `IMEI ${unit.imei || 'not recorded'} removed` }));
-    const changed = newUnits.flatMap((unit) => { const old = oldUnits.find((item) => item.id === unit.id); return old && old.status !== unit.status ? [{ id: `mov-${Date.now()}-${unit.id}`, productId, unitId: unit.id, quantityChange: (unit.status === 'In stock' ? 1 : 0) - (old.status === 'In stock' ? 1 : 0), type: 'Status changed' as const, occurredAt: now, note: `IMEI ${unit.imei || 'not recorded'}: ${old.status} → ${unit.status}` }] : []; });
-    await onSave({ ...db, stockUnits: units, stockMovements: [...added, ...removed, ...changed, ...db.stockMovements], products: db.products.map((product) => product.id === productId ? { ...product, stock: inStock } : product) });
-  };
-  return <div className="page-content"><div className="page-heading"><div><div className="eyebrow">{t("CATALOGUE")} <span className="live-dot"/> {db.products.length} {t("PRODUCTS")}</div><h1>{label("Products")}</h1><p>{t("Keep your catalogue, individual phone IMEIs and stock levels in one place.")}</p></div></div>{message && <p role="status">{message}</p>}<CatalogControls db={db} onSave={onSave} owner={owner} maySeeMinimum={maySeeMinimum} editing={editing} setEditing={setEditing}/><section className="panel table-panel"><div className="table-toolbar"><CategoryFilters categories={db.categories} selection={selection} onSelect={setSelection}/>{maySeeMinimum && <label className="checkbox-line"><input type="checkbox" checked={missingMinimum} onChange={(event) => setMissingMinimum(event.target.checked)}/>{t('Without a minimum price')}</label>}<span className="result-count">{filtered.length} {t("products")}</span></div><div className="table-wrap" tabIndex={0} role="region" aria-label={t("Scrollable table")}><table><thead><tr><th>{t("PRODUCT")}</th><th>{t("SKU / BARCODE")}</th><th>{t("CATEGORY")}</th><th>{t("Cash selling price")}</th>{grant('catalog.cost') && <th>{t("PURCHASE COST")}</th>}{maySeeMinimum && <th>{t('Minimum selling price')}</th>}<th>{t("IN STOCK")}</th><th>{t("IMEI TRACKING")}</th><th>{t("STATUS")}</th></tr></thead><tbody>{filtered.map((product) => { const isPhone = tracksUnits(product); const item = categories.get(product.category); const parent = item?.parentId ? categories.get(item.parentId) : undefined; const units = db.stockUnits.filter((unit) => unit.productId === product.id); return <tr key={product.id}><td className="record-cell"><div className="table-product"><ProductImage product={product} categories={db.categories} fallback={<div className="product-thumb" aria-hidden="true">{isPhone ? <Smartphone size={17}/> : <Package size={17}/>}</div>}/><strong>{product.name}</strong></div><div className="record-actions">{['catalog.edit','catalog.price','catalog.cost.write','catalog.media'].some(grant) && <button className="subtle-button" onClick={() => setEditing(product)} aria-label={t("Edit {name}", { name: product.name })}><Pencil size={18}/>{t("Edit")}</button>}
-    {grant('catalog.archive') && <RecordAction action={product.active ? 'Archive' : 'Restore'} recordType="Product" name={product.name}
-      details={product.active ? 'This product will leave the POS catalogue. Stock, photos and history are retained. You can restore it.' : 'This product will return to the POS catalogue.'}
-      blocked={!product.active && (!item?.active || (parent && !parent.active)) ? 'Restore the category before restoring this product.' : undefined}
-      onConfirm={() => saveProductState(product, !product.active)}/>}
-    {grant('catalog.delete') && <RecordAction action="Delete" recordType="Product" name={product.name}
-      details="Permanently delete this unused product. Its saved photo is retained." blocked={product.minimumPrice !== undefined ? 'Remove the configured minimum price before deleting this product.' : removalBlock(db, 'products', product)}
-      onConfirm={() => saveProductState(product)}/>}
-    </div></td><td><span className="mono">{product.sku}</span><small className="barcode">{product.barcode}</small></td><td><span className="category-badge" data-category-color={item && catalogCategoryColor(item)}>{parent && `${categoryLabel(parent, preferences.language)} / `}{item ? categoryLabel(item, preferences.language) : product.category}</span></td><td className="price-cell">{currency(product.unitPrice)}
-      {product.creditPrice !== undefined && <small className="barcode">{t('Credit price')}: {currency(product.creditPrice)}</small>}
-      {product.discountPrice !== undefined && <small className="barcode">{t('Discount price')}: {currency(product.discountPrice)}</small>}
-    </td>{grant('catalog.cost') && <td>{currency(product.costPrice)}</td>}{maySeeMinimum && <td>{product.minimumPrice === undefined ? t('Not configured') : currency(product.minimumPrice)}</td>}<td><strong>{product.stock}</strong><span className="muted"> {t("units")}</span></td><td>{isPhone && grant('inventory.move') ? <button className="imei-link" onClick={() => setUnitProduct(product)}><Smartphone size={13}/>{units.length} {t("devices")}</button> : <span className="muted">—</span>}</td><td><span className={`status ${product.stock === 0 ? 'status-red' : product.stock <= product.lowStockAt ? 'status-amber' : 'status-green'}`}><i/>{t(!product.active ? 'Inactive' : product.stock === 0 ? 'Out of stock' : product.stock <= product.lowStockAt ? 'Low stock' : 'In stock')}</span></td></tr>; })}</tbody></table>{filtered.length === 0 && <div className="table-empty">{t("No products match this search.")}</div>}</div></section><div className="repair-note"><span className="simulated-badge">{t("IMEI INVENTORY")}</span><span>{t("Phones are tracked per device. Accessories remain quantity-based.")}</span></div>{unitProduct && grant('inventory.move') && <PhoneUnits db={db} product={unitProduct} onClose={() => setUnitProduct(null)} onSave={persistUnits}/>}</div>;
-}
-
-function PhoneUnits({ db, product, onClose, onSave }: { db: Database; product: Database['products'][number]; onClose: () => void; onSave: (units: StockUnit[], productId: string) => Promise<void> }) {
-  const { t, label } = usePreferences();
-  const grant = useAccess();
-
-  const [imei, setImei] = useState('');
-  const [serialNumber, setSerialNumber] = useState('');
-  const [color, setColor] = useState('');
-  const [condition, setCondition] = useState<StockUnit['condition']>('New');
-  const [costPrice, setCostPrice] = useState(grant('inventory.cost.write') ? String(product.costPrice) : '0');
-  const [editingUnitId, setEditingUnitId] = useState<string | null>(null);
-  const [editingImei, setEditingImei] = useState('');
-  const [error, setError] = useState('');
-  const [message, setMessage] = useState('');
-  const units = db.stockUnits.filter((unit) => unit.productId === product.id);
-  const changeStatus = (unit: StockUnit, status: StockUnitStatus) => {
-    if (['Sold','Warranty issued'].includes(unit.status)||['Sold','Warranty issued'].includes(status)) return;
-    void onSave(db.stockUnits.map((item) => item.id === unit.id ? { ...item, status } : item), product.id).catch(() => setError(t("Could not save changes in this browser."))); };
-  const saveLegacyImei = async (unit: StockUnit) => {
-    if (unit.status==='Warranty issued') return;
-    const value = editingImei.trim();
-    if (!/^\d{14,16}$/.test(value)) { setError(t("IMEI must contain 14 to 16 digits.")); return; }
-    if (db.stockUnits.some((item) => item.id !== unit.id && item.imei === value)) { setError(t("That IMEI is already recorded in inventory.")); return; }
-    try { await onSave(db.stockUnits.map((item) => item.id === unit.id ? { ...item, imei: value } : item), product.id); } catch { setError(t("Could not save changes in this browser.")); return; } setEditingUnitId(null); setEditingImei(''); setError('');
-  };
-  const addUnit = async (event: React.FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    if (db.stockUnits.some((unit) => unit.imei.trim() === imei.trim())) { setError(t("That IMEI is already recorded in inventory.")); return; }
-    if (serialNumber.trim() && db.stockUnits.some((unit) => unit.serialNumber.trim().toLowerCase() === serialNumber.trim().toLowerCase())) {
-      setError(t('That serial number is already recorded in inventory.')); return;
-    }
-    const amount = Number(costPrice);
-    if (!Number.isFinite(amount) || amount < 0) { setError(t("Enter a valid non-negative cost.")); return; }
-    const unit: StockUnit = { id: `unit-${Date.now()}`, productId: product.id, imei: imei.trim(), serialNumber: serialNumber.trim(), color: color.trim(), condition, status: 'In stock', costPrice: amount, receivedAt: todayInColombo() };
-    try { await onSave([...db.stockUnits, unit], product.id); } catch { setError(t("Could not save changes in this browser.")); return; } setImei(''); setSerialNumber(''); setColor(''); setError('');
-  };
-  return <ModalBackdrop onClose={onClose}><section className="repair-modal unit-modal" role="dialog" aria-modal="true" aria-labelledby="unit-modal-title"><header className="modal-header"><div><span className="eyebrow">{t("SERIALIZED INVENTORY ·")} {units.length} {t("DEVICES")}</span><h2 id="unit-modal-title">{product.name}</h2><p>{t("Each physical phone is recorded by its unique IMEI.")}</p></div><button className="icon-button" aria-label={t("Close IMEI inventory")} onClick={onClose}><X size={19}/></button></header>{message && <p className="record-action-copy" role="status">{message}</p>}<div className="unit-list">{units.map((unit) => <div className="unit-row" key={unit.id}><div className="unit-phone-icon"><Smartphone size={17}/></div><div className="unit-ident">{unit.imei ? <strong>{t("IMEI")} {unit.imei}</strong> : unit.status==='Warranty issued' ? <strong>{t('Warranty issued')}</strong> : editingUnitId === unit.id ? <div className="legacy-imei-edit"><input autoFocus aria-label={t("Enter device IMEI")} inputMode="numeric" maxLength={16} value={editingImei} onChange={(event) => setEditingImei(event.target.value.replace(/\D/g, ''))} placeholder={t("Enter IMEI")}/><button type="button" onClick={() => saveLegacyImei(unit)}>{t("Save")}</button></div> : <button className="record-imei" onClick={() => { setEditingUnitId(unit.id); setEditingImei(''); setError(''); }}>{t("+ Record IMEI")}</button>}<small>{unit.color || t('Color not recorded')} · {t(unit.condition)}{unit.serialNumber ? ` · S/N ${unit.serialNumber}` : ''}</small></div><div className="unit-received"><small>{t("Received")}</small><span>{unit.receivedAt || t('Legacy stock')}</span></div><select disabled={(unit.status === 'Sold'||unit.status === 'Warranty issued')} aria-label={t('Set IMEI {imei} status', { imei: unit.imei || t('Not recorded') })} value={unit.status} onChange={(event) => changeStatus(unit, event.target.value as StockUnitStatus)}>{(['In stock', 'Reserved', 'Sold', 'In repair', 'Warranty issued'] as StockUnitStatus[]).map((status) => <option key={status} value={status} disabled={status === 'Sold'||status === 'Warranty issued'}>{t(status)}</option>)}</select><RecordAction action="Remove" recordType="IMEI" name={unit.imei || unit.serialNumber || unit.id}
-      details="Permanently remove this inventory unit and record a stock movement of minus one."
-      blocked={removalBlock(db, 'stockUnits', unit)}
-      onConfirm={async () => {
-        await onSave(db.stockUnits.filter((item) => item.id !== unit.id), product.id);
-        setMessage(t('Inventory unit removed.'));
-      }}/></div>)}{units.length === 0 && <div className="table-empty">{t("No individual devices recorded yet.")}</div>}</div><form className="unit-add-form" onSubmit={addUnit}><h3><Plus size={15}/> {t("Receive a phone")}</h3><div className="unit-form-grid"><label>{t("IMEI")}<input required inputMode="numeric" pattern="[0-9]{14,16}" maxLength={16} value={imei} onChange={(event) => setImei(event.target.value.replace(/\D/g, ''))} placeholder={t("15 digit IMEI")}/></label><label>{t("Serial number")} <span className="optional">{t("Optional")}</span><input value={serialNumber} onChange={(event) => setSerialNumber(event.target.value)} placeholder={t("Serial number")}/></label><label>{t("Color")}<input value={color} onChange={(event) => setColor(event.target.value)} placeholder={t("Device color")}/></label><label>{t("Condition")}<select value={condition} onChange={(event) => setCondition(event.target.value as StockUnit['condition'])}><option value={"New"}>{t("New")}</option><option value={"Used"}>{t("Used")}</option><option value={"Refurbished"}>{t("Refurbished")}</option></select></label>{grant('inventory.cost.write') && <label>{t("Unit cost (LKR)")}<input type="number" min="0" step="1" required value={costPrice} onChange={(event) => setCostPrice(event.target.value)}/></label>}<button className="primary-button" type="submit"><Plus size={15}/> {label("Add device")}</button></div>{error && <div role="alert" className="form-error">{error}</div>}</form><footer className="modal-footer"><button className="secondary-button" onClick={onClose}>{t("Done")}</button></footer></section></ModalBackdrop>;
 }
 
 const repairStatuses: RepairStatus[] = ['Received', 'Diagnosing', 'Waiting for parts', 'In progress', 'Ready for pickup', 'Collected'];

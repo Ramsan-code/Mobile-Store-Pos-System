@@ -9,11 +9,12 @@ import MediaImage from './MediaImage';
 import ModalBackdrop from './ModalBackdrop';
 import '../product-images.css';
 
-export default function ProductImage({ product, categories, fallback, className, onPreviewKey }: {
+export default function ProductImage({ product, categories, fallback, className, onPreviewKey, size = 'thumbnail' }: {
   product: Product;
   categories: Category[];
   fallback?: ReactNode;
   className?: string;
+  size?: 'preview' | 'thumbnail';
   onPreviewKey?: (event: KeyboardEvent<HTMLButtonElement>) => void;
 }) {
   const { t, preferences } = usePreferences();
@@ -28,7 +29,7 @@ export default function ProductImage({ product, categories, fallback, className,
     <button type="button" className={`product-image-trigger ${className ?? ''}`}
       aria-haspopup="dialog" aria-label={t('Preview image of {name}', { name })}
       onKeyDown={onPreviewKey} onClick={(event) => { event.currentTarget.focus(); setOpen(true); }}>
-      <MediaImage id={product.imageId} productSize="thumbnail" loading="lazy" decoding="async" alt=""
+      <MediaImage id={product.imageId} productSize={size} loading="lazy" decoding="async" alt=""
         loadingFallback={<span className="product-image-loading" aria-hidden="true">…</span>}
         fallback={<ImageOff className="product-image-missing" aria-hidden="true" />} />
       <span className="product-image-indicator" aria-hidden="true"><Maximize2 size={14} /></span>

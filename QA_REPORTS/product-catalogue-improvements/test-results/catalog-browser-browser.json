@@ -1,0 +1,298 @@
+{
+  "timestamp": "2026-12-17T10:45:55.613Z",
+  "node": "v24.19.0",
+  "cases": [
+    {
+      "id": "after-category-filtering-editor",
+      "console": [
+        "No `HydrateFallback` element provided to render during initial hydration"
+      ],
+      "network": [
+        {
+          "action": "account:session",
+          "status": 200,
+          "requestBytes": 0
+        },
+        {
+          "action": "workspace:v1:root",
+          "status": 200,
+          "requestBytes": 19
+        },
+        {
+          "action": "workspace:v1:page",
+          "status": 200,
+          "requestBytes": 55
+        },
+        {
+          "action": "workspace:v1:page",
+          "status": 200,
+          "requestBytes": 50
+        },
+        {
+          "action": "catalog:v1:counts",
+          "status": 200,
+          "requestBytes": 2
+        },
+        {
+          "action": "catalog:v1:list",
+          "status": 200,
+          "requestBytes": 96
+        },
+        {
+          "action": "catalog:v1:list",
+          "status": 200,
+          "requestBytes": 105
+        },
+        {
+          "action": "catalog:v1:list",
+          "status": 200,
+          "requestBytes": 115
+        },
+        {
+          "action": "workspace:v1:save",
+          "status": 200,
+          "requestBytes": 363
+        },
+        {
+          "action": "workspace:v1:root",
+          "status": 200,
+          "requestBytes": 19
+        },
+        {
+          "action": "workspace:v1:page",
+          "status": 200,
+          "requestBytes": 55
+        },
+        {
+          "action": "workspace:v1:page",
+          "status": 200,
+          "requestBytes": 50
+        },
+        {
+          "action": "catalog:v1:counts",
+          "status": 200,
+          "requestBytes": 2
+        },
+        {
+          "action": "catalog:v1:list",
+          "status": 200,
+          "requestBytes": 115
+        },
+        {
+          "action": "workspace:v1:save",
+          "status": 200,
+          "requestBytes": 360
+        },
+        {
+          "action": "workspace:v1:root",
+          "status": 200,
+          "requestBytes": 19
+        },
+        {
+          "action": "workspace:v1:page",
+          "status": 200,
+          "requestBytes": 55
+        },
+        {
+          "action": "workspace:v1:page",
+          "status": 200,
+          "requestBytes": 50
+        },
+        {
+          "action": "catalog:v1:counts",
+          "status": 200,
+          "requestBytes": 2
+        },
+        {
+          "action": "catalog:v1:list",
+          "status": 200,
+          "requestBytes": 115
+        },
+        {
+          "action": "catalog:v1:list",
+          "status": 200,
+          "requestBytes": 112
+        },
+        {
+          "action": "catalog:v1:list",
+          "status": 200,
+          "requestBytes": 125
+        },
+        {
+          "action": "catalog:v1:list",
+          "status": 200,
+          "requestBytes": 126
+        },
+        {
+          "action": "catalog:v1:list",
+          "status": 200,
+          "requestBytes": 96
+        },
+        {
+          "action": "catalog:v1:list",
+          "status": 200,
+          "requestBytes": 96
+        },
+        {
+          "action": "catalog:v1:list",
+          "status": 200,
+          "requestBytes": 96
+        }
+      ],
+      "status": "PASS",
+      "durationMs": 3533
+    },
+    {
+      "id": "grid-details-image-zoom-and-imei",
+      "console": [
+        "No `HydrateFallback` element provided to render during initial hydration"
+      ],
+      "network": [
+        {
+          "action": "account:session",
+          "status": 200,
+          "requestBytes": 0
+        },
+        {
+          "action": "workspace:v1:root",
+          "status": 200,
+          "requestBytes": 19
+        },
+        {
+          "action": "workspace:v1:page",
+          "status": 200,
+          "requestBytes": 55
+        },
+        {
+          "action": "workspace:v1:page",
+          "status": 200,
+          "requestBytes": 50
+        },
+        {
+          "action": "catalog:v1:counts",
+          "status": 200,
+          "requestBytes": 2
+        },
+        {
+          "action": "catalog:v1:list",
+          "status": 200,
+          "requestBytes": 96
+        },
+        {
+          "action": "catalog:v1:list",
+          "status": 200,
+          "requestBytes": 111
+        },
+        {
+          "action": "catalog:v1:units",
+          "status": 200,
+          "requestBytes": 30
+        }
+      ],
+      "status": "PASS",
+      "durationMs": 2103
+    },
+    {
+      "id": "cashier-catalogue-and-tamil-mobile",
+      "console": [
+        "No `HydrateFallback` element provided to render during initial hydration",
+        "No `HydrateFallback` element provided to render during initial hydration",
+        "No `HydrateFallback` element provided to render during initial hydration"
+      ],
+      "network": [
+        {
+          "action": "account:session",
+          "status": 200,
+          "requestBytes": 0
+        },
+        {
+          "action": "workspace:v1:root",
+          "status": 200,
+          "requestBytes": 19
+        },
+        {
+          "action": "workspace:v1:page",
+          "status": 200,
+          "requestBytes": 55
+        },
+        {
+          "action": "workspace:v1:page",
+          "status": 200,
+          "requestBytes": 50
+        },
+        {
+          "action": "catalog:v1:counts",
+          "status": 200,
+          "requestBytes": 2
+        },
+        {
+          "action": "catalog:v1:list",
+          "status": 200,
+          "requestBytes": 96
+        },
+        {
+          "action": "catalog:v1:list",
+          "status": 200,
+          "requestBytes": 99
+        },
+        {
+          "action": "account:session",
+          "status": 200,
+          "requestBytes": 0
+        },
+        {
+          "action": "counter:v1:bootstrap",
+          "status": 200,
+          "requestBytes": 0
+        },
+        {
+          "action": "counter:v1:page",
+          "status": 200,
+          "requestBytes": 37
+        },
+        {
+          "action": "counter:v1:page",
+          "status": 200,
+          "requestBytes": 35
+        },
+        {
+          "action": "counter:v1:page",
+          "status": 200,
+          "requestBytes": 37
+        },
+        {
+          "action": "counter:v1:page",
+          "status": 200,
+          "requestBytes": 36
+        },
+        {
+          "action": "counter:v1:page",
+          "status": 200,
+          "requestBytes": 32
+        },
+        {
+          "action": "counter:v1:quote",
+          "status": 200,
+          "requestBytes": 81
+        },
+        {
+          "action": "account:session",
+          "status": 200,
+          "requestBytes": 0
+        },
+        {
+          "action": "workspace:v1:root",
+          "status": 200,
+          "requestBytes": 19
+        }
+      ],
+      "status": "PASS",
+      "durationMs": 3003
+    }
+  ],
+  "measurements": [],
+  "environment": "Loopback only. Actual built app and checkout handlers. Synthetic Firebase identity and serial transactional in-memory adapter.",
+  "chromium": "149.0.7827.55",
+  "headed": true,
+  "workers": 1
+}

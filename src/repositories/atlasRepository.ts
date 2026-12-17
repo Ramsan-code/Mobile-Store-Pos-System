@@ -38,6 +38,9 @@ function emptyWorkspace(root: WorkspaceRoot): Database {
     users: [], employees: [], suppliers: [], stockMovements: [], sales: [], payments: [], returns: [],
     expenses: [], incomes: [], repairs: [], reloads: [], salaryPayments: [], auditLogs: [] };
 }
+export type CatalogueFilters = { parent:string;child:string;query:string;page:number;size:10|25|50;missingMinimum:boolean;unassigned:boolean };
+export type CataloguePage = { revision:number;count:number;page:number;records:Product[];media:MediaRecord[] };
+export type CatalogueCounts = { revision:number;total:number;counts:Record<string,number>;unassigned?:number };
 export type HistoryAction = 'sales' | 'payments' | 'customers' | 'units';
 export type HistoryPage<T> = { version: 1; revision: number; records: T[]; next: string | null };
 export type HistoricalInvoice = {
@@ -141,7 +144,7 @@ export function atlasConnection(credential: string | (() => Promise<string>), ui
     return database;
   }
 
-  async function scopedSave(scope: string, before: Database, next: Database) {
+  async function scopeChanges(scope: string, before: Database, next: Database,minimumPriceReasons?:Record<string,string>) {
     const changes: Record<string, { id: string; record: unknown }[]> = {};
     for (const section of Object.keys(before) as (keyof Database)[]) {
       if (section === 'auditLogs') continue;
@@ -157,8 +160,8 @@ export function atlasConnection(credential: string | (() => Promise<string>), ui
       for (const id of previous.keys()) delta.push({ id, record: null });
       if (delta.length) changes[section] = delta;
     }
-    if (Object.keys(changes).length) await send('workspace:v1:save', { scope, revision: before.revision, changes });
-    return scopedWorkspace(scope);
+    if (Object.keys(changes).length) return send<{revision:number}>('workspace:v1:save', { scope, revision: before.revision, changes,minimumPriceReasons });
+    return {revision:before.revision};
   }
 
   async function recover<T>(lookup: (key: string) => Promise<T>) {
@@ -194,7 +197,16 @@ export function atlasConnection(credential: string | (() => Promise<string>), ui
     request: send,
     getToken,
     expectRole: (role: string, version?: number) => { expectedRole = role; permissionVersion = version; },
-    scopedWorkspace, scopedSave,
+    scopedWorkspace,
+    scopedSave: async (scope:string,before:Database,next:Database) => {
+      await scopeChanges(scope,before,next);
+      return scopedWorkspace(scope);
+    },
+    catalogueSave: (before:Database,next:Database,reasons?:Record<string,string>) => scopeChanges('products',before,next,reasons),
+    cataloguePage: (filters:CatalogueFilters,signal:AbortSignal) => send<CataloguePage>('catalog:v1:list',filters,signal),
+    catalogueCounts: (signal:AbortSignal) => send<CatalogueCounts>('catalog:v1:counts',{},signal),
+    catalogueUnits: (id:string,revision:number,after?:string,signal?:AbortSignal) =>
+      send<{revision:number;records:StockUnit[];next:string|null}>('catalog:v1:units',{id,revision,after},signal),
     hasPendingCheckout: () => !!sessionStorage.getItem(checkoutKey),
     backup: async () => {
       const { backupMediaCloud, ...database } = await send<Database & { backupMediaCloud?: string }>('backup');

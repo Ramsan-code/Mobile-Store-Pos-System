@@ -12,6 +12,7 @@ import { ensureAuthIndexes, recordActivity } from '../auth/accounts.mjs';
 import { leaseActions, leaseIndexes } from './leases.mjs';
 import { financeActions, financeIndexes } from './finance.mjs';
 import { historyQueries, historyIndexes } from './history.mjs';
+import { catalogueQueries } from './catalogue.mjs';
 import { checkout, checkoutInvoicePrefix, checkoutPricing, validateCheckoutRequest } from './checkout.mjs';
 
 const moneyFields = new Set('monthlySalary creditLimit outstanding unitPrice creditPrice discountPrice costPrice unitCost lineTotal total subtotal discount amountPaid amount estimatedCost actualCost charge providerCost chargedAmount expectedCommission profit netAmount totalCost lossAmount minimumPrice referenceUnitPrice configuredUnitPrice manualDiscount productDiscount invoiceDiscount grossProfit'.split(' '));
@@ -71,6 +72,8 @@ export async function ensureCollections(db, { firebase = false } = {}) {
     for (const [name, fields, index, options] of historyIndexes) await db.collection(name).createIndex(fields, { ...options, name: index });
     for (const [name, field] of financeIndexes) await db.collection(name).createIndex({ ['record.'+field]: 1 }, { name: 'finance_'+field.replaceAll('.', '_') });
     for (const [name,fields,index] of leaseIndexes) await db.collection(name).createIndex(fields,{name:index});
+    await db.collection('products').createIndex({ 'record.category':1, _id:1 },{name:'catalogue_category_page'});
+    await db.collection('stock_units').createIndex({ 'record.productId':1, _id:1 },{name:'catalogue_product_units'});
     await ensureAuthIndexes(db);
   }
 }
@@ -283,6 +286,7 @@ export function atlasRepository({ client, db }) {
     finance: financeActions({ db, transaction, readRoot, decode: (value) => transform(value,false),
       encode: (value) => transform(value,true), advanceRevision, appendRecords, recordActivity }),
     history: historyQueries({ db, transaction, readRoot, decode: (value) => transform(value, false) }),
+    catalogue: catalogueQueries({db,transaction,readRoot,decode:(record)=>transform(record,false),limitResponse:counterResponse}),
     scopeRoot: (scope,profile) => transaction(async (session) => counterResponse(await scopeRoot(scope,profile,session))),
     scopePage: (input,profile) => transaction(async (session) => {
       const { scope, section, revision, after } = input ?? {};
@@ -297,7 +301,7 @@ export function atlasRepository({ client, db }) {
       },{ session }).sort({_id:1}).limit(65).toArray();
       return deliverPage(documents,revision,profile,scope,section);
     }),
-    scopeSave: (input,profile) => transaction((session) => saveWorkspace(input,profile,session,true),profile),
+    scopeSave: (input,profile) => transaction((session) => saveWorkspace(input,profile,session,true,input?.scope === 'products' && profile.role === 'admin' ? input.minimumPriceReasons : undefined),profile),
     counterBootstrap: (profile) => transaction(async (session) => {
       const root = await readRoot(session);
       return counterResponse({

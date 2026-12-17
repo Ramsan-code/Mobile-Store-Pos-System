@@ -19,8 +19,8 @@ import { duplicateCategoryName } from '../../shared/catalog-categories.mjs';
 
 interface CatalogProps { db: Database; onSave: (db: Database,minimumPriceReasons?: Record<string,string>) => Promise<void> }
 
-export function CatalogControls({ db, onSave, editing, setEditing, owner, maySeeMinimum }: CatalogProps & {
-  owner: boolean; maySeeMinimum: boolean; editing: Product | null; setEditing: (product: Product | null) => void;
+export function CatalogControls({ db, onSave, editing, setEditing, owner, maySeeMinimum, selectedCategory, productCounts }: CatalogProps & {
+  owner: boolean; maySeeMinimum: boolean; selectedCategory?:string; productCounts?:Record<string,number>; editing: Product | null; setEditing: (product: Product | null) => void;
 }) {
   const { label } = usePreferences();
   const grant = useAccess();
@@ -28,13 +28,13 @@ export function CatalogControls({ db, onSave, editing, setEditing, owner, maySee
   return <>
     <div className="admin-links">
       {grant('catalog.create') && grant('catalog.price') && <button className="primary-button" onClick={() => setEditing({
-        id: crypto.randomUUID(), name: '', category: db.categories.find((item) => item.active && !item.parentId)?.id ?? '',
+        id: crypto.randomUUID(), name: '', category: selectedCategory ?? db.categories.find((item) => item.active && !item.parentId)?.id ?? '',
         sku: '', barcode: '', unitPrice: 0, costPrice: 0, stock: 0, lowStockAt: 0, active: true, serialized: false,
       })}><Plus size={24}/>{label('Add product')}</button>}
       {grant('catalog.categories') && <button className="secondary-button" onClick={() => setCategoriesOpen(true)}>{label('Manage categories')}</button>}
     </div>
     {editing && <ProductEditor key={editing.id} db={db} onSave={onSave} product={editing} manageMinimum={owner} maySeeMinimum={maySeeMinimum} onClose={() => setEditing(null)}/>}
-    {categoriesOpen && <CategoryEditor db={db} onSave={onSave} onClose={() => setCategoriesOpen(false)}/>}
+    {categoriesOpen && <CategoryEditor db={db} onSave={onSave} assignedCounts={productCounts} onClose={() => setCategoriesOpen(false)}/>}
   </>;
 }
 
@@ -180,7 +180,7 @@ function ProductEditor({ db, onSave, product, onClose, manageMinimum, maySeeMini
   </section></ModalBackdrop>;
 }
 
-function CategoryEditor({ db, onSave, onClose }: CatalogProps & { onClose: () => void }) {
+function CategoryEditor({ db, onSave, onClose, assignedCounts }: CatalogProps & { onClose: () => void; assignedCounts?:Record<string,number> }) {
   const { t, label, preferences } = usePreferences();
   const categories = [...db.categories].sort(byCategoryOrder);
   const fresh = (parentId?: string): Category => ({
@@ -197,7 +197,9 @@ function CategoryEditor({ db, onSave, onClose }: CatalogProps & { onClose: () =>
   const treeId = useId();
   const parents = categories.filter((item) => !item.parentId);
   const productCounts = new Map<string, number>();
-  for (const product of db.products) productCounts.set(product.category, (productCounts.get(product.category) ?? 0) + 1);
+  if (assignedCounts) {
+    for (const [id,count] of Object.entries(assignedCounts)) productCounts.set(id,count);
+  } else for (const product of db.products) productCounts.set(product.category,(productCounts.get(product.category) ?? 0)+1);
   const count = (id: string) => productCounts.get(id) ?? 0;
   const pick = (item: Category, focus = false) => {
     setDraft(item); setMessage(''); setError('');
@@ -256,7 +258,7 @@ function CategoryEditor({ db, onSave, onClose }: CatalogProps & { onClose: () =>
           : !item.active && restoreBlocked ? 'Restore the parent category first.' : undefined}
         onConfirm={() => update(!item.active)}/>
       <RecordAction action="Delete" name={name} recordType={recordType} disabled={busy}
-        details="Permanently delete this empty category." blocked={removalBlock(db, 'categories', item)} onConfirm={() => update()}/>
+        details="Permanently delete this empty category." blocked={count(item.id)>0 ? 'Move the products assigned to this category before deleting it.' : removalBlock(db, 'categories', item)} onConfirm={() => update()}/>
     </>;
   };
 

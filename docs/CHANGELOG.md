@@ -289,3 +289,9 @@ Added the branded bilingual sign-in screen, Firebase Admin token verification, A
 - Added audited Owner product minimums, versioned employee discount limits and manual percentage or fixed discounts for products and the total bill.
 - Added server-side allocation, final line price validation and protected pricing snapshots. Phone Leasing checks the base price before financing charges.
 - Updated English and Tamil receipts and preserved historical records, below-cost approvals and hosted lease posting restrictions.
+
+## Product catalogue improvements
+
+- Products now uses bounded listing, category counts, combined search and filters, List/Grid and product details with image zoom.
+- Add Product preselects the active category or subcategory. Legacy product assignments keep their existing IDs.
+- Scoped catalogue writes keep existing minimum-price, inventory and record-removal controls.

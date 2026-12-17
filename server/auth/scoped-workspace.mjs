@@ -6,6 +6,7 @@ import { AtlasError } from '../atlas/connection.mjs';
 
 const layouts = {
   account: [],
+  catalog: ['categories','media'],
   dashboard: ['sales','products','customers','repairs','reloads','media','incomes','expenses','payments'],
   products: ['products','categories','stockUnits','stockMovements','media'],
   inventory: ['products','categories','stockUnits','stockMovements','media'],
@@ -41,7 +42,7 @@ const omit = (row, fields) => Object.fromEntries(Object.entries(row).filter(([fi
 
 export function workspaceSections(profile, scope) {
   if (!own(layouts, scope)) deny();
-  if (scope !== 'account') requireAccess(profile,'page.' + scope);
+  if (scope !== 'account') requireAccess(profile,'page.' + (scope === 'catalog' ? 'products' : scope));
   return layouts[scope].filter((key) => {
     const see = (id) => hasAccess(profile,id);
     if (analytics(scope)) {
@@ -143,15 +144,15 @@ function productPermission(scope, profile, after, keys) {
   if (keys.some((key) => priceFields.includes(key))) check('catalog.price');
   if (keys.includes('costPrice')) check('catalog.cost.write');
   if (keys.includes('imageId')) check('catalog.media');
-  if (keys.some((key) => !['stock','active','costPrice','imageId',...priceFields].includes(key))) check('catalog.edit');
+  if (keys.some((key) => !['stock','active','costPrice','imageId','minimumPrice',...priceFields].includes(key))) check('catalog.edit');
 }
 
 function authorizeChange(scope, key, before, after, keys, profile) {
   const check = (id) => requireAccess(profile,id);
   if (key === 'products') {
-    if ((!before && after && (own(after,'minimumPrice') || own(after,'pricingVersion'))) ||
+    if (profile.role !== 'admin' && ((!before && after && (own(after,'minimumPrice') || own(after,'pricingVersion'))) ||
         (before && !after && before.minimumPrice !== undefined) ||
-        keys.some((field) => ['minimumPrice','pricingVersion'].includes(field))) deny();
+        keys.some((field) => ['minimumPrice','pricingVersion'].includes(field)))) deny();
     if (!before) {
       if (scope !== 'products') deny();
       check('catalog.create');

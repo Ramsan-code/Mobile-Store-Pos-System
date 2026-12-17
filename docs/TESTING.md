@@ -385,3 +385,9 @@ See the [employee access QA index](../QA_REPORTS/employee-access-control/00_PROG
 - PASS 216 automated tests across 18 files and the Firebase-mode production build including TypeScript. The Vite bundle-size warning remains.
 - PASS headed Chromium with the built app and synthetic Firebase and database fixtures. Owner and Cashier flows ran on desktop and Tamil checkout at 390 CSS pixels. English 80 mm and Tamil 58 mm browser receipts were generated and visually checked. A Cashier session picked up a lower employee cap on focus and rejected the previous discount.
 - Pending physical thermal printers and separately authorized isolated hosted acceptance. See [discount QA evidence](../QA_REPORTS/checkout-discounts/00_READINESS.md).
+
+## Products catalogue filtering and views
+
+- PASS 221 automated tests across 19 files on Node 24.19.0. TypeScript and the Firebase-mode production build passed with Vite’s bundle-size warning.
+- PASS headed before/after checks using the actual built app and a synthetic Firebase and Atlas fixture. Checked relation-aware filtering, selected-category creation, reassignment, search, pagination, details, list/grid, image zoom, permission boundaries, Tamil layouts and the POS scanner path. The three headed pricing regression scenarios passed on the same build.
+- NOT TESTED Live product assignments, live provider delivery and hosted performance. See [catalogue QA](../QA_REPORTS/product-catalogue-improvements/00_READINESS.md).

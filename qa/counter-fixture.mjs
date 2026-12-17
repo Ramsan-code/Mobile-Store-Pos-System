@@ -184,7 +184,7 @@ export function counterBackend(snapshot, origin, { failCollection, onlyLegacy = 
     const rows = documents.get(name);
     assert.ok(rows, name);
     const select = (filter) => filter._id?.$in
-      ? filter._id.$in.map((id) => rows.get(id)).filter(Boolean)
+      ? filter._id.$in.map((id) => rows.get(id)).filter((row) => row && matches(row,filter))
       : [...rows.values()].filter((row) => matches(row, filter));
     const sorted = (values, sort) => values.sort((a, b) => {
       for (const [key, direction] of Object.entries(sort)) {
@@ -241,6 +241,14 @@ export function counterBackend(snapshot, origin, { failCollection, onlyLegacy = 
       aggregate: (pipeline) => {
         queries.push({ collection: name, pipeline });
         return { toArray: () => pipeline.reduce((list, step) => {
+          if (step.$group) {
+            const counts = new Map();
+            for (const row of list) {
+              const key = field(row,step.$group._id.slice(1));
+              counts.set(key,(counts.get(key) ?? 0)+1);
+            }
+            return [...counts].map(([_id,count]) => ({_id,count}));
+          }
           if (step.$match) return list.filter((row) => matches(row, step.$match));
           if (step.$set) return list.map((row) => {
             const { input, onError } = step.$set.historyDate.$convert;

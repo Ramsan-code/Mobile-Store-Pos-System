@@ -14,10 +14,10 @@ export function catalogCategoryColor(category: Category) {
 }
 
 export function matchesCategory(product: Product, categories: Map<string, Category>, parent: string, child = '') {
-  if (child) return product.category === child;
+  if (child) return product.category === child && categories.get(child)?.parentId === parent;
   return !parent || product.category === parent || categories.get(product.category)?.parentId === parent;
 }
 
 export function matchesProductSearch(product: Product, search: string) {
-  return `${product.name} ${product.sku} ${product.barcode} ${product.brand ?? ''} ${product.model ?? ''}`.toLowerCase().includes(search.toLowerCase());
+  return `${product.name} ${product.sku} ${product.barcode} ${product.brand ?? ''} ${product.model ?? ''}`.toLowerCase().includes(search.trim().toLowerCase());
 }

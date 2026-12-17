@@ -367,3 +367,8 @@ The earlier provider comparison is historical. The localhost-first path replaces
 
 - Owner-configured product minima and employee limits implemented locally.
 - Hosted verification remains deferred pending approval for a specific isolated workspace. Configure actual rates and minima with the Owner before production acceptance. Use [pricing QA](../QA_REPORTS/checkout-discounts/00_READINESS.md) for the current evidence.
+
+## Products catalogue acceptance
+
+- Review the headed evidence for parent and child filters, add/edit preselection, List/Grid and product image zoom.
+- Verify the specific reported production category assignments only with approved read-only access. The Owner can manually assign confirmed parent-only or unassigned records.

@@ -55,3 +55,7 @@ Authenticated profiles can carry `access: { version, grants, updatedAt }` and an
 ## Minimum prices and discount snapshots
 
 Products support optional `minimumPrice` and server-managed `pricingVersion` in schema v4. The bundled legacy seed deliberately omits minimum prices. Only approved Owner edits set them. An employee login profile can hold `discountPolicy` with `manual` and `maximumBps`. Policy changes share the existing optimistic access version and audit transaction. Checkout records save optional pricing snapshots with canonical reference, discounts, allocated amounts, net line revenue, minimum and pricing version. Sale pricing records carry the discount percentage, amount, gross profit and staff identity. Existing sale records and backups keep their original values.
+
+## Bounded product catalogue reads
+
+The Products page reads current category metadata and paginated product documents. The catalogue summary groups products by stored category ID, rolls children into the parent total and lets the Owner identify existing unresolved IDs. Checkout and stock records keep their existing references. Existing legacy orphaned IDs can be retained as-is during an unrelated validated update. New assignments must point to a valid category. The bounded catalogue and product-device indexes are declared in the existing initialization path. No production schema migration was run.

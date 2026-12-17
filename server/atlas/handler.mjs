@@ -53,6 +53,11 @@ export function atlasHandler(env, { local = false, testLeasePosting = false, tes
         if (action !== 'account:session' && (expectedRole && expectedRole !== profile.role ||
             expectedVersion !== undefined && expectedVersion !== String(accessVersion(profile)))) throw new AtlasError(409, 'profile_changed');
         const repo = atlasRepository(context);
+        if (typeof action === 'string' && action.startsWith('catalog:v1:')) {
+          requireAccess(profile,'page.products');
+          const input = await payload(req,8192);
+          return reply(res,200,await repo.catalogue(action.slice('catalog:v1:'.length),input,profile));
+        }
         if (typeof action === 'string' && action.startsWith('workspace:v1:')) {
           const operation = action.slice('workspace:v1:'.length);
           const input = await payload(req, operation === 'save' ? counterCommandLimit : 8192);
