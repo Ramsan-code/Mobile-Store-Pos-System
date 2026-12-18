@@ -299,3 +299,7 @@ Added the branded bilingual sign-in screen, Firebase Admin token verification, A
 ## Supplier purchasing
 
 Added local bulk inward and individual used-phone intake, supplier return lifecycle, reconciled payable ledger, historical vouchers and supplier statements. Purchases reuse current catalogue, warranty, checkout and employee permissions. Supplier posting requires the synthetic local fixture.
+
+## Purchasing action visibility
+
+Purchasing now shows authorized primary actions in empty and restricted workspaces. Added supplier archive, scoped payment and return selection, return drafts, an explicit statement action and used-phone registration from Inventory. Fixed the dashboard chart's 320 px page overflow.

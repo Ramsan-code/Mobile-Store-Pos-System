@@ -120,6 +120,7 @@ function matches(row, filter) {
       return Object.entries(condition).every(([operator, operand]) => {
         if (operator === '$in') return operand.includes(value);
         if (operator === '$nin') return !operand.includes(value);
+        if (operator === '$ne') return scalar(value) !== scalar(operand);
         if (operator === '$eq') return scalar(value) === scalar(operand);
         if (operator === '$gt') return scalar(value) > scalar(operand);
         if (operator === '$lt') return scalar(value) < scalar(operand);

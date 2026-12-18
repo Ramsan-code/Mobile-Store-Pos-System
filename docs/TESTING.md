@@ -401,3 +401,11 @@ See the [employee access QA index](../QA_REPORTS/employee-access-control/00_PROG
 - **BLOCKED** Connected Atlas acceptance, production posting, supplier-ledger recovery and physical scanning/printing are separate release gates. The live production acceptance matrix remains 3 PASS and 15 BLOCKED.
 
 See the [purchase QA index](../QA_REPORTS/purchase-management/00_PROGRESS.md) and [browser execution results](../QA_REPORTS/purchase-management/test-results/purchase-browser.json).
+
+## System-wide action audit
+
+- **PASS** 234 automated tests across 20 files, TypeScript, production build and Git diff validation. No lint script is configured.
+- **PASS** Eight headed Chromium scenarios on the synthetic Firebase/Atlas fixture. The audit visited 21 routes at all six requested widths in English and Tamil at 130% scale. Selected existing dialogs opened and closed successfully. Individual unrelated actions are marked separately in the matrix.
+- **PASS** Supplier, mixed purchase, initial and subsequent payments, return credit, statement, used-phone checkout, refresh and repeat sign-in. Validated simulated ledger readback, role denials and voucher reprints.
+- **PASS** English and Tamil statement PDFs and A4, 58 mm and 80 mm payment voucher PDFs. Physical printers remain unverified.
+- **BLOCKED** Live provider acceptance, installed-app version and hosted financial posting. See the [action audit](../QA_REPORTS/system-wide-action-audit/00_PROGRESS.md).

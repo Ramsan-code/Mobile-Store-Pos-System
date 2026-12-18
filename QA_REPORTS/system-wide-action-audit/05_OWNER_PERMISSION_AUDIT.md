@@ -1,0 +1,5 @@
+# Owner and employee permissions
+
+`server/auth/identity.mjs:30` verifies the Firebase bearer identity and loads the active shop profile. `shared/employee-access.mjs:156` supplies all registered permission IDs for the protected `admin` role, even when a persisted explicit grant list is present. The same module maps legacy employee roles and sanitizes assigned grants. The API compares role and permission version before dispatch at `server/atlas/handler.mjs:50–60`. The service and sidebar continue to use the existing profile and permission refresh contract.
+
+The headed run exercised mocked Firebase email/password sign-in with real app form submission, logout, another login, direct navigation and refresh. Verified Owner actions and sidebar active state, and direct URL and API denial for Cashier and Repairer. Manager restrictions, protected action normalization and versioned account changes remain covered by the full automated suite. Production Firebase credentials, production owner link and live revocation were outside the authorization for this run.

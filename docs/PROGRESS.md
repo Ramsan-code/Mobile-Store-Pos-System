@@ -314,3 +314,7 @@ Reproduced the parent-only Samsung fixture and Add Product preselection defect o
 Added the five purchasing routes, shared inventory and serialized-device pricing integration, and an isolated supplier ledger. Reviewed the feature register, roadmap, database and backup boundaries. Local implementation and verification are recorded in the [QA evidence](../QA_REPORTS/purchase-management/00_PROGRESS.md). Phase 08 and production posting remain gated.
 
 Reviewed employee grants, used-device pricing, hardware tests and restricted evidence handling. See [RBAC](RBAC.md), [Pricing](PRICING.md), [Hardware QA](HARDWARE_QA.md) and [Security](SECURITY.md).
+
+## System-wide action audit
+
+Reviewed the purchasing action complaint, employee grants, application navigation, build and installed-app configuration. Added explicit empty and restricted states, supplier archive, bounded payment/return selectors, return draft submission, statement generation and a used-phone entry from Inventory. Reviewed Finance and catalogue integration and corrected the 320 px dashboard chart overflow. [Local QA](../QA_REPORTS/system-wide-action-audit/00_PROGRESS.md)

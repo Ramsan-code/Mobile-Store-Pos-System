@@ -6,6 +6,7 @@ import { createRequire } from 'node:module';
 import { extname, resolve } from 'node:path';
 import { performance } from 'node:perf_hooks';
 import { counterBackend, counterFixture } from './counter-fixture.mjs';
+import { pages } from '../shared/employee-access.mjs';
 import { historyFixture } from './history-fixture.mjs';
 
 const report = resolve(process.env.POS_QA_REPORT || 'QA_REPORTS/bounded-workspace');
@@ -131,19 +132,25 @@ function userFixture(actor) {
 }
 
 let active;
-async function openCounter(actor = 'cashier', slug = '/pos', { viewport, language = 'en', displaySize = 'large' } = {}) {
+async function openCounter(actor = 'cashier', slug = '/pos', { viewport, language = 'en', displaySize = 'large', seedIdentity = true } = {}) {
   const context = await browser.newContext({ timezoneId: 'Asia/Colombo', viewport });
   active.contexts.push(context);
   const user = userFixture(actor);
   const authStorage = `firebase:authUser:${authKey}:[DEFAULT]`;
-  await context.addInitScript(({ user, authStorage, language, displaySize }) => {
-    if (!localStorage.getItem(authStorage)) localStorage.setItem(authStorage, JSON.stringify(user));
+  await context.addInitScript(({ user, authStorage, language, displaySize, seedIdentity }) => {
+    if (seedIdentity&&!localStorage.getItem(authStorage)) localStorage.setItem(authStorage, JSON.stringify(user));
     const prefKey = 'mobile-store-pos-preferences-v1';
     if (!localStorage.getItem(prefKey)) localStorage.setItem(prefKey, JSON.stringify({ schemaVersion: 1, language, displaySize }));
-  }, { user, authStorage, language, displaySize });
+  }, { user, authStorage, language, displaySize, seedIdentity });
   await context.route('**/*', async (route) => {
     const url = new URL(route.request().url());
     if (url.origin === origin) return route.continue();
+    if (url.hostname === 'identitytoolkit.googleapis.com' && url.pathname.endsWith('/accounts:signInWithPassword')) {
+      const form=route.request().postDataJSON();
+      if(form.email!==user.email||form.password!=='local-qa-password') return route.fulfill({status:400,json:{error:{message:'INVALID_LOGIN_CREDENTIALS'}}});
+      return route.fulfill({json:{localId:actor,email:user.email,displayName:user.displayName,registered:true,
+        idToken:user.stsTokenManager.accessToken,refreshToken:user.stsTokenManager.refreshToken,expiresIn:'3600'}});
+    }
     if (url.hostname === 'identitytoolkit.googleapis.com' && url.pathname.endsWith('/accounts:lookup')) {
       return route.fulfill({ json: { users: [{ localId: actor, email: user.email, emailVerified: true, displayName: user.displayName,
         providerUserInfo: [{ providerId: 'password', rawId: user.email, email: user.email }] }] } });
@@ -893,42 +900,75 @@ async function purchaseBrowser() {
   const widths=[['A4','210mm','297mm'],['58 mm','58mm','150mm'],['80 mm','80mm','150mm']];
   const dialog=(page)=>page.getByRole('dialog').last();
   const fill=(page,label,value)=>dialog(page).getByLabel(label,{exact:true}).fill(value);
-  let purchaseId,supplierId,unitId;
+  const signIn=async(page)=>{
+    await page.locator('input[type=email]').fill('owner@qa.example.invalid');
+    await page.locator('input[type=password]').fill('local-qa-password');
+    await button(page,'Sign in').click();
+    await page.locator('.page-content h1').first().waitFor();
+  };
+  let purchaseId,supplierId,unitId,purchaseReference;
   await checkCase('purchase-owner-receive-and-pay',async()=>{
-    reset(counterFixture(),{purchasePosting:true});
-    const page=await openCounter('owner','/suppliers',{viewport:{width:1440,height:1000}});
+    const fixture=counterFixture();
+    const phone=fixture.products.find(({id})=>id==='qa-phone');
+    fixture.products.push({...phone,id:'qa-second-phone',name:'QA Second Model',sku:'QA-PHN-02',barcode:'2100000000011',stock:0});
+    reset(fixture,{purchasePosting:true});
+    const page=await openCounter('owner','/login',{viewport:{width:1440,height:1000},seedIdentity:false});
+    await signIn(page);
+    await page.getByRole('link',{name:'Suppliers',exact:true}).click();
+    await page.waitForURL(origin+'/suppliers');
+    await page.locator('#workspace-navigation a[href="/suppliers"][aria-current="page"]').waitFor();
     page.on('dialog',(question)=>question.accept());
     await button(page,'New supplier').click();
+    await button(dialog(page),'Save supplier').click();
+    assert.equal(await dialog(page).locator('input[name="name"]:invalid').count(),1);
+    assert.equal(backend.documents.get('suppliers').size,0);
     await fill(page,'Name','QA Browser Supplier');
     await fill(page,'Phone','0710008765');
     await dialog(page).getByLabel('Supplier type',{exact:true}).selectOption('Distributor');
-    await button(dialog(page),'Save').click();
+    await button(dialog(page),'Save supplier').click();
     await tableRow(page,'QA Browser Supplier').waitFor();
     supplierId=(await api('purchase:v1:suppliers',{page:1,size:10})).data.records[0].id;
-    await page.goto(origin+'/purchases');
+    await page.getByRole('link',{name:'Purchases',exact:true}).click();
     await button(page,'New purchase').click();
     await dialog(page).getByRole('option',{name:'QA Browser Supplier',exact:true}).waitFor({state:'attached'});
     await dialog(page).getByLabel('Supplier',{exact:true}).selectOption(supplierId);
     await fill(page,'Supplier invoice reference','QA-BROWSER-INV');
     await dialog(page).getByRole('option',{name:/QA Android handset/}).waitFor({state:'attached'});
     await dialog(page).getByLabel('Product',{exact:true}).selectOption('qa-phone');
-    await fill(page,'Quantity','2');
+    await fill(page,'Quantity','5');
     await fill(page,'Unit acquisition cost (LKR)','10000');
-    await dialog(page).locator('textarea[name="devices-0"]').fill('880000000000001,881000000000001,QA-B-NEW,New,Black\n880000000000002,881000000000002,QA-B-USED,Used,Silver');
+    await dialog(page).locator('textarea[name="devices-0"]').fill('880000000000001,881000000000001,QA-B-NEW,New,Black\n880000000000002,881000000000002,QA-B-USED,Used,Silver\n880000000000003,,QA-3,New\n880000000000004,,QA-4,New\n880000000000005,,QA-5,New');
     await button(dialog(page),'Add purchase line').click();
-    const second=dialog(page).locator('fieldset').nth(1);
+    const model=dialog(page).locator('fieldset').nth(1);
+    await model.getByRole('option',{name:/QA Second Model/}).waitFor({state:'attached'});
+    await model.getByLabel('Product',{exact:true}).selectOption('qa-second-phone');
+    await model.getByLabel('Quantity',{exact:true}).fill('5');
+    await model.getByLabel('Unit acquisition cost (LKR)',{exact:true}).fill('10000');
+    await dialog(page).locator('textarea[name="devices-1"]').fill(Array.from({length:5},(_,i)=>String(884000000000001+i)).join('\n'));
+    await button(dialog(page),'Add purchase line').click();
+    const second=dialog(page).locator('fieldset').nth(2);
     await second.getByRole('option',{name:/QA USB-C cable/}).waitFor({state:'attached'});
     await second.getByLabel('Product',{exact:true}).selectOption('qa-cable');
     await second.getByLabel('Quantity',{exact:true}).fill('3');
     await second.getByLabel('Unit acquisition cost (LKR)',{exact:true}).fill('250');
+    await dialog(page).getByLabel('Include an initial payment').check();
+    await fill(page,'Payment amount (LKR)','2000');
+    await fill(page,'Payment reference','QA-INITIAL-PAY');
     await button(dialog(page),'Save purchase draft').click();
+    await button(dialog(page),'Confirm purchase').waitFor();
+    assert.equal(backend.documents.get('stock_units').size,2);
+    assert.equal(backend.documents.get('supplier_ledger').size,0);
     await button(dialog(page),'Confirm purchase').click();
     await button(dialog(page),'Verify ownership').waitFor();
     const rows=(await api('purchase:v1:list',{page:1,size:10})).data.records;
     assert.equal(rows.length,1);
     assert.equal(rows[0].status,'Confirmed');
-    assert.equal(rows[0].total,2075000);
-    purchaseId=rows[0].id;
+    assert.equal(rows[0].total,10075000);
+    assert.equal(rows[0].payable,9875000);
+    assert.equal(backend.documents.get('products').get('qa-phone').record.stock,6);
+    assert.equal(backend.documents.get('products').get('qa-second-phone').record.stock,5);
+    assert.equal(backend.documents.get('products').get('qa-cable').record.stock,11);
+    purchaseId=rows[0].id;purchaseReference=rows[0].reference;
     const purchase=(await api('purchase:v1:detail',{id:purchaseId})).data.record;
     unitId=purchase.lines[0].devices[1].unitId;
     assert.equal(backend.documents.get('stock_units').get(unitId).record.status,'Pending ownership');
@@ -949,11 +989,15 @@ async function purchaseBrowser() {
     assert.equal(backend.documents.get('stock_units').get(unitId).record.status,'In stock');
     await dialog(page).getByRole('link',{name:'Supplier payments',exact:true}).click();
     await button(page,'Record supplier payment').click();
-    assert.equal(await dialog(page).getByLabel('Purchase ID',{exact:true}).inputValue(),purchaseId);
+    await dialog(page).getByText('Outstanding LKR 98,750',{exact:true}).waitFor();
+    assert.equal(await dialog(page).getByLabel('Related purchase',{exact:true}).inputValue(),purchaseId);
     await fill(page,'Payment amount (LKR)','5000');
     await fill(page,'Payment reference','QA-B-PAY-001');
-    await button(dialog(page),'Save').click();
-    await button(page,'Print voucher').click();
+    await button(dialog(page),'Record supplier payment').click();
+    const paymentRow=tableRow(page,/SPV-/).filter({hasText:'5,000'});
+    await button(paymentRow,'View payment').click();
+    await dialog(page).getByText(/93,750/).waitFor();
+    await button(dialog(page),'Print voucher').click();
     await dialog(page).getByText('QA-B-PAY-001',{exact:false}).waitFor();
     for(const [size,width,height] of widths) {
       await dialog(page).getByLabel('Paper size',{exact:true}).selectOption(size);
@@ -962,30 +1006,41 @@ async function purchaseBrowser() {
       assert.equal(await page.locator('body').getAttribute('data-qa-printed'),'yes');
       await page.pdf({path:resolve(report,'receipts','supplier-voucher-'+size.replace(' ','')+'.pdf'),width,height,margin:{top:'2mm',bottom:'2mm',left:'2mm',right:'2mm'}});
     }
-    assert.equal(backend.documents.get('supplier_ledger').size,2);
-    await page.goto(origin+'/supplier-statements?supplier='+supplierId);
+    await button(dialog(page),'Close').click();
+    await button(paymentRow,'Print voucher').click();
+    await dialog(page).getByText(/QA-B-PAY-001/).waitFor();
+    assert.equal(backend.documents.get('supplier_ledger').size,3);
+    await button(dialog(page),'Close').click();
+    await page.getByRole('link',{name:'Supplier statements',exact:true}).click();
+    await page.getByLabel('Supplier',{exact:true}).selectOption(supplierId);
+    await button(page,'Generate statement').click();
     await button(page,'Print statement').click();
     await dialog(page).getByText('Closing outstanding balance',{exact:false}).waitFor();
-    assert.match(await dialog(page).innerText(),/15,750/);
+    assert.match(await dialog(page).innerText(),/93,750/);
     await page.pdf({path:resolve(report,'receipts','supplier-statement-A4.pdf'),format:'A4'});
-    active.measurement={purchaseTotal:20750,outstanding:15750,usedRelease:'In stock',voucherPrintLayouts:widths.map(([name])=>name)};
+    active.measurement={purchaseTotal:100750,outstanding:93750,usedRelease:'In stock',voucherPrintLayouts:widths.map(([name])=>name)};
   });
   await checkCase('purchase-return-and-tamil-mobile',async()=>{
     assert.ok(purchaseId&&supplierId);
-    const page=await openCounter('owner','/supplier-returns?purchase='+purchaseId,{viewport:{width:1024,height:900}});
+    const page=await openCounter('owner','/supplier-returns?supplier='+supplierId+'&purchase='+purchaseId,{viewport:{width:1024,height:900}});
     page.on('dialog',(question)=>question.accept());
     await button(page,'New supplier return').click();
-    await dialog(page).locator('[name="items"]').fill('line-1,,1');
+    await dialog(page).getByLabel('Return quantity · QA USB-C cable',{exact:true}).fill('1');
     await fill(page,'Reason','QA open box');
     await fill(page,'Defect or condition','Damaged retail packaging');
     await dialog(page).getByLabel('Requested resolution',{exact:true}).selectOption('Credit');
-    await button(dialog(page),'Save').click();
+    await button(dialog(page),'Save return draft').click();
     await button(page,'View').click();
+    assert.equal(backend.documents.get('products').get('qa-cable').record.stock,11);
+    await button(dialog(page),'Submit for approval').click();
+    await button(page,'View').click();
+    assert.equal(backend.documents.get('products').get('qa-cable').record.stock,11);
     await button(dialog(page),'Approve return').click();
     await fill(page,'Reason','Verified quantity');
     const approved=page.waitForResponse((response)=>response.request().headers()['x-atlas-action']==='purchase:v1:approve-return');
     await button(dialog(page),'Save').click();
     assert.equal((await approved).status(),200);
+    assert.equal(backend.documents.get('products').get('qa-cable').record.stock,10);
     await button(page,'View').click();
     await button(dialog(page),'Record dispatch').click();
     await fill(page,'Reference','QA-B-DISPATCH');
@@ -1001,12 +1056,15 @@ async function purchaseBrowser() {
     const browserTa=await openCounter('owner','/supplier-statements?supplier='+supplierId,{viewport:{width:390,height:850},language:'ta',displaySize:'extra-large'});
     await browserTa.locator('.purchasing table tbody tr').last().waitFor();
     assert.doesNotMatch(await browserTa.locator('h1').innerText(),/Supplier statements/);
-    assert.match(await browserTa.locator('.purchasing').innerText(),/15,500/);
+    assert.match(await browserTa.locator('.purchasing').innerText(),/93,500/);
+    await button(browserTa,'அறிக்கையை அச்சிடு').click();
+    await heading(browserTa,'வழங்குநர் கணக்கு அறிக்கை').waitFor();
+    await browserTa.pdf({path:resolve(report,'receipts','supplier-statement-tamil-A4.pdf'),format:'A4'});
     assert.ok(await browserTa.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
     const cashier=await openCounter('cashier','/purchases');
     await heading(cashier,'Point of Sale').waitFor();
     assert.equal((await api('purchase:v1:list',{page:1,size:10},'cashier')).status,403);
-    active.measurement={supplierCredit:250,outstanding:15500,tamilViewport:390,roleDenied:'cashier'};
+    active.measurement={supplierCredit:250,outstanding:93500,tamilViewport:390,roleDenied:'cashier'};
   });
   await checkCase('purchase-used-device-secondary-imei-checkout',async()=>{
     assert.ok(unitId);
@@ -1025,6 +1083,168 @@ async function purchaseBrowser() {
     assert.equal(Number(sold.items[0].unitCost.toString()),10000);
     assert.deepEqual(sold.items[0].warranty,{available:false});
     active.measurement={matchedSecondaryImei:true,sellingPrice:18000,acquisitionCost:10000,preservedHistoricalSales:backend.documents.get('sales').size-1};
+  });
+  await checkCase('action-readback-logout-restricted-roles',async()=>{
+    assert.ok(purchaseReference);
+    const page=await openCounter('owner','/login',{seedIdentity:false});
+    await signIn(page);
+    await page.getByRole('link',{name:'Purchases',exact:true}).click();
+    await tableRow(page,purchaseReference).waitFor();
+    await page.reload();
+    await tableRow(page,purchaseReference).waitFor();
+    await button(page,'Sign out').click();
+    await page.locator('input[type=email]').waitFor();
+    await signIn(page);
+    await page.getByRole('link',{name:'Purchases',exact:true}).click();
+    await tableRow(page,purchaseReference).waitFor();
+    const bad=await fetch(origin+'/api/atlas',{method:'POST',headers:{Origin:origin,'Content-Type':'application/json','X-Atlas-Action':'purchase:v1:list'},body:'{}'});
+    assert.equal(bad.status,401);
+    for(const role of ['cashier','repairer']) {
+      const restricted=await openCounter(role,'/supplier-payments');
+      await restricted.waitForURL((url)=>url.pathname!=='/supplier-payments');
+      assert.equal(await restricted.getByRole('link',{name:'Supplier payments',exact:true}).count(),0);
+      assert.equal((await api('purchase:v1:payment-purchases',{page:1,size:10,supplier:supplierId},role)).status,403);
+    }
+  });
+  await checkCase('action-owner-archive-and-closed-posting-gate',async()=>{
+    assert.ok(supplierId);
+    const page=await openCounter('owner','/suppliers',{viewport:{width:1440,height:920}});
+    page.on('dialog',(question)=>question.accept());
+    await button(tableRow(page,'QA Browser Supplier'),'View').click();
+    await button(dialog(page),'Edit').click();
+    await fill(page,'Business name','Edited QA supplier');
+    await button(dialog(page),'Save supplier').click();
+    await button(tableRow(page,'QA Browser Supplier'),'View').click();
+    await button(dialog(page),'Archive supplier').click();
+    await fill(page,'Reason','Synthetic fixture administration');
+    await button(dialog(page),'Save').click();
+    await tableRow(page,'QA Browser Supplier').getByText('Archived',{exact:true}).waitFor();
+    assert.equal((await api('purchase:v1:supplier-options',{page:1,size:10,activeOnly:true})).data.total,0);
+    assert.equal((await api('purchase:v1:statement',{page:1,size:10,supplier:supplierId})).status,200);
+    reset(counterFixture(),{purchasePosting:false});
+    for(const [path,action] of [['/suppliers','New supplier'],['/purchases','New purchase'],['/supplier-payments','Record supplier payment'],['/supplier-returns','New supplier return']]) {
+      await page.goto(origin+path);
+      await page.getByText('Purchasing writes are enabled only in the isolated QA workspace.',{exact:true}).waitFor();
+      assert.equal(await button(page,action).isVisible(),true);
+      assert.equal(await button(page,action).isDisabled(),true);
+    }
+  });
+  await checkCase('action-system-route-visibility-and-empty-state',async()=>{
+    reset(counterFixture(),{purchasePosting:true});
+    const routes=pages.map(({id,path})=>({id,path}));
+    const widths=[320,375,768,1024,1440,1920];
+    for(const language of ['en','ta']) {
+      const page=await openCounter('owner','/',{language,displaySize:'extra-large',viewport:{width:1440,height:900}});
+      for(const {id,path} of routes) {
+        await page.goto(origin+path);
+        const title=page.locator('.page-content h1').first();
+        await title.waitFor();
+        assert.equal(new URL(page.url()).pathname,path);
+        const viewports=[];
+        for(const width of widths) {
+          await page.setViewportSize({width,height:900});
+          viewports.push(await page.evaluate(()=>({width:innerWidth,document:document.documentElement.scrollWidth})));
+          if(id==='dashboard'&&width===320) await page.screenshot({path:resolve(report,'screenshots','dashboard-320-'+language+'.png')});
+        }
+        const controls=await page.locator('.page-content').getByRole('button').evaluateAll((buttons)=>buttons
+          .filter((button)=>button.getClientRects().length)
+          .map((button)=>({label:(button.getAttribute('aria-label')||button.textContent).trim(),enabled:!button.disabled})));
+        results.measurements.push({id,path,language,title:await title.innerText(),viewports,controls});
+      }
+      await page.setViewportSize({width:375,height:850});
+      await page.locator('.menu-button').click();
+      const suppliersLink=page.locator('#workspace-navigation a[href="/suppliers"]');
+      await suppliersLink.click();
+      await page.waitForURL(origin+'/suppliers');
+      await page.locator('#workspace-navigation a[href="/suppliers"][aria-current="page"]').waitFor();
+      await page.goBack();
+      await page.waitForURL(origin+'/backup');
+      await page.goForward();
+      await page.waitForURL(origin+'/suppliers');
+    }
+    const overflows=results.measurements.flatMap((row)=>row.viewports.filter(({width,document})=>document>width+1)
+      .map(({width,document})=>({path:row.path,language:row.language,width,document})));
+    assert.deepEqual(overflows,[]);
+    const owner=await openCounter('owner','/supplier-statements');
+    assert.equal(await button(owner,'Generate statement').isDisabled(),true);
+    await owner.getByText('Choose a supplier and date range, then generate the statement.',{exact:true}).waitFor();
+    for(const [path,action] of [['/suppliers','New supplier'],['/purchases','New purchase'],['/supplier-payments','Record supplier payment'],['/supplier-returns','New supplier return']]) {
+      await owner.goto(origin+path);
+      await button(owner,action).click();
+      await dialog(owner).waitFor();
+      await button(dialog(owner),'Close').click();
+    }
+    const empty=counterFixture();
+    for(const [name,records] of Object.entries(empty)) if(Array.isArray(records)) empty[name]=[];
+    reset(empty,{purchasePosting:true});
+    const emptyActions={
+      '/pos':'Complete sale','/products':'Add product','/customers':'Add customer','/repairs':'New repair job',
+      '/warranty':'New warranty claim','/leases':'New lease','/purchases':'New purchase','/suppliers':'New supplier',
+      '/supplier-returns':'New supplier return','/supplier-payments':'Record supplier payment',
+      '/supplier-statements':'Generate statement','/finance':'Add expense','/employees':'Add employee',
+    };
+    const emptyRoutes=[];
+    for(const {path} of routes) {
+      await owner.goto(origin+path);
+      await owner.locator('.page-content h1').first().waitFor();
+      assert.equal(new URL(owner.url()).pathname,path);
+      const action=emptyActions[path];
+      let state;
+      if(action&&path!=='/pos') {
+        const control=button(owner,action);
+        await control.waitFor();
+        if(path!=='/supplier-statements') {
+          await control.click({trial:true});
+          state='clickable';
+        } else {
+          assert.equal(await control.isDisabled(),true);
+          state='supplier required';
+        }
+      }
+      emptyRoutes.push({path,action,state});
+    }
+    active.measurement={emptyRoutes};
+  });
+  await checkCase('action-adjacent-create-dialogs',async()=>{
+    reset(counterFixture(),{purchasePosting:true});
+    const page=await openCounter('owner','/products');
+    const forms=[['/products','Add product'],['/customers','Add customer'],['/repairs','New repair job'],
+      ['/warranty','New warranty claim'],['/leases','New lease'],['/finance','Add income'],['/finance','Add expense'],
+      ['/employees','Add employee'],['/employees','Pay']];
+    const opened=[];
+    for(const [path,action] of forms) {
+      await page.goto(origin+path);
+      await button(page,action).click();
+      const form=dialog(page);
+      await form.waitFor();
+      assert.ok(await form.innerText());
+      opened.push({path,action});
+      await page.keyboard.press('Escape');
+      await form.waitFor({state:'hidden'});
+    }
+    await page.goto(origin+'/inventory');
+    await page.getByRole('link',{name:'Register used phone',exact:true}).click();
+    await dialog(page).getByRole('heading',{name:'Register used phone',exact:true}).waitFor();
+    await dialog(page).getByRole('option',{name:/QA Android handset/}).waitFor({state:'attached'});
+    assert.equal(await dialog(page).getByRole('option',{name:/QA USB-C cable/}).count(),0);
+    active.measurement={opened,usedLink:true};
+  });
+  await checkCase('action-tamil-supplier-and-generate-statement',async()=>{
+    reset(counterFixture(),{purchasePosting:true});
+    const page=await openCounter('owner','/suppliers',{language:'ta',displaySize:'extra-large',viewport:{width:375,height:900}});
+    await button(page,'புதிய வழங்குநர்').click();
+    await fill(page,'பெயர்','சோதனை வழங்குநர்');
+    await fill(page,'தொலைபேசி','0710003344');
+    await button(dialog(page),'வழங்குநரைச் சேமி').click();
+    await tableRow(page,'சோதனை வழங்குநர்').waitFor();
+    const account=(await api('purchase:v1:suppliers',{page:1,size:10})).data.records[0];
+    await page.goto(origin+'/supplier-statements');
+    await page.locator('.purchase-picker select').selectOption(account.id);
+    await button(page,'கணக்கு அறிக்கையை உருவாக்கு').click();
+    await page.getByText(/சோதனை வழங்குநர் ·/).waitFor();
+    await button(page,'அறிக்கையை அச்சிடு').click();
+    await heading(page,'வழங்குநர் கணக்கு அறிக்கை').waitFor();
+    assert.equal(backend.documents.get('supplier_ledger').size,0);
   });
   if(results.cases.some(({status})=>status==='FAIL')) process.exitCode=1;
 }

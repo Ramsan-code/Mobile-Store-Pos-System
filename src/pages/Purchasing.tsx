@@ -1,7 +1,7 @@
 import { useEffect,useRef,useState } from 'react';
 import type { FormEvent,ReactNode } from 'react';
 import { createPortal } from 'react-dom';
-import { Link } from 'react-router-dom';
+import { Link,useSearchParams } from 'react-router-dom';
 import { useAccess } from '../components/EmployeeAccess';
 import ModalBackdrop from '../components/ModalBackdrop';
 import { usePreferences } from '../locales/Preferences';
@@ -10,13 +10,13 @@ import { dayInColombo,money } from '../utils/presentation';
 import '../purchasing.css';
 
 type Mode='list'|'suppliers'|'returns'|'payments'|'statement';
-type SelectItem={id:string;name:string;sku?:string;serialized?:boolean;costPrice?:number;phone?:string;type?:string;address?:string;businessName?:string;notes?:string};
+type SelectItem={id:string;name:string;sku?:string;serialized?:boolean;costPrice?:number;phone?:string;type?:string;address?:string;businessName?:string;notes?:string;active?:boolean;payable?:number;date?:string};
 type Device={unitId?:string;imei:string;imei2?:string;serialNumber?:string;condition:'New'|'Used';brand?:string;status?:string;color?:string;ram?:string;storage?:string;model?:string;cost?:number};
 type PurchaseLine={id:string;productId:string;productName:string;quantity:number;serialized:boolean;cost?:number|null;net?:number;devices:Device[];replacements?:Device[]};
 type Entry={id:string;date:string;reference?:string;status?:string;kind?:string;supplierId:string;supplierName:string;supplierRef?:string;supplierInvoiceRef?:string;actorName?:string;
   purchaseId?:string;purchaseRef?:string;reason?:string;defect?:string;quantity?:number;total?:number;payable?:number;paymentStatus?:string;
   method?:string;paid?:number;credit?:number;acquired?:number;refund?:number;running?:number;voucher?:string;previous?:number;remaining?:number;
-  adjustment?:number;discount?:number;attachmentRef?:string;initial?:{paid:number;date:string;method:string;reference:string;notes?:string};lines?:PurchaseLine[];items?:{lineId:string;productName:string;unitId?:string;imei?:string;quantity:number}[];resolution?:string;notes?:string;actor?:string};
+  adjustment?:number;discount?:number;attachmentRef?:string;initial?:{paid:number;date:string;method:string;reference:string;notes?:string};lines?:PurchaseLine[];items?:{lineId:string;productName:string;unitId?:string;imei?:string;quantity:number}[];resolution?:string;notes?:string;actor?:string;requested?:string;evidenceRef?:string};
 type Result={revision:number;writable?:boolean;records:Entry[];total:number;page:number;supplier?:SelectItem;
   opening?:number;closing?:number;totals?:Record<string,number>;business?:{shopName:string;phone:string;address:string}};
 type Command=(action:string,entry:object)=>Promise<void>;
@@ -30,11 +30,17 @@ const inputText=(form:FormData,key:string)=>String(form.get(key)??'').trim();
 export default function Purchasing({mode,connection}:{mode:Mode;connection?:AtlasConnection}) {
   const {t,label}=usePreferences();
   const grant=useAccess();
-  const [query,setQuery]=useState(()=>({...initial,supplier:new URLSearchParams(window.location.search).get('supplier')??''}));
+  const [params]=useSearchParams();
+  const supplierParam=params.get('supplier')??'';
+  const purchaseParam=params.get('purchase')??'';
+  const [query,setQuery]=useState({...initial,supplier:supplierParam});
+  const [statementRequested,setStatementRequested]=useState(!!supplierParam);
+  const [success,setSuccess]=useState('');
+  const [usedOnly,setUsedOnly]=useState(false);
   const pending=useRef<{signature:string;key:string}|null>(null);
   const [state,setState]=useState<{key:string;data?:Result;error?:string}>();
   const [refresh,setRefresh]=useState(0);
-  const [editor,setEditor]=useState<'draft'|'supplier'|'payment'>();
+  const [editor,setEditor]=useState<'draft'|'supplier'|'payment'|'return'>();
   const [picked,setPicked]=useState<Entry>();
   const [task,setTask]=useState<{action:string;fields:ReactNode;base:object}>();
   const [supplierInfo,setSupplierInfo]=useState<{supplier:SelectItem;balance?:number;excess?:number}>();
@@ -42,12 +48,13 @@ export default function Purchasing({mode,connection}:{mode:Mode;connection?:Atla
   const [error,setError]=useState('');
   const [busy,setBusy]=useState(false);
   const busyLock=useRef(false);
+  const usedLinkOpened=useRef(false);
   const listKey=JSON.stringify([query,refresh]);
   const data=state?.key===listKey?state.data:undefined;
   const loadError=state?.key===listKey?state.error:undefined;
 
   useEffect(()=>{
-    if (!connection||mode==='statement'&&!query.supplier) return;
+    if (!connection||mode==='statement'&&(!query.supplier||!statementRequested)) return;
     const stop=new AbortController();
     void connection.purchasing<Result>(mode,query,stop.signal).then((result)=>{
       if (!stop.signal.aborted) setState({key:listKey,data:result});
@@ -55,20 +62,37 @@ export default function Purchasing({mode,connection}:{mode:Mode;connection?:Atla
       if (!stop.signal.aborted) setState({key:listKey,error:atlasMessage(failure)});
     });
     return ()=>stop.abort();
-  },[connection,listKey,mode,query]);
+  },[connection,listKey,mode,query,statementRequested]);
 
-  const filter=(patch:Partial<typeof initial>)=>setQuery((current)=>({...current,page:1,...patch}));
+  useEffect(()=>{
+    if(mode!=='list'||params.get('register')!=='used') {usedLinkOpened.current=false;return;}
+    if(data?.writable&&grant('purchases.draft')&&grant('purchases.imei')&&!usedLinkOpened.current) {
+      usedLinkOpened.current=true;setUsedOnly(true);setEditor('draft');
+    }
+  },[data,grant,mode,params]);
+  useEffect(()=>{
+    setQuery((previous)=>({...previous,supplier:supplierParam,page:1}));
+    if(mode==='statement') setStatementRequested(!!supplierParam);
+  },[mode,supplierParam]);
+
+  const filter=(patch:Partial<typeof initial>)=>{
+    if (mode==='statement'&&('supplier' in patch||'from' in patch||'to' in patch)) setStatementRequested(false);
+    setQuery((current)=>({...current,page:1,...patch}));
+  };
   const read=async<T,>(action:string,input:object)=>{if (!connection) throw new Error('Unavailable');return connection.purchasing<T>(action,input);};
   const command:Command=async(action,entry)=>{
     if (busyLock.current||!data) return;
-    if (!['draft','supplier'].includes(action)&&!window.confirm(t('Confirm this supplier transaction?'))) return;
-    busyLock.current=true;setBusy(true);setError('');
+    if (!['draft','supplier','draft-return'].includes(action)&&!window.confirm(t('Confirm this supplier transaction?'))) return;
+    busyLock.current=true;setBusy(true);setError('');setSuccess('');
     try {
       const signature=JSON.stringify([action,entry]);
       if(pending.current?.signature!==signature) pending.current={signature,key:crypto.randomUUID()};
       const result=await read<{id:string;revision:number}>(action,{key:pending.current.key,revision:data.revision,entry});
       pending.current=null;
       setEditor(undefined);setTask(undefined);
+      setSuccess(({supplier:'Supplier saved.', 'archive-supplier':'Supplier archived.', draft:'Purchase draft saved.',
+        payments:'Supplier payment recorded.', 'draft-return':'Return draft saved.', 'submit-return':'Return submitted for approval.'})[action]??'Supplier transaction saved.');
+      if (action==='archive-supplier'||action==='supplier') setSupplierInfo(undefined);
       if (mode==='list'&&action!=='supplier') {
         const id=['ownership','inspect','price-device'].includes(action)?picked?.id:result.id;
         try {setPicked((await read<{record:Entry}>('detail',{id})).record);} catch {setPicked(undefined);}
@@ -126,13 +150,30 @@ export default function Purchasing({mode,connection}:{mode:Mode;connection?:Atla
   const prepare=(action:string,base:object,fields:ReactNode)=>{setError('');setTask({action,base,fields});};
   return <div className="page-content module-page purchasing">
     <div className="page-heading"><h1>{label(titles[mode])}</h1><div className="admin-links">
-      {mode==='list'&&writable&&grant('purchases.draft')&&<button className="primary-button" onClick={()=>setEditor('draft')}>{t('New purchase')}</button>}
+      {mode==='list'&&grant('purchases.draft')&&<>
+        <button className="primary-button" disabled={!writable} aria-describedby="purchase-write-status"
+          onClick={()=>{setPicked(undefined);setUsedOnly(false);setEditor('draft');}}>{t('New purchase')}</button>
+        {grant('purchases.imei')&&<button className="secondary-button" disabled={!writable} aria-describedby="purchase-write-status"
+          onClick={()=>{setPicked(undefined);setUsedOnly(true);setEditor('draft');}}>{t('Register used phone')}</button>}
+      </>}
       {mode==='list'&&grant('page.products')&&grant('catalog.create')&&<Link className="secondary-button" to="/products" target="_blank">{t('Create product model')}</Link>}
-      {mode==='suppliers'&&writable&&grant('suppliers.edit')&&<button className="primary-button" onClick={()=>{setSupplierInfo(undefined);setEditor('supplier');}}>{t('New supplier')}</button>}
-      {mode==='payments'&&writable&&grant('supplier-payments.post')&&<button className="primary-button" onClick={()=>setEditor('payment')}>{t('Record supplier payment')}</button>}
+      {mode==='suppliers'&&grant('suppliers.edit')&&<button className="primary-button" disabled={!writable} aria-describedby="purchase-write-status"
+        onClick={()=>{setSupplierInfo(undefined);setEditor('supplier');}}>{t('New supplier')}</button>}
+      {mode==='payments'&&grant('supplier-payments.post')&&<button className="primary-button" disabled={!writable} aria-describedby="purchase-write-status"
+        onClick={()=>setEditor('payment')}>{t('Record supplier payment')}</button>}
+      {mode==='returns'&&grant('supplier-returns.request')&&<button className="primary-button" disabled={!writable} aria-describedby="purchase-write-status"
+        onClick={()=>{setPicked(undefined);setEditor('return');}}>{t('New supplier return')}</button>}
+      {mode==='statement'&&<button className="primary-button" disabled={!query.supplier||!!(query.from&&query.to&&query.from>query.to)}
+        aria-describedby="statement-status" onClick={()=>{setStatementRequested(true);setRefresh((value)=>value+1);}}>{t('Generate statement')}</button>}
     </div></div>
     {error&&!editor&&!task&&<p role="alert" className="form-error">{t(error)}</p>}
-    {data&&mode!=='statement'&&!writable&&<p>{t('Purchasing writes are enabled only in the isolated QA workspace.')}</p>}
+    {success&&<p role="status">{t(success)}</p>}
+    {mode!=='statement'&&<p id="purchase-write-status">
+      {!data?t(loadError?'Purchasing actions are unavailable until records load.':'Checking purchasing access…'):
+        !writable?t('Purchasing writes are enabled only in the isolated QA workspace.'):
+        ['payments','returns'].includes(mode)?t(mode==='payments'?'Choose a confirmed purchase with an outstanding balance.':'Choose a confirmed purchase with eligible unsold items.'):null}
+    </p>}
+    {mode==='statement'&&<p id="statement-status">{t('Choose a supplier and date range, then generate the statement.')}</p>}
     <section className="panel purchasing-filters">
       {mode!=='statement'&&<label>{t('Search')}<input type="search" value={query.search} onChange={(e)=>filter({search:e.target.value})} maxLength={120}/></label>}
       {mode!=='suppliers'&&<ObjectPicker connection={connection} source="supplier-options" context={mode}
@@ -144,14 +185,16 @@ export default function Purchasing({mode,connection}:{mode:Mode;connection?:Atla
           <option value="">{t('All')}</option>{['Draft','Confirmed','Reversed',...(grant('purchases.cost')?['Paid','Partial','Unpaid']:[])].map((status)=><option key={status} value={status}>{t(status)}</option>)}</select></label>
       </>}
       {mode==='returns'&&<label>{t('Status')}<select aria-label={t('Status')} value={query.status} onChange={(event)=>filter({status:event.target.value})}>
-        <option value="">{t('All')}</option>{['Pending','Approved','Dispatched','Resolved','Rejected'].map((status)=><option key={status} value={status}>{t(status)}</option>)}</select></label>}
+        <option value="">{t('All')}</option>{['Draft','Pending','Approved','Dispatched','Resolved','Rejected'].map((status)=><option key={status} value={status}>{t(status)}</option>)}</select></label>}
       {mode!=='suppliers'&&<><label>{t('From date')}<input type="date" value={query.from} onChange={(e)=>filter({from:e.target.value})}/></label>
         <label>{t('To date')}<input type="date" value={query.to} onChange={(e)=>filter({to:e.target.value})}/></label></>}
+      {mode==='statement'&&<button type="button" className="secondary-button" onClick={()=>filter({from:'',to:''})}>{t('All time')}</button>}
       <label>{t('Rows per page')}<select aria-label={t('Rows per page')} value={query.size} onChange={(e)=>filter({size:Number(e.target.value)})}>{[10,25,50].map((size)=><option key={size}>{size}</option>)}</select></label>
     </section>
     {loadError?<p role="alert">{t(loadError)} <button className="secondary-button" onClick={()=>setRefresh((n)=>n+1)}>{t('Retry')}</button></p>:
-      mode==='statement'&&!query.supplier?<p>{t('Choose a supplier for the statement.')}</p>:!data?<p role="status">{t('Please wait…')}</p>:<>
-        {mode==='statement'&&<><p>{t('Opening balance')} {amount(data.opening)} · {t('Closing outstanding balance')} {amount(data.closing)}</p>
+      mode==='statement'&&!statementRequested?null:!data?<p role="status">{t('Please wait…')}</p>:<>
+        {mode==='statement'&&<><p>{data.supplier?.name} · {t('Opening balance')} {amount(data.opening)} · {t('Closing outstanding balance')} {amount(data.closing)}</p>
+          <p>{t('Total purchases')} {amount(data.totals?.acquired)} · {t('Amount paid')} {amount(data.totals?.paid)} · {t('Confirmed supplier credits')} {amount(data.totals?.credit)} · {t('Supplier refunds')} {amount(data.totals?.refund)}</p>
           {grant('supplier-statements.print')&&<button className="secondary-button" onClick={()=>void statement()}>{t('Print statement')}</button>}<LedgerTable rows={data.records}/></>}
         {mode!=='statement'&&<section className="panel table-wrap"><table><thead><tr>
           <th>{t(mode==='suppliers'?'Supplier':'Reference')}</th><th>{t(mode==='suppliers'?'Phone':'Date')}</th>
@@ -159,8 +202,8 @@ export default function Purchasing({mode,connection}:{mode:Mode;connection?:Atla
         </tr></thead><tbody>{data.records.map((record)=>{
           const supplier=record as unknown as SelectItem;
           return <tr key={record.id}><td>{record.voucher??record.reference??supplier.name}</td><td>{record.date??supplier.phone}</td>
-            <td>{record.supplierName??t(supplier.type??'')}</td><td>{t(record.status??record.kind??'')}{record.paymentStatus&&record.total!==undefined&&' · '+t(record.paymentStatus)}</td><td>{amount(record.total??record.paid)}</td>
-            <td>{amount(record.payable??record.remaining)}</td><td>{mode!=='payments'&&<button className="secondary-button" onClick={()=>void choose(record)}>{t('View')}</button>}
+            <td>{record.supplierName??t(supplier.type??'')}</td><td>{t(record.status??record.kind??(mode==='suppliers'?(supplier.active===false?'Archived':'Active'):''))}{record.paymentStatus&&record.total!==undefined&&' · '+t(record.paymentStatus)}</td><td>{amount(record.total??record.paid)}</td>
+            <td>{amount(record.payable??record.remaining)}</td><td><button className="secondary-button" onClick={()=>void choose(record)}>{t(mode==='payments'?'View payment':'View')}</button>
             {mode==='payments'&&record.kind==='Payment'&&grant('supplier-payments.print')&&<button className="secondary-button" onClick={()=>void voucher(record)}>{t('Print voucher')}</button>}
             {mode==='payments'&&record.kind==='Payment'&&record.status!=='Reversed'&&writable&&grant('supplier-payments.post')&&<button className="secondary-button"
               onClick={()=>prepare('reverse-payment',{purchaseId:record.purchaseId,paymentId:record.id},<Field name="reason" label="Reason" required/>)}>{t('Reverse payment')}</button>}</td></tr>;
@@ -176,21 +219,26 @@ export default function Purchasing({mode,connection}:{mode:Mode;connection?:Atla
       <Choice name="type" label="Supplier type" options={['Individual','Wholesale supplier','Distributor','Company']} value={supplierInfo?.supplier.type}/>
       <Field name="businessName" label="Business name" value={supplierInfo?.supplier.businessName}/>
       <Field name="address" label="Address" value={supplierInfo?.supplier.address}/><Field name="notes" label="Notes" value={supplierInfo?.supplier.notes}/>
-      <Save busy={busy} error={error}/></form></Dialog>}
+      <Save busy={busy} error={error} text="Save supplier"/><button type="button" className="secondary-button" onClick={()=>setEditor(undefined)}>{t('Cancel')}</button></form></Dialog>}
     {editor==='draft'&&<Draft connection={connection} close={()=>setEditor(undefined)} original={picked?.status==='Draft'?picked:undefined}
-      command={command} busy={busy} error={error} addSupplier={grant('suppliers.edit')}/>}
+      command={command} busy={busy} error={error} addSupplier={grant('suppliers.edit')} addProduct={grant('page.products')&&grant('catalog.create')} usedOnly={usedOnly}/>}
     {editor==='payment'&&<Dialog title="Record supplier payment" close={()=>setEditor(undefined)}>
-      <form className="module-form" onSubmit={(event)=>{event.preventDefault();const fields=new FormData(event.currentTarget);
-        void command('payments',{purchaseId:inputText(fields,'purchaseId'),...paymentData(fields)});}}>
-        <Field name="purchaseId" label="Purchase ID" required value={new URLSearchParams(window.location.search).get('purchase')??picked?.id}/><PaymentFields/><Save busy={busy} error={error}/>
-      </form></Dialog>}
-    {supplierInfo&&!editor&&<Dialog title={supplierInfo.supplier.name} close={dismiss}>
+      <PaymentEditor key={purchaseParam} connection={connection} supplierId={query.supplier||supplierParam} purchaseId={purchaseParam}
+        command={command} busy={busy} error={error}/>
+    </Dialog>}
+    {editor==='return'&&<Dialog title="New supplier return" close={()=>setEditor(undefined)}>
+      <ReturnEditor connection={connection} original={picked?.status==='Draft'?picked:undefined} supplierId={query.supplier||supplierParam}
+        purchaseId={purchaseParam} command={command} busy={busy} error={error}/>
+    </Dialog>}
+    {supplierInfo&&!editor&&!task&&<Dialog title={supplierInfo.supplier.name} close={dismiss}>
       <p>{supplierInfo.supplier.phone} · {t(supplierInfo.supplier.type??'')}</p><p>{supplierInfo.supplier.address}</p>
       {supplierInfo.balance!==undefined&&<p>{t('Outstanding')} {amount(supplierInfo.balance)} · {t('Excess supplier credit')} {amount(supplierInfo.excess)}</p>}
       <div className="admin-links">{grant('page.purchases')&&<Link to={'/purchases?supplier='+supplierInfo.supplier.id}>{t('Purchases')}</Link>}
       {grant('page.supplier-payments')&&<Link to={'/supplier-payments?supplier='+supplierInfo.supplier.id}>{t('Supplier payments')}</Link>}
       {grant('page.supplier-statements')&&<Link to={'/supplier-statements?supplier='+supplierInfo.supplier.id}>{t('Supplier statements')}</Link>}
-      {writable&&grant('suppliers.edit')&&<button className="secondary-button" onClick={()=>setEditor('supplier')}>{t('Edit')}</button>}</div></Dialog>}
+      {writable&&grant('suppliers.edit')&&<button className="secondary-button" onClick={()=>setEditor('supplier')}>{t('Edit')}</button>}
+      {writable&&supplierInfo.supplier.active!==false&&grant('suppliers.edit')&&<button className="secondary-button"
+        onClick={()=>prepare('archive-supplier',{id:supplierInfo.supplier.id},<Field name="reason" label="Reason" required/>)}>{t('Archive supplier')}</button>}</div></Dialog>}
     {picked&&!editor&&!task&&<Dialog title={picked.reference??picked.id} close={dismiss}>
       <p>{picked.supplierName} · {picked.date} · {t(picked.status??'')}</p>
       {mode==='list'&&<>
@@ -211,15 +259,23 @@ export default function Purchasing({mode,connection}:{mode:Mode;connection?:Atla
         <div className="admin-links">{picked.status==='Draft'&&writable&&grant('purchases.draft')&&<button className="secondary-button" onClick={()=>setEditor('draft')}>{t('Edit draft')}</button>}
           {picked.status==='Draft'&&writable&&grant('purchases.confirm')&&<button className="primary-button" onClick={()=>void command('confirm',{id:picked.id})}>{t('Confirm purchase')}</button>}
           {picked.status==='Confirmed'&&writable&&grant('purchases.reverse')&&<button className="secondary-button" onClick={()=>prepare('reverse',{id:picked.id},<Field name="reason" label="Reason" required/>)}>{t('Reverse purchase')}</button>}
-          {picked.status==='Confirmed'&&grant('page.supplier-payments')&&<Link to={'/supplier-payments?purchase='+picked.id}>{t('Supplier payments')}</Link>}
-          {picked.status==='Confirmed'&&grant('page.supplier-returns')&&<Link to={'/supplier-returns?purchase='+picked.id}>{t('Supplier returns')}</Link>}
+          {picked.status==='Confirmed'&&grant('page.supplier-payments')&&<Link to={'/supplier-payments?supplier='+picked.supplierId+'&purchase='+picked.id}>{t('Supplier payments')}</Link>}
+          {picked.status==='Confirmed'&&grant('page.supplier-returns')&&<Link to={'/supplier-returns?supplier='+picked.supplierId+'&purchase='+picked.id}>{t('Supplier returns')}</Link>}
           <button className="secondary-button" onClick={()=>setPaper({title:t('Purchase voucher'),content:<><p>{picked.reference} · {picked.date} · {picked.supplierName}</p>
             <ul>{picked.lines?.map((line)=><li key={line.id}>{line.productName} · {line.quantity} · {amount(line.net)}</li>)}</ul><p>{t('Total')} {amount(picked.total)}</p></>})}>{t('Print purchase voucher')}</button>
         </div>
       </>}
+      {mode==='payments'&&<>
+        <p>{picked.voucher} · {picked.purchaseRef}</p><p>{t(picked.method??'')} · {amount(picked.paid)} · {t('Outstanding')} {amount(picked.remaining)}</p><p>{picked.notes}</p>
+        {picked.kind==='Payment'&&grant('supplier-payments.print')&&<button className="secondary-button" onClick={()=>{setPicked(undefined);void voucher(picked);}}>{t('Print voucher')}</button>}
+      </>}
       {mode==='returns'&&<>
         <p>{picked.purchaseRef} · {picked.reason}</p><p>{picked.defect}</p><ul>{picked.items?.map((item,index)=><li key={index}>{item.productName} · {item.quantity} {item.imei}</li>)}</ul>
         <div className="admin-links">
+          {writable&&picked.status==='Draft'&&grant('supplier-returns.request')&&<>
+            <button className="secondary-button" onClick={()=>setEditor('return')}>{t('Edit draft')}</button>
+            <button className="primary-button" onClick={()=>void command('submit-return',{id:picked.id})}>{t('Submit for approval')}</button>
+          </>}
           {writable&&picked.status==='Pending'&&grant('supplier-returns.approve')&&<button className="primary-button" onClick={()=>prepare('approve-return',{id:picked.id},<Field name="reason" label="Reason" required/>)}>{t('Approve return')}</button>}
           {writable&&picked.status==='Approved'&&grant('supplier-returns.approve')&&<button className="secondary-button" onClick={()=>prepare('dispatch',{id:picked.id},
             <><Field name="reference" label="Reference" required/><Field name="reason" label="Dispatch details" required/></>)}>{t('Record dispatch')}</button>}
@@ -228,8 +284,6 @@ export default function Purchasing({mode,connection}:{mode:Mode;connection?:Atla
         </div></>}
       {error&&<p role="alert">{t(error)}</p>}
     </Dialog>}
-    {mode==='returns'&&writable&&grant('supplier-returns.request')&&<button className="primary-button" onClick={()=>prepare('request-return',{},
-      <ReturnFields initialPurchase={new URLSearchParams(window.location.search).get('purchase')??''}/>)}>{t('New supplier return')}</button>}
     {task&&<Dialog title={task.action==='identity-view'?'Restricted seller evidence':'Supplier transaction'} close={()=>setTask(undefined)}>
       {task.action==='identity-view'?task.fields:<form className="module-form" onSubmit={(event)=>{
         event.preventDefault();const fields=new FormData(event.currentTarget);
@@ -247,36 +301,38 @@ function Dialog({title,close,children}:{title:string;close:()=>void;children:Rea
   </section></ModalBackdrop>;
 }
 
-function Field({name,label,value,type='text',required,maxLength=200}:{name:string;label:string;value?:string|number;type?:string;required?:boolean;maxLength?:number}) {
+function Field({name,label,value,type='text',required,maxLength=200,min=0,max}:{name:string;label:string;value?:string|number;type?:string;required?:boolean;maxLength?:number;min?:number;max?:number}) {
   const {t}=usePreferences();
   return <label>{t(label)}<input name={name} type={type} required={required} maxLength={maxLength} defaultValue={value}
-    min={type==='number'?0:undefined} step={type==='number'?'0.01':undefined}/></label>;
+    min={type==='number'?min:undefined} max={max} step={type==='number'?'0.01':undefined}/></label>;
 }
 function Choice({name,label,options,value}:{name:string;label:string;options:string[];value?:string}) {
   const {t}=usePreferences();
   return <label>{t(label)}<select aria-label={t(label)} name={name} defaultValue={value??options[0]}>{options.map((option)=><option key={option} value={option}>{t(option)}</option>)}</select></label>;
 }
-function Save({busy,error,text='Save'}:{busy:boolean;error:string;text?:string}) {
+function Save({busy,error,text='Save',disabled}:{busy:boolean;error:string;text?:string;disabled?:boolean}) {
   const {t}=usePreferences();
-  return <>{error&&<p role="alert" className="form-error">{t(error)}</p>}<button className="primary-button" disabled={busy}>{t(busy?'Please wait…':text)}</button></>;
+  return <>{error&&<p role="alert" className="form-error">{t(error)}</p>}<button className="primary-button" disabled={busy||disabled}>{t(busy?'Please wait…':text)}</button></>;
 }
-function ObjectPicker({connection,source,title,value,onChange,required,name,context,defaultLabel}:{
-  connection:AtlasConnection;source:string;title:string;value:string;onChange:(id:string,item?:SelectItem)=>void;required?:boolean;name?:string;context?:Mode;defaultLabel?:string;
+function ObjectPicker({connection,source,title,value,onChange,required,name,context,defaultLabel,supplier,activeOnly,onResolved}:{
+  connection:AtlasConnection;source:string;title:string;value:string;onChange:(id:string,item?:SelectItem)=>void;required?:boolean;name?:string;context?:Mode;defaultLabel?:string;supplier?:string;activeOnly?:boolean;onResolved?:(item?:SelectItem)=>void;
 }) {
   const {t}=usePreferences();
   const [search,setSearch]=useState('');
   const [records,setRecords]=useState<SelectItem[]>([]);
   const [error,setError]=useState('');
   const [selected,setSelected]=useState<SelectItem>();
+  const [reload,setReload]=useState(0);
+  useEffect(()=>{const focus=()=>setReload((n)=>n+1);window.addEventListener('focus',focus);return ()=>window.removeEventListener('focus',focus);},[]);
   useEffect(()=>{
     const controller=new AbortController();
     const timer=setTimeout(()=>{
-      void connection.purchasing<{records:SelectItem[]}>(source,{search,page:1,size:25,scope:context},controller.signal)
-        .then((result)=>{if(!controller.signal.aborted){setRecords(result.records);setError('');}})
+      void connection.purchasing<{records:SelectItem[];selected?:SelectItem}>(source,{search,page:1,size:25,scope:context,supplier,activeOnly,...(onResolved&&{selected:value})},controller.signal)
+        .then((result)=>{if(!controller.signal.aborted){setRecords(result.selected&&!result.records.some(({id})=>id===result.selected?.id)?[result.selected,...result.records]:result.records);setError('');onResolved?.(result.selected??result.records.find(({id})=>id===value));}})
         .catch((failure:unknown)=>{if(!controller.signal.aborted)setError(atlasMessage(failure));});
     },180);
     return ()=>{clearTimeout(timer);controller.abort();};
-  },[connection,source,search,context]);
+  },[connection,source,search,context,supplier,activeOnly,reload,onResolved,value]);
   const current=records.find((row)=>row.id===value)??(selected?.id===value?selected:undefined);
   return <div className="purchase-picker">
     <label>{t('Search {field}',{field:t(title)})}<input type="search" value={search} onChange={(event)=>setSearch(event.target.value)} maxLength={120}/></label>
@@ -307,8 +363,8 @@ function draftTotals(form:FormData,lines:{serialized:boolean}[]) {
   const payable=total-Math.round(Number(form.get('amount'))*100);
   return {values,total,payable};
 }
-function Draft({connection,close,original,command,busy,error,addSupplier}:{
-  connection:AtlasConnection;close:()=>void;original?:Entry;command:Command;busy:boolean;error:string;addSupplier?:boolean;
+function Draft({connection,close,original,command,busy,error,addSupplier,addProduct,usedOnly}:{
+  connection:AtlasConnection;close:()=>void;original?:Entry;command:Command;busy:boolean;error:string;addSupplier?:boolean;addProduct?:boolean;usedOnly?:boolean;
 }) {
   const {t}=usePreferences();
   const owner=useAccess()('purchases.confirm');
@@ -328,21 +384,23 @@ function Draft({connection,close,original,command,busy,error,addSupplier}:{
       ...(initialPayment&&owner&&{initial:payment}),
       lines:lines.map((line,index)=>({productId:line.productId,quantity:Number(form.get('quantity-'+index)),
         ...(owner&&inputText(form,'cost-'+index)&&{unitCost:Number(form.get('cost-'+index))}),
-        ...(line.serialized&&capture&&{devices:csvDevices(inputText(form,'devices-'+index))})})),
+        ...(line.serialized&&capture&&{devices:csvDevices(inputText(form,'devices-'+index)).map((device)=>usedOnly?{...device,condition:'Used'}:device)})})),
     });
   }
-  return <Dialog title={original?'Edit draft':'New purchase'} close={close}>
+  return <Dialog title={original?'Edit draft':usedOnly?'Register used phone':'New purchase'} close={close}>
     <form className="module-form" onSubmit={submit} onInput={(event)=>{if(owner) setEstimate(draftTotals(new FormData(event.currentTarget),lines));}}>
       <ObjectPicker connection={connection} source="supplier-options" title="Supplier" value={supplier}
-        required onChange={setSupplier} defaultLabel={original?.supplierName}/>
+        required activeOnly onChange={setSupplier} defaultLabel={original?.supplierName}/>
       {addSupplier&&<Link className="secondary-button" to="/suppliers" target="_blank">{t('New supplier')}</Link>}
+      {addProduct&&<Link className="secondary-button" to="/products" target="_blank">{t('Create product model')}</Link>}
+      {usedOnly&&<p>{t('Verify ownership and record inspection after confirming the purchase.')}</p>}
       <Field name="purchaseDate" label="Purchase date" type="date" value={original?.date??today()} required/>
       <Field name="supplierRef" label="Supplier invoice reference" value={original?.supplierRef}/>
       <Field name="notes" label="Notes" value={original?.notes}/>
       {owner&&<Field name="attachmentRef" label="Private invoice reference" value={original?.attachmentRef}/>}
       {lines.map((line,index)=><fieldset key={line.key}>
         <legend>{t('Purchase line')} {index+1}</legend>
-        <ObjectPicker connection={connection} source="catalogue" title="Product" value={line.productId} required defaultLabel={line.name}
+        <ObjectPicker connection={connection} source={usedOnly?'phone-models':'catalogue'} title="Product" value={line.productId} required defaultLabel={line.name}
           onChange={(productId,item)=>setLines((current)=>current.map((row)=>row.key===line.key?{...row,
             productId,name:item?.name??'',serialized:item?.serialized??false,original:undefined}:row))}/>
         <Field name={'quantity-'+index} label="Quantity" type="number" required value={line.original?.quantity??1}/>
@@ -367,8 +425,87 @@ function Draft({connection,close,original,command,busy,error,addSupplier}:{
   </Dialog>;
 }
 
-function PaymentFields({original}:{original?:{paid:number;date:string;method:string;reference:string;notes?:string}}) {
-  return <><Field name="amount" label="Payment amount (LKR)" type="number" required value={original&&original.paid/100}/>
+
+function PaymentEditor({connection,supplierId,purchaseId,command,busy,error}:{
+  connection:AtlasConnection;supplierId:string;purchaseId:string;command:Command;busy:boolean;error:string;
+}) {
+  const {t}=usePreferences();
+  const [supplier,setSupplier]=useState(supplierId);
+  const [purchase,setPurchase]=useState(purchaseId);
+  const [selected,setSelected]=useState<SelectItem>();
+  const payable=selected?.id===purchase?selected?.payable:undefined;
+  return <form className="module-form" onSubmit={(event)=>{
+    event.preventDefault();
+    if(!payable) return;
+    void command('payments',{purchaseId:purchase,...paymentData(new FormData(event.currentTarget))});
+  }}>
+    <ObjectPicker connection={connection} source="supplier-options" context="payments" title="Supplier" required value={supplier}
+      onChange={(id)=>{setSupplier(id);setPurchase('');setSelected(undefined);}}/>
+    {supplier&&<ObjectPicker key={supplier} connection={connection} source="payment-purchases" supplier={supplier}
+      title="Related purchase" required value={purchase} onChange={(id,item)=>{setPurchase(id);setSelected(item);}} onResolved={setSelected}/>}
+    <p className="form-wide">{payable?t('Outstanding')+' '+amount(payable):t('Choose a confirmed purchase with an outstanding balance.')}</p>
+    <PaymentFields maximum={payable===undefined?undefined:payable/100}/>
+    <Save busy={busy} error={error} text="Record supplier payment" disabled={!payable}/>
+  </form>;
+}
+
+type EligibleItem={lineId:string;unitId?:string;name:string;imei?:string;serialNumber?:string;max:number};
+const itemKey=(item:Pick<EligibleItem,'lineId'|'unitId'>)=>item.unitId??item.lineId;
+function ReturnEditor({connection,supplierId,purchaseId,original,command,busy,error}:{
+  connection:AtlasConnection;supplierId:string;purchaseId:string;original?:Entry;command:Command;busy:boolean;error:string;
+}) {
+  const {t}=usePreferences();
+  const [supplier,setSupplier]=useState(original?.supplierId||supplierId);
+  const [purchase,setPurchase]=useState(original?.purchaseId||purchaseId);
+  const [quantities,setQuantities]=useState<Record<string,number>>(()=>Object.fromEntries((original?.items??[]).map((item)=>[itemKey(item),item.quantity])));
+  const [options,setOptions]=useState<{key:string;items:EligibleItem[];error?:string}>();
+  const key=JSON.stringify([supplier,purchase]);
+  const current=options?.key===key?options:undefined;
+  useEffect(()=>{
+    if(!supplier||!purchase) return;
+    const stop=new AbortController();
+    void connection.purchasing<{items:EligibleItem[]}>('return-items',{supplier,id:purchase},stop.signal)
+      .then(({items})=>{if(!stop.signal.aborted)setOptions({key,items});})
+      .catch((failure:unknown)=>{if(!stop.signal.aborted)setOptions({key,items:[],error:atlasMessage(failure)});});
+    return ()=>stop.abort();
+  },[connection,key,supplier,purchase]);
+  const items=(current?.items??[]).filter((item)=>quantities[itemKey(item)]>0)
+    .map(({lineId,unitId})=>({lineId,unitId,quantity:quantities[itemKey({lineId,unitId})]}));
+  return <form className="module-form" onSubmit={(event)=>{
+    event.preventDefault();
+    if (!items.length) return;
+    void command('draft-return',{...(original&&{id:original.id}),purchaseId:purchase,items,...Object.fromEntries(new FormData(event.currentTarget))});
+  }}>
+    <ObjectPicker connection={connection} source="supplier-options" context="returns" title="Supplier" required value={supplier}
+      onChange={(id)=>{setSupplier(id);setPurchase('');setQuantities({});}}/>
+    {supplier&&<ObjectPicker key={supplier} connection={connection} source="return-purchases" supplier={supplier}
+      title="Original purchase" value={purchase} required onChange={(id)=>{setPurchase(id);setQuantities({});}}/>}
+    <p className="form-wide">{t('Choose a confirmed purchase with eligible unsold items.')}</p>
+    {supplier&&purchase&&<fieldset className="form-wide"><legend>{t('Eligible purchased items')}</legend>
+      {current?.error?<p role="alert">{t(current.error)}</p>:!current?<p role="status">{t('Please wait…')}</p>:
+        !current.items.length?<p>{t('This purchase has no eligible items to return.')}</p>:
+        current.items.map((item)=>{
+          const itemId=itemKey(item);
+          const title=[item.name,item.imei,item.serialNumber].filter(Boolean).join(' · ');
+          const onChange=(quantity:number)=>setQuantities((values)=>({...values,[itemId]:quantity}));
+          return item.unitId?<label key={itemId} className="purchase-check">
+            <input type="checkbox" checked={quantities[itemId]===1} onChange={(event)=>onChange(event.target.checked?1:0)}/>{title}
+          </label>:<label key={itemId}>{t('Return quantity')} · {title}
+            <input type="number" min="0" max={item.max} step="1" value={quantities[itemId]??0} onChange={(event)=>onChange(Number(event.target.value))}/>
+          </label>;
+        })}
+    </fieldset>}
+    <Field name="date" label="Return date" type="date" value={original?.date??today()} required/>
+    <Field name="reason" label="Reason" value={original?.reason} required/>
+    <Field name="defect" label="Defect or condition" value={original?.defect} required/>
+    <Field name="evidenceRef" label="Evidence reference" value={original?.evidenceRef}/>
+    <Choice name="resolution" label="Requested resolution" options={resolutions} value={original?.requested}/>
+    <Save busy={busy} disabled={!items.length} error={error} text="Save return draft"/>
+  </form>;
+}
+
+function PaymentFields({original,maximum}:{original?:{paid:number;date:string;method:string;reference:string;notes?:string};maximum?:number}) {
+  return <><Field name="amount" label="Payment amount (LKR)" type="number" min={0.01} max={maximum} required value={original&&original.paid/100}/>
     <Field name="date" label="Payment date" type="date" value={original?.date??today()} required/>
     <Choice name="method" label="Payment method" options={['Cash','Bank transfer']} value={original?.method}/>
     <Field name="reference" label="Payment reference" required value={original?.reference}/>
@@ -414,17 +551,6 @@ function DevicePrices({required}:{required?:boolean}) {
     </fieldset>;
 }
 const resolutions=['Replacement','Refund','Credit','Repair','Rejected'];
-function ReturnFields({initialPurchase}:{initialPurchase:string}) {
-  const {t}=usePreferences();
-  return <>
-    <Field name="purchaseId" label="Purchase ID" value={initialPurchase} required/>
-    <Field name="date" label="Return date" type="date" value={today()} required/>
-    <label>{t('Return lines')}<textarea name="items" rows={5} required maxLength={20000}/>
-      <small>{t('One row per line: purchase line ID, unit ID (blank for quantity stock), quantity.')}</small></label>
-    <Field name="reason" label="Reason" required/><Field name="defect" label="Defect or condition" required/>
-    <Field name="evidenceRef" label="Evidence reference"/><Choice name="resolution" label="Requested resolution" options={resolutions}/>
-  </>;
-}
 function ResolutionFields({rejected}:{rejected:boolean}) {
   const {t}=usePreferences();
   const [resolution,setResolution]=useState(rejected?'Restore to stock':resolutions[0]);
@@ -452,7 +578,6 @@ function commandFields(action:string,base:object,form:FormData) {
       repairHistory:values.repairHistory,sellerRepairHistory:values.sellerRepairHistory,defects:values.defects,accessories:values.accessories,notes:values.notes,
       ...(values.battery&&{battery:Number(values.battery)}),...(pricing&&{pricing})};
   }
-  if (action==='request-return') return {...base,...values,items:cells(inputText(form,'items')).map(([lineId,unitId,quantity])=>({lineId,unitId,quantity:Number(quantity)}))};
   if (action==='resolve') return {...base,resolution:values.resolution,reason:values.reason,reference:values.reference,
     ...(values.amount&&{amount:Number(values.amount)}),...(values.method&&{method:values.method}),...(values.inspected&&{inspected:true}),
     ...(values.resolution==='Replacement'&&{replacements:cells(inputText(form,'replacements')).map(([imei,imei2,serialNumber,color])=>({imei,imei2,serialNumber,color}))})};

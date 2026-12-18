@@ -1,0 +1,3 @@
+# Purchases
+
+The browser received ten phones across two models and three accessories. The LKR 100,750 purchase carried a LKR 2,000 initial payment. The draft left stock and ledger untouched. Confirmation recorded LKR 98,750 outstanding, four newly available units of the first model, five of the second model and three accessories. The tenth phone remained held until ownership and inspection passed. It sold for LKR 18,000 by secondary IMEI and retained its LKR 10,000 acquisition cost. The inventory used-phone link opened the phone-only form. See the [mixed receipt screenshot](14_SCREENSHOTS/mixed-receipt.png).

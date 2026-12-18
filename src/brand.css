@@ -163,7 +163,7 @@ th { font-size: var(--text-small); }
 .dashboard-quick a { display: grid; grid-template-columns: auto 1fr auto; gap: 9px; align-items: center; min-height: 39px; padding: 5px; border-top: 1px solid var(--border); font-size: var(--text-body); color: var(--ink); text-decoration: none; }
 .dashboard-quick svg { color: var(--primary); }
 .business-chart { display: flex; gap: 5px; overflow: auto; list-style: none; margin: 0; padding: 6px 16px 14px; }
-.business-chart li { min-width: 29px; flex: 1; text-align: center; font-size: var(--text-small); color: var(--muted-ink); }
+.business-chart li { position: relative; min-width: 29px; flex: 1; text-align: center; font-size: var(--text-small); color: var(--muted-ink); }
 .business-chart-track { height: 103px; display: flex; align-items: flex-end; justify-content: center; border-bottom: 1px solid var(--border); margin-bottom: 6px; background: repeating-linear-gradient(to top, transparent 0, transparent calc(25% - 1px), var(--border) calc(25% - 1px), var(--border) 25%); }
 .business-chart-track > span { display: block; width: 70%; max-width: 32px; background: var(--primary); border-radius: 4px 4px 0 0; }
 .chart-empty-state { min-height: 121px; display: grid; place-items: center; margin: 0; padding: 10px; color: var(--muted-ink); font-size: var(--text-body); }

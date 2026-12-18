@@ -179,6 +179,61 @@ describe('local supplier purchases and stock',()=>{
   });
 });
 
+describe('purchasing screens and draft workflow',()=>{
+  it('keeps the held write gate and separates purchasing selectors from employee permissions',async()=>{
+    const backend=fixture();
+    const purchase=await confirm(backend,[handset([phone(1)]),accessory(3)]);
+    const selection={...page,supplier:purchase.supplierId,selected:purchase.id};
+    const cashier=backend.documents.get('auth_profiles').get('cashier');
+    cashier.access={version:1,grants:['page.supplier-payments','supplier-payments.history']};
+    expect((await call(backend,'payment-purchases',selection,'cashier')).status).toBe(403);
+    expect((await call(backend,'return-purchases',selection,'cashier')).status).toBe(403);
+    expect((await call(backend,'return-items',{id:purchase.id,supplier:purchase.supplierId},'repairer')).status).toBe(403);
+    const result=await accepted(call(backend,'payment-purchases',selection));
+    expect(result.selected).toMatchObject({id:purchase.id,payable:1075000});
+    expect(result.records[0]).not.toHaveProperty('lines');
+    expect((await call(backend,'return-items',{id:purchase.id,supplier:'wrong'})).status).toBe(422);
+    expect((await call(fixture({purchasePosting:false}),'suppliers',page)).json.writable).toBe(false);
+  });
+
+  it('saves and edits an eligible draft without reserving stock, and rechecks pending requests on submission',async()=>{
+    const backend=fixture();
+    const purchase=await confirm(backend,[handset([phone(1)]),accessory(3)]);
+    const exactUnit=exact(purchase);
+    const options=await accepted(call(backend,'return-items',{id:purchase.id,supplier:purchase.supplierId}));
+    expect(options.items).toEqual(expect.arrayContaining([
+      expect.objectContaining({unitId:exactUnit.unitId,imei:phone(1).imei,max:1}),
+      expect.objectContaining({lineId:'line-1',max:3}),
+    ]));
+    const request={purchaseId:purchase.id,items:[exactUnit],date,reason:'Wrong item',defect:'Broken',resolution:'Credit'};
+    const {id}=await accepted(write(backend,'draft-return',request));
+    await accepted(write(backend,'draft-return',{...request,id,reason:'Damaged packaging'}));
+    const saved=readRecord(backend,'supplier_returns',id);
+    expect(saved).toMatchObject({status:'Draft',reason:'Damaged packaging'});
+    expect((await write(backend,'approve-return',{id,reason:'Verified'})).status).toBe(409);
+    expect(stock(backend)).toBe(3);
+    await accepted(write(backend,'submit-return',{id}));
+    expect(stock(backend)).toBe(3);
+    expect(readRecord(backend,'supplier_returns',id).status).toBe('Pending');
+    expect((await write(backend,'submit-return',{id})).status).toBe(409);
+    const pending=await accepted(call(backend,'return-items',{id:purchase.id,supplier:purchase.supplierId}));
+    expect(pending.items.some(({unitId})=>unitId===exactUnit.unitId)).toBe(false);
+    expect(backend.documents.get('supplier_ledger').size).toBe(1);
+  });
+
+  it('archives a supplier without erasing payable history',async()=>{
+    const backend=fixture();
+    const purchase=await confirm(backend,[accessory(4)]);
+    const id=purchase.supplierId;
+    expect((await write(backend,'archive-supplier',{id,reason:'QA archive'},'manager')).status).toBe(403);
+    await accepted(write(backend,'archive-supplier',{id,reason:'QA archive'}));
+    expect((await accepted(call(backend,'supplier-options',{...page,activeOnly:true}))).records).toEqual([]);
+    expect((await accepted(call(backend,'supplier',{id}))).balance).toBe(100000);
+    expect((await accepted(call(backend,'statement',{...page,supplier:id}))).closing).toBe(100000);
+    expect((await write(backend,'draft',{supplierId:id,date,lines:[accessory(1)]})).status).toBe(422);
+  });
+});
+
 describe('supplier returns and ledger',()=>{
   it('calculates a date-filtered opening and closing balance across statement pages',async()=>{
     const backend=fixture();

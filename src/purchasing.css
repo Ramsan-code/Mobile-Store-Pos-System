@@ -67,3 +67,17 @@
   .supplier-print th, .supplier-print td { font-size: 1em; border-bottom: 1px solid #aaa; padding: 2px; white-space: normal; }
   .supplier-print tr { break-inside: avoid; }
 }
+
+.purchasing .page-heading {
+  flex-wrap: wrap;
+}
+.purchasing .admin-links {
+  min-width: 0;
+  flex-wrap: wrap;
+}
+.purchasing-dialog :is(.purchase-picker, .module-form > fieldset) {
+  min-width: 0;
+}
+.purchasing-dialog select {
+  text-overflow: ellipsis;
+}

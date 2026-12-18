@@ -1,0 +1,3 @@
+# Backend and security
+
+The exact API operations are routed under `purchase:v1:` by `server/atlas/handler.mjs:56–60`. Scoped selectors enforce the relevant page/action grant and validated supplier ID at `server/atlas/purchases.mjs:186–245`. Draft save, transition and approval rely on the existing optimistic revision transaction and idempotency key. Drafts reserve nothing. Submission and approval recheck stock. Unauthenticated calls returned 401 and ungranted employee calls returned 403 in the isolated fixture. Owner-only writes remained blocked without test opt-in. Cashier and Repairer could not enter the purchasing routes tested. No personal data or connected credentials were used.

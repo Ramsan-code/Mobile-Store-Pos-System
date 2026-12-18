@@ -34,22 +34,23 @@ const add = (sum,row) => {for (const key of amounts) sum[key]+=row[key] ?? 0;ret
 const number = (prefix,key) => prefix+'-'+key.toUpperCase();
 const phoneKey = (value) => value.replace(/\D/g,'').replace(/^94(?=\d{9}$)/,'0');
 const day = (value) => typeof value==='string' && validRepairDay(value);
+const returnableStatuses=['In stock','Pending inspection','Inspection failed'];
 const paymentMethods = ['Cash','Bank transfer'];
 const businessDetails=({shopName,phone,address})=>({shopName,phone,address});
 const safeSupplier = ({id,name,phone,address,businessName,type,active}) => ({id,name,phone,address,businessName,type,active});
 const locked = {
   confirm:'purchases.confirm', reverse:'purchases.reverse', ownership:'purchases.ownership', 'price-device':'purchases.confirm', identity:'purchases.ownership',
-  payments:'supplier-payments.post', 'reverse-payment':'supplier-payments.post',
+  'archive-supplier':'suppliers.edit', payments:'supplier-payments.post', 'reverse-payment':'supplier-payments.post',
   'approve-return':'supplier-returns.approve', dispatch:'supplier-returns.approve', resolve:'supplier-returns.resolve',
 };
 const pageFor = {
-  suppliers:'suppliers', 'supplier-options':'purchases', supplier:'suppliers', catalogue:'purchases', list:'purchases', detail:'purchases',
-  returns:'supplier-returns', payments:'supplier-payments', voucher:'supplier-payments', statement:'supplier-statements',
+  suppliers:'suppliers', 'supplier-options':'purchases', supplier:'suppliers', catalogue:'purchases','phone-models':'purchases', list:'purchases', detail:'purchases',
+  returns:'supplier-returns', 'payment-purchases':'supplier-payments', 'return-purchases':'supplier-returns', 'return-items':'supplier-returns', payments:'supplier-payments', voucher:'supplier-payments', statement:'supplier-statements',
 };
 const writePage = {
-  supplier:'suppliers', draft:'purchases', confirm:'purchases', reverse:'purchases', ownership:'purchases', inspect:'purchases','price-device':'purchases',
+  supplier:'suppliers', 'archive-supplier':'suppliers', draft:'purchases', confirm:'purchases', reverse:'purchases', ownership:'purchases', inspect:'purchases','price-device':'purchases',
   payments:'supplier-payments','reverse-payment':'supplier-payments',
-  'request-return':'supplier-returns','approve-return':'supplier-returns',dispatch:'supplier-returns',resolve:'supplier-returns',
+  'request-return':'supplier-returns','draft-return':'supplier-returns','submit-return':'supplier-returns','approve-return':'supplier-returns',dispatch:'supplier-returns',resolve:'supplier-returns',
 };
 
 function require(profile,grant) {if (!hasAccess(profile,grant)) fail('forbidden',403);}
@@ -182,20 +183,55 @@ export function purchaseActions({db,transaction,readRoot,decode,encode,advanceRe
       const {business,...voucher}=row.record;
       return {voucher,business:business??businessDetails(root.settings)};
     }
+    if (operation==='return-items') {
+      require(profile,'supplier-returns.request');
+      const purchase=await purchaseState(input.id,session);
+      if (purchase.supplierId!==input.supplier) fail('supplier_return');
+      const reserved=(await rows(returns,{'record.purchaseId':purchase.id,'record.status':'Pending'},session)).flatMap((row)=>row.items);
+      const items=[];
+      for(const line of purchase.lines) {
+        if(line.serialized) {
+          const units=await rows(stock,{'record.purchaseId':purchase.id,'record.purchaseLineId':line.id,'record.status':{$in:returnableStatuses}},session);
+          for(const unit of units) if(!reserved.some(({unitId})=>unitId===unit.id)) items.push({
+            lineId:line.id,unitId:unit.id,name:line.productName,imei:unit.imei,serialNumber:unit.serialNumber,max:1,
+          });
+        } else {
+          const {available}=await availableQuantity(purchase,line,session);
+          const max=available-reserved.filter(({lineId})=>lineId===line.id).reduce((n,row)=>n+row.quantity,0);
+          if(max>0) items.push({lineId:line.id,name:line.productName,max});
+        }
+      }
+      return {items};
+    }
     const {supplier,search,from,to,product,imei:identifier,status}=input;
     if (supplier&&!id(supplier)||product&&!id(product)||search!==undefined&&!text(search,120)||identifier&&!imei(identifier)||
       from&&!day(from)||to&&!day(to)||from&&to&&from>to||status!==undefined&&!text(status,40)) fail();
     const dates={...(from&&{$gte:from}),...(to&&{$lte:to})};
     const filter={...bySupplier(supplier),...(Object.keys(dates).length&&{'record.date':dates})};
-    if (['suppliers','supplier-options','catalogue'].includes(operation)) {
-      const isProduct=operation==='catalogue';
+    if (['suppliers','supplier-options','catalogue','phone-models'].includes(operation)) {
+      const isProduct=['catalogue','phone-models'].includes(operation);
       const col=db.collection(isProduct?'products':'suppliers');
-      const filter=isProduct?{'record.active':true}:{};
+      const filter=isProduct?{'record.active':true}:operation==='supplier-options'&&input.activeOnly===true?{'record.active':{$ne:false}}:{};
+      if(operation==='phone-models') {
+        require(profile,'purchases.imei');
+        filter.$and=[{$or:[{'record.serialized':true},{'record.serialized':{$exists:false},'record.category':'Mobile Phones'}]}];
+      }
       if (search?.trim()) filter.$or=(isProduct?['name','sku','model','barcode']:['name','phone','businessName']).map((key)=>({['record.'+key]:regex(search.trim())}));
       const results=await page(col,filter,input,session,{'record.name':1,_id:1});
       return {...results,records:results.records.map((row)=>isProduct?{id:row.id,name:row.name,sku:row.sku,
         serialized:row.serialized??row.category==='Mobile Phones',...(hasAccess(profile,'purchases.cost')&&{costPrice:row.costPrice})}:safeSupplier(row)),
         revision:root.revision,writable};
+    }
+    if (operation==='payment-purchases'||operation==='return-purchases') {
+      const payment=operation==='payment-purchases';
+      require(profile,payment?'supplier-payments.post':'supplier-returns.request');
+      if (!supplier) fail();
+      const match={...filter,'record.status':'Confirmed',...(payment&&{'record.payable':{$gt:0}})};
+      const results=await page(sales,{...match,...(search?.trim()&&{
+        $or:['reference','supplierRef'].map((key)=>({['record.'+key]:regex(search.trim())}))})},input,session);
+      const option=({id,reference,payable,date})=>({id,name:reference,date,...(payment&&{payable})});
+      const selected=id(input.selected)?await sales.findOne({...match,_id:input.selected},{session}):null;
+      return { ...results,records:results.records.map(option),...(selected&&{selected:option(decode(selected.record))}) };
     }
     if (operation==='list') {
       if (product) filter['record.lines.productId']=product;
@@ -270,7 +306,7 @@ export function purchaseActions({db,transaction,readRoot,decode,encode,advanceRe
     else {
       if (!Object.hasOwn(writePage,operation)) fail('action',400);
       require(profile,'page.'+writePage[operation]);
-      require(profile,locked[operation]??({supplier:'suppliers.edit',draft:'purchases.draft',inspect:'purchases.inspect','request-return':'supplier-returns.request'}[operation]));
+      require(profile,locked[operation]??({supplier:'suppliers.edit',draft:'purchases.draft',inspect:'purchases.inspect','request-return':'supplier-returns.request','draft-return':'supplier-returns.request','submit-return':'supplier-returns.request'}[operation]));
     }
     if (!read&&!writable) fail('purchase_posting_disabled',403);
     return transaction(async(session)=>{
@@ -311,7 +347,14 @@ export function purchaseActions({db,transaction,readRoot,decode,encode,advanceRe
         type,quantityChange:delta,note:line.purchaseRef,occurredAt:at,...(unitId&&{unitId}),
         ...(line.purchaseId&&{purchaseId:line.purchaseId})});
 
-      if (operation==='supplier') {
+      if (operation==='archive-supplier') {
+        if(!keys(entry,['id','reason'])||!must(entry.reason,240)) fail('supplier_invalid');
+        const supplier=await lookup('suppliers',entry.id,session);
+        if(supplier.active===false) fail('purchase_state',409);
+        await replace('suppliers',{...supplier,active:false},session);
+        await recordActivity(db,actor,'supplier_archived',supplier.id,session,{reason:entry.reason.trim()});
+        target=supplier.id;
+      } else if (operation==='supplier') {
         if (!keys(entry,['id','name','phone','type','address','businessName','notes'])||!must(entry.name,150)||!text(entry.phone,30)||
           !/^0[1-9]\d{8}$/.test(phoneKey(entry.phone))||!types.includes(entry.type)||
           !text(entry.address??'')||!text(entry.businessName??'',150)||!text(entry.notes??'')) fail('supplier_invalid');
@@ -488,20 +531,33 @@ export function purchaseActions({db,transaction,readRoot,decode,encode,advanceRe
         await event('Purchase reversal',row,{adjustment:-row.total,notes:entry.reason});
         await syncPayable({...row,status:'Reversed',reversedAt:at},session);
         target=row.id;
-      } else if (operation==='request-return') {
+      } else if (operation==='submit-return') {
+        const draft=await lookup('supplier_returns',entry.id,session);
+        if(draft.status!=='Draft') fail('purchase_state',409);
+        const row=await purchaseState(draft.purchaseId,session);
+        const pending=await rows(returns,{'record.purchaseId':row.id,'record.status':'Pending'},session);
+        await eligible(row,[...pending.flatMap((entry)=>entry.items),...draft.items],session);
+        const items=await eligible(row,draft.items,session);
+        await replace('supplier_returns',{...draft,status:'Pending',items,submittedAt:at,submittedBy:actor},session);
+        target=draft.id;
+      } else if (operation==='request-return'||operation==='draft-return') {
         const row=await purchaseState(entry.purchaseId,session);
-        if (!keys(entry,['purchaseId','items','reason','defect','evidenceRef','resolution','date'])||
+        if (!keys(entry,['id','purchaseId','items','reason','defect','evidenceRef','resolution','date'])||
           !must(entry.reason,240)||!must(entry.defect,500)||!text(entry.evidenceRef??'',200)||
           !['Replacement','Refund','Credit','Repair','Rejected'].includes(entry.resolution)||
           !Array.isArray(entry.items)||!entry.items.length||entry.items.length>100) fail('supplier_return');
-        const pending=await rows(returns,{'record.purchaseId':row.id,'record.status':'Pending'},session);
+        const isDraft=operation==='draft-return';
+        const previous=entry.id?await lookup('supplier_returns',entry.id,session):null;
+        if(previous&&(previous.status!=='Draft'||!isDraft)) fail('purchase_state',409);
+        const pending=isDraft?[]:await rows(returns,{'record.purchaseId':row.id,'record.status':'Pending'},session);
         const reserved=pending.flatMap((entry)=>entry.items);
         await eligible(row,[...reserved,...entry.items],session);
         const items=await eligible(row,entry.items,session);
-        const record={id:'spr-'+input.key,reference:number('SPR',input.key),purchaseId:row.id,purchaseRef:row.reference,supplierId:row.supplierId,
-          supplierName:row.supplierName,date:exactDate(entry.date,today),status:'Pending',items,reason:entry.reason,defect:entry.defect,
-          evidenceRef:entry.evidenceRef??'',requested:entry.resolution,actor,at};
-        await appendRecords('supplier_returns',[record],session);target=record.id;
+        const record={id:previous?.id??'spr-'+input.key,reference:previous?.reference??number('SPR',input.key),purchaseId:row.id,purchaseRef:row.reference,supplierId:row.supplierId,
+          supplierName:row.supplierName,date:exactDate(entry.date,today),status:isDraft?'Draft':'Pending',items,reason:entry.reason,defect:entry.defect,
+          evidenceRef:entry.evidenceRef??'',requested:entry.resolution,actor:previous?.actor??actor,at:previous?.at??at};
+        if(previous) await replace('supplier_returns',record,session); else await appendRecords('supplier_returns',[record],session);
+        target=record.id;
       } else {
         const record=await lookup('supplier_returns',entry.id,session);
         const row=await purchaseState(record.purchaseId,session);
@@ -571,6 +627,13 @@ export function purchaseActions({db,transaction,readRoot,decode,encode,advanceRe
     unit.inspection={...inspection,actor,at};
   }
 
+  async function availableQuantity(row,line,session) {
+    const [used]=await db.collection('stock_movements').aggregate([{$match:{'record.productId':line.productId,
+      'record.occurredAt':{$gte:row.confirmedAt},'record.quantityChange':{$lt:0}}},{$group:{_id:null,sum:{$sum:'$record.quantityChange'}}}],{session}).toArray();
+    const product=await lookup('products',line.productId,session);
+    const depleted=-(used?.sum??0);
+    return {available:Math.max(0,Math.min(product.stock,line.quantity-depleted)),depleted};
+  }
   async function eligible(row,items,session) {
     const totals=new Map(),unitIds=new Set();
     const eligible=[];
@@ -581,18 +644,16 @@ export function purchaseActions({db,transaction,readRoot,decode,encode,advanceRe
       if (line.serialized) {
         if (quantity!==1||unitIds.has(input.unitId)||!id(input.unitId)) fail('supplier_return');
         const unit=await lookup('stock_units',input.unitId,session);
-        if (!['In stock','Pending inspection','Inspection failed'].includes(unit.status)||unit.purchaseId!==row.id||unit.purchaseLineId!==line.id||!unit.replacementFor&&!line.devices.some(({unitId})=>unitId===unit.id)) fail('supplier_return_stock',409);
+        if (!returnableStatuses.includes(unit.status)||unit.purchaseId!==row.id||unit.purchaseLineId!==line.id||!unit.replacementFor&&!line.devices.some(({unitId})=>unitId===unit.id)) fail('supplier_return_stock',409);
         unitIds.add(unit.id);
         eligible.push({lineId:line.id,productId:line.productId,productName:line.productName,quantity,unitId:unit.id,imei:unit.imei,previousStatus:unit.status,cost:minor(unit.costPrice)});
       } else {
         if (input.unitId) fail('supplier_return');
-        const used=await db.collection('stock_movements').aggregate([{$match:{'record.productId':line.productId,
-          'record.occurredAt':{$gte:row.confirmedAt},'record.quantityChange':{$lt:0}}},{$group:{_id:null,sum:{$sum:'$record.quantityChange'}}}],{session}).toArray();
-        const product=await lookup('products',line.productId,session);
+        const {available,depleted}=await availableQuantity(row,line,session);
         const previous=totals.get(line.id)??0;
-        if (previous+quantity>Math.min(product.stock,line.quantity+(used[0]?.sum??0))) fail('supplier_return_stock',409);
+        if (previous+quantity>available) fail('supplier_return_stock',409);
         totals.set(line.id,previous+quantity);
-        const offset=-(used[0]?.sum??0)+previous;
+        const offset=depleted+previous;
         const part=(n)=>Number(BigInt(line.net)*BigInt(n)/BigInt(line.quantity));
         eligible.push({lineId:line.id,productId:line.productId,productName:line.productName,quantity,cost:part(offset+quantity)-part(offset)});
       }
