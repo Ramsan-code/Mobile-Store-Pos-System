@@ -29,3 +29,5 @@ Headed Chromium visited all 21 authenticated routes. Every route rendered in Eng
 [Execution JSON with actual controls and viewport measurements](test-results/purchase-browser.json) · [Screenshots](14_SCREENSHOTS/README.md) · [Detailed purchasing transactions](03_FEATURE_IMPLEMENTATION_MATRIX.md).
 
 Cashier and Repairer route denials, mobile navigation, active page, Back/Forward, direct URLs and authenticated refresh were exercised. No general historical deletion or unrelated creation actions were added.
+
+The final rerun also opened every route in an empty business fixture. It verified that authorized create actions on Products, Customers, Repairs, Warranty, Leasing, Purchasing, Finance and Employees were reachable. Generate Statement remained visible and disabled until supplier selection. [Final empty-state results](test-results/final-recheck-88d0fa6.json).

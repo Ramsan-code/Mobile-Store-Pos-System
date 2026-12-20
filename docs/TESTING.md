@@ -409,3 +409,5 @@ See the [purchase QA index](../QA_REPORTS/purchase-management/00_PROGRESS.md) an
 - **PASS** Supplier, mixed purchase, initial and subsequent payments, return credit, statement, used-phone checkout, refresh and repeat sign-in. Validated simulated ledger readback, role denials and voucher reprints.
 - **PASS** English and Tamil statement PDFs and A4, 58 mm and 80 mm payment voucher PDFs. Physical printers remain unverified.
 - **BLOCKED** Live provider acceptance, installed-app version and hosted financial posting. See the [action audit](../QA_REPORTS/system-wide-action-audit/00_PROGRESS.md).
+
+The final synthetic recheck also rendered all 21 routes with empty business collections and verified the create controls and statement prerequisite. [Final action audit evidence](../QA_REPORTS/system-wide-action-audit/test-results/final-recheck-88d0fa6.json).

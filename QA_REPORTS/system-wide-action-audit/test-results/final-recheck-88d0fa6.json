@@ -1,0 +1,4946 @@
+{
+  "timestamp": "2026-12-20T20:02:47.778Z",
+  "node": "v24.19.0",
+  "cases": [
+    {
+      "id": "purchase-owner-receive-and-pay",
+      "console": [
+        "No `HydrateFallback` element provided to render during initial hydration"
+      ],
+      "network": [
+        {
+          "action": "account:session",
+          "status": 200,
+          "requestBytes": 0
+        },
+        {
+          "action": "read",
+          "status": 200,
+          "requestBytes": 0
+        },
+        {
+          "action": "workspace:v1:root",
+          "status": 200,
+          "requestBytes": 19
+        },
+        {
+          "action": "purchase:v1:suppliers",
+          "status": 200,
+          "requestBytes": 99
+        },
+        {
+          "action": "purchase:v1:supplier",
+          "status": 200,
+          "requestBytes": 182
+        },
+        {
+          "action": "purchase:v1:suppliers",
+          "status": 200,
+          "requestBytes": 99
+        },
+        {
+          "action": "purchase:v1:list",
+          "status": 200,
+          "requestBytes": 99
+        },
+        {
+          "action": "purchase:v1:supplier-options",
+          "status": 200,
+          "requestBytes": 47
+        },
+        {
+          "action": "purchase:v1:catalogue",
+          "status": 200,
+          "requestBytes": 32
+        },
+        {
+          "action": "purchase:v1:supplier-options",
+          "status": 200,
+          "requestBytes": 50
+        },
+        {
+          "action": "purchase:v1:catalogue",
+          "status": 200,
+          "requestBytes": 32
+        },
+        {
+          "action": "purchase:v1:supplier-options",
+          "status": 200,
+          "requestBytes": 50
+        },
+        {
+          "action": "purchase:v1:catalogue",
+          "status": 200,
+          "requestBytes": 32
+        },
+        {
+          "action": "purchase:v1:catalogue",
+          "status": 200,
+          "requestBytes": 32
+        },
+        {
+          "action": "purchase:v1:catalogue",
+          "status": 200,
+          "requestBytes": 32
+        },
+        {
+          "action": "purchase:v1:catalogue",
+          "status": 200,
+          "requestBytes": 32
+        },
+        {
+          "action": "purchase:v1:catalogue",
+          "status": 200,
+          "requestBytes": 32
+        },
+        {
+          "action": "purchase:v1:draft",
+          "status": 200,
+          "requestBytes": 1213
+        },
+        {
+          "action": "purchase:v1:detail",
+          "status": 200,
+          "requestBytes": 49
+        },
+        {
+          "action": "purchase:v1:list",
+          "status": 200,
+          "requestBytes": 99
+        },
+        {
+          "action": "purchase:v1:confirm",
+          "status": 200,
+          "requestBytes": 117
+        },
+        {
+          "action": "purchase:v1:detail",
+          "status": 200,
+          "requestBytes": 49
+        },
+        {
+          "action": "purchase:v1:list",
+          "status": 200,
+          "requestBytes": 99
+        },
+        {
+          "action": "purchase:v1:ownership",
+          "status": 200,
+          "requestBytes": 234
+        },
+        {
+          "action": "purchase:v1:detail",
+          "status": 200,
+          "requestBytes": 49
+        },
+        {
+          "action": "purchase:v1:list",
+          "status": 200,
+          "requestBytes": 99
+        },
+        {
+          "action": "purchase:v1:inspect",
+          "status": 200,
+          "requestBytes": 467
+        },
+        {
+          "action": "purchase:v1:detail",
+          "status": 200,
+          "requestBytes": 49
+        },
+        {
+          "action": "purchase:v1:list",
+          "status": 200,
+          "requestBytes": 99
+        },
+        {
+          "action": "purchase:v1:payments",
+          "status": 200,
+          "requestBytes": 139
+        },
+        {
+          "action": "purchase:v1:supplier-options",
+          "status": 200,
+          "requestBytes": 51
+        },
+        {
+          "action": "purchase:v1:supplier-options",
+          "status": 200,
+          "requestBytes": 51
+        },
+        {
+          "action": "purchase:v1:payment-purchases",
+          "status": 200,
+          "requestBytes": 140
+        },
+        {
+          "action": "purchase:v1:payments",
+          "status": 200,
+          "requestBytes": 213
+        },
+        {
+          "action": "purchase:v1:payments",
+          "status": 200,
+          "requestBytes": 139
+        },
+        {
+          "action": "purchase:v1:voucher",
+          "status": 200,
+          "requestBytes": 56
+        },
+        {
+          "action": "purchase:v1:voucher",
+          "status": 200,
+          "requestBytes": 56
+        },
+        {
+          "action": "purchase:v1:supplier-options",
+          "status": 200,
+          "requestBytes": 52
+        },
+        {
+          "action": "purchase:v1:statement",
+          "status": 200,
+          "requestBytes": 139
+        },
+        {
+          "action": "purchase:v1:statement",
+          "status": 200,
+          "requestBytes": 139
+        },
+        {
+          "action": "purchase:v1:supplier-options",
+          "status": 200,
+          "requestBytes": 52
+        }
+      ],
+      "measurement": {
+        "purchaseTotal": 100750,
+        "outstanding": 93750,
+        "usedRelease": "In stock",
+        "voucherPrintLayouts": [
+          "A4",
+          "58 mm",
+          "80 mm"
+        ]
+      },
+      "status": "PASS",
+      "durationMs": 9359
+    },
+    {
+      "id": "purchase-return-and-tamil-mobile",
+      "console": [
+        "No `HydrateFallback` element provided to render during initial hydration",
+        "No `HydrateFallback` element provided to render during initial hydration",
+        "No `HydrateFallback` element provided to render during initial hydration"
+      ],
+      "network": [
+        {
+          "action": "account:session",
+          "status": 200,
+          "requestBytes": 0
+        },
+        {
+          "action": "workspace:v1:root",
+          "status": 200,
+          "requestBytes": 19
+        },
+        {
+          "action": "purchase:v1:returns",
+          "status": 200,
+          "requestBytes": 139
+        },
+        {
+          "action": "purchase:v1:return-items",
+          "status": 200,
+          "requestBytes": 103
+        },
+        {
+          "action": "purchase:v1:supplier-options",
+          "status": 200,
+          "requestBytes": 50
+        },
+        {
+          "action": "purchase:v1:supplier-options",
+          "status": 200,
+          "requestBytes": 50
+        },
+        {
+          "action": "purchase:v1:return-purchases",
+          "status": 200,
+          "requestBytes": 86
+        },
+        {
+          "action": "purchase:v1:draft-return",
+          "status": 200,
+          "requestBytes": 286
+        },
+        {
+          "action": "purchase:v1:returns",
+          "status": 200,
+          "requestBytes": 139
+        },
+        {
+          "action": "purchase:v1:submit-return",
+          "status": 200,
+          "requestBytes": 117
+        },
+        {
+          "action": "purchase:v1:returns",
+          "status": 200,
+          "requestBytes": 139
+        },
+        {
+          "action": "purchase:v1:approve-return",
+          "status": 200,
+          "requestBytes": 146
+        },
+        {
+          "action": "purchase:v1:returns",
+          "status": 200,
+          "requestBytes": 139
+        },
+        {
+          "action": "purchase:v1:dispatch",
+          "status": 200,
+          "requestBytes": 172
+        },
+        {
+          "action": "purchase:v1:returns",
+          "status": 200,
+          "requestBytes": 139
+        },
+        {
+          "action": "purchase:v1:resolve",
+          "status": 200,
+          "requestBytes": 208
+        },
+        {
+          "action": "purchase:v1:returns",
+          "status": 200,
+          "requestBytes": 139
+        },
+        {
+          "action": "account:session",
+          "status": 200,
+          "requestBytes": 0
+        },
+        {
+          "action": "workspace:v1:root",
+          "status": 200,
+          "requestBytes": 19
+        },
+        {
+          "action": "purchase:v1:statement",
+          "status": 200,
+          "requestBytes": 139
+        },
+        {
+          "action": "purchase:v1:supplier-options",
+          "status": 200,
+          "requestBytes": 52
+        },
+        {
+          "action": "purchase:v1:statement",
+          "status": 200,
+          "requestBytes": 139
+        },
+        {
+          "action": "account:session",
+          "status": 200,
+          "requestBytes": 0
+        },
+        {
+          "action": "workspace:v1:root",
+          "status": 200,
+          "requestBytes": 19
+        },
+        {
+          "action": "counter:v1:bootstrap",
+          "status": 200,
+          "requestBytes": 0
+        },
+        {
+          "action": "counter:v1:page",
+          "status": 200,
+          "requestBytes": 38
+        },
+        {
+          "action": "counter:v1:page",
+          "status": 200,
+          "requestBytes": 36
+        },
+        {
+          "action": "counter:v1:page",
+          "status": 200,
+          "requestBytes": 38
+        },
+        {
+          "action": "counter:v1:page",
+          "status": 200,
+          "requestBytes": 37
+        },
+        {
+          "action": "counter:v1:page",
+          "status": 200,
+          "requestBytes": 33
+        }
+      ],
+      "measurement": {
+        "supplierCredit": 250,
+        "outstanding": 93500,
+        "tamilViewport": 390,
+        "roleDenied": "cashier"
+      },
+      "status": "PASS",
+      "durationMs": 6168
+    },
+    {
+      "id": "purchase-used-device-secondary-imei-checkout",
+      "console": [
+        "No `HydrateFallback` element provided to render during initial hydration"
+      ],
+      "network": [
+        {
+          "action": "account:session",
+          "status": 200,
+          "requestBytes": 0
+        },
+        {
+          "action": "counter:v1:bootstrap",
+          "status": 200,
+          "requestBytes": 0
+        },
+        {
+          "action": "counter:v1:page",
+          "status": 200,
+          "requestBytes": 38
+        },
+        {
+          "action": "counter:v1:page",
+          "status": 200,
+          "requestBytes": 36
+        },
+        {
+          "action": "counter:v1:page",
+          "status": 200,
+          "requestBytes": 38
+        },
+        {
+          "action": "counter:v1:page",
+          "status": 200,
+          "requestBytes": 37
+        },
+        {
+          "action": "counter:v1:page",
+          "status": 200,
+          "requestBytes": 33
+        },
+        {
+          "action": "counter:v1:quote",
+          "status": 200,
+          "requestBytes": 142
+        },
+        {
+          "action": "counter:v1:checkout",
+          "status": 200,
+          "requestBytes": 232
+        }
+      ],
+      "measurement": {
+        "matchedSecondaryImei": true,
+        "sellingPrice": 18000,
+        "acquisitionCost": 10000,
+        "preservedHistoricalSales": 2
+      },
+      "status": "PASS",
+      "durationMs": 1921
+    },
+    {
+      "id": "action-readback-logout-restricted-roles",
+      "console": [
+        "No `HydrateFallback` element provided to render during initial hydration",
+        "No `HydrateFallback` element provided to render during initial hydration",
+        "No `HydrateFallback` element provided to render during initial hydration",
+        "No `HydrateFallback` element provided to render during initial hydration"
+      ],
+      "network": [
+        {
+          "action": "account:session",
+          "status": 200,
+          "requestBytes": 0
+        },
+        {
+          "action": "read",
+          "status": 200,
+          "requestBytes": 0
+        },
+        {
+          "action": "workspace:v1:root",
+          "status": 200,
+          "requestBytes": 19
+        },
+        {
+          "action": "purchase:v1:list",
+          "status": 200,
+          "requestBytes": 99
+        },
+        {
+          "action": "account:session",
+          "status": 200,
+          "requestBytes": 0
+        },
+        {
+          "action": "workspace:v1:root",
+          "status": 200,
+          "requestBytes": 19
+        },
+        {
+          "action": "purchase:v1:list",
+          "status": 200,
+          "requestBytes": 99
+        },
+        {
+          "action": "account:session",
+          "status": 200,
+          "requestBytes": 0
+        },
+        {
+          "action": "read",
+          "status": 200,
+          "requestBytes": 0
+        },
+        {
+          "action": "workspace:v1:root",
+          "status": 200,
+          "requestBytes": 19
+        },
+        {
+          "action": "purchase:v1:list",
+          "status": 200,
+          "requestBytes": 99
+        },
+        {
+          "action": "purchase:v1:supplier-options",
+          "status": 200,
+          "requestBytes": 47
+        },
+        {
+          "action": "purchase:v1:catalogue",
+          "status": 200,
+          "requestBytes": 32
+        },
+        {
+          "action": "account:session",
+          "status": 200,
+          "requestBytes": 0
+        },
+        {
+          "action": "workspace:v1:root",
+          "status": 200,
+          "requestBytes": 19
+        },
+        {
+          "action": "counter:v1:bootstrap",
+          "status": 200,
+          "requestBytes": 0
+        },
+        {
+          "action": "counter:v1:page",
+          "status": 200,
+          "requestBytes": 38
+        },
+        {
+          "action": "counter:v1:page",
+          "status": 200,
+          "requestBytes": 36
+        },
+        {
+          "action": "counter:v1:page",
+          "status": 200,
+          "requestBytes": 38
+        },
+        {
+          "action": "counter:v1:page",
+          "status": 200,
+          "requestBytes": 37
+        },
+        {
+          "action": "counter:v1:page",
+          "status": 200,
+          "requestBytes": 33
+        },
+        {
+          "action": "account:session",
+          "status": 200,
+          "requestBytes": 0
+        },
+        {
+          "action": "workspace:v1:root",
+          "status": 200,
+          "requestBytes": 19
+        }
+      ],
+      "status": "PASS",
+      "durationMs": 5114
+    },
+    {
+      "id": "action-owner-archive-and-closed-posting-gate",
+      "console": [
+        "No `HydrateFallback` element provided to render during initial hydration",
+        "No `HydrateFallback` element provided to render during initial hydration",
+        "No `HydrateFallback` element provided to render during initial hydration",
+        "No `HydrateFallback` element provided to render during initial hydration",
+        "No `HydrateFallback` element provided to render during initial hydration"
+      ],
+      "network": [
+        {
+          "action": "account:session",
+          "status": 200,
+          "requestBytes": 0
+        },
+        {
+          "action": "workspace:v1:root",
+          "status": 200,
+          "requestBytes": 19
+        },
+        {
+          "action": "purchase:v1:suppliers",
+          "status": 200,
+          "requestBytes": 99
+        },
+        {
+          "action": "purchase:v1:supplier",
+          "status": 200,
+          "requestBytes": 49
+        },
+        {
+          "action": "purchase:v1:supplier",
+          "status": 200,
+          "requestBytes": 249
+        },
+        {
+          "action": "purchase:v1:suppliers",
+          "status": 200,
+          "requestBytes": 99
+        },
+        {
+          "action": "purchase:v1:supplier",
+          "status": 200,
+          "requestBytes": 49
+        },
+        {
+          "action": "purchase:v1:archive-supplier",
+          "status": 200,
+          "requestBytes": 162
+        },
+        {
+          "action": "purchase:v1:suppliers",
+          "status": 200,
+          "requestBytes": 99
+        },
+        {
+          "action": "account:session",
+          "status": 200,
+          "requestBytes": 0
+        },
+        {
+          "action": "workspace:v1:root",
+          "status": 200,
+          "requestBytes": 19
+        },
+        {
+          "action": "purchase:v1:suppliers",
+          "status": 200,
+          "requestBytes": 99
+        },
+        {
+          "action": "account:session",
+          "status": 200,
+          "requestBytes": 0
+        },
+        {
+          "action": "workspace:v1:root",
+          "status": 200,
+          "requestBytes": 19
+        },
+        {
+          "action": "purchase:v1:list",
+          "status": 200,
+          "requestBytes": 99
+        },
+        {
+          "action": "account:session",
+          "status": 200,
+          "requestBytes": 0
+        },
+        {
+          "action": "workspace:v1:root",
+          "status": 200,
+          "requestBytes": 19
+        },
+        {
+          "action": "purchase:v1:payments",
+          "status": 200,
+          "requestBytes": 99
+        },
+        {
+          "action": "purchase:v1:payments",
+          "status": 200,
+          "requestBytes": 99
+        },
+        {
+          "action": "account:session",
+          "status": 200,
+          "requestBytes": 0
+        },
+        {
+          "action": "workspace:v1:root",
+          "status": 200,
+          "requestBytes": 19
+        },
+        {
+          "action": "purchase:v1:returns",
+          "status": 200,
+          "requestBytes": 99
+        },
+        {
+          "action": "purchase:v1:supplier-options",
+          "status": 200,
+          "requestBytes": 50
+        }
+      ],
+      "status": "PASS",
+      "durationMs": 4265
+    },
+    {
+      "id": "action-system-route-visibility-and-empty-state",
+      "console": [
+        "No `HydrateFallback` element provided to render during initial hydration",
+        "No `HydrateFallback` element provided to render during initial hydration",
+        "No `HydrateFallback` element provided to render during initial hydration",
+        "No `HydrateFallback` element provided to render during initial hydration",
+        "No `HydrateFallback` element provided to render during initial hydration",
+        "No `HydrateFallback` element provided to render during initial hydration",
+        "No `HydrateFallback` element provided to render during initial hydration",
+        "No `HydrateFallback` element provided to render during initial hydration",
+        "No `HydrateFallback` element provided to render during initial hydration",
+        "No `HydrateFallback` element provided to render during initial hydration",
+        "No `HydrateFallback` element provided to render during initial hydration",
+        "No `HydrateFallback` element provided to render during initial hydration",
+        "No `HydrateFallback` element provided to render during initial hydration",
+        "No `HydrateFallback` element provided to render during initial hydration",
+        "No `HydrateFallback` element provided to render during initial hydration",
+        "No `HydrateFallback` element provided to render during initial hydration",
+        "No `HydrateFallback` element provided to render during initial hydration",
+        "No `HydrateFallback` element provided to render during initial hydration",
+        "No `HydrateFallback` element provided to render during initial hydration",
+        "No `HydrateFallback` element provided to render during initial hydration",
+        "No `HydrateFallback` element provided to render during initial hydration",
+        "No `HydrateFallback` element provided to render during initial hydration",
+        "No `HydrateFallback` element provided to render during initial hydration",
+        "No `HydrateFallback` element provided to render during initial hydration",
+        "No `HydrateFallback` element provided to render during initial hydration",
+        "No `HydrateFallback` element provided to render during initial hydration",
+        "No `HydrateFallback` element provided to render during initial hydration",
+        "No `HydrateFallback` element provided to render during initial hydration",
+        "No `HydrateFallback` element provided to render during initial hydration",
+        "No `HydrateFallback` element provided to render during initial hydration",
+        "No `HydrateFallback` element provided to render during initial hydration",
+        "No `HydrateFallback` element provided to render during initial hydration",
+        "No `HydrateFallback` element provided to render during initial hydration",
+        "No `HydrateFallback` element provided to render during initial hydration",
+        "No `HydrateFallback` element provided to render during initial hydration",
+        "No `HydrateFallback` element provided to render during initial hydration",
+        "No `HydrateFallback` element provided to render during initial hydration",
+        "No `HydrateFallback` element provided to render during initial hydration",
+        "No `HydrateFallback` element provided to render during initial hydration",
+        "No `HydrateFallback` element provided to render during initial hydration",
+        "No `HydrateFallback` element provided to render during initial hydration",
+        "No `HydrateFallback` element provided to render during initial hydration",
+        "No `HydrateFallback` element provided to render during initial hydration",
+        "No `HydrateFallback` element provided to render during initial hydration",
+        "No `HydrateFallback` element provided to render during initial hydration",
+        "No `HydrateFallback` element provided to render during initial hydration",
+        "No `HydrateFallback` element provided to render during initial hydration",
+        "No `HydrateFallback` element provided to render during initial hydration",
+        "No `HydrateFallback` element provided to render during initial hydration",
+        "No `HydrateFallback` element provided to render during initial hydration",
+        "No `HydrateFallback` element provided to render during initial hydration",
+        "No `HydrateFallback` element provided to render during initial hydration",
+        "No `HydrateFallback` element provided to render during initial hydration",
+        "No `HydrateFallback` element provided to render during initial hydration",
+        "No `HydrateFallback` element provided to render during initial hydration",
+        "No `HydrateFallback` element provided to render during initial hydration",
+        "No `HydrateFallback` element provided to render during initial hydration",
+        "No `HydrateFallback` element provided to render during initial hydration",
+        "No `HydrateFallback` element provided to render during initial hydration",
+        "No `HydrateFallback` element provided to render during initial hydration",
+        "No `HydrateFallback` element provided to render during initial hydration",
+        "No `HydrateFallback` element provided to render during initial hydration",
+        "No `HydrateFallback` element provided to render during initial hydration",
+        "No `HydrateFallback` element provided to render during initial hydration",
+        "No `HydrateFallback` element provided to render during initial hydration",
+        "No `HydrateFallback` element provided to render during initial hydration",
+        "No `HydrateFallback` element provided to render during initial hydration",
+        "No `HydrateFallback` element provided to render during initial hydration",
+        "No `HydrateFallback` element provided to render during initial hydration",
+        "No `HydrateFallback` element provided to render during initial hydration"
+      ],
+      "network": [
+        {
+          "action": "account:session",
+          "status": 200,
+          "requestBytes": 0
+        },
+        {
+          "action": "read",
+          "status": 200,
+          "requestBytes": 0
+        },
+        {
+          "action": "account:session",
+          "status": 200,
+          "requestBytes": 0
+        },
+        {
+          "action": "counter:v1:bootstrap",
+          "status": 200,
+          "requestBytes": 0
+        },
+        {
+          "action": "counter:v1:page",
+          "status": 200,
+          "requestBytes": 37
+        },
+        {
+          "action": "counter:v1:page",
+          "status": 200,
+          "requestBytes": 35
+        },
+        {
+          "action": "counter:v1:page",
+          "status": 200,
+          "requestBytes": 37
+        },
+        {
+          "action": "counter:v1:page",
+          "status": 200,
+          "requestBytes": 36
+        },
+        {
+          "action": "counter:v1:page",
+          "status": 200,
+          "requestBytes": 32
+        },
+        {
+          "action": "account:session",
+          "status": 200,
+          "requestBytes": 0
+        },
+        {
+          "action": "workspace:v1:root",
+          "status": 200,
+          "requestBytes": 19
+        },
+        {
+          "action": "workspace:v1:page",
+          "status": 200,
+          "requestBytes": 55
+        },
+        {
+          "action": "workspace:v1:page",
+          "status": 200,
+          "requestBytes": 50
+        },
+        {
+          "action": "catalog:v1:counts",
+          "status": 200,
+          "requestBytes": 2
+        },
+        {
+          "action": "catalog:v1:list",
+          "status": 200,
+          "requestBytes": 96
+        },
+        {
+          "action": "account:session",
+          "status": 200,
+          "requestBytes": 0
+        },
+        {
+          "action": "read",
+          "status": 200,
+          "requestBytes": 0
+        },
+        {
+          "action": "account:session",
+          "status": 200,
+          "requestBytes": 0
+        },
+        {
+          "action": "read",
+          "status": 200,
+          "requestBytes": 0
+        },
+        {
+          "action": "account:session",
+          "status": 200,
+          "requestBytes": 0
+        },
+        {
+          "action": "read",
+          "status": 200,
+          "requestBytes": 0
+        },
+        {
+          "action": "account:session",
+          "status": 200,
+          "requestBytes": 0
+        },
+        {
+          "action": "counter:v1:bootstrap",
+          "status": 200,
+          "requestBytes": 0
+        },
+        {
+          "action": "counter:v1:page",
+          "status": 200,
+          "requestBytes": 37
+        },
+        {
+          "action": "counter:v1:page",
+          "status": 200,
+          "requestBytes": 35
+        },
+        {
+          "action": "counter:v1:page",
+          "status": 200,
+          "requestBytes": 37
+        },
+        {
+          "action": "counter:v1:page",
+          "status": 200,
+          "requestBytes": 36
+        },
+        {
+          "action": "counter:v1:page",
+          "status": 200,
+          "requestBytes": 32
+        },
+        {
+          "action": "warranty:v1:list",
+          "status": 200,
+          "requestBytes": 134
+        },
+        {
+          "action": "account:session",
+          "status": 200,
+          "requestBytes": 0
+        },
+        {
+          "action": "read",
+          "status": 200,
+          "requestBytes": 0
+        },
+        {
+          "action": "account:session",
+          "status": 200,
+          "requestBytes": 0
+        },
+        {
+          "action": "counter:v1:bootstrap",
+          "status": 200,
+          "requestBytes": 0
+        },
+        {
+          "action": "counter:v1:page",
+          "status": 200,
+          "requestBytes": 37
+        },
+        {
+          "action": "counter:v1:page",
+          "status": 200,
+          "requestBytes": 35
+        },
+        {
+          "action": "counter:v1:page",
+          "status": 200,
+          "requestBytes": 37
+        },
+        {
+          "action": "counter:v1:page",
+          "status": 200,
+          "requestBytes": 36
+        },
+        {
+          "action": "counter:v1:page",
+          "status": 200,
+          "requestBytes": 32
+        },
+        {
+          "action": "lease:v1:list",
+          "status": 200,
+          "requestBytes": 76
+        },
+        {
+          "action": "account:session",
+          "status": 200,
+          "requestBytes": 0
+        },
+        {
+          "action": "workspace:v1:root",
+          "status": 200,
+          "requestBytes": 19
+        },
+        {
+          "action": "purchase:v1:list",
+          "status": 200,
+          "requestBytes": 99
+        },
+        {
+          "action": "purchase:v1:supplier-options",
+          "status": 200,
+          "requestBytes": 47
+        },
+        {
+          "action": "purchase:v1:catalogue",
+          "status": 200,
+          "requestBytes": 32
+        },
+        {
+          "action": "account:session",
+          "status": 200,
+          "requestBytes": 0
+        },
+        {
+          "action": "workspace:v1:root",
+          "status": 200,
+          "requestBytes": 19
+        },
+        {
+          "action": "purchase:v1:suppliers",
+          "status": 200,
+          "requestBytes": 99
+        },
+        {
+          "action": "account:session",
+          "status": 200,
+          "requestBytes": 0
+        },
+        {
+          "action": "workspace:v1:root",
+          "status": 200,
+          "requestBytes": 19
+        },
+        {
+          "action": "purchase:v1:returns",
+          "status": 200,
+          "requestBytes": 99
+        },
+        {
+          "action": "purchase:v1:supplier-options",
+          "status": 200,
+          "requestBytes": 50
+        },
+        {
+          "action": "account:session",
+          "status": 200,
+          "requestBytes": 0
+        },
+        {
+          "action": "workspace:v1:root",
+          "status": 200,
+          "requestBytes": 19
+        },
+        {
+          "action": "purchase:v1:payments",
+          "status": 200,
+          "requestBytes": 99
+        },
+        {
+          "action": "purchase:v1:supplier-options",
+          "status": 200,
+          "requestBytes": 51
+        },
+        {
+          "action": "account:session",
+          "status": 200,
+          "requestBytes": 0
+        },
+        {
+          "action": "workspace:v1:root",
+          "status": 200,
+          "requestBytes": 19
+        },
+        {
+          "action": "purchase:v1:supplier-options",
+          "status": 200,
+          "requestBytes": 52
+        },
+        {
+          "action": "account:session",
+          "status": 200,
+          "requestBytes": 0
+        },
+        {
+          "action": "finance:v1:session",
+          "status": 200,
+          "requestBytes": 2
+        },
+        {
+          "action": "finance:v1:page",
+          "status": 200,
+          "requestBytes": 121
+        },
+        {
+          "action": "account:session",
+          "status": 200,
+          "requestBytes": 0
+        },
+        {
+          "action": "history:v1:session",
+          "status": 200,
+          "requestBytes": 2
+        },
+        {
+          "action": "history:v1:sales",
+          "status": 200,
+          "requestBytes": 2
+        },
+        {
+          "action": "account:session",
+          "status": 200,
+          "requestBytes": 0
+        },
+        {
+          "action": "read",
+          "status": 200,
+          "requestBytes": 0
+        },
+        {
+          "action": "account:session",
+          "status": 200,
+          "requestBytes": 0
+        },
+        {
+          "action": "read",
+          "status": 200,
+          "requestBytes": 0
+        },
+        {
+          "action": "account:session",
+          "status": 200,
+          "requestBytes": 0
+        },
+        {
+          "action": "read",
+          "status": 200,
+          "requestBytes": 0
+        },
+        {
+          "action": "account:list",
+          "status": 200,
+          "requestBytes": 0
+        },
+        {
+          "action": "account:session",
+          "status": 200,
+          "requestBytes": 0
+        },
+        {
+          "action": "read",
+          "status": 200,
+          "requestBytes": 0
+        },
+        {
+          "action": "account:session",
+          "status": 200,
+          "requestBytes": 0
+        },
+        {
+          "action": "read",
+          "status": 200,
+          "requestBytes": 0
+        },
+        {
+          "action": "workspace:v1:root",
+          "status": 200,
+          "requestBytes": 19
+        },
+        {
+          "action": "purchase:v1:suppliers",
+          "status": 200,
+          "requestBytes": 99
+        },
+        {
+          "action": "read",
+          "status": 200,
+          "requestBytes": 0
+        },
+        {
+          "action": "workspace:v1:root",
+          "status": 200,
+          "requestBytes": 19
+        },
+        {
+          "action": "purchase:v1:suppliers",
+          "status": 200,
+          "requestBytes": 99
+        },
+        {
+          "action": "account:session",
+          "status": 200,
+          "requestBytes": 0
+        },
+        {
+          "action": "read",
+          "status": 200,
+          "requestBytes": 0
+        },
+        {
+          "action": "account:session",
+          "status": 200,
+          "requestBytes": 0
+        },
+        {
+          "action": "counter:v1:bootstrap",
+          "status": 200,
+          "requestBytes": 0
+        },
+        {
+          "action": "counter:v1:page",
+          "status": 200,
+          "requestBytes": 37
+        },
+        {
+          "action": "counter:v1:page",
+          "status": 200,
+          "requestBytes": 35
+        },
+        {
+          "action": "counter:v1:page",
+          "status": 200,
+          "requestBytes": 37
+        },
+        {
+          "action": "counter:v1:page",
+          "status": 200,
+          "requestBytes": 36
+        },
+        {
+          "action": "counter:v1:page",
+          "status": 200,
+          "requestBytes": 32
+        },
+        {
+          "action": "account:session",
+          "status": 200,
+          "requestBytes": 0
+        },
+        {
+          "action": "workspace:v1:root",
+          "status": 200,
+          "requestBytes": 19
+        },
+        {
+          "action": "workspace:v1:page",
+          "status": 200,
+          "requestBytes": 55
+        },
+        {
+          "action": "workspace:v1:page",
+          "status": 200,
+          "requestBytes": 50
+        },
+        {
+          "action": "catalog:v1:counts",
+          "status": 200,
+          "requestBytes": 2
+        },
+        {
+          "action": "catalog:v1:list",
+          "status": 200,
+          "requestBytes": 96
+        },
+        {
+          "action": "account:session",
+          "status": 200,
+          "requestBytes": 0
+        },
+        {
+          "action": "read",
+          "status": 200,
+          "requestBytes": 0
+        },
+        {
+          "action": "account:session",
+          "status": 200,
+          "requestBytes": 0
+        },
+        {
+          "action": "read",
+          "status": 200,
+          "requestBytes": 0
+        },
+        {
+          "action": "account:session",
+          "status": 200,
+          "requestBytes": 0
+        },
+        {
+          "action": "read",
+          "status": 200,
+          "requestBytes": 0
+        },
+        {
+          "action": "account:session",
+          "status": 200,
+          "requestBytes": 0
+        },
+        {
+          "action": "counter:v1:bootstrap",
+          "status": 200,
+          "requestBytes": 0
+        },
+        {
+          "action": "counter:v1:page",
+          "status": 200,
+          "requestBytes": 37
+        },
+        {
+          "action": "counter:v1:page",
+          "status": 200,
+          "requestBytes": 35
+        },
+        {
+          "action": "counter:v1:page",
+          "status": 200,
+          "requestBytes": 37
+        },
+        {
+          "action": "counter:v1:page",
+          "status": 200,
+          "requestBytes": 36
+        },
+        {
+          "action": "counter:v1:page",
+          "status": 200,
+          "requestBytes": 32
+        },
+        {
+          "action": "warranty:v1:list",
+          "status": 200,
+          "requestBytes": 134
+        },
+        {
+          "action": "account:session",
+          "status": 200,
+          "requestBytes": 0
+        },
+        {
+          "action": "read",
+          "status": 200,
+          "requestBytes": 0
+        },
+        {
+          "action": "account:session",
+          "status": 200,
+          "requestBytes": 0
+        },
+        {
+          "action": "counter:v1:bootstrap",
+          "status": 200,
+          "requestBytes": 0
+        },
+        {
+          "action": "counter:v1:page",
+          "status": 200,
+          "requestBytes": 37
+        },
+        {
+          "action": "counter:v1:page",
+          "status": 200,
+          "requestBytes": 35
+        },
+        {
+          "action": "counter:v1:page",
+          "status": 200,
+          "requestBytes": 37
+        },
+        {
+          "action": "counter:v1:page",
+          "status": 200,
+          "requestBytes": 36
+        },
+        {
+          "action": "counter:v1:page",
+          "status": 200,
+          "requestBytes": 32
+        },
+        {
+          "action": "lease:v1:list",
+          "status": 200,
+          "requestBytes": 76
+        },
+        {
+          "action": "account:session",
+          "status": 200,
+          "requestBytes": 0
+        },
+        {
+          "action": "workspace:v1:root",
+          "status": 200,
+          "requestBytes": 19
+        },
+        {
+          "action": "purchase:v1:list",
+          "status": 200,
+          "requestBytes": 99
+        },
+        {
+          "action": "purchase:v1:supplier-options",
+          "status": 200,
+          "requestBytes": 47
+        },
+        {
+          "action": "purchase:v1:catalogue",
+          "status": 200,
+          "requestBytes": 32
+        },
+        {
+          "action": "account:session",
+          "status": 200,
+          "requestBytes": 0
+        },
+        {
+          "action": "workspace:v1:root",
+          "status": 200,
+          "requestBytes": 19
+        },
+        {
+          "action": "purchase:v1:suppliers",
+          "status": 200,
+          "requestBytes": 99
+        },
+        {
+          "action": "account:session",
+          "status": 200,
+          "requestBytes": 0
+        },
+        {
+          "action": "workspace:v1:root",
+          "status": 200,
+          "requestBytes": 19
+        },
+        {
+          "action": "purchase:v1:returns",
+          "status": 200,
+          "requestBytes": 99
+        },
+        {
+          "action": "purchase:v1:supplier-options",
+          "status": 200,
+          "requestBytes": 50
+        },
+        {
+          "action": "account:session",
+          "status": 200,
+          "requestBytes": 0
+        },
+        {
+          "action": "workspace:v1:root",
+          "status": 200,
+          "requestBytes": 19
+        },
+        {
+          "action": "purchase:v1:payments",
+          "status": 200,
+          "requestBytes": 99
+        },
+        {
+          "action": "purchase:v1:supplier-options",
+          "status": 200,
+          "requestBytes": 51
+        },
+        {
+          "action": "account:session",
+          "status": 200,
+          "requestBytes": 0
+        },
+        {
+          "action": "workspace:v1:root",
+          "status": 200,
+          "requestBytes": 19
+        },
+        {
+          "action": "purchase:v1:supplier-options",
+          "status": 200,
+          "requestBytes": 52
+        },
+        {
+          "action": "account:session",
+          "status": 200,
+          "requestBytes": 0
+        },
+        {
+          "action": "finance:v1:session",
+          "status": 200,
+          "requestBytes": 2
+        },
+        {
+          "action": "finance:v1:page",
+          "status": 200,
+          "requestBytes": 121
+        },
+        {
+          "action": "account:session",
+          "status": 200,
+          "requestBytes": 0
+        },
+        {
+          "action": "history:v1:session",
+          "status": 200,
+          "requestBytes": 2
+        },
+        {
+          "action": "history:v1:sales",
+          "status": 200,
+          "requestBytes": 2
+        },
+        {
+          "action": "account:session",
+          "status": 200,
+          "requestBytes": 0
+        },
+        {
+          "action": "read",
+          "status": 200,
+          "requestBytes": 0
+        },
+        {
+          "action": "account:session",
+          "status": 200,
+          "requestBytes": 0
+        },
+        {
+          "action": "read",
+          "status": 200,
+          "requestBytes": 0
+        },
+        {
+          "action": "account:session",
+          "status": 200,
+          "requestBytes": 0
+        },
+        {
+          "action": "read",
+          "status": 200,
+          "requestBytes": 0
+        },
+        {
+          "action": "account:list",
+          "status": 200,
+          "requestBytes": 0
+        },
+        {
+          "action": "account:session",
+          "status": 200,
+          "requestBytes": 0
+        },
+        {
+          "action": "read",
+          "status": 200,
+          "requestBytes": 0
+        },
+        {
+          "action": "account:session",
+          "status": 200,
+          "requestBytes": 0
+        },
+        {
+          "action": "read",
+          "status": 200,
+          "requestBytes": 0
+        },
+        {
+          "action": "workspace:v1:root",
+          "status": 200,
+          "requestBytes": 19
+        },
+        {
+          "action": "purchase:v1:suppliers",
+          "status": 200,
+          "requestBytes": 99
+        },
+        {
+          "action": "read",
+          "status": 200,
+          "requestBytes": 0
+        },
+        {
+          "action": "workspace:v1:root",
+          "status": 200,
+          "requestBytes": 19
+        },
+        {
+          "action": "purchase:v1:suppliers",
+          "status": 200,
+          "requestBytes": 99
+        },
+        {
+          "action": "account:session",
+          "status": 200,
+          "requestBytes": 0
+        },
+        {
+          "action": "workspace:v1:root",
+          "status": 200,
+          "requestBytes": 19
+        },
+        {
+          "action": "account:session",
+          "status": 200,
+          "requestBytes": 0
+        },
+        {
+          "action": "workspace:v1:root",
+          "status": 200,
+          "requestBytes": 19
+        },
+        {
+          "action": "purchase:v1:suppliers",
+          "status": 200,
+          "requestBytes": 99
+        },
+        {
+          "action": "account:session",
+          "status": 200,
+          "requestBytes": 0
+        },
+        {
+          "action": "workspace:v1:root",
+          "status": 200,
+          "requestBytes": 19
+        },
+        {
+          "action": "purchase:v1:list",
+          "status": 200,
+          "requestBytes": 99
+        },
+        {
+          "action": "purchase:v1:supplier-options",
+          "status": 200,
+          "requestBytes": 47
+        },
+        {
+          "action": "purchase:v1:catalogue",
+          "status": 200,
+          "requestBytes": 32
+        },
+        {
+          "action": "account:session",
+          "status": 200,
+          "requestBytes": 0
+        },
+        {
+          "action": "workspace:v1:root",
+          "status": 200,
+          "requestBytes": 19
+        },
+        {
+          "action": "purchase:v1:payments",
+          "status": 200,
+          "requestBytes": 99
+        },
+        {
+          "action": "purchase:v1:supplier-options",
+          "status": 200,
+          "requestBytes": 51
+        },
+        {
+          "action": "account:session",
+          "status": 200,
+          "requestBytes": 0
+        },
+        {
+          "action": "workspace:v1:root",
+          "status": 200,
+          "requestBytes": 19
+        },
+        {
+          "action": "purchase:v1:returns",
+          "status": 200,
+          "requestBytes": 99
+        },
+        {
+          "action": "purchase:v1:supplier-options",
+          "status": 200,
+          "requestBytes": 50
+        },
+        {
+          "action": "account:session",
+          "status": 200,
+          "requestBytes": 0
+        },
+        {
+          "action": "read",
+          "status": 200,
+          "requestBytes": 0
+        },
+        {
+          "action": "account:session",
+          "status": 200,
+          "requestBytes": 0
+        },
+        {
+          "action": "counter:v1:bootstrap",
+          "status": 200,
+          "requestBytes": 0
+        },
+        {
+          "action": "counter:v1:page",
+          "status": 200,
+          "requestBytes": 37
+        },
+        {
+          "action": "counter:v1:page",
+          "status": 200,
+          "requestBytes": 35
+        },
+        {
+          "action": "counter:v1:page",
+          "status": 200,
+          "requestBytes": 37
+        },
+        {
+          "action": "counter:v1:page",
+          "status": 200,
+          "requestBytes": 36
+        },
+        {
+          "action": "counter:v1:page",
+          "status": 200,
+          "requestBytes": 32
+        },
+        {
+          "action": "account:session",
+          "status": 200,
+          "requestBytes": 0
+        },
+        {
+          "action": "workspace:v1:root",
+          "status": 200,
+          "requestBytes": 19
+        },
+        {
+          "action": "workspace:v1:page",
+          "status": 200,
+          "requestBytes": 55
+        },
+        {
+          "action": "workspace:v1:page",
+          "status": 200,
+          "requestBytes": 50
+        },
+        {
+          "action": "catalog:v1:counts",
+          "status": 200,
+          "requestBytes": 2
+        },
+        {
+          "action": "catalog:v1:list",
+          "status": 200,
+          "requestBytes": 96
+        },
+        {
+          "action": "account:session",
+          "status": 200,
+          "requestBytes": 0
+        },
+        {
+          "action": "read",
+          "status": 200,
+          "requestBytes": 0
+        },
+        {
+          "action": "account:session",
+          "status": 200,
+          "requestBytes": 0
+        },
+        {
+          "action": "read",
+          "status": 200,
+          "requestBytes": 0
+        },
+        {
+          "action": "account:session",
+          "status": 200,
+          "requestBytes": 0
+        },
+        {
+          "action": "read",
+          "status": 200,
+          "requestBytes": 0
+        },
+        {
+          "action": "account:session",
+          "status": 200,
+          "requestBytes": 0
+        },
+        {
+          "action": "counter:v1:bootstrap",
+          "status": 200,
+          "requestBytes": 0
+        },
+        {
+          "action": "counter:v1:page",
+          "status": 200,
+          "requestBytes": 37
+        },
+        {
+          "action": "counter:v1:page",
+          "status": 200,
+          "requestBytes": 35
+        },
+        {
+          "action": "counter:v1:page",
+          "status": 200,
+          "requestBytes": 37
+        },
+        {
+          "action": "counter:v1:page",
+          "status": 200,
+          "requestBytes": 36
+        },
+        {
+          "action": "counter:v1:page",
+          "status": 200,
+          "requestBytes": 32
+        },
+        {
+          "action": "account:session",
+          "status": 200,
+          "requestBytes": 0
+        },
+        {
+          "action": "read",
+          "status": 200,
+          "requestBytes": 0
+        },
+        {
+          "action": "account:session",
+          "status": 200,
+          "requestBytes": 0
+        },
+        {
+          "action": "counter:v1:bootstrap",
+          "status": 200,
+          "requestBytes": 0
+        },
+        {
+          "action": "counter:v1:page",
+          "status": 200,
+          "requestBytes": 37
+        },
+        {
+          "action": "counter:v1:page",
+          "status": 200,
+          "requestBytes": 35
+        },
+        {
+          "action": "counter:v1:page",
+          "status": 200,
+          "requestBytes": 37
+        },
+        {
+          "action": "counter:v1:page",
+          "status": 200,
+          "requestBytes": 36
+        },
+        {
+          "action": "counter:v1:page",
+          "status": 200,
+          "requestBytes": 32
+        },
+        {
+          "action": "account:session",
+          "status": 200,
+          "requestBytes": 0
+        },
+        {
+          "action": "workspace:v1:root",
+          "status": 200,
+          "requestBytes": 19
+        },
+        {
+          "action": "purchase:v1:list",
+          "status": 200,
+          "requestBytes": 99
+        },
+        {
+          "action": "account:session",
+          "status": 200,
+          "requestBytes": 0
+        },
+        {
+          "action": "workspace:v1:root",
+          "status": 200,
+          "requestBytes": 19
+        },
+        {
+          "action": "purchase:v1:suppliers",
+          "status": 200,
+          "requestBytes": 99
+        },
+        {
+          "action": "account:session",
+          "status": 200,
+          "requestBytes": 0
+        },
+        {
+          "action": "workspace:v1:root",
+          "status": 200,
+          "requestBytes": 19
+        },
+        {
+          "action": "purchase:v1:returns",
+          "status": 200,
+          "requestBytes": 99
+        },
+        {
+          "action": "account:session",
+          "status": 200,
+          "requestBytes": 0
+        },
+        {
+          "action": "workspace:v1:root",
+          "status": 200,
+          "requestBytes": 19
+        },
+        {
+          "action": "purchase:v1:payments",
+          "status": 200,
+          "requestBytes": 99
+        },
+        {
+          "action": "account:session",
+          "status": 200,
+          "requestBytes": 0
+        },
+        {
+          "action": "workspace:v1:root",
+          "status": 200,
+          "requestBytes": 19
+        },
+        {
+          "action": "account:session",
+          "status": 200,
+          "requestBytes": 0
+        },
+        {
+          "action": "finance:v1:session",
+          "status": 200,
+          "requestBytes": 2
+        },
+        {
+          "action": "account:session",
+          "status": 200,
+          "requestBytes": 0
+        },
+        {
+          "action": "history:v1:session",
+          "status": 200,
+          "requestBytes": 2
+        },
+        {
+          "action": "history:v1:sales",
+          "status": 200,
+          "requestBytes": 2
+        },
+        {
+          "action": "account:session",
+          "status": 200,
+          "requestBytes": 0
+        },
+        {
+          "action": "read",
+          "status": 200,
+          "requestBytes": 0
+        },
+        {
+          "action": "account:session",
+          "status": 200,
+          "requestBytes": 0
+        },
+        {
+          "action": "read",
+          "status": 200,
+          "requestBytes": 0
+        },
+        {
+          "action": "account:session",
+          "status": 200,
+          "requestBytes": 0
+        },
+        {
+          "action": "read",
+          "status": 200,
+          "requestBytes": 0
+        },
+        {
+          "action": "account:list",
+          "status": 200,
+          "requestBytes": 0
+        },
+        {
+          "action": "account:session",
+          "status": 200,
+          "requestBytes": 0
+        },
+        {
+          "action": "read",
+          "status": 200,
+          "requestBytes": 0
+        },
+        {
+          "action": "account:session",
+          "status": 200,
+          "requestBytes": 0
+        },
+        {
+          "action": "read",
+          "status": 200,
+          "requestBytes": 0
+        }
+      ],
+      "measurement": {
+        "emptyRoutes": [
+          {
+            "path": "/"
+          },
+          {
+            "path": "/pos",
+            "action": "Complete sale"
+          },
+          {
+            "path": "/products",
+            "action": "Add product",
+            "state": "clickable"
+          },
+          {
+            "path": "/inventory"
+          },
+          {
+            "path": "/customers",
+            "action": "Add customer",
+            "state": "clickable"
+          },
+          {
+            "path": "/repairs",
+            "action": "New repair job",
+            "state": "clickable"
+          },
+          {
+            "path": "/warranty",
+            "action": "New warranty claim",
+            "state": "clickable"
+          },
+          {
+            "path": "/reloads"
+          },
+          {
+            "path": "/leases",
+            "action": "New lease",
+            "state": "clickable"
+          },
+          {
+            "path": "/purchases",
+            "action": "New purchase",
+            "state": "clickable"
+          },
+          {
+            "path": "/suppliers",
+            "action": "New supplier",
+            "state": "clickable"
+          },
+          {
+            "path": "/supplier-returns",
+            "action": "New supplier return",
+            "state": "clickable"
+          },
+          {
+            "path": "/supplier-payments",
+            "action": "Record supplier payment",
+            "state": "clickable"
+          },
+          {
+            "path": "/supplier-statements",
+            "action": "Generate statement",
+            "state": "supplier required"
+          },
+          {
+            "path": "/finance",
+            "action": "Add expense",
+            "state": "clickable"
+          },
+          {
+            "path": "/invoices"
+          },
+          {
+            "path": "/reports"
+          },
+          {
+            "path": "/employees",
+            "action": "Add employee",
+            "state": "clickable"
+          },
+          {
+            "path": "/users"
+          },
+          {
+            "path": "/settings"
+          },
+          {
+            "path": "/backup"
+          }
+        ]
+      },
+      "status": "PASS",
+      "durationMs": 58997
+    },
+    {
+      "id": "action-adjacent-create-dialogs",
+      "console": [
+        "No `HydrateFallback` element provided to render during initial hydration",
+        "No `HydrateFallback` element provided to render during initial hydration",
+        "No `HydrateFallback` element provided to render during initial hydration",
+        "No `HydrateFallback` element provided to render during initial hydration",
+        "No `HydrateFallback` element provided to render during initial hydration",
+        "No `HydrateFallback` element provided to render during initial hydration",
+        "No `HydrateFallback` element provided to render during initial hydration",
+        "No `HydrateFallback` element provided to render during initial hydration",
+        "No `HydrateFallback` element provided to render during initial hydration",
+        "No `HydrateFallback` element provided to render during initial hydration",
+        "No `HydrateFallback` element provided to render during initial hydration"
+      ],
+      "network": [
+        {
+          "action": "account:session",
+          "status": 200,
+          "requestBytes": 0
+        },
+        {
+          "action": "workspace:v1:root",
+          "status": 200,
+          "requestBytes": 19
+        },
+        {
+          "action": "workspace:v1:page",
+          "status": 200,
+          "requestBytes": 55
+        },
+        {
+          "action": "workspace:v1:page",
+          "status": 200,
+          "requestBytes": 50
+        },
+        {
+          "action": "catalog:v1:counts",
+          "status": 200,
+          "requestBytes": 2
+        },
+        {
+          "action": "catalog:v1:list",
+          "status": 200,
+          "requestBytes": 96
+        },
+        {
+          "action": "account:session",
+          "status": 200,
+          "requestBytes": 0
+        },
+        {
+          "action": "read",
+          "status": 200,
+          "requestBytes": 0
+        },
+        {
+          "action": "account:session",
+          "status": 200,
+          "requestBytes": 0
+        },
+        {
+          "action": "read",
+          "status": 200,
+          "requestBytes": 0
+        },
+        {
+          "action": "account:session",
+          "status": 200,
+          "requestBytes": 0
+        },
+        {
+          "action": "counter:v1:bootstrap",
+          "status": 200,
+          "requestBytes": 0
+        },
+        {
+          "action": "counter:v1:page",
+          "status": 200,
+          "requestBytes": 37
+        },
+        {
+          "action": "counter:v1:page",
+          "status": 200,
+          "requestBytes": 35
+        },
+        {
+          "action": "counter:v1:page",
+          "status": 200,
+          "requestBytes": 37
+        },
+        {
+          "action": "counter:v1:page",
+          "status": 200,
+          "requestBytes": 36
+        },
+        {
+          "action": "counter:v1:page",
+          "status": 200,
+          "requestBytes": 32
+        },
+        {
+          "action": "warranty:v1:list",
+          "status": 200,
+          "requestBytes": 134
+        },
+        {
+          "action": "account:session",
+          "status": 200,
+          "requestBytes": 0
+        },
+        {
+          "action": "counter:v1:bootstrap",
+          "status": 200,
+          "requestBytes": 0
+        },
+        {
+          "action": "counter:v1:page",
+          "status": 200,
+          "requestBytes": 37
+        },
+        {
+          "action": "counter:v1:page",
+          "status": 200,
+          "requestBytes": 35
+        },
+        {
+          "action": "counter:v1:page",
+          "status": 200,
+          "requestBytes": 37
+        },
+        {
+          "action": "counter:v1:page",
+          "status": 200,
+          "requestBytes": 36
+        },
+        {
+          "action": "counter:v1:page",
+          "status": 200,
+          "requestBytes": 32
+        },
+        {
+          "action": "lease:v1:list",
+          "status": 200,
+          "requestBytes": 76
+        },
+        {
+          "action": "account:session",
+          "status": 200,
+          "requestBytes": 0
+        },
+        {
+          "action": "finance:v1:session",
+          "status": 200,
+          "requestBytes": 2
+        },
+        {
+          "action": "account:session",
+          "status": 200,
+          "requestBytes": 0
+        },
+        {
+          "action": "finance:v1:session",
+          "status": 200,
+          "requestBytes": 2
+        },
+        {
+          "action": "account:session",
+          "status": 200,
+          "requestBytes": 0
+        },
+        {
+          "action": "read",
+          "status": 200,
+          "requestBytes": 0
+        },
+        {
+          "action": "account:session",
+          "status": 200,
+          "requestBytes": 0
+        },
+        {
+          "action": "read",
+          "status": 200,
+          "requestBytes": 0
+        },
+        {
+          "action": "account:session",
+          "status": 200,
+          "requestBytes": 0
+        },
+        {
+          "action": "read",
+          "status": 200,
+          "requestBytes": 0
+        },
+        {
+          "action": "workspace:v1:root",
+          "status": 200,
+          "requestBytes": 19
+        },
+        {
+          "action": "purchase:v1:list",
+          "status": 200,
+          "requestBytes": 99
+        },
+        {
+          "action": "purchase:v1:supplier-options",
+          "status": 200,
+          "requestBytes": 47
+        },
+        {
+          "action": "purchase:v1:catalogue",
+          "status": 200,
+          "requestBytes": 32
+        },
+        {
+          "action": "purchase:v1:supplier-options",
+          "status": 200,
+          "requestBytes": 50
+        },
+        {
+          "action": "purchase:v1:phone-models",
+          "status": 200,
+          "requestBytes": 32
+        }
+      ],
+      "measurement": {
+        "opened": [
+          {
+            "path": "/products",
+            "action": "Add product"
+          },
+          {
+            "path": "/customers",
+            "action": "Add customer"
+          },
+          {
+            "path": "/repairs",
+            "action": "New repair job"
+          },
+          {
+            "path": "/warranty",
+            "action": "New warranty claim"
+          },
+          {
+            "path": "/leases",
+            "action": "New lease"
+          },
+          {
+            "path": "/finance",
+            "action": "Add income"
+          },
+          {
+            "path": "/finance",
+            "action": "Add expense"
+          },
+          {
+            "path": "/employees",
+            "action": "Add employee"
+          },
+          {
+            "path": "/employees",
+            "action": "Pay"
+          }
+        ],
+        "usedLink": true
+      },
+      "status": "PASS",
+      "durationMs": 8018
+    },
+    {
+      "id": "action-tamil-supplier-and-generate-statement",
+      "console": [
+        "No `HydrateFallback` element provided to render during initial hydration",
+        "No `HydrateFallback` element provided to render during initial hydration"
+      ],
+      "network": [
+        {
+          "action": "account:session",
+          "status": 200,
+          "requestBytes": 0
+        },
+        {
+          "action": "workspace:v1:root",
+          "status": 200,
+          "requestBytes": 19
+        },
+        {
+          "action": "purchase:v1:suppliers",
+          "status": 200,
+          "requestBytes": 99
+        },
+        {
+          "action": "purchase:v1:supplier",
+          "status": 200,
+          "requestBytes": 205
+        },
+        {
+          "action": "purchase:v1:suppliers",
+          "status": 200,
+          "requestBytes": 99
+        },
+        {
+          "action": "account:session",
+          "status": 200,
+          "requestBytes": 0
+        },
+        {
+          "action": "workspace:v1:root",
+          "status": 200,
+          "requestBytes": 19
+        },
+        {
+          "action": "purchase:v1:supplier-options",
+          "status": 200,
+          "requestBytes": 52
+        },
+        {
+          "action": "purchase:v1:statement",
+          "status": 200,
+          "requestBytes": 139
+        },
+        {
+          "action": "purchase:v1:statement",
+          "status": 200,
+          "requestBytes": 139
+        },
+        {
+          "action": "purchase:v1:supplier-options",
+          "status": 200,
+          "requestBytes": 52
+        }
+      ],
+      "status": "PASS",
+      "durationMs": 2349
+    }
+  ],
+  "measurements": [
+    {
+      "id": "dashboard",
+      "path": "/",
+      "language": "en",
+      "title": "QA Counter Only Overview",
+      "viewports": [
+        {
+          "width": 320,
+          "document": 305
+        },
+        {
+          "width": 375,
+          "document": 360
+        },
+        {
+          "width": 768,
+          "document": 753
+        },
+        {
+          "width": 1024,
+          "document": 1009
+        },
+        {
+          "width": 1440,
+          "document": 1425
+        },
+        {
+          "width": 1920,
+          "document": 1905
+        }
+      ],
+      "controls": []
+    },
+    {
+      "id": "pos",
+      "path": "/pos",
+      "language": "en",
+      "title": "Point of Sale",
+      "viewports": [
+        {
+          "width": 320,
+          "document": 305
+        },
+        {
+          "width": 375,
+          "document": 360
+        },
+        {
+          "width": 768,
+          "document": 753
+        },
+        {
+          "width": 1024,
+          "document": 1009
+        },
+        {
+          "width": 1440,
+          "document": 1425
+        },
+        {
+          "width": 1920,
+          "document": 1905
+        }
+      ],
+      "controls": [
+        {
+          "label": "All",
+          "enabled": true
+        },
+        {
+          "label": "QA Accessories",
+          "enabled": true
+        },
+        {
+          "label": "QA Phones",
+          "enabled": true
+        },
+        {
+          "label": "QA USB-C cableQA-CAB-01LKR 1,5008 Available",
+          "enabled": true
+        },
+        {
+          "label": "QA Android handsetQA-PHN-01LKR 25,0002 AvailableIMEI selection",
+          "enabled": true
+        },
+        {
+          "label": "QA Out-of-stock adapterQA-ZERO-01LKR 1,5000 Available",
+          "enabled": false
+        },
+        {
+          "label": "Clear discount",
+          "enabled": true
+        },
+        {
+          "label": "Continue to payment LKR 0",
+          "enabled": false
+        }
+      ]
+    },
+    {
+      "id": "products",
+      "path": "/products",
+      "language": "en",
+      "title": "Products",
+      "viewports": [
+        {
+          "width": 320,
+          "document": 305
+        },
+        {
+          "width": 375,
+          "document": 360
+        },
+        {
+          "width": 768,
+          "document": 753
+        },
+        {
+          "width": 1024,
+          "document": 1009
+        },
+        {
+          "width": 1440,
+          "document": 1425
+        },
+        {
+          "width": 1920,
+          "document": 1905
+        }
+      ],
+      "controls": [
+        {
+          "label": "Add product",
+          "enabled": true
+        },
+        {
+          "label": "Manage categories",
+          "enabled": true
+        },
+        {
+          "label": "All products (3)",
+          "enabled": true
+        },
+        {
+          "label": "QA Accessories (2)",
+          "enabled": true
+        },
+        {
+          "label": "QA Phones (1)",
+          "enabled": true
+        },
+        {
+          "label": "Clear filters",
+          "enabled": true
+        },
+        {
+          "label": "List",
+          "enabled": true
+        },
+        {
+          "label": "Grid",
+          "enabled": true
+        },
+        {
+          "label": "View product QA USB-C cable",
+          "enabled": true
+        },
+        {
+          "label": "Edit QA USB-C cable",
+          "enabled": true
+        },
+        {
+          "label": "Archive QA USB-C cable",
+          "enabled": true
+        },
+        {
+          "label": "Delete QA USB-C cable",
+          "enabled": true
+        },
+        {
+          "label": "Manage devices",
+          "enabled": true
+        },
+        {
+          "label": "View product QA Android handset",
+          "enabled": true
+        },
+        {
+          "label": "Edit QA Android handset",
+          "enabled": true
+        },
+        {
+          "label": "Archive QA Android handset",
+          "enabled": true
+        },
+        {
+          "label": "Delete QA Android handset",
+          "enabled": true
+        },
+        {
+          "label": "View product QA Out-of-stock adapter",
+          "enabled": true
+        },
+        {
+          "label": "Edit QA Out-of-stock adapter",
+          "enabled": true
+        },
+        {
+          "label": "Archive QA Out-of-stock adapter",
+          "enabled": true
+        },
+        {
+          "label": "Delete QA Out-of-stock adapter",
+          "enabled": true
+        },
+        {
+          "label": "Previous page",
+          "enabled": false
+        },
+        {
+          "label": "Next page",
+          "enabled": false
+        }
+      ]
+    },
+    {
+      "id": "inventory",
+      "path": "/inventory",
+      "language": "en",
+      "title": "Inventory",
+      "viewports": [
+        {
+          "width": 320,
+          "document": 305
+        },
+        {
+          "width": 375,
+          "document": 360
+        },
+        {
+          "width": 768,
+          "document": 753
+        },
+        {
+          "width": 1024,
+          "document": 1009
+        },
+        {
+          "width": 1440,
+          "document": 1425
+        },
+        {
+          "width": 1920,
+          "document": 1905
+        }
+      ],
+      "controls": [
+        {
+          "label": "Manage phone IMEIs",
+          "enabled": true
+        },
+        {
+          "label": "All products",
+          "enabled": true
+        },
+        {
+          "label": "QA Accessories",
+          "enabled": true
+        },
+        {
+          "label": "QA Phones",
+          "enabled": true
+        },
+        {
+          "label": "Save stock movement",
+          "enabled": true
+        }
+      ]
+    },
+    {
+      "id": "customers",
+      "path": "/customers",
+      "language": "en",
+      "title": "Customers",
+      "viewports": [
+        {
+          "width": 320,
+          "document": 305
+        },
+        {
+          "width": 375,
+          "document": 360
+        },
+        {
+          "width": 768,
+          "document": 753
+        },
+        {
+          "width": 1024,
+          "document": 1009
+        },
+        {
+          "width": 1440,
+          "document": 1425
+        },
+        {
+          "width": 1920,
+          "document": 1905
+        }
+      ],
+      "controls": [
+        {
+          "label": "Add customer",
+          "enabled": true
+        },
+        {
+          "label": "History",
+          "enabled": true
+        },
+        {
+          "label": "Edit QA Cash Customer",
+          "enabled": true
+        },
+        {
+          "label": "Archive QA Cash Customer",
+          "enabled": true
+        },
+        {
+          "label": "Delete QA Cash Customer",
+          "enabled": true
+        },
+        {
+          "label": "History",
+          "enabled": true
+        },
+        {
+          "label": "Repay",
+          "enabled": true
+        },
+        {
+          "label": "Edit QA Credit Customer",
+          "enabled": true
+        },
+        {
+          "label": "Archive QA Credit Customer",
+          "enabled": true
+        },
+        {
+          "label": "Delete QA Credit Customer",
+          "enabled": true
+        }
+      ]
+    },
+    {
+      "id": "repairs",
+      "path": "/repairs",
+      "language": "en",
+      "title": "Repairs",
+      "viewports": [
+        {
+          "width": 320,
+          "document": 305
+        },
+        {
+          "width": 375,
+          "document": 360
+        },
+        {
+          "width": 768,
+          "document": 753
+        },
+        {
+          "width": 1024,
+          "document": 1009
+        },
+        {
+          "width": 1440,
+          "document": 1425
+        },
+        {
+          "width": 1920,
+          "document": 1920
+        }
+      ],
+      "controls": [
+        {
+          "label": "New repair job",
+          "enabled": true
+        },
+        {
+          "label": "All jobs1",
+          "enabled": true
+        },
+        {
+          "label": "Received1",
+          "enabled": true
+        },
+        {
+          "label": "Diagnosing0",
+          "enabled": true
+        },
+        {
+          "label": "Waiting for parts0",
+          "enabled": true
+        },
+        {
+          "label": "In progress0",
+          "enabled": true
+        },
+        {
+          "label": "Ready for pickup0",
+          "enabled": true
+        },
+        {
+          "label": "Collected0",
+          "enabled": true
+        },
+        {
+          "label": "QA-REPAIR-01",
+          "enabled": true
+        },
+        {
+          "label": "Edit QA-REPAIR-01",
+          "enabled": true
+        }
+      ]
+    },
+    {
+      "id": "warranty",
+      "path": "/warranty",
+      "language": "en",
+      "title": "Warranty Claims",
+      "viewports": [
+        {
+          "width": 320,
+          "document": 305
+        },
+        {
+          "width": 375,
+          "document": 360
+        },
+        {
+          "width": 768,
+          "document": 753
+        },
+        {
+          "width": 1024,
+          "document": 1009
+        },
+        {
+          "width": 1440,
+          "document": 1425
+        },
+        {
+          "width": 1920,
+          "document": 1905
+        }
+      ],
+      "controls": [
+        {
+          "label": "New warranty claim",
+          "enabled": true
+        },
+        {
+          "label": "Show approval queue",
+          "enabled": true
+        },
+        {
+          "label": "Clear filters",
+          "enabled": true
+        },
+        {
+          "label": "Previous",
+          "enabled": false
+        },
+        {
+          "label": "Next",
+          "enabled": false
+        }
+      ]
+    },
+    {
+      "id": "reloads",
+      "path": "/reloads",
+      "language": "en",
+      "title": "Mobile Reloads",
+      "viewports": [
+        {
+          "width": 320,
+          "document": 305
+        },
+        {
+          "width": 375,
+          "document": 360
+        },
+        {
+          "width": 768,
+          "document": 753
+        },
+        {
+          "width": 1024,
+          "document": 1009
+        },
+        {
+          "width": 1440,
+          "document": 1425
+        },
+        {
+          "width": 1920,
+          "document": 1905
+        }
+      ],
+      "controls": [
+        {
+          "label": "DDialog",
+          "enabled": true
+        },
+        {
+          "label": "MMobitel",
+          "enabled": true
+        },
+        {
+          "label": "HHutch",
+          "enabled": true
+        },
+        {
+          "label": "AAirtel",
+          "enabled": true
+        },
+        {
+          "label": "Record Dialog reload",
+          "enabled": true
+        },
+        {
+          "label": "Configure commission · Dialog",
+          "enabled": true
+        }
+      ]
+    },
+    {
+      "id": "leases",
+      "path": "/leases",
+      "language": "en",
+      "title": "Phone Leasing",
+      "viewports": [
+        {
+          "width": 320,
+          "document": 305
+        },
+        {
+          "width": 375,
+          "document": 360
+        },
+        {
+          "width": 768,
+          "document": 753
+        },
+        {
+          "width": 1024,
+          "document": 1009
+        },
+        {
+          "width": 1440,
+          "document": 1425
+        },
+        {
+          "width": 1920,
+          "document": 1905
+        }
+      ],
+      "controls": [
+        {
+          "label": "New lease",
+          "enabled": true
+        },
+        {
+          "label": "Clear filters",
+          "enabled": true
+        },
+        {
+          "label": "Previous",
+          "enabled": false
+        },
+        {
+          "label": "Next",
+          "enabled": false
+        }
+      ]
+    },
+    {
+      "id": "purchases",
+      "path": "/purchases",
+      "language": "en",
+      "title": "Purchases",
+      "viewports": [
+        {
+          "width": 320,
+          "document": 305
+        },
+        {
+          "width": 375,
+          "document": 360
+        },
+        {
+          "width": 768,
+          "document": 753
+        },
+        {
+          "width": 1024,
+          "document": 1009
+        },
+        {
+          "width": 1440,
+          "document": 1425
+        },
+        {
+          "width": 1920,
+          "document": 1905
+        }
+      ],
+      "controls": [
+        {
+          "label": "New purchase",
+          "enabled": true
+        },
+        {
+          "label": "Register used phone",
+          "enabled": true
+        },
+        {
+          "label": "Previous page",
+          "enabled": false
+        },
+        {
+          "label": "Next page",
+          "enabled": false
+        }
+      ]
+    },
+    {
+      "id": "suppliers",
+      "path": "/suppliers",
+      "language": "en",
+      "title": "Suppliers",
+      "viewports": [
+        {
+          "width": 320,
+          "document": 305
+        },
+        {
+          "width": 375,
+          "document": 360
+        },
+        {
+          "width": 768,
+          "document": 768
+        },
+        {
+          "width": 1024,
+          "document": 1024
+        },
+        {
+          "width": 1440,
+          "document": 1440
+        },
+        {
+          "width": 1920,
+          "document": 1920
+        }
+      ],
+      "controls": [
+        {
+          "label": "New supplier",
+          "enabled": true
+        },
+        {
+          "label": "Previous page",
+          "enabled": false
+        },
+        {
+          "label": "Next page",
+          "enabled": false
+        }
+      ]
+    },
+    {
+      "id": "supplier-returns",
+      "path": "/supplier-returns",
+      "language": "en",
+      "title": "Supplier returns",
+      "viewports": [
+        {
+          "width": 320,
+          "document": 305
+        },
+        {
+          "width": 375,
+          "document": 360
+        },
+        {
+          "width": 768,
+          "document": 753
+        },
+        {
+          "width": 1024,
+          "document": 1009
+        },
+        {
+          "width": 1440,
+          "document": 1425
+        },
+        {
+          "width": 1920,
+          "document": 1905
+        }
+      ],
+      "controls": [
+        {
+          "label": "New supplier return",
+          "enabled": true
+        },
+        {
+          "label": "Previous page",
+          "enabled": false
+        },
+        {
+          "label": "Next page",
+          "enabled": false
+        }
+      ]
+    },
+    {
+      "id": "supplier-payments",
+      "path": "/supplier-payments",
+      "language": "en",
+      "title": "Supplier payments",
+      "viewports": [
+        {
+          "width": 320,
+          "document": 305
+        },
+        {
+          "width": 375,
+          "document": 360
+        },
+        {
+          "width": 768,
+          "document": 753
+        },
+        {
+          "width": 1024,
+          "document": 1009
+        },
+        {
+          "width": 1440,
+          "document": 1425
+        },
+        {
+          "width": 1920,
+          "document": 1920
+        }
+      ],
+      "controls": [
+        {
+          "label": "Record supplier payment",
+          "enabled": true
+        },
+        {
+          "label": "Previous page",
+          "enabled": false
+        },
+        {
+          "label": "Next page",
+          "enabled": false
+        }
+      ]
+    },
+    {
+      "id": "supplier-statements",
+      "path": "/supplier-statements",
+      "language": "en",
+      "title": "Supplier statements",
+      "viewports": [
+        {
+          "width": 320,
+          "document": 305
+        },
+        {
+          "width": 375,
+          "document": 360
+        },
+        {
+          "width": 768,
+          "document": 768
+        },
+        {
+          "width": 1024,
+          "document": 1009
+        },
+        {
+          "width": 1440,
+          "document": 1440
+        },
+        {
+          "width": 1920,
+          "document": 1920
+        }
+      ],
+      "controls": [
+        {
+          "label": "Generate statement",
+          "enabled": false
+        },
+        {
+          "label": "All time",
+          "enabled": true
+        }
+      ]
+    },
+    {
+      "id": "finance",
+      "path": "/finance",
+      "language": "en",
+      "title": "Finance",
+      "viewports": [
+        {
+          "width": 320,
+          "document": 305
+        },
+        {
+          "width": 375,
+          "document": 360
+        },
+        {
+          "width": 768,
+          "document": 753
+        },
+        {
+          "width": 1024,
+          "document": 1009
+        },
+        {
+          "width": 1440,
+          "document": 1425
+        },
+        {
+          "width": 1920,
+          "document": 1905
+        }
+      ],
+      "controls": [
+        {
+          "label": "Add income",
+          "enabled": true
+        },
+        {
+          "label": "Add expense",
+          "enabled": true
+        },
+        {
+          "label": "Clear filters",
+          "enabled": true
+        },
+        {
+          "label": "All transactions",
+          "enabled": true
+        },
+        {
+          "label": "Income",
+          "enabled": true
+        },
+        {
+          "label": "Expenses",
+          "enabled": true
+        },
+        {
+          "label": "Previous",
+          "enabled": false
+        },
+        {
+          "label": "Next",
+          "enabled": false
+        }
+      ]
+    },
+    {
+      "id": "invoices",
+      "path": "/invoices",
+      "language": "en",
+      "title": "Invoices",
+      "viewports": [
+        {
+          "width": 320,
+          "document": 305
+        },
+        {
+          "width": 375,
+          "document": 360
+        },
+        {
+          "width": 768,
+          "document": 753
+        },
+        {
+          "width": 1024,
+          "document": 1009
+        },
+        {
+          "width": 1440,
+          "document": 1425
+        },
+        {
+          "width": 1920,
+          "document": 1905
+        }
+      ],
+      "controls": [
+        {
+          "label": "Sales history",
+          "enabled": true
+        },
+        {
+          "label": "Payment history",
+          "enabled": true
+        },
+        {
+          "label": "Open invoice",
+          "enabled": false
+        },
+        {
+          "label": "Reprint",
+          "enabled": true
+        },
+        {
+          "label": "Reprint",
+          "enabled": true
+        },
+        {
+          "label": "Previous page",
+          "enabled": false
+        },
+        {
+          "label": "Next page",
+          "enabled": false
+        }
+      ]
+    },
+    {
+      "id": "reports",
+      "path": "/reports",
+      "language": "en",
+      "title": "Reports",
+      "viewports": [
+        {
+          "width": 320,
+          "document": 305
+        },
+        {
+          "width": 375,
+          "document": 360
+        },
+        {
+          "width": 768,
+          "document": 753
+        },
+        {
+          "width": 1024,
+          "document": 1009
+        },
+        {
+          "width": 1440,
+          "document": 1425
+        },
+        {
+          "width": 1920,
+          "document": 1905
+        }
+      ],
+      "controls": [
+        {
+          "label": "Export CSV",
+          "enabled": true
+        },
+        {
+          "label": "Daily report",
+          "enabled": true
+        },
+        {
+          "label": "Monthly report",
+          "enabled": true
+        }
+      ]
+    },
+    {
+      "id": "employees",
+      "path": "/employees",
+      "language": "en",
+      "title": "Employees",
+      "viewports": [
+        {
+          "width": 320,
+          "document": 305
+        },
+        {
+          "width": 375,
+          "document": 360
+        },
+        {
+          "width": 768,
+          "document": 753
+        },
+        {
+          "width": 1024,
+          "document": 1009
+        },
+        {
+          "width": 1440,
+          "document": 1425
+        },
+        {
+          "width": 1920,
+          "document": 1905
+        }
+      ],
+      "controls": [
+        {
+          "label": "Add employee",
+          "enabled": true
+        },
+        {
+          "label": "Pay",
+          "enabled": true
+        },
+        {
+          "label": "Edit QA Employee",
+          "enabled": true
+        },
+        {
+          "label": "Archive QA Employee",
+          "enabled": true
+        }
+      ]
+    },
+    {
+      "id": "accounts",
+      "path": "/users",
+      "language": "en",
+      "title": "Employee login accounts",
+      "viewports": [
+        {
+          "width": 320,
+          "document": 305
+        },
+        {
+          "width": 375,
+          "document": 360
+        },
+        {
+          "width": 768,
+          "document": 753
+        },
+        {
+          "width": 1024,
+          "document": 1009
+        },
+        {
+          "width": 1440,
+          "document": 1425
+        },
+        {
+          "width": 1920,
+          "document": 1905
+        }
+      ],
+      "controls": [
+        {
+          "label": "Create account",
+          "enabled": true
+        },
+        {
+          "label": "Edit",
+          "enabled": true
+        },
+        {
+          "label": "Disable account QA cashier",
+          "enabled": true
+        },
+        {
+          "label": "Send password reset",
+          "enabled": true
+        },
+        {
+          "label": "Edit",
+          "enabled": true
+        },
+        {
+          "label": "Activate account QA cashier",
+          "enabled": true
+        },
+        {
+          "label": "Send password reset",
+          "enabled": false
+        },
+        {
+          "label": "Edit",
+          "enabled": true
+        },
+        {
+          "label": "Disable account QA manager",
+          "enabled": true
+        },
+        {
+          "label": "Send password reset",
+          "enabled": true
+        },
+        {
+          "label": "Edit",
+          "enabled": true
+        },
+        {
+          "label": "Disable account QA repairer",
+          "enabled": true
+        },
+        {
+          "label": "Send password reset",
+          "enabled": true
+        }
+      ]
+    },
+    {
+      "id": "shop",
+      "path": "/settings",
+      "language": "en",
+      "title": "Settings",
+      "viewports": [
+        {
+          "width": 320,
+          "document": 305
+        },
+        {
+          "width": 375,
+          "document": 360
+        },
+        {
+          "width": 768,
+          "document": 753
+        },
+        {
+          "width": 1024,
+          "document": 1009
+        },
+        {
+          "width": 1440,
+          "document": 1425
+        },
+        {
+          "width": 1920,
+          "document": 1905
+        }
+      ],
+      "controls": [
+        {
+          "label": "Restore display defaults",
+          "enabled": true
+        },
+        {
+          "label": "Restore default business profile",
+          "enabled": true
+        },
+        {
+          "label": "",
+          "enabled": true
+        },
+        {
+          "label": "",
+          "enabled": true
+        },
+        {
+          "label": "Restore original background",
+          "enabled": true
+        },
+        {
+          "label": "Default colors",
+          "enabled": true
+        },
+        {
+          "label": "Blue preset",
+          "enabled": true
+        },
+        {
+          "label": "Restore default invoice settings",
+          "enabled": true
+        },
+        {
+          "label": "Save changes",
+          "enabled": false
+        },
+        {
+          "label": "Cancel",
+          "enabled": false
+        },
+        {
+          "label": "Disconnect cloud sync",
+          "enabled": true
+        }
+      ]
+    },
+    {
+      "id": "backup",
+      "path": "/backup",
+      "language": "en",
+      "title": "Backup & restore",
+      "viewports": [
+        {
+          "width": 320,
+          "document": 320
+        },
+        {
+          "width": 375,
+          "document": 375
+        },
+        {
+          "width": 768,
+          "document": 768
+        },
+        {
+          "width": 1024,
+          "document": 1024
+        },
+        {
+          "width": 1440,
+          "document": 1440
+        },
+        {
+          "width": 1920,
+          "document": 1920
+        }
+      ],
+      "controls": [
+        {
+          "label": "Download backup",
+          "enabled": true
+        }
+      ]
+    },
+    {
+      "id": "dashboard",
+      "path": "/",
+      "language": "ta",
+      "title": "QA Counter Only சுருக்கம்",
+      "viewports": [
+        {
+          "width": 320,
+          "document": 305
+        },
+        {
+          "width": 375,
+          "document": 360
+        },
+        {
+          "width": 768,
+          "document": 753
+        },
+        {
+          "width": 1024,
+          "document": 1009
+        },
+        {
+          "width": 1440,
+          "document": 1425
+        },
+        {
+          "width": 1920,
+          "document": 1905
+        }
+      ],
+      "controls": []
+    },
+    {
+      "id": "pos",
+      "path": "/pos",
+      "language": "ta",
+      "title": "பில்",
+      "viewports": [
+        {
+          "width": 320,
+          "document": 305
+        },
+        {
+          "width": 375,
+          "document": 360
+        },
+        {
+          "width": 768,
+          "document": 753
+        },
+        {
+          "width": 1024,
+          "document": 1009
+        },
+        {
+          "width": 1440,
+          "document": 1425
+        },
+        {
+          "width": 1920,
+          "document": 1905
+        }
+      ],
+      "controls": [
+        {
+          "label": "அனைத்தும்",
+          "enabled": true
+        },
+        {
+          "label": "சோதனை உபகரணங்கள்",
+          "enabled": true
+        },
+        {
+          "label": "சோதனை தொலைபேசிகள்",
+          "enabled": true
+        },
+        {
+          "label": "QA USB-C cableQA-CAB-01LKR 1,5008 இருப்பில்",
+          "enabled": true
+        },
+        {
+          "label": "QA Android handsetQA-PHN-01LKR 25,0002 இருப்பில்IMEI தெரிவு",
+          "enabled": true
+        },
+        {
+          "label": "QA Out-of-stock adapterQA-ZERO-01LKR 1,5000 இருப்பில்",
+          "enabled": false
+        },
+        {
+          "label": "தள்ளுபடியை நீக்கு",
+          "enabled": true
+        },
+        {
+          "label": "பணம் செலுத்தத் தொடங்கு LKR 0",
+          "enabled": false
+        }
+      ]
+    },
+    {
+      "id": "products",
+      "path": "/products",
+      "language": "ta",
+      "title": "பொருட்கள்",
+      "viewports": [
+        {
+          "width": 320,
+          "document": 305
+        },
+        {
+          "width": 375,
+          "document": 360
+        },
+        {
+          "width": 768,
+          "document": 753
+        },
+        {
+          "width": 1024,
+          "document": 1009
+        },
+        {
+          "width": 1440,
+          "document": 1425
+        },
+        {
+          "width": 1920,
+          "document": 1905
+        }
+      ],
+      "controls": [
+        {
+          "label": "பொருள் சேர்க்க",
+          "enabled": true
+        },
+        {
+          "label": "பொருள் வகைகளை நிர்வகி",
+          "enabled": true
+        },
+        {
+          "label": "அனைத்துப் பொருட்கள் (3)",
+          "enabled": true
+        },
+        {
+          "label": "சோதனை உபகரணங்கள் (2)",
+          "enabled": true
+        },
+        {
+          "label": "சோதனை தொலைபேசிகள் (1)",
+          "enabled": true
+        },
+        {
+          "label": "வடிகட்டிகளை நீக்கு",
+          "enabled": true
+        },
+        {
+          "label": "பட்டியல்",
+          "enabled": true
+        },
+        {
+          "label": "அட்டைகள்",
+          "enabled": true
+        },
+        {
+          "label": "QA USB-C cable பொருளைப் பார்",
+          "enabled": true
+        },
+        {
+          "label": "QA USB-C cable மாற்று",
+          "enabled": true
+        },
+        {
+          "label": "QA USB-C cable · செயல்நீக்கு",
+          "enabled": true
+        },
+        {
+          "label": "QA USB-C cable · நீக்கு",
+          "enabled": true
+        },
+        {
+          "label": "சாதனங்களை நிர்வகி",
+          "enabled": true
+        },
+        {
+          "label": "QA Android handset பொருளைப் பார்",
+          "enabled": true
+        },
+        {
+          "label": "QA Android handset மாற்று",
+          "enabled": true
+        },
+        {
+          "label": "QA Android handset · செயல்நீக்கு",
+          "enabled": true
+        },
+        {
+          "label": "QA Android handset · நீக்கு",
+          "enabled": true
+        },
+        {
+          "label": "QA Out-of-stock adapter பொருளைப் பார்",
+          "enabled": true
+        },
+        {
+          "label": "QA Out-of-stock adapter மாற்று",
+          "enabled": true
+        },
+        {
+          "label": "QA Out-of-stock adapter · செயல்நீக்கு",
+          "enabled": true
+        },
+        {
+          "label": "QA Out-of-stock adapter · நீக்கு",
+          "enabled": true
+        },
+        {
+          "label": "முந்தைய பக்கம்",
+          "enabled": false
+        },
+        {
+          "label": "அடுத்த பக்கம்",
+          "enabled": false
+        }
+      ]
+    },
+    {
+      "id": "inventory",
+      "path": "/inventory",
+      "language": "ta",
+      "title": "சரக்கு இருப்பு",
+      "viewports": [
+        {
+          "width": 320,
+          "document": 305
+        },
+        {
+          "width": 375,
+          "document": 360
+        },
+        {
+          "width": 768,
+          "document": 753
+        },
+        {
+          "width": 1024,
+          "document": 1009
+        },
+        {
+          "width": 1440,
+          "document": 1425
+        },
+        {
+          "width": 1920,
+          "document": 1905
+        }
+      ],
+      "controls": [
+        {
+          "label": "தொலைபேசி IMEI நிர்வகி",
+          "enabled": true
+        },
+        {
+          "label": "அனைத்துப் பொருட்கள்",
+          "enabled": true
+        },
+        {
+          "label": "சோதனை உபகரணங்கள்",
+          "enabled": true
+        },
+        {
+          "label": "சோதனை தொலைபேசிகள்",
+          "enabled": true
+        },
+        {
+          "label": "சரக்கு மாற்றத்தைச் சேமிக்க",
+          "enabled": true
+        }
+      ]
+    },
+    {
+      "id": "customers",
+      "path": "/customers",
+      "language": "ta",
+      "title": "வாடிக்கையாளர்கள்",
+      "viewports": [
+        {
+          "width": 320,
+          "document": 305
+        },
+        {
+          "width": 375,
+          "document": 360
+        },
+        {
+          "width": 768,
+          "document": 753
+        },
+        {
+          "width": 1024,
+          "document": 1009
+        },
+        {
+          "width": 1440,
+          "document": 1425
+        },
+        {
+          "width": 1920,
+          "document": 1905
+        }
+      ],
+      "controls": [
+        {
+          "label": "வாடிக்கையாளர் சேர்க்க",
+          "enabled": true
+        },
+        {
+          "label": "பழைய பில்கள்",
+          "enabled": true
+        },
+        {
+          "label": "QA Cash Customer மாற்று",
+          "enabled": true
+        },
+        {
+          "label": "QA Cash Customer · செயல்நீக்கு",
+          "enabled": true
+        },
+        {
+          "label": "QA Cash Customer · நீக்கு",
+          "enabled": true
+        },
+        {
+          "label": "பழைய பில்கள்",
+          "enabled": true
+        },
+        {
+          "label": "கடன் செலுத்து",
+          "enabled": true
+        },
+        {
+          "label": "QA Credit Customer மாற்று",
+          "enabled": true
+        },
+        {
+          "label": "QA Credit Customer · செயல்நீக்கு",
+          "enabled": true
+        },
+        {
+          "label": "QA Credit Customer · நீக்கு",
+          "enabled": true
+        }
+      ]
+    },
+    {
+      "id": "repairs",
+      "path": "/repairs",
+      "language": "ta",
+      "title": "திருத்த வேலைகள்",
+      "viewports": [
+        {
+          "width": 320,
+          "document": 305
+        },
+        {
+          "width": 375,
+          "document": 360
+        },
+        {
+          "width": 768,
+          "document": 753
+        },
+        {
+          "width": 1024,
+          "document": 1009
+        },
+        {
+          "width": 1440,
+          "document": 1425
+        },
+        {
+          "width": 1920,
+          "document": 1905
+        }
+      ],
+      "controls": [
+        {
+          "label": "புதிய திருத்த வேலை",
+          "enabled": true
+        },
+        {
+          "label": "அனைத்து வேலைகள்1",
+          "enabled": true
+        },
+        {
+          "label": "பெற்றது1",
+          "enabled": true
+        },
+        {
+          "label": "கோளாறு சோதனையில்0",
+          "enabled": true
+        },
+        {
+          "label": "உதிரிப்பாகம் வர வேண்டும்0",
+          "enabled": true
+        },
+        {
+          "label": "வேலை நடக்கிறது0",
+          "enabled": true
+        },
+        {
+          "label": "எடுத்துச் செல்லத் தயார்0",
+          "enabled": true
+        },
+        {
+          "label": "எடுத்துச் சென்றது0",
+          "enabled": true
+        },
+        {
+          "label": "QA-REPAIR-01",
+          "enabled": true
+        },
+        {
+          "label": "QA-REPAIR-01 மாற்று",
+          "enabled": true
+        }
+      ]
+    },
+    {
+      "id": "warranty",
+      "path": "/warranty",
+      "language": "ta",
+      "title": "உத்தரவாதக் கோரிக்கைகள்",
+      "viewports": [
+        {
+          "width": 320,
+          "document": 305
+        },
+        {
+          "width": 375,
+          "document": 360
+        },
+        {
+          "width": 768,
+          "document": 753
+        },
+        {
+          "width": 1024,
+          "document": 1009
+        },
+        {
+          "width": 1440,
+          "document": 1425
+        },
+        {
+          "width": 1920,
+          "document": 1905
+        }
+      ],
+      "controls": [
+        {
+          "label": "புதிய உத்தரவாதக் கோரிக்கை",
+          "enabled": true
+        },
+        {
+          "label": "ஒப்புதல் நிலுவைப் பட்டியலைக் காட்டு",
+          "enabled": true
+        },
+        {
+          "label": "வடிகட்டிகளை நீக்கு",
+          "enabled": true
+        },
+        {
+          "label": "முந்தையது",
+          "enabled": false
+        },
+        {
+          "label": "அடுத்தது",
+          "enabled": false
+        }
+      ]
+    },
+    {
+      "id": "reloads",
+      "path": "/reloads",
+      "language": "ta",
+      "title": "மொபைல் ரீலோட்",
+      "viewports": [
+        {
+          "width": 320,
+          "document": 305
+        },
+        {
+          "width": 375,
+          "document": 360
+        },
+        {
+          "width": 768,
+          "document": 753
+        },
+        {
+          "width": 1024,
+          "document": 1009
+        },
+        {
+          "width": 1440,
+          "document": 1425
+        },
+        {
+          "width": 1920,
+          "document": 1905
+        }
+      ],
+      "controls": [
+        {
+          "label": "DDialog",
+          "enabled": true
+        },
+        {
+          "label": "MMobitel",
+          "enabled": true
+        },
+        {
+          "label": "HHutch",
+          "enabled": true
+        },
+        {
+          "label": "AAirtel",
+          "enabled": true
+        },
+        {
+          "label": "Dialog ரீலோட் பதிய",
+          "enabled": true
+        },
+        {
+          "label": "தரகை அமைக்கவும் · Dialog",
+          "enabled": true
+        }
+      ]
+    },
+    {
+      "id": "leases",
+      "path": "/leases",
+      "language": "ta",
+      "title": "தவணைத் தொலைபேசி விற்பனை",
+      "viewports": [
+        {
+          "width": 320,
+          "document": 305
+        },
+        {
+          "width": 375,
+          "document": 360
+        },
+        {
+          "width": 768,
+          "document": 753
+        },
+        {
+          "width": 1024,
+          "document": 1009
+        },
+        {
+          "width": 1440,
+          "document": 1425
+        },
+        {
+          "width": 1920,
+          "document": 1905
+        }
+      ],
+      "controls": [
+        {
+          "label": "புதிய தவணை ஒப்பந்தம்",
+          "enabled": true
+        },
+        {
+          "label": "வடிகட்டிகளை நீக்கு",
+          "enabled": true
+        },
+        {
+          "label": "முந்தையது",
+          "enabled": false
+        },
+        {
+          "label": "அடுத்தது",
+          "enabled": false
+        }
+      ]
+    },
+    {
+      "id": "purchases",
+      "path": "/purchases",
+      "language": "ta",
+      "title": "கொள்முதல்",
+      "viewports": [
+        {
+          "width": 320,
+          "document": 305
+        },
+        {
+          "width": 375,
+          "document": 360
+        },
+        {
+          "width": 768,
+          "document": 753
+        },
+        {
+          "width": 1024,
+          "document": 1009
+        },
+        {
+          "width": 1440,
+          "document": 1425
+        },
+        {
+          "width": 1920,
+          "document": 1905
+        }
+      ],
+      "controls": [
+        {
+          "label": "புதிய கொள்முதல்",
+          "enabled": true
+        },
+        {
+          "label": "பயன்படுத்திய கைபேசியைப் பதிவு செய்",
+          "enabled": true
+        },
+        {
+          "label": "முந்தைய பக்கம்",
+          "enabled": false
+        },
+        {
+          "label": "அடுத்த பக்கம்",
+          "enabled": false
+        }
+      ]
+    },
+    {
+      "id": "suppliers",
+      "path": "/suppliers",
+      "language": "ta",
+      "title": "வழங்குநர்கள்",
+      "viewports": [
+        {
+          "width": 320,
+          "document": 305
+        },
+        {
+          "width": 375,
+          "document": 360
+        },
+        {
+          "width": 768,
+          "document": 768
+        },
+        {
+          "width": 1024,
+          "document": 1024
+        },
+        {
+          "width": 1440,
+          "document": 1440
+        },
+        {
+          "width": 1920,
+          "document": 1920
+        }
+      ],
+      "controls": [
+        {
+          "label": "புதிய வழங்குநர்",
+          "enabled": true
+        },
+        {
+          "label": "முந்தைய பக்கம்",
+          "enabled": false
+        },
+        {
+          "label": "அடுத்த பக்கம்",
+          "enabled": false
+        }
+      ]
+    },
+    {
+      "id": "supplier-returns",
+      "path": "/supplier-returns",
+      "language": "ta",
+      "title": "வழங்குநருக்குத் திருப்புதல்",
+      "viewports": [
+        {
+          "width": 320,
+          "document": 305
+        },
+        {
+          "width": 375,
+          "document": 360
+        },
+        {
+          "width": 768,
+          "document": 753
+        },
+        {
+          "width": 1024,
+          "document": 1009
+        },
+        {
+          "width": 1440,
+          "document": 1425
+        },
+        {
+          "width": 1920,
+          "document": 1905
+        }
+      ],
+      "controls": [
+        {
+          "label": "புதிய வழங்குநர் திருப்புதல்",
+          "enabled": true
+        },
+        {
+          "label": "முந்தைய பக்கம்",
+          "enabled": false
+        },
+        {
+          "label": "அடுத்த பக்கம்",
+          "enabled": false
+        }
+      ]
+    },
+    {
+      "id": "supplier-payments",
+      "path": "/supplier-payments",
+      "language": "ta",
+      "title": "வழங்குநர் கொடுப்பனவுகள்",
+      "viewports": [
+        {
+          "width": 320,
+          "document": 305
+        },
+        {
+          "width": 375,
+          "document": 360
+        },
+        {
+          "width": 768,
+          "document": 753
+        },
+        {
+          "width": 1024,
+          "document": 1009
+        },
+        {
+          "width": 1440,
+          "document": 1425
+        },
+        {
+          "width": 1920,
+          "document": 1920
+        }
+      ],
+      "controls": [
+        {
+          "label": "வழங்குநர் கொடுப்பனவைப் பதிவு செய்",
+          "enabled": true
+        },
+        {
+          "label": "முந்தைய பக்கம்",
+          "enabled": false
+        },
+        {
+          "label": "அடுத்த பக்கம்",
+          "enabled": false
+        }
+      ]
+    },
+    {
+      "id": "supplier-statements",
+      "path": "/supplier-statements",
+      "language": "ta",
+      "title": "வழங்குநர் கணக்கு அறிக்கைகள்",
+      "viewports": [
+        {
+          "width": 320,
+          "document": 305
+        },
+        {
+          "width": 375,
+          "document": 360
+        },
+        {
+          "width": 768,
+          "document": 753
+        },
+        {
+          "width": 1024,
+          "document": 1009
+        },
+        {
+          "width": 1440,
+          "document": 1440
+        },
+        {
+          "width": 1920,
+          "document": 1920
+        }
+      ],
+      "controls": [
+        {
+          "label": "கணக்கு அறிக்கையை உருவாக்கு",
+          "enabled": false
+        },
+        {
+          "label": "இதுவரை",
+          "enabled": true
+        }
+      ]
+    },
+    {
+      "id": "finance",
+      "path": "/finance",
+      "language": "ta",
+      "title": "வரவு செலவு",
+      "viewports": [
+        {
+          "width": 320,
+          "document": 305
+        },
+        {
+          "width": 375,
+          "document": 360
+        },
+        {
+          "width": 768,
+          "document": 753
+        },
+        {
+          "width": 1024,
+          "document": 1009
+        },
+        {
+          "width": 1440,
+          "document": 1425
+        },
+        {
+          "width": 1920,
+          "document": 1905
+        }
+      ],
+      "controls": [
+        {
+          "label": "வருமானம் சேர்க்க",
+          "enabled": true
+        },
+        {
+          "label": "செலவு சேர்க்க",
+          "enabled": true
+        },
+        {
+          "label": "வடிகட்டிகளை நீக்கு",
+          "enabled": true
+        },
+        {
+          "label": "அனைத்துப் பரிவர்த்தனைகள்",
+          "enabled": true
+        },
+        {
+          "label": "வருமானம்",
+          "enabled": true
+        },
+        {
+          "label": "செலவுகள்",
+          "enabled": true
+        },
+        {
+          "label": "முந்தையது",
+          "enabled": false
+        },
+        {
+          "label": "அடுத்தது",
+          "enabled": false
+        }
+      ]
+    },
+    {
+      "id": "invoices",
+      "path": "/invoices",
+      "language": "ta",
+      "title": "பில்கள்",
+      "viewports": [
+        {
+          "width": 320,
+          "document": 305
+        },
+        {
+          "width": 375,
+          "document": 360
+        },
+        {
+          "width": 768,
+          "document": 753
+        },
+        {
+          "width": 1024,
+          "document": 1009
+        },
+        {
+          "width": 1440,
+          "document": 1425
+        },
+        {
+          "width": 1920,
+          "document": 1905
+        }
+      ],
+      "controls": [
+        {
+          "label": "விற்பனைப் பதிவுகள்",
+          "enabled": true
+        },
+        {
+          "label": "பணம் செலுத்திய பதிவுகள்",
+          "enabled": true
+        },
+        {
+          "label": "விலைப்பட்டியலைத் திறக்கவும்",
+          "enabled": false
+        },
+        {
+          "label": "மீண்டும் அச்சிடு",
+          "enabled": true
+        },
+        {
+          "label": "மீண்டும் அச்சிடு",
+          "enabled": true
+        },
+        {
+          "label": "முந்தைய பக்கம்",
+          "enabled": false
+        },
+        {
+          "label": "அடுத்த பக்கம்",
+          "enabled": false
+        }
+      ]
+    },
+    {
+      "id": "reports",
+      "path": "/reports",
+      "language": "ta",
+      "title": "அறிக்கைகள்",
+      "viewports": [
+        {
+          "width": 320,
+          "document": 305
+        },
+        {
+          "width": 375,
+          "document": 360
+        },
+        {
+          "width": 768,
+          "document": 753
+        },
+        {
+          "width": 1024,
+          "document": 1009
+        },
+        {
+          "width": 1440,
+          "document": 1425
+        },
+        {
+          "width": 1920,
+          "document": 1905
+        }
+      ],
+      "controls": [
+        {
+          "label": "CSV பதிவிறக்கு",
+          "enabled": true
+        },
+        {
+          "label": "தினசரி அறிக்கை",
+          "enabled": true
+        },
+        {
+          "label": "மாதாந்த அறிக்கை",
+          "enabled": true
+        }
+      ]
+    },
+    {
+      "id": "employees",
+      "path": "/employees",
+      "language": "ta",
+      "title": "ஊழியர்கள்",
+      "viewports": [
+        {
+          "width": 320,
+          "document": 305
+        },
+        {
+          "width": 375,
+          "document": 360
+        },
+        {
+          "width": 768,
+          "document": 753
+        },
+        {
+          "width": 1024,
+          "document": 1009
+        },
+        {
+          "width": 1440,
+          "document": 1425
+        },
+        {
+          "width": 1920,
+          "document": 1905
+        }
+      ],
+      "controls": [
+        {
+          "label": "ஊழியர் சேர்க்க",
+          "enabled": true
+        },
+        {
+          "label": "பணம் கொடு",
+          "enabled": true
+        },
+        {
+          "label": "QA Employee மாற்று",
+          "enabled": true
+        },
+        {
+          "label": "QA Employee · செயல்நீக்கு",
+          "enabled": true
+        }
+      ]
+    },
+    {
+      "id": "accounts",
+      "path": "/users",
+      "language": "ta",
+      "title": "ஊழியர் உள்நுழைவுக் கணக்குகள்",
+      "viewports": [
+        {
+          "width": 320,
+          "document": 305
+        },
+        {
+          "width": 375,
+          "document": 360
+        },
+        {
+          "width": 768,
+          "document": 753
+        },
+        {
+          "width": 1024,
+          "document": 1009
+        },
+        {
+          "width": 1440,
+          "document": 1425
+        },
+        {
+          "width": 1920,
+          "document": 1905
+        }
+      ],
+      "controls": [
+        {
+          "label": "கணக்கை உருவாக்கு",
+          "enabled": true
+        },
+        {
+          "label": "மாற்று",
+          "enabled": true
+        },
+        {
+          "label": "QA cashier · கணக்கை முடக்கு",
+          "enabled": true
+        },
+        {
+          "label": "மீட்டமைப்பு இணைப்பை அனுப்பு",
+          "enabled": true
+        },
+        {
+          "label": "மாற்று",
+          "enabled": true
+        },
+        {
+          "label": "QA cashier · கணக்கைச் செயல்படுத்து",
+          "enabled": true
+        },
+        {
+          "label": "மீட்டமைப்பு இணைப்பை அனுப்பு",
+          "enabled": false
+        },
+        {
+          "label": "மாற்று",
+          "enabled": true
+        },
+        {
+          "label": "QA manager · கணக்கை முடக்கு",
+          "enabled": true
+        },
+        {
+          "label": "மீட்டமைப்பு இணைப்பை அனுப்பு",
+          "enabled": true
+        },
+        {
+          "label": "மாற்று",
+          "enabled": true
+        },
+        {
+          "label": "QA repairer · கணக்கை முடக்கு",
+          "enabled": true
+        },
+        {
+          "label": "மீட்டமைப்பு இணைப்பை அனுப்பு",
+          "enabled": true
+        }
+      ]
+    },
+    {
+      "id": "shop",
+      "path": "/settings",
+      "language": "ta",
+      "title": "அமைப்புகள்",
+      "viewports": [
+        {
+          "width": 320,
+          "document": 305
+        },
+        {
+          "width": 375,
+          "document": 360
+        },
+        {
+          "width": 768,
+          "document": 753
+        },
+        {
+          "width": 1024,
+          "document": 1009
+        },
+        {
+          "width": 1440,
+          "document": 1425
+        },
+        {
+          "width": 1920,
+          "document": 1905
+        }
+      ],
+      "controls": [
+        {
+          "label": "வழக்கமான காட்சி அமைப்புகளை மீட்டெடு",
+          "enabled": true
+        },
+        {
+          "label": "வழக்கமான கடை விபரங்களை மீட்டெடு",
+          "enabled": true
+        },
+        {
+          "label": "",
+          "enabled": true
+        },
+        {
+          "label": "",
+          "enabled": true
+        },
+        {
+          "label": "அசல் பின்னணியை மீட்டெடு",
+          "enabled": true
+        },
+        {
+          "label": "வழக்கமான நிறங்கள்",
+          "enabled": true
+        },
+        {
+          "label": "நீல நிறத் தொகுப்பு",
+          "enabled": true
+        },
+        {
+          "label": "வழக்கமான பில் அமைப்புகளை மீட்டெடு",
+          "enabled": true
+        },
+        {
+          "label": "மாற்றங்களைச் சேமிக்க",
+          "enabled": false
+        },
+        {
+          "label": "ரத்து செய்",
+          "enabled": false
+        },
+        {
+          "label": "மேக ஒத்திசைவைத் துண்டி",
+          "enabled": true
+        }
+      ]
+    },
+    {
+      "id": "backup",
+      "path": "/backup",
+      "language": "ta",
+      "title": "காப்புப் பிரதி மற்றும் மீட்பு",
+      "viewports": [
+        {
+          "width": 320,
+          "document": 305
+        },
+        {
+          "width": 375,
+          "document": 360
+        },
+        {
+          "width": 768,
+          "document": 768
+        },
+        {
+          "width": 1024,
+          "document": 1024
+        },
+        {
+          "width": 1440,
+          "document": 1440
+        },
+        {
+          "width": 1920,
+          "document": 1920
+        }
+      ],
+      "controls": [
+        {
+          "label": "காப்புப் பிரதியைப் பதிவிறக்கு",
+          "enabled": true
+        }
+      ]
+    }
+  ],
+  "environment": "Loopback only. Actual built app and checkout handlers. Synthetic Firebase identity and serial transactional in-memory adapter.",
+  "chromium": "149.0.7827.55",
+  "headed": true,
+  "workers": 1
+}

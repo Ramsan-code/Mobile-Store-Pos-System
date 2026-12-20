@@ -12,3 +12,5 @@
 | Printed output | English A4, 58 mm and 80 mm vouchers; English and Tamil A4 statements. Physical devices unverified. |
 
 The captured browser run is in [execution JSON](test-results/purchase-browser.json). PDF evidence is in [payment voucher](receipts/supplier-voucher-80mm.pdf), the [English statement](receipts/supplier-statement-A4.pdf) and the [Tamil statement](receipts/supplier-statement-tamil-A4.pdf).
+
+The follow-up reran all eight cases against the build from `88d0fa6` with the corrected test assertion. All 21 routes also rendered with empty business collections. Setup and permission prerequisites remained visible. The active navigation assertion now waits for the sidebar link to become current while allowing the mobile sidebar to close. [Final recheck](test-results/final-recheck-88d0fa6.json) · [Earlier assertion attempt](test-results/mobile-assertion-retest.json).

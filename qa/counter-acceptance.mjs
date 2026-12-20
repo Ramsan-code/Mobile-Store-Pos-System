@@ -916,7 +916,7 @@ async function purchaseBrowser() {
     await signIn(page);
     await page.getByRole('link',{name:'Suppliers',exact:true}).click();
     await page.waitForURL(origin+'/suppliers');
-    await page.locator('#workspace-navigation a[href="/suppliers"][aria-current="page"]').waitFor();
+    await page.locator('#workspace-navigation a[href="/suppliers"][aria-current="page"]').waitFor({state:'attached'});
     page.on('dialog',(question)=>question.accept());
     await button(page,'New supplier').click();
     await button(dialog(page),'Save supplier').click();
@@ -1156,7 +1156,7 @@ async function purchaseBrowser() {
       const suppliersLink=page.locator('#workspace-navigation a[href="/suppliers"]');
       await suppliersLink.click();
       await page.waitForURL(origin+'/suppliers');
-      await page.locator('#workspace-navigation a[href="/suppliers"][aria-current="page"]').waitFor();
+      await page.locator('#workspace-navigation a[href="/suppliers"][aria-current="page"]').waitFor({state:'attached'});
       await page.goBack();
       await page.waitForURL(origin+'/backup');
       await page.goForward();
