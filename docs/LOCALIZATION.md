@@ -51,3 +51,5 @@ Use short Sri Lankan Tamil phrases and confirm terms with the client. Preserve p
 Admin settings and editors use these dictionaries. Category records carry separate Tamil and English names. Product, contact and employee values are displayed as entered. The existing versioned preference key now stores icon size with a Large fallback for older values.
 
 The Firebase sign-in settings apply to the email verification screen, including actions, errors and the resend countdown. The POS requests English email for English display and Tamil for Tamil or bilingual display. Firebase applies the configured email template.
+
+Monetary displays in every language use the shared LKR format with `Rs. `, grouped thousands and two decimal places. Entry fields retain their native numeric values and show the prefix beside the amount. CSV fields and stored numbers retain their existing machine-readable formats.

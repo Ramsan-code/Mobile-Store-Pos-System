@@ -1,3 +1,4 @@
+import { money } from '../utils/presentation';
 import { Link } from 'react-router-dom';
 import { useAccess,useEmployeeAccount } from '../components/EmployeeAccess';
 import CategoryFilters, { type CategorySelection } from '../components/CategoryFilters';
@@ -9,7 +10,6 @@ import { useMemo, useState } from 'react';
 import { ArrowDownUp, Boxes, PackagePlus, Smartphone } from 'lucide-react';
 import type { Database, StockMovement } from '../types/database';
 
-const money=(n:number)=>new Intl.NumberFormat('en-LK',{style:'currency',currency:'LKR',maximumFractionDigits:0}).format(n);
 export default function Inventory({db,search,onSave}:{db:Database;search:string;onSave:(database:Database)=>Promise<void>}){
   const { t, label } = usePreferences();
  const grant = useAccess();

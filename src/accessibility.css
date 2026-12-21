@@ -380,3 +380,45 @@ html[data-motion='reduce'] *, html[data-motion='reduce'] *::before, html[data-mo
   .admin-brand-preview { grid-template-columns: minmax(0, 1fr); }
   .admin-brand-preview .store-brand { white-space: normal; }
 }
+
+.money-input {
+  position: relative;
+  display: block;
+  min-width: 0;
+  width: 100%;
+}
+.money-input > .money-input-prefix {
+  position: absolute;
+  z-index: 1;
+  inset-inline-start: .65rem;
+  inset-block-start: 50%;
+  transform: translateY(-50%);
+  pointer-events: none;
+  color: var(--muted-ink);
+  font-size: var(--text-small);
+}
+.money-input-prefix::before { content: attr(data-prefix); }
+.money-input > input[type="number"] {
+  width: 100%;
+  min-width: 0;
+  padding-inline-start: 2.5rem;
+  font-variant-numeric: tabular-nums;
+}
+
+@media print {
+  .sales-print :is(th, td) { padding-inline: 2px; }
+  .sales-print :is(th, td):first-child { overflow-wrap: anywhere; white-space: normal; }
+  .sales-print td:nth-child(n+3) { white-space: nowrap; }
+}
+
+@media print and (max-width: 230px) {
+  .sales-print :is(table, thead, tbody) { display: block; }
+  .sales-print tr {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) minmax(0, 1fr);
+  }
+  .sales-print :is(th, td) { font-size: 8px; }
+  .print-invoice.sales-print :is(th, td):not(:first-child) { width: auto; }
+  .sales-print :is(th, td):first-child { grid-column: 1 / -1; border-bottom: 0; }
+  .sales-print td:nth-child(n+3) { overflow-wrap: anywhere; white-space: normal; }
+}

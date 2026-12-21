@@ -1,3 +1,4 @@
+import MoneyInput from '../components/MoneyInput';
 import { useRef, useState } from 'react';
 import type { FormEvent } from 'react';
 import { Receipt, X } from 'lucide-react';
@@ -73,7 +74,7 @@ export default function FinanceEntry({ type, date, parties, personKey, editing, 
         <label>{t('Transaction reference')}<input maxLength={100} value={reference} onChange={(event)=>setReference(event.target.value)}/></label>
         <label className="form-wide">{t('Description')}<input required maxLength={240} value={description} onChange={(event)=>setDescription(event.target.value)}/></label>
         {!editing && <>
-          <label>{t('Amount (LKR)')}<input required min="1" step="1" type="number" value={amount} onChange={(event)=>setAmount(event.target.value)}/></label>
+          <label>{t('Amount (LKR)')}<MoneyInput required min="1" step="1" value={amount} onChange={(event)=>setAmount(event.target.value)}/></label>
           <label>{t('Payment method')}<select aria-label={t('Payment method')} value={paymentMethod} onChange={(event)=>setPaymentMethod(event.target.value as ExpenseRecord['paymentMethod'])}>
             {financeMethods.map((method)=><option key={method} value={method}>{t(method)}</option>)}
           </select></label>

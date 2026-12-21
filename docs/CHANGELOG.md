@@ -303,3 +303,7 @@ Added local bulk inward and individual used-phone intake, supplier return lifecy
 ## Purchasing action visibility
 
 Purchasing now shows authorized primary actions in empty and restricted workspaces. Added supplier archive, scoped payment and return selection, return drafts, an explicit statement action and used-phone registration from Inventory. Fixed the dashboard chart's 320 px page overflow.
+
+## LKR currency presentation
+
+Monetary displays use Rs. with grouped thousands and two decimal places. Monetary inputs show the same prefix next to the native numeric field. Receipts use the shared format for unit prices and line totals.

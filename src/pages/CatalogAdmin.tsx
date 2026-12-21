@@ -1,3 +1,5 @@
+import { money } from '../utils/presentation';
+import MoneyInput from '../components/MoneyInput';
 import { Lock } from 'lucide-react';
 import { atlasMessage } from '../repositories/atlasRepository';
 import { useAccess } from '../components/EmployeeAccess';
@@ -126,6 +128,7 @@ function ProductEditor({ db, onSave, product, onClose, manageMinimum, maySeeMini
         {children.map((item) => <option value={item.id} key={item.id}>{categoryLabel(item, preferences.language)}</option>)}
       </select></label>
       {(['costPrice', 'unitPrice', 'creditPrice', 'discountPrice', 'lowStockAt'] as const).map((key) => {
+        const PriceInput = key === 'lowStockAt' ? 'input' : MoneyInput;
         const optional = key === 'creditPrice' || key === 'discountPrice';
         if (key === 'costPrice' && !grant('catalog.cost')) return null;
         const value = draft[key];
@@ -133,19 +136,19 @@ function ProductEditor({ db, onSave, product, onClose, manageMinimum, maySeeMini
           costPrice: 'Purchase cost', unitPrice: 'Cash selling price', creditPrice: 'Credit selling price',
           discountPrice: 'Discount selling price', lowStockAt: 'Low stock threshold',
         }[key])}
-          <input type="number" min={0} step={key === 'lowStockAt' ? 1 : 0.01} required={!optional} readOnly={key === 'costPrice' ? !grant('catalog.cost.write') : key === 'lowStockAt' ? !detailsEditable : !grant('catalog.price')}
+          <PriceInput type="number" min={0} step={key === 'lowStockAt' ? 1 : 0.01} required={!optional} readOnly={key === 'costPrice' ? !grant('catalog.cost.write') : key === 'lowStockAt' ? !detailsEditable : !grant('catalog.price')}
             value={value === undefined || Number.isNaN(value) ? '' : value}
             onChange={(event) => patch({ [key]: optional && !event.target.value ? undefined : event.target.valueAsNumber })}/>
         </label>;
       })}
       {manageMinimum ? <>
-        <label>{label('Minimum selling price')} · LKR<input type="number" min="0" step="0.01"
+        <label>{label('Minimum selling price')}<MoneyInput min="0" step="0.01"
           value={minimumInput} placeholder={t('Not configured')} onChange={(event) => setMinimumInput(event.target.value)}/></label>
         {minimum !== undefined && minimum < draft.costPrice && <p className="form-hint">{t('The minimum is below purchase cost. Below-cost approval still applies.')}</p>}
         {minimumReduced && <label>{label('Reason for minimum price change')}<input required maxLength={240}
           value={minimumReason} onChange={(event) => setMinimumReason(event.target.value)}/></label>}
       </> : <p className="form-hint"><Lock size={16} aria-hidden="true"/> {t('Only the Owner can change minimum selling prices.')}
-        {maySeeMinimum && <> · {product.minimumPrice === undefined ? t('Not configured') : product.minimumPrice.toLocaleString('en-LK',{style:'currency',currency:'LKR'})}</>}</p>}
+        {maySeeMinimum && <> · {product.minimumPrice === undefined ? t('Not configured') : money(product.minimumPrice)}</>}</p>}
       <label className="checkbox-line"><input type="checkbox" checked={tracksUnits(draft)} disabled={trackingLocked || !detailsEditable} onChange={(e) => patch({ serialized: e.target.checked })}/>{label('Track individual IMEIs')}</label>
       {!exists && <label className="checkbox-line"><input type="checkbox" checked={draft.active} onChange={(e) => patch({ active: e.target.checked })}/>{label('Active')}</label>}
       <label>{t('Warranty available')}<select disabled={!detailsEditable} aria-label={t('Warranty available')}

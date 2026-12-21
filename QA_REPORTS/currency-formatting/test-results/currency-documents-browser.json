@@ -1,0 +1,72 @@
+{
+  "timestamp": "2026-12-21T07:58:50.375Z",
+  "node": "v24.19.0",
+  "cases": [
+    {
+      "id": "currency-repair-and-lease-documents",
+      "console": [
+        "No `HydrateFallback` element provided to render during initial hydration",
+        "No `HydrateFallback` element provided to render during initial hydration"
+      ],
+      "network": [
+        {
+          "action": "account:session",
+          "status": 200,
+          "requestBytes": 0
+        },
+        {
+          "action": "read",
+          "status": 200,
+          "requestBytes": 0
+        },
+        {
+          "action": "account:session",
+          "status": 200,
+          "requestBytes": 0
+        },
+        {
+          "action": "counter:v1:bootstrap",
+          "status": 200,
+          "requestBytes": 0
+        },
+        {
+          "action": "counter:v1:page",
+          "status": 200,
+          "requestBytes": 37
+        },
+        {
+          "action": "counter:v1:page",
+          "status": 200,
+          "requestBytes": 35
+        },
+        {
+          "action": "counter:v1:page",
+          "status": 200,
+          "requestBytes": 37
+        },
+        {
+          "action": "counter:v1:page",
+          "status": 200,
+          "requestBytes": 36
+        },
+        {
+          "action": "counter:v1:page",
+          "status": 200,
+          "requestBytes": 32
+        },
+        {
+          "action": "lease:v1:detail",
+          "status": 200,
+          "requestBytes": 50
+        }
+      ],
+      "status": "PASS",
+      "durationMs": 2410
+    }
+  ],
+  "measurements": [],
+  "environment": "Loopback only. Actual built app and checkout handlers. Synthetic Firebase identity and serial transactional in-memory adapter.",
+  "chromium": "149.0.7827.55",
+  "headed": true,
+  "workers": 1
+}

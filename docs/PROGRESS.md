@@ -318,3 +318,7 @@ Reviewed employee grants, used-device pricing, hardware tests and restricted evi
 ## System-wide action audit
 
 Reviewed the purchasing action complaint, employee grants, application navigation, build and installed-app configuration. Added explicit empty and restricted states, supplier archive, bounded payment/return selectors, return draft submission, statement generation and a used-phone entry from Inventory. Reviewed Finance and catalogue integration and corrected the 320 px dashboard chart overflow. [Local QA](../QA_REPORTS/system-wide-action-audit/00_PROGRESS.md)
+
+## LKR currency standard
+
+Audited monetary displays, numeric fields and print documents. Consolidated per-page currency formatting into the shared LKR formatter and added a visual prefix to native money inputs. Reviewed localization, receipt layout and existing CSV/backup formats. See the [currency audit](../QA_REPORTS/currency-formatting/00_CURRENCY_AUDIT.md).

@@ -1,3 +1,4 @@
+import MoneyInput from '../components/MoneyInput';
 import { useEffect,useRef,useState } from 'react';
 import type { FormEvent,ReactNode } from 'react';
 import { createPortal } from 'react-dom';
@@ -303,7 +304,8 @@ function Dialog({title,close,children}:{title:string;close:()=>void;children:Rea
 
 function Field({name,label,value,type='text',required,maxLength=200,min=0,max}:{name:string;label:string;value?:string|number;type?:string;required?:boolean;maxLength?:number;min?:number;max?:number}) {
   const {t}=usePreferences();
-  return <label>{t(label)}<input name={name} type={type} required={required} maxLength={maxLength} defaultValue={value}
+  const Input = type==='number' && label.endsWith('(LKR)') ? MoneyInput : 'input';
+  return <label>{t(label)}<Input name={name} type={type} required={required} maxLength={maxLength} defaultValue={value}
     min={type==='number'?min:undefined} max={max} step={type==='number'?'0.01':undefined}/></label>;
 }
 function Choice({name,label,options,value}:{name:string;label:string;options:string[];value?:string}) {

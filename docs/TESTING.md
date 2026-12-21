@@ -411,3 +411,9 @@ See the [purchase QA index](../QA_REPORTS/purchase-management/00_PROGRESS.md) an
 - **BLOCKED** Live provider acceptance, installed-app version and hosted financial posting. See the [action audit](../QA_REPORTS/system-wide-action-audit/00_PROGRESS.md).
 
 The final synthetic recheck also rendered all 21 routes with empty business collections and verified the create controls and statement prerequisite. [Final action audit evidence](../QA_REPORTS/system-wide-action-audit/test-results/final-recheck-88d0fa6.json).
+
+## LKR presentation
+
+- **PASS** 251 automated tests, TypeScript, production build and Git diff validation.
+- **PASS** 14 headed local cases spanning currency and document checks, pricing regression and purchasing regression. English/Tamil historical invoice PDFs preserved complete large amounts on 58 mm, 80 mm and A4. Verified repair, installment schedule, supplier documents and financial report output.
+- **Pending** Physical printer output and any hosted acceptance. [Currency verification and evidence](../QA_REPORTS/currency-formatting/03_VERIFICATION.md)

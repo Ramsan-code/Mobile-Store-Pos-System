@@ -1,0 +1,154 @@
+{
+  "timestamp": "2026-12-21T07:58:41.922Z",
+  "node": "v24.19.0",
+  "cases": [
+    {
+      "id": "currency-after-display-and-input",
+      "console": [
+        "No `HydrateFallback` element provided to render during initial hydration",
+        "No `HydrateFallback` element provided to render during initial hydration",
+        "No `HydrateFallback` element provided to render during initial hydration"
+      ],
+      "network": [
+        {
+          "action": "account:session",
+          "status": 200,
+          "requestBytes": 0
+        },
+        {
+          "action": "counter:v1:bootstrap",
+          "status": 200,
+          "requestBytes": 0
+        },
+        {
+          "action": "counter:v1:page",
+          "status": 200,
+          "requestBytes": 37
+        },
+        {
+          "action": "counter:v1:page",
+          "status": 200,
+          "requestBytes": 35
+        },
+        {
+          "action": "counter:v1:page",
+          "status": 200,
+          "requestBytes": 37
+        },
+        {
+          "action": "counter:v1:page",
+          "status": 200,
+          "requestBytes": 36
+        },
+        {
+          "action": "counter:v1:page",
+          "status": 200,
+          "requestBytes": 32
+        },
+        {
+          "action": "counter:v1:quote",
+          "status": 200,
+          "requestBytes": 81
+        },
+        {
+          "action": "account:session",
+          "status": 200,
+          "requestBytes": 0
+        },
+        {
+          "action": "read",
+          "status": 200,
+          "requestBytes": 0
+        },
+        {
+          "action": "account:session",
+          "status": 200,
+          "requestBytes": 0
+        },
+        {
+          "action": "workspace:v1:root",
+          "status": 200,
+          "requestBytes": 19
+        },
+        {
+          "action": "workspace:v1:page",
+          "status": 200,
+          "requestBytes": 55
+        },
+        {
+          "action": "workspace:v1:page",
+          "status": 200,
+          "requestBytes": 50
+        },
+        {
+          "action": "catalog:v1:counts",
+          "status": 200,
+          "requestBytes": 2
+        },
+        {
+          "action": "catalog:v1:list",
+          "status": 200,
+          "requestBytes": 96
+        }
+      ],
+      "status": "PASS",
+      "durationMs": 4028
+    },
+    {
+      "id": "currency-after-historical-print",
+      "console": [
+        "No `HydrateFallback` element provided to render during initial hydration",
+        "No `HydrateFallback` element provided to render during initial hydration"
+      ],
+      "network": [
+        {
+          "action": "account:session",
+          "status": 200,
+          "requestBytes": 0
+        },
+        {
+          "action": "history:v1:session",
+          "status": 200,
+          "requestBytes": 2
+        },
+        {
+          "action": "history:v1:sales",
+          "status": 200,
+          "requestBytes": 2
+        },
+        {
+          "action": "history:v1:invoice",
+          "status": 200,
+          "requestBytes": 23
+        },
+        {
+          "action": "account:session",
+          "status": 200,
+          "requestBytes": 0
+        },
+        {
+          "action": "history:v1:session",
+          "status": 200,
+          "requestBytes": 2
+        },
+        {
+          "action": "history:v1:sales",
+          "status": 200,
+          "requestBytes": 2
+        },
+        {
+          "action": "history:v1:invoice",
+          "status": 200,
+          "requestBytes": 23
+        }
+      ],
+      "status": "PASS",
+      "durationMs": 3154
+    }
+  ],
+  "measurements": [],
+  "environment": "Loopback only. Actual built app and checkout handlers. Synthetic Firebase identity and serial transactional in-memory adapter.",
+  "chromium": "149.0.7827.55",
+  "headed": true,
+  "workers": 1
+}

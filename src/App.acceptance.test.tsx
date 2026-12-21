@@ -284,7 +284,7 @@ describe('localhost demo acceptance', () => {
     expect(receipt.textContent).toContain(money(26_000));
     expect(receipt.textContent).not.toContain('Invalid Date');
     expect([...receipt.querySelectorAll('tbody tr:last-child td')].slice(1).map((cell) => cell.textContent))
-      .toEqual(['1', '25,000', '25,000']);
+      .toEqual(['1', 'Rs. 25,000.00', 'Rs. 25,000.00']);
 
     await open('/pos');
     const scan = element<HTMLInputElement>('input[aria-label="Scan barcode or search products"]');

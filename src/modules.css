@@ -26,4 +26,6 @@
 .repair-parts { padding: 0 20px 12px; }
 .repair-parts .repair-form-grid { padding: 0; }
 .repair-parts ul { padding-inline-start: 1rem; }
-.report-panel .negative-money { color: #ac303e; }
+:is(.report-panel, .report-metrics, .reload-profit-preview, .reload-summary) .negative-money { color: #ac303e; }
+
+:is(.report-metrics, .reload-profit-preview, .reload-summary) .green-text { color: var(--success); }

@@ -385,3 +385,8 @@ The earlier provider comparison is historical. The localhost-first path replaces
 - [x] Reproduce and fix missing or inaccessible purchasing actions in the isolated QA workspace.
 - [ ] Verify the current hosted alias and installed browser app version with separate authorization.
 - [ ] Clear the existing supplier accounting, recovery and connected acceptance gates before enabling hosted posting.
+
+## Global currency presentation
+
+- [x] Standardize monetary displays and entry-field prefixes around the shared LKR formatter.
+- [ ] Verify thermal output on the shop's physical printer configurations during approved acceptance.

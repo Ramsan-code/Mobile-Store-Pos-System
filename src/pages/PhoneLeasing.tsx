@@ -1,3 +1,4 @@
+import MoneyInput from '../components/MoneyInput';
 import { useAccess } from '../components/EmployeeAccess';
 import { useEffect, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
@@ -261,7 +262,7 @@ function LeasePaymentForm({detail,reversal,balance,onClose,onSave}:{
           <p>{t('Records a reversal in the POS. Handle any money returned to the customer separately.')}</p>
         </>:<>
           <label>{t('Payment date')}<input required type="date" min={dayInColombo(detail.sale.soldAt)} max={today()} value={date} onChange={(e)=>setDate(e.target.value)}/></label>
-          <label>{t('Amount (LKR)')}<input required type="number" min="0.01" max={balance/100} step="0.01" value={amount} onChange={(e)=>setAmount(e.target.value)}/></label>
+          <label>{t('Amount (LKR)')}<MoneyInput required min="0.01" max={balance/100} step="0.01" value={amount} onChange={(e)=>setAmount(e.target.value)}/></label>
           <label>{t('Payment method')}<select aria-label={t('Payment method')} value={method} onChange={(e)=>setMethod(e.target.value as LeaseMethod)}>
             {leaseMethods.map((item)=><option key={item} value={item}>{t(item)}</option>)}
           </select></label>

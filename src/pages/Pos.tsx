@@ -1,3 +1,5 @@
+import MoneyInput from '../components/MoneyInput';
+import { money } from '../utils/presentation';
 import { useAccess, useEmployeeAccount } from '../components/EmployeeAccess';
 import { warrantySaleFields } from '../../shared/warranty-policy.mjs';
 import { priceTypes, pricingProduct, sellingPrice } from '../../shared/pos-pricing.mjs';
@@ -19,8 +21,6 @@ import type { Database, PaymentMethod, PaymentRecord, PriceType, Product, SaleLi
 
 type CartLine = CheckoutRequest['lines'][number];
 const priceLabel = { cash: 'Cash price', credit: 'Credit price', discount: 'Discount price' } as const;
-const money = (amount: number) => new Intl.NumberFormat('en-LK', { style: 'currency', currency: 'LKR', minimumFractionDigits: 0, maximumFractionDigits: 2 }).format(amount);
-const receiptAmount = new Intl.NumberFormat('en-LK', { maximumFractionDigits: 2 });
 const colomboDate = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Colombo' }).format(new Date());
 
 export default function Pos({ db, onSave, atlasCheckout, quoteCheckout, recoverCheckout, savedSaleCount, authenticated, canApproveLoss, canSeeCost }: { canApproveLoss?: boolean; canSeeCost?: boolean; db: Database; authenticated?: boolean; savedSaleCount?: number; onSave: (database: Database) => Promise<void>; atlasCheckout?: (request: CheckoutRequest) => Promise<SaleRecord>; quoteCheckout?: AtlasConnection['quoteCheckout']; recoverCheckout?: () => Promise<SaleRecord> }) {
@@ -303,7 +303,7 @@ export default function Pos({ db, onSave, atlasCheckout, quoteCheckout, recoverC
           </label> : <small>{t('Cash price')}</small>}
           {item.priceType !== 'discount' && (grant('pos.price.adjust') || lineAllowed && (canFixed || canPercent)) && <details className="pos-line-adjustment">
             <summary>{t('Adjust {name}',{name:item.product.name})}</summary>
-            {grant('pos.price.adjust') && <label>{t('Adjusted selling price (LKR)')}<input type="number" min="0" step="0.01"
+            {grant('pos.price.adjust') && <label>{t('Adjusted selling price (LKR)')}<MoneyInput min="0" step="0.01"
               value={item.priceOverride ?? ''} placeholder={String(item.unitPrice ?? '')} onChange={(event) => patchLine(item,{priceOverride:event.target.value === '' ? undefined : event.target.valueAsNumber})}/></label>}
             {lineAllowed && (canFixed || canPercent) && <DiscountControls
               kind={item.lineDiscount?.kind ?? (canPercent ? 'percent' : 'fixed')}
@@ -325,11 +325,11 @@ export default function Pos({ db, onSave, atlasCheckout, quoteCheckout, recoverC
           {pricingError && <p className="form-error" role="alert">{pricingError.code === 'loss_approval' && grant('pos.request')
             ? t('Ask the Owner to complete this below-cost sale.') : formatError(pricingError)}</p>}
           {quoteRequired && !currentQuote && <p role="status">{t('Checking checkout prices…')}</p>}
-          <div><span>{t("Subtotal")}</span><strong>{money(subtotal)}</strong></div><div><span>{t("Discount")}</span><strong className="discount-value">− {money(safeDiscount)}</strong></div>{canSeeCost && grant('pos.profit') && preview.amounts && <div><span>{t('Gross profit')}</span><strong>{money((preview.amounts.total-preview.amounts.cost)/100)}</strong></div>}<div className="cart-total"><span>{t("Total due")}</span><strong>{money(total)}</strong></div><button className="primary-button checkout-button" disabled={!grant('pos.sell') || !cart.length || checkoutBlocked} onClick={openCheckout}><CreditCard size={17}/> {label("Continue to payment")} <span>{money(total)}</span></button><p className="pos-secure-note">{t(authenticated ? "Payments are recorded in the POS." : "Demo checkout · no external payment is processed")}</p></div>
+          <div><span>{t("Subtotal")}</span><strong>{money(subtotal)}</strong></div><div><span>{t("Discount")}</span><strong className="discount-value">{money(-safeDiscount)}</strong></div>{canSeeCost && grant('pos.profit') && preview.amounts && <div><span>{t('Gross profit')}</span><strong>{money((preview.amounts.total-preview.amounts.cost)/100)}</strong></div>}<div className="cart-total"><span>{t("Total due")}</span><strong>{money(total)}</strong></div><button className="primary-button checkout-button" disabled={!grant('pos.sell') || !cart.length || checkoutBlocked} onClick={openCheckout}><CreditCard size={17}/> {label("Continue to payment")} <span>{money(total)}</span></button><p className="pos-secure-note">{t(authenticated ? "Payments are recorded in the POS." : "Demo checkout · no external payment is processed")}</p></div>
       </section>
     </div>
     {phonePicker && <ModalBackdrop onClose={() => setPhonePicker(null)}><section className="repair-modal phone-picker" role="dialog" aria-modal="true" aria-labelledby="phone-picker-title"><header className="modal-header"><div><span className="eyebrow">{t("SELECT INDIVIDUAL DEVICE")}</span><h2 id="phone-picker-title">{phonePicker.name}</h2><p>{t("Select the IMEI being sold. Each device can only be sold once.")}</p></div><button className="icon-button" onClick={() => setPhonePicker(null)} aria-label={t("Close device selector")}><X size={19}/></button></header><div className="picker-units">{db.stockUnits.filter((unit) => unit.productId === phonePicker.id && unit.status === 'In stock' && !cart.some((line) => line.unitId === unit.id)).map((unit) => <button className="picker-unit" key={unit.id} onClick={() => addPhoneUnit(phonePicker, unit)} disabled={!unit.imei}><span className="picker-phone-icon"><Smartphone size={18}/></span><span><strong>{unit.imei ? `IMEI ${unit.imei}` : t('IMEI required before sale')}</strong><small>{unit.color} · {t(unit.condition)}{unit.serialNumber ? ` · S/N ${unit.serialNumber}` : ''}</small></span><span className={`picker-unit-state ${unit.imei ? '' : 'needs-imei'}`}>{t(unit.imei ? 'Select' : 'Update stock')}</span></button>)}{db.stockUnits.filter((unit) => unit.productId === phonePicker.id && unit.status === 'In stock' && !cart.some((line) => line.unitId === unit.id)).length === 0 && <div className="pos-empty"><Smartphone size={22}/><strong>{t("No sellable phones available")}</strong><span>{t("Check the unit statuses in Products.")}</span></div>}</div><footer className="modal-footer"><button className="secondary-button" onClick={() => setPhonePicker(null)}>{t("Cancel")}</button></footer></section></ModalBackdrop>}
-    {grant('pos.sell') && checkoutOpen && <ModalBackdrop onClose={() => setCheckoutOpen(false)}><section className="repair-modal checkout-modal" role="dialog" aria-modal="true" aria-labelledby="checkout-title"><header className="modal-header"><div><span className="eyebrow">{t("PAYMENT")}</span><h2 id="checkout-title">{t("Complete sale")}</h2><p>{cart.length} {t("items · Amount due")} <strong>{money(total)}</strong></p></div><button className="icon-button" onClick={() => setCheckoutOpen(false)} aria-label={t("Close checkout")}><X size={19}/></button></header><div className="checkout-form"><label className="checkout-label"><span><UserRound size={15}/> {t("Customer")}</span><select aria-label={t("Customer")} value={customerId} onChange={(event) => setCustomerId(event.target.value)}><option value="">{t("Walk-in customer")}</option>{db.customers.filter((customer) => customer.active !== false).map((customer) => <option key={customer.id} value={customer.id}>{customer.name} {t("· Credit")} {money(Math.max(0, customer.creditLimit - customer.outstanding))}</option>)}</select></label><div className="checkout-label"><span>{t("Payment type")}</span><div className="payment-options">{(['Cash', 'Card', 'Credit'] as PaymentMethod[]).map((method) => <button key={method} aria-pressed={paymentMethod === method} className={paymentMethod === method ? 'selected' : ''} onClick={() => { setPaymentMethod(method); setAmountPaid(method === 'Credit' ? '0' : String(total)); setError(''); }}><i>{method === 'Cash' ? <Banknote size={16}/> : method === 'Card' ? <CreditCard size={16}/> : <UserRound size={16}/>}</i>{t(method)}</button>)}</div></div><label className="checkout-label"><span>{t("Amount received (LKR)")}</span><input type="number" min="0" max={total} step="0.01" value={amountPaid} onChange={(event) => setAmountPaid(event.target.value)} /></label>{paymentMethod === 'Credit' && <div className="credit-summary"><span>{t("Remaining on this sale")}</span><strong>{money(dueAmount)}</strong>{chosenCustomer && <small>{t("Available credit:")} {money(Math.max(0, chosenCustomer.creditLimit - chosenCustomer.outstanding))}</small>}</div>}{hasLoss && <div className="checkout-label">
+    {grant('pos.sell') && checkoutOpen && <ModalBackdrop onClose={() => setCheckoutOpen(false)}><section className="repair-modal checkout-modal" role="dialog" aria-modal="true" aria-labelledby="checkout-title"><header className="modal-header"><div><span className="eyebrow">{t("PAYMENT")}</span><h2 id="checkout-title">{t("Complete sale")}</h2><p>{cart.length} {t("items · Amount due")} <strong>{money(total)}</strong></p></div><button className="icon-button" onClick={() => setCheckoutOpen(false)} aria-label={t("Close checkout")}><X size={19}/></button></header><div className="checkout-form"><label className="checkout-label"><span><UserRound size={15}/> {t("Customer")}</span><select aria-label={t("Customer")} value={customerId} onChange={(event) => setCustomerId(event.target.value)}><option value="">{t("Walk-in customer")}</option>{db.customers.filter((customer) => customer.active !== false).map((customer) => <option key={customer.id} value={customer.id}>{customer.name} {t("· Credit")} {money(Math.max(0, customer.creditLimit - customer.outstanding))}</option>)}</select></label><div className="checkout-label"><span>{t("Payment type")}</span><div className="payment-options">{(['Cash', 'Card', 'Credit'] as PaymentMethod[]).map((method) => <button key={method} aria-pressed={paymentMethod === method} className={paymentMethod === method ? 'selected' : ''} onClick={() => { setPaymentMethod(method); setAmountPaid(method === 'Credit' ? '0' : String(total)); setError(''); }}><i>{method === 'Cash' ? <Banknote size={16}/> : method === 'Card' ? <CreditCard size={16}/> : <UserRound size={16}/>}</i>{t(method)}</button>)}</div></div><label className="checkout-label"><span>{t("Amount received (LKR)")}</span><MoneyInput min="0" max={total} step="0.01" value={amountPaid} onChange={(event) => setAmountPaid(event.target.value)} /></label>{paymentMethod === 'Credit' && <div className="credit-summary"><span>{t("Remaining on this sale")}</span><strong>{money(dueAmount)}</strong>{chosenCustomer && <small>{t("Available credit:")} {money(Math.max(0, chosenCustomer.creditLimit - chosenCustomer.outstanding))}</small>}</div>}{hasLoss && <div className="checkout-label">
       <p className="form-error">{t('This sale includes a price below cost.')}</p>
       {canApproveLoss && <>
         <label>{t('Reason for below-cost sale')}<input maxLength={240} value={lossReason} onChange={(event) => { setLossReason(event.target.value); setLossConfirmed(false); }}/></label>
@@ -347,13 +347,14 @@ function DiscountControls({kind,value,canFixed,canPercent,onKind,onValue}: {
   onKind:(kind:DiscountAdjustment['kind'])=>void;onValue:(value:string)=>void;
 }) {
   const {t}=usePreferences();
+  const DiscountInput = kind === 'fixed' ? MoneyInput : 'input';
   return <>
     <label>{t('Discount type')}<select value={kind} onChange={(event) => onKind(event.target.value as DiscountAdjustment['kind'])}>
       {canPercent && <option value="percent">{t('Percentage (%)')}</option>}
       {canFixed && <option value="fixed">{t('Fixed amount (LKR)')}</option>}
     </select></label>
     <label>{t(kind === 'percent' ? 'Discount percentage (%)' : 'Discount (LKR)')}
-      <input type="number" min="0" step="0.01" max={kind === 'percent' ? 100 : undefined}
+      <DiscountInput type="number" min="0" step="0.01" max={kind === 'percent' ? 100 : undefined}
         inputMode="decimal" value={value} onChange={(event) => onValue(event.target.value)}/>
     </label>
   </>;
@@ -363,7 +364,7 @@ export function InvoicePrint({ sale, preview = false, authenticated, legacyBrand
   const { t } = usePreferences();
 
   const brand = sale.invoiceBrand ?? legacyBrand;
-  const lineAmount = preview ? money : (amount: number) => receiptAmount.format(amount);
+
   const lines = (
     <table>
       <thead>
@@ -382,15 +383,15 @@ export function InvoicePrint({ sale, preview = false, authenticated, legacyBrand
                 {item.warranty.terms && <><br/>{item.warranty.terms}</>}{item.warranty.exclusions && <><br/>{t('Warranty exclusions')}: {item.warranty.exclusions}</>}</small>}
               {item.warranty?.available===false && <small>{t('No warranty')}</small>}</td>
             <td>{item.quantity}</td>
-            <td>{lineAmount(item.unitPrice)}{preview && item.priceType && <small>{t(priceLabel[item.priceType])}</small>}</td>
-            <td>{lineAmount(item.lineTotal)}</td>
+            <td>{money(item.unitPrice)}{preview && item.priceType && <small>{t(priceLabel[item.priceType])}</small>}</td>
+            <td>{money(item.lineTotal)}</td>
           </tr>
         ))}
       </tbody>
     </table>
   );
   const receipt = (
-    <article className={preview ? 'invoice-settings-preview' : 'print-invoice'}>
+    <article className={preview ? 'invoice-settings-preview' : 'print-invoice sales-print'}>
       <header>
         <MediaImage id={brand.logoId} defaultSrc={counterLogo} className="print-logo" width={75} height={51} alt=""/>
         <h1>{brand.shopName}</h1>
@@ -406,8 +407,8 @@ export function InvoicePrint({ sale, preview = false, authenticated, legacyBrand
       ) : lines}
       <div className="print-totals">
         <p>{t("Subtotal:")} {money(sale.subtotal ?? sale.total)}</p>
-        <p>{t("Discount:")}{!!sale.pricing?.billPercentBps && sale.pricing.invoiceDiscount === sale.discount && ` (${sale.pricing.billPercentBps/100}%)`} −{money(sale.discount ?? 0)}</p>
-        {!!sale.pricing?.billPercentBps && sale.pricing.invoiceDiscount !== sale.discount && <p>{t('Includes total bill discount')} ({sale.pricing.billPercentBps/100}%) −{money(sale.pricing.invoiceDiscount)}</p>}
+        <p>{t("Discount:")}{!!sale.pricing?.billPercentBps && sale.pricing.invoiceDiscount === sale.discount && ` (${sale.pricing.billPercentBps/100}%)`} {money(-(sale.discount ?? 0))}</p>
+        {!!sale.pricing?.billPercentBps && sale.pricing.invoiceDiscount !== sale.discount && <p>{t('Includes total bill discount')} ({sale.pricing.billPercentBps/100}%) {money(-sale.pricing.invoiceDiscount)}</p>}
         <p><strong>{t("Total:")} {money(sale.total)}</strong></p>
         <p>{t(sale.paymentMethod === "Lease" ? "Phone amount received at handover:" : "Received:")} {money(sale.amountPaid)}</p>
         <p>{t(sale.paymentMethod === "Lease" ? "Phone balance at handover:" : "Balance:")} {money(Math.max(0, sale.total - sale.amountPaid))}</p>

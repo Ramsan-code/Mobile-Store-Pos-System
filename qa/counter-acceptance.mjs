@@ -6,6 +6,7 @@ import { createRequire } from 'node:module';
 import { extname, resolve } from 'node:path';
 import { performance } from 'node:perf_hooks';
 import { counterBackend, counterFixture } from './counter-fixture.mjs';
+import { leaseDueDate } from '../shared/phone-leasing.mjs';
 import { pages } from '../shared/employee-access.mjs';
 import { historyFixture } from './history-fixture.mjs';
 
@@ -20,7 +21,7 @@ const type = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css
 const results = { timestamp: new Date().toISOString(), node: process.version, cases: [], measurements: [],
   environment: 'Loopback only. Actual built app and checkout handlers. Synthetic Firebase identity and serial transactional in-memory adapter.' };
 for (const folder of ['test-results', 'screenshots', 'traces', 'receipts']) await mkdir(resolve(report, folder), { recursive: true });
-const file = resolve(report, 'test-results', (mode==='purchase-browser' ? 'purchase-' : mode?.startsWith('catalog') ? mode + '-' : mode === 'pricing-browser' ? 'pricing-' : mode === 'finance-browser' ? 'finance-' : mode?.startsWith('history-') ? 'stage-b-' : 'stage-a-') + (mode?.endsWith('benchmark') ? 'capacity' : 'browser') + '.json');
+const file = resolve(report, 'test-results', (mode?.startsWith('currency-') ? mode+'-' : mode==='purchase-browser' ? 'purchase-' : mode?.startsWith('catalog') ? mode + '-' : mode === 'pricing-browser' ? 'pricing-' : mode === 'finance-browser' ? 'finance-' : mode?.startsWith('history-') ? 'stage-b-' : 'stage-a-') + (mode?.endsWith('benchmark') ? 'capacity' : 'browser') + '.json');
 const persist = () => writeFile(file, JSON.stringify(results, null, 2) + '\n');
 let backend;
 const server = createServer(async (req, res) => {
@@ -989,7 +990,7 @@ async function purchaseBrowser() {
     assert.equal(backend.documents.get('stock_units').get(unitId).record.status,'In stock');
     await dialog(page).getByRole('link',{name:'Supplier payments',exact:true}).click();
     await button(page,'Record supplier payment').click();
-    await dialog(page).getByText('Outstanding LKR 98,750',{exact:true}).waitFor();
+    await dialog(page).getByText('Outstanding Rs. 98,750.00',{exact:true}).waitFor();
     assert.equal(await dialog(page).getByLabel('Related purchase',{exact:true}).inputValue(),purchaseId);
     await fill(page,'Payment amount (LKR)','5000');
     await fill(page,'Payment reference','QA-B-PAY-001');
@@ -1249,6 +1250,132 @@ async function purchaseBrowser() {
   if(results.cases.some(({status})=>status==='FAIL')) process.exitCode=1;
 }
 
+async function currencyBrowser(before) {
+  await launchBrowser();
+  const fixture=counterFixture();
+  const sale=fixture.sales[0];
+  const date=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Colombo'}).format(new Date());
+  sale.total=sale.subtotal=sale.amountPaid=1000000.5;
+  Object.assign(sale.items[0],{unitPrice:1000000.5,lineTotal:1000000.5});
+  fixture.products[0].unitPrice=2500.5;
+  fixture.products[0].minimumPrice=1500;
+  Object.assign(fixture.repairs[0],{charge:8882.53,amountPaid:2500.5});
+  fixture.expenses.push({id:'qa-currency-loss',date,category:'Rent',description:'QA synthetic report expense',amount:5000,paymentMethod:'Cash'});
+  reset(fixture);
+  const shot=(page,name)=>page.screenshot({path:resolve(report,'screenshots',name+'.png')});
+  const phase=before?'before':'after';
+  await checkCase('currency-'+phase+'-display-and-input',async()=>{
+    const page=await openCounter('owner','/pos',{viewport:{width:1440,height:950}});
+    await add(page);
+    const cart=page.locator('.cart-summary');
+    await cart.getByText(/2,500/).first().waitFor();
+    await shot(page,'pos-'+phase);
+    if(!before) {
+      assert.match(await cart.innerText(),/Rs\. 2,500\.50/);
+      await cart.locator('select').selectOption('fixed');
+      const input=cart.getByLabel('Discount (LKR)',{exact:true});
+      await input.fill('100.50');
+      assert.equal(await input.inputValue(),'100.50');
+      assert.equal(await input.evaluate((el)=>el.valueAsNumber),100.5);
+      assert.match(await cart.innerText(),/Rs\. -100\.50/);
+      assert.match(await cart.innerText(),/Rs\. 2,400\.00/);
+      assert.equal(await cart.locator('.money-input-prefix').getAttribute('data-prefix'),'Rs.');
+      await cart.locator('select').selectOption('percent');
+      assert.equal(await cart.locator('.money-input-prefix').count(),0);
+    }
+    await page.goto(origin+'/reports');
+    await page.getByText('QA Counter Only',{exact:true}).first().waitFor();
+    const reportMetrics=page.locator('.report-metrics');
+    await reportMetrics.getByText(/5,000/).first().waitFor();
+    await shot(page,'report-'+phase);
+    if(!before) {
+      const loss=reportMetrics.locator('strong.negative-money');
+      assert.match(await loss.innerText(),/Rs\. -5,000\.00/);
+      assert.match(await loss.evaluate((el)=>getComputedStyle(el).color),/172, 48, 62/);
+      await page.pdf({path:resolve(report,'receipts','financial-report-A4.pdf'),format:'A4',printBackground:true});
+    }
+    const tamil=await openCounter('owner','/products',{viewport:{width:390,height:850},language:'ta',displaySize:'extra-large'});
+    await tamil.getByText(/2,500/).first().waitFor();
+    await shot(tamil,'tamil-catalogue-'+phase);
+    if(!before) {
+      assert.match(await tamil.locator('.page-content').innerText(),/Rs\. 2,500\.50/);
+      for(const width of [390,768,1440]) {
+        await tamil.setViewportSize({width,height:850});
+        assert.ok(await tamil.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+      }
+    }
+  });
+  await checkCase('currency-'+phase+'-historical-print',async()=>{
+    for(const language of ['en','ta']) {
+      const page=await openCounter('owner','/invoices',{language,viewport:{width:1024,height:950}});
+      const row=tableRow(page,sale.invoiceNumber);
+      await row.getByRole('button').click();
+      const receipt=page.locator('.print-invoice');
+      await receipt.waitFor({state:'attached'});
+      const line=receipt.locator('tbody tr').first();
+      await line.waitFor({state:'attached'});
+      if(!before) {
+        assert.equal(await line.locator('td').nth(1).textContent(),'1');
+        for(const i of [2,3]) assert.match(await line.locator('td').nth(i).textContent(),/Rs\. 1,000,000\.50/);
+      }
+      await shot(page,'historical-invoice-'+language+'-'+phase);
+      await page.emulateMedia({media:'print'});
+      for(const width of [58,80,210]) {
+        await page.setViewportSize({width:Math.floor(width*96/25.4),height:900});
+        if(!before) {
+          const {view,right}=await line.evaluate((el)=>({view:innerWidth,right:el.getBoundingClientRect().right}));
+          assert.ok(right<=view+1,JSON.stringify({width,language,view,right}));
+          for(const column of [2,3]) {
+            const lines=await line.locator('td').nth(column).evaluate((cell)=>{
+              const range=document.createRange();
+              range.selectNodeContents(cell);
+              return new Set([...range.getClientRects()].map(({top})=>top)).size;
+            });
+            assert.equal(lines,1,JSON.stringify({width,language,column}));
+          }
+        }
+        await page.pdf({path:resolve(report,'receipts','invoice-'+language+'-'+width+'-'+phase+'.pdf'),
+          width:width+'mm',height:width===210?'297mm':'180mm',printBackground:true});
+      }
+    }
+  });
+  if(results.cases.some(({status})=>status==='FAIL')) process.exitCode=1;
+}
+
+async function currencyDocuments() {
+  await launchBrowser();
+  await checkCase('currency-repair-and-lease-documents',async()=>{
+    const fixture=counterFixture();
+    Object.assign(fixture.repairs[0],{charge:8882.53,amountPaid:2500.5});
+    reset(fixture,{leasePosting:true});
+    const repairs=await openCounter('owner','/repairs');
+    await button(repairs,'QA-REPAIR-01').click();
+    const receipt=repairs.locator('.repair-receipt');
+    assert.match(await receipt.textContent(),/Rs\. 8,882\.53/);
+    assert.match(await receipt.textContent(),/Rs\. 2,500\.50/);
+    await repairs.evaluate(()=>{window.print=()=>{document.body.dataset.qaPrint='yes';};});
+    await button(repairs,'Print repair receipt').click();
+    assert.equal(await repairs.locator('body').getAttribute('data-qa-print'),'yes');
+    await repairs.pdf({path:resolve(report,'receipts','repair-58mm.pdf'),width:'58mm',height:'180mm'});
+    const start=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Colombo'}).format(new Date());
+    const result=await api('lease:v1:create',{key:randomUUID(),revision:fixture.revision,entry:{
+      price:5850000,service:290000,downMode:'percentage',down:3000,rateBps:400,months:6,start,firstDue:leaseDueDate(start,1),
+      customerId:'qa-customer-credit',productId:'qa-phone',unitId:'qa-unit-1',method:'Cash',
+    }});
+    assert.equal(result.status,200,JSON.stringify(result.data));
+    const leases=await openCounter('owner','/leases/'+result.data.sale.id);
+    const schedule=leases.getByRole('region',{name:'Installment schedule',exact:true});
+    await schedule.getByText('Rs. 8,882.53',{exact:true}).first().waitFor();
+    await schedule.getByText('Rs. 8,882.55',{exact:true}).first().waitFor();
+    await leases.evaluate(()=>{window.print=()=>{document.body.dataset.qaPrint='yes';};});
+    await button(leases,'Installment schedule').click();
+    assert.equal(await leases.locator('body').getAttribute('data-qa-print'),'yes');
+    assert.match(await leases.locator('.lease-print').textContent(),/Rs\. 8,882\.53/);
+    await leases.pdf({path:resolve(report,'receipts','lease-schedule-A4.pdf'),format:'A4'});
+  });
+  if(results.cases.some(({status})=>status==='FAIL')) process.exitCode=1;
+}
+
 async function historyBenchmark() {
   for (const addedSales of [100,500,1000,2500,4500,5000,10000,25000,32400,50000,54000]) {
     reset(historyFixture({ sales: addedSales }));
@@ -1281,7 +1408,9 @@ async function historyBenchmark() {
 }
 
 try {
-  if (mode === 'catalog-before') await catalogueBefore();
+  if (mode==='currency-before'||mode==='currency-after') await currencyBrowser(mode==='currency-before');
+  else if (mode==='currency-documents') await currencyDocuments();
+  else if (mode === 'catalog-before') await catalogueBefore();
   else if (mode === 'catalog-browser') await catalogueBrowser();
   else if (mode === 'purchase-browser') await purchaseBrowser();
   else if (mode === 'pricing-browser') await pricingBrowser();

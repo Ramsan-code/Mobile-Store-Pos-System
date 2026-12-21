@@ -1,3 +1,4 @@
+import MoneyInput from './components/MoneyInput';
 import Purchasing from './pages/Purchasing';
 import Products from './pages/Products';
 import { warrantyMutation,WarrantyError } from '../shared/warranty-workflow.mjs';
@@ -17,7 +18,7 @@ import DemoEntry from './pages/DemoEntry';
 import Dashboard from './pages/Dashboard';
 import Settings from './pages/Settings';
 import { LocalizedLabel } from './locales/Preferences';
-import { dayInColombo, money as currency } from './utils/presentation';
+import { dayInColombo, money } from './utils/presentation';
 import { loadDatabase, saveDatabase } from './repositories/databaseRepository';
 import type { Database, RepairJob, RepairStatus } from './types/database';
 import Pos from './pages/Pos';
@@ -415,7 +416,6 @@ export default function App({ atlas, initialDatabase, initialCounterSaleCount, i
 
 const repairStatuses: RepairStatus[] = ['Received', 'Diagnosing', 'Waiting for parts', 'In progress', 'Ready for pickup', 'Collected'];
 const todayInColombo = () => dayInColombo(new Date());
-const money = (amount: number) => currency(amount);
 
 function Repairs({ db, search, onSave, preserveRecords, hideCosts, canManageParts }: { canManageParts: boolean; db: Database; search: string; onSave: (database: Database) => Promise<void>; preserveRecords: boolean; hideCosts?: boolean }) {
   const { t, label } = usePreferences();
@@ -521,7 +521,7 @@ function RepairForm({ hideCosts, db, job, onClose, onSave }: { hideCosts?: boole
     }}/></label><label>{t('Collection deadline')}<input required type="date" min={receivedAt} readOnly={!notesEditable} value={dueDate} onChange={(event) => setDueDate(event.target.value)}/></label><label className="checkbox-line"><input type="checkbox" disabled={!notesEditable} checked={batteryReceived} onChange={(event) => setBatteryReceived(event.target.checked)}/>{t('Battery received')}</label>
     <label className="checkbox-line"><input type="checkbox" disabled={!notesEditable} checked={memoryCardReceived} onChange={(event) => setMemoryCardReceived(event.target.checked)}/>{t('Memory card received')}</label>
     <label className="form-wide">{t('Other accessories received')}<input maxLength={240} readOnly={!notesEditable} value={receivedAccessories} onChange={(event) => setReceivedAccessories(event.target.value)}/></label>
-    {!hideCosts && <><label>{t("Estimated parts / cost (LKR)")}<input type="number" min="0" step="1" readOnly={!chargeEditable} value={estimatedCost} onChange={(event) => setEstimatedCost(event.target.value)} placeholder={t("0")}/></label><label>{t(enrolledPartsCost ? "Other actual cost (LKR)" : "Actual parts / cost (LKR)")}<input type="number" min="0" step="1" readOnly={!chargeEditable} value={actualCost} onChange={(event) => setActualCost(event.target.value)} placeholder={t("0")}/></label></>}<label>{t("Customer charge (LKR)")}<input required={chargeEditable} readOnly={!chargeEditable} type="number" min="0" step="1" value={charge} onChange={(event) => setCharge(event.target.value)} placeholder={t("0")}/></label><label>{t("Amount received (LKR)")}<input type="number" min="0" step="1" readOnly={!payEditable} value={amountPaid} onChange={(event) => setAmountPaid(event.target.value)} placeholder={t("0")}/></label><label className="form-wide">{t("Technician notes")} <span className="optional">{t("Optional")}</span><textarea rows={2} readOnly={!notesEditable} value={notes} onChange={(event) => setNotes(event.target.value)} placeholder={t("Parts, checks or customer instructions")}/></label></div>{error && <div className="form-error" role="alert">{error}</div>}<footer className="modal-footer"><button className="secondary-button" type="button" onClick={onClose}>{t("Cancel")}</button><button className="primary-button" type="submit" disabled={!selectableCustomers.length}>{t(job ? 'Save changes' : 'Create repair ticket')}</button></footer></form></section></ModalBackdrop>;
+    {!hideCosts && <><label>{t("Estimated parts / cost (LKR)")}<MoneyInput min="0" step="1" readOnly={!chargeEditable} value={estimatedCost} onChange={(event) => setEstimatedCost(event.target.value)} placeholder={t("0")}/></label><label>{t(enrolledPartsCost ? "Other actual cost (LKR)" : "Actual parts / cost (LKR)")}<MoneyInput min="0" step="1" readOnly={!chargeEditable} value={actualCost} onChange={(event) => setActualCost(event.target.value)} placeholder={t("0")}/></label></>}<label>{t("Customer charge (LKR)")}<MoneyInput required={chargeEditable} readOnly={!chargeEditable} min="0" step="1" value={charge} onChange={(event) => setCharge(event.target.value)} placeholder={t("0")}/></label><label>{t("Amount received (LKR)")}<MoneyInput min="0" step="1" readOnly={!payEditable} value={amountPaid} onChange={(event) => setAmountPaid(event.target.value)} placeholder={t("0")}/></label><label className="form-wide">{t("Technician notes")} <span className="optional">{t("Optional")}</span><textarea rows={2} readOnly={!notesEditable} value={notes} onChange={(event) => setNotes(event.target.value)} placeholder={t("Parts, checks or customer instructions")}/></label></div>{error && <div className="form-error" role="alert">{error}</div>}<footer className="modal-footer"><button className="secondary-button" type="button" onClick={onClose}>{t("Cancel")}</button><button className="primary-button" type="submit" disabled={!selectableCustomers.length}>{t(job ? 'Save changes' : 'Create repair ticket')}</button></footer></form></section></ModalBackdrop>;
 }
 
 function RepairDetail({ parts, shopName, hideCosts, job, onClose, onEdit }: { parts: React.ReactNode; shopName: string; hideCosts?: boolean; job: RepairJob; onClose: () => void; onEdit: () => void }) {

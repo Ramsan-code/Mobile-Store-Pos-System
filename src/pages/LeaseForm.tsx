@@ -1,3 +1,4 @@
+import MoneyInput from '../components/MoneyInput';
 import { useRef, useState } from 'react';
 import type { FormEvent } from 'react';
 import { useEmployeeAccount } from '../components/EmployeeAccess';
@@ -48,6 +49,7 @@ export default function LeaseForm({db,posting,revision,customer,onClose,onCreate
   const product=phones.find((row)=>row.id===productId);
   const priced=product&&pricingProduct(product,unit);
   const fixed=unit?.condition==='Used'&&!!unit.purchaseId;
+  const DownInput = downMode === 'amount' ? MoneyInput : 'input';
   const belowMinimum=priced?.minimumPrice !== undefined && input.price < Math.round(priced.minimumPrice*100);
   const unapprovedReduction=!!account && account.role !== 'admin' && !!priced && input.price < Math.round(priced.unitPrice*100);
   const loss=!!unit&&input.price<Math.round(unit.costPrice*100);
@@ -85,12 +87,12 @@ export default function LeaseForm({db,posting,revision,customer,onClose,onCreate
           <option value="">{t('Select an in-stock device')}</option>
           {units.map((row)=><option key={row.id} value={row.id}>{row.imei} {row.serialNumber&&'· '+row.serialNumber}</option>)}
         </select></label>
-        <label>{t('Selling price (LKR)')}<input required type="number" min="0.01" step="0.01" readOnly={fixed} value={price} onChange={(e)=>setPrice(e.target.value)}/></label>
-        <label>{t('Service charge (LKR)')}<input required type="number" min="0" step="0.01" value={service} onChange={(e)=>setService(e.target.value)}/></label>
+        <label>{t('Selling price (LKR)')}<MoneyInput required min="0.01" step="0.01" readOnly={fixed} value={price} onChange={(e)=>setPrice(e.target.value)}/></label>
+        <label>{t('Service charge (LKR)')}<MoneyInput required min="0" step="0.01" value={service} onChange={(e)=>setService(e.target.value)}/></label>
         <label>{t('Down payment basis')}<select aria-label={t('Down payment basis')} value={downMode} onChange={(e)=>{setDownMode(e.target.value as LeaseInput['downMode']);setDown('');}}>
           <option value="percentage">{t('Percentage (%)')}</option><option value="amount">{t('Amount (LKR)')}</option>
         </select></label>
-        <label>{t('Down payment value')}<input required type="number" min="0" max={downMode==='percentage'?100:undefined} step="0.01" value={down} onChange={(e)=>setDown(e.target.value)}/></label>
+        <label>{t('Down payment value')}<DownInput required type="number" min="0" max={downMode==='percentage'?100:undefined} step="0.01" value={down} onChange={(e)=>setDown(e.target.value)}/></label>
         <label>{t('Monthly flat interest (%)')}<input required type="number" min="0" max="100" step="0.01" value={interest} onChange={(e)=>setInterest(e.target.value)}/></label>
         <label>{t('Installment period')}<select aria-label={t('Installment period')} value={months} onChange={(e)=>setMonths(Number(e.target.value) as LeaseInput['months'])}>
           <option value="6">{t('6 months')}</option><option value="12">{t('12 months')}</option>
