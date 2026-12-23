@@ -171,7 +171,7 @@ export default function Purchasing({mode,connection}:{mode:Mode;connection?:Atla
     {success&&<p role="status">{t(success)}</p>}
     {mode!=='statement'&&<p id="purchase-write-status">
       {!data?t(loadError?'Purchasing actions are unavailable until records load.':'Checking purchasing access…'):
-        !writable?t('Purchasing writes are enabled only in the isolated QA workspace.'):
+        !writable?t('Purchasing is read-only for this account or workspace.'):
         ['payments','returns'].includes(mode)?t(mode==='payments'?'Choose a confirmed purchase with an outstanding balance.':'Choose a confirmed purchase with eligible unsold items.'):null}
     </p>}
     {mode==='statement'&&<p id="statement-status">{t('Choose a supplier and date range, then generate the statement.')}</p>}

@@ -1,5 +1,9 @@
 # Changelog
 
+## Purchasing production review · 2026-12-23
+
+Added a server-side production purchasing policy bound to an approved revision, target and Owner. Added transactional Owner revalidation, a bilingual read-only message and regression coverage. Production remains disabled. [Purchasing release review](../QA_REPORTS/purchase-management/15_PRODUCTION_ENABLEMENT.md)
+
 ## Warranty Claims
 
 Added product warranty policies, saved invoice coverage, provisional historical verification, dispatch history, part and replacement approvals, follow-on claim coverage, collection and bilingual receipts.

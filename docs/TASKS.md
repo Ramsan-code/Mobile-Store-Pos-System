@@ -1,5 +1,10 @@
 # Tasks
 
+## Purchasing production review · 2026-12-23
+
+- [x] Trace posting restrictions and verify the local release candidate.
+- [ ] Obtain policy approval, demonstrate full recovery, complete authorized isolated provider and hardware checks, then obtain Owner release approval. [Purchasing release review](../QA_REPORTS/purchase-management/15_PRODUCTION_ENABLEMENT.md)
+
 ## Warranty Claims checkpoint
 
 - [x] Implement and locally verify warranty intake, evidence, custody, stock approvals and collection.

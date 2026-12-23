@@ -1493,7 +1493,7 @@
   "create product model": "புதிய தயாரிப்பு மாதிரி",
   "new supplier": "புதிய வழங்குநர்",
   "record supplier payment": "வழங்குநர் கொடுப்பனவைப் பதிவு செய்",
-  "purchasing writes are enabled only in the isolated qa workspace.": "தனிச் சோதனைப் பணியிடத்தில் மட்டுமே கொள்முதல் பதிவுகளை மாற்றலாம்.",
+  "purchasing is read-only for this account or workspace.": "இந்தக் கணக்கு அல்லது பணியிடத்தில் கொள்முதல் பதிவுகளைப் பார்க்க மட்டுமே முடியும்.",
   "sign in to an approved purchasing workspace.": "அங்கீகரிக்கப்பட்ட கொள்முதல் பணியிடத்தில் உள்நுழைக.",
   "choose a supplier for the statement.": "அறிக்கைக்கான வழங்குநரைத் தேர்ந்தெடுக்கவும்.",
   "no supplier transactions found.": "வழங்குநர் பரிவர்த்தனைகள் கிடைக்கவில்லை.",

@@ -1125,7 +1125,7 @@ async function purchaseBrowser() {
     reset(counterFixture(),{purchasePosting:false});
     for(const [path,action] of [['/suppliers','New supplier'],['/purchases','New purchase'],['/supplier-payments','Record supplier payment'],['/supplier-returns','New supplier return']]) {
       await page.goto(origin+path);
-      await page.getByText('Purchasing writes are enabled only in the isolated QA workspace.',{exact:true}).waitFor();
+      await page.getByText('Purchasing is read-only for this account or workspace.',{exact:true}).waitFor();
       assert.equal(await button(page,action).isVisible(),true);
       assert.equal(await button(page,action).isDisabled(),true);
     }

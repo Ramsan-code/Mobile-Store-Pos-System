@@ -1,5 +1,9 @@
 # Testing
 
+## Purchasing production review · 2026-12-23
+
+Node 24.19.0 passed 256 Vitest tests across 22 files, tsc -b --force, npm run build and a synthetic Firebase build. Vite warned about chunk size. All eight headed Chromium 149 purchase-browser cases passed with simulated Firebase and in-memory transactions, including 42 route/language checks across six widths and five PDF outputs. Hosted and hardware evidence remains outstanding. [Purchasing release review](../QA_REPORTS/purchase-management/15_PRODUCTION_ENABLEMENT.md)
+
 ## Warranty Claims verification
 
 Node 24 verification passed 190 automated tests, forced TypeScript, the Firebase-mode build, headed warranty acceptance, 10 existing browser regression cases and a disposable MongoDB 7.0.29 replica-set run. [Execution matrix](../QA_REPORTS/warranty-claims/08_REGRESSION_RESULTS.md)

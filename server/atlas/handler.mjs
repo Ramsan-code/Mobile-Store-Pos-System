@@ -1,6 +1,7 @@
 import { createHash, timingSafeEqual } from 'node:crypto';
 import { MongoNetworkError, MongoOperationTimeoutError, MongoServerSelectionError } from 'mongodb';
 import { AtlasError, connectAtlas } from './connection.mjs';
+import { purchaseWritable } from './purchase-access.mjs';
 import { atlasRepository } from './repository.mjs';
 import { requestProfile, requireAccess, requirePermission, verifyOrigin } from '../auth/identity.mjs';
 import { accessVersion, warrantyPermissions } from '../../shared/employee-access.mjs';
@@ -56,7 +57,7 @@ export function atlasHandler(env, { local = false, testLeasePosting = false, tes
         if (typeof action === 'string' && action.startsWith('purchase:v1:')) {
           const operation = action.slice('purchase:v1:'.length);
           const input = await payload(req,256*1024);
-          const writable = local && testPurchasePosting && env.VERCEL_ENV !== 'production';
+          const writable = purchaseWritable(env, profile, { local, testPurchasePosting, identity });
           return reply(res,200,await repo.purchase(operation,input,profile,writable,env));
         }
         if (typeof action === 'string' && action.startsWith('catalog:v1:')) {

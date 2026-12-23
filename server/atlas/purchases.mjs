@@ -310,6 +310,14 @@ export function purchaseActions({db,transaction,readRoot,decode,encode,advanceRe
     }
     if (!read&&!writable) fail('purchase_posting_disabled',403);
     return transaction(async(session)=>{
+      // Serialize Owner posting and evidence access against account revocation.
+      // The shared transaction helper already does this for employees.
+      if (!read && profile.role==='admin') {
+        const result=await db.collection('auth_profiles').updateOne(
+          {_id:profile._id,shopId:'shop',role:'admin',status:'active'},
+          {$inc:{operationSequence:1}}, {session});
+        if (result.matchedCount!==1) fail('profile_changed',409);
+      }
       const root=await readRoot(session);
       if (read) return limitResponse(await query(operation,input,profile,session,root,writable));
       if (operation==='identity') {

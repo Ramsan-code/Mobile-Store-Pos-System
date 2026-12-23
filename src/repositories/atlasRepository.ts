@@ -315,7 +315,7 @@ export function atlasMessage(error: unknown) {
     case 'lease_reversal': return 'This repayment cannot be reversed again.';
     case 'lease_posting_disabled': return 'Lease posting is disabled in this workspace.';
     case 'loss_approval': return 'A below-cost sale requires owner approval and a reason.';
-    case 'purchase_posting_disabled': return 'Purchasing writes are enabled only in the isolated QA workspace.';
+    case 'purchase_posting_disabled': return 'Purchasing is read-only for this account or workspace.';
     case 'purchase_imei': return 'Check quantities and unique device identifiers.';
     case 'supplier_overpayment': return 'This payment exceeds the allocated purchase balance.';
     case 'supplier_duplicate': return 'This supplier phone, invoice, or payment reference is already registered.';

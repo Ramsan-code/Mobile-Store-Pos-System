@@ -1,5 +1,9 @@
 # Progress
 
+## Purchasing production review · 2026-12-23
+
+Prepared a default-off Owner gate and reviewed deployment, security, Firebase, RBAC, recovery, purchasing evidence, feature status, roadmap, accessibility, localization and design guidance. Connected testing remains deferred. [Purchasing release review](../QA_REPORTS/purchase-management/15_PRODUCTION_ENABLEMENT.md)
+
 ## Warranty Claims
 
 Added structured catalog coverage, immutable sale-line snapshots and the Owner and Manager claims workflow. Historical verification, supplier and service-centre custody, approved shop replacement, collection, receipts and audit passed local verification. Reviewed database, checkout, repair, finance, leasing, backup, roles and localization. [Evidence](../QA_REPORTS/warranty-claims/10_FINAL_READINESS.md)

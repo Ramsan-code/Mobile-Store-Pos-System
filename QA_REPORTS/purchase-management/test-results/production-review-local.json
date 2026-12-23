@@ -1,0 +1,58 @@
+{
+  "timestamp": "2026-12-23T05:50:09.743Z",
+  "node": "v24.19.0",
+  "environment": "Loopback only. Actual built app and checkout handlers. Synthetic Firebase identity and serial transactional in-memory adapter.",
+  "chromium": "149.0.7827.55",
+  "headed": true,
+  "workers": 1,
+  "cases": [
+    {
+      "id": "purchase-owner-receive-and-pay",
+      "status": "PASS",
+      "durationMs": 8479
+    },
+    {
+      "id": "purchase-return-and-tamil-mobile",
+      "status": "PASS",
+      "durationMs": 5550
+    },
+    {
+      "id": "purchase-used-device-secondary-imei-checkout",
+      "status": "PASS",
+      "durationMs": 1813
+    },
+    {
+      "id": "action-readback-logout-restricted-roles",
+      "status": "PASS",
+      "durationMs": 4804
+    },
+    {
+      "id": "action-owner-archive-and-closed-posting-gate",
+      "status": "PASS",
+      "durationMs": 3581
+    },
+    {
+      "id": "action-system-route-visibility-and-empty-state",
+      "status": "PASS",
+      "durationMs": 47075
+    },
+    {
+      "id": "action-adjacent-create-dialogs",
+      "status": "PASS",
+      "durationMs": 6284
+    },
+    {
+      "id": "action-tamil-supplier-and-generate-statement",
+      "status": "PASS",
+      "durationMs": 1967
+    }
+  ],
+  "routeLanguageChecks": 42,
+  "pdfs": [
+    "supplier-statement-A4.pdf",
+    "supplier-statement-tamil-A4.pdf",
+    "supplier-voucher-58mm.pdf",
+    "supplier-voucher-80mm.pdf",
+    "supplier-voucher-A4.pdf"
+  ]
+}

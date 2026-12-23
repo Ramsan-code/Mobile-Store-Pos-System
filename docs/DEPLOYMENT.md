@@ -1,5 +1,9 @@
 # Deployment
 
+## Purchasing production review · 2026-12-23
+
+Production purchasing remains NO-GO. Keep the approval SHA unset. The release runbook lists the exact server bindings and suspension procedure. [Purchasing release review](../QA_REPORTS/purchase-management/15_PRODUCTION_ENABLEMENT.md)
+
 ## Phase 09 commercial review · 2026-12-16
 
 Recommended baseline is one Vercel Pro deploying seat and Atlas Flex with existing Firebase, Cloudinary and GitHub services, estimated at $28–$50/month within the published usage assumptions. Verify account eligibility and capacity before release. No plan change or deployment is authorized. [Phase 09 evidence](../QA_REPORTS/commercial-review/03_MONTHLY_COST_ESTIMATION.md)

@@ -52,6 +52,41 @@ const byLine=(purchase,index,quantity=1)=>({lineId:purchase.lines[index].id,quan
 const exact=(purchase,index=0)=>({...byLine(purchase,0),unitId:purchase.lines[0].devices[index].unitId});
 
 describe('local supplier purchases and stock',()=>{
+  it('edits suppliers, rejects normalized duplicates, and serializes competing revisions',async()=>{
+    const backend=fixture();
+    const {id}=await accepted(write(backend,'supplier',supplier));
+    const edit={...supplier,id,name:'Updated supplier'};
+    await accepted(write(backend,'supplier',edit));
+    expect((await accepted(call(backend,'supplier',{id}))).supplier.name).toBe(edit.name);
+    expect((await write(backend,'supplier',{...supplier,phone:'+94 71 000 9876'})).status).toBe(409);
+    const results=await Promise.all(['First','Second'].map(name=>write(backend,'supplier',{...edit,name})));
+    expect(results.map(r=>r.status).sort()).toEqual([200,409]);
+    expect(backend.documents.get('suppliers').size).toBe(1);
+  });
+
+  it('blocks all posting and private evidence operations without mutating the closed workspace',async()=>{
+    const backend=fixture({production:true});
+    for (const action of ['supplier','archive-supplier','draft','confirm','reverse','ownership','identity',
+      'inspect','price-device','payments','reverse-payment','request-return','draft-return','submit-return',
+      'approve-return','dispatch','resolve']) {
+      const response=await write(backend,action,{});
+      expect(response.json.error,action).toBe('purchase_posting_disabled');
+      expect(response.status).toBe(403);
+    }
+    expect(backend.documents.get('shop_settings').get('shop').revision).toBe(0);
+    expect(backend.documents.get('auth_audit').size).toBe(0);
+  });
+
+  it('rejects a second confirmation of the same supplier invoice even with a new command key',async()=>{
+    const backend=fixture();
+    const {supplierId}=await confirm(backend,[accessory(2)]);
+    const {id}=await accepted(write(backend,'draft',{supplierId,date,supplierRef:' qa-inv ',lines:[accessory(2)]}));
+    const response=await write(backend,'confirm',{id});
+    expect(response.json.error).toBe('supplier_duplicate');
+    expect(stock(backend,'qa-cable')).toBe(10);
+    expect(backend.documents.get('supplier_ledger').size).toBe(1);
+  });
+
   it('posts ten physical phones plus quantity stock once, retains both IMEIs, reconciles discounts and preserves history',async()=>{
     const backend=fixture();
     const oldSales=JSON.stringify([...backend.documents.get('sales')]);
