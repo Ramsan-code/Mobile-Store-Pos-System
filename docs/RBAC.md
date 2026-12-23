@@ -44,3 +44,9 @@ Products permission covers bounded lists and details. Purchase costs and minimum
 Purchases, Suppliers, Supplier Returns, Supplier Payments and Supplier Statements each require their own page grant. Grant drafts, IMEI entry, inspections, cost visibility, return requests, payment history and document printing separately. Supplier edits, purchase or payment posting and reversal, ownership evidence, device price changes, return approval and financial resolution require the Owner on the server. Existing employee accounts inherit no purchasing grants. See [purchase permissions QA](../QA_REPORTS/purchase-management/10_PERMISSION_SECURITY.md).
 
 2026-12-23 · The versioned purchasing policy allows active Owners and existing delegated actions on an approved target. No UID pin or automatic employee grants apply. [Current release and recovery runbook](../QA_REPORTS/purchase-management/16_RELEASE_RUNBOOK.md)
+
+## Retail label access
+
+Under **Users → Permission management → Products**, assign **Print barcode and price labels** (`catalog.labels`) with Products page access. Remove the action and save to revoke it. Existing employee templates do not gain this action. Inventory access is additionally required for serialized labels and IMEI visibility. Purchase details require the Purchases page. Local demo printing is restricted to Administrator.
+
+The authenticated catalogue label read checks the grant again before printing and returns only sticker fields and selection identifiers. It grants no editing, checkout discount, cost, minimum price or evidence permission. A simulated employee grant, inventory restriction and subsequent revocation were tested in [label QA](../QA_REPORTS/barcode-label-printing/README.md).

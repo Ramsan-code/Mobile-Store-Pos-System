@@ -1,3 +1,5 @@
+import { purchaseLabels } from '../utils/labels';
+import LabelButton from '../components/LabelPrinter';
 import MoneyInput from '../components/MoneyInput';
 import { useEffect,useRef,useState } from 'react';
 import type { FormEvent,ReactNode } from 'react';
@@ -250,9 +252,11 @@ export default function Purchasing({mode,connection}:{mode:Mode;connection?:Atla
         <p>{t('Purchase ID')} {picked.id} · {t('Recorded by')} {picked.actor}</p>
         {picked.total!==undefined&&<p>{t('Total')} {amount(picked.total)} · {t('Amount paid')} {amount(picked.paid??picked.initial?.paid??0)}
           {' · '}{t('Outstanding')} {amount(picked.payable)} {t(picked.paymentStatus??'')}</p>}
+        {picked.status==='Confirmed' && <LabelButton bulk items={purchaseLabels(picked.lines??[])}/>}
         <ul>{picked.lines?.map((line)=><li key={line.id}><strong>{line.productName}</strong> · {line.id} · {line.quantity} · {amount(line.net)}
           {line.devices.length>0&&<ul>{[...line.devices,...(line.replacements??[])].map((unit)=><li key={unit.imei}>{unit.imei}{unit.imei2&&' / '+unit.imei2} · {t(unit.condition)}{unit.status&&' · '+t(unit.status)}{unit.unitId&&<small> · {unit.unitId}</small>}
             <small> {unit.brand} {unit.model} {unit.ram} {unit.storage}</small>
+            {unit.unitId&&unit.status==='In stock'&&<LabelButton items={[{productId:line.productId,unitId:unit.unitId}]}/>}
             {unit.unitId&&unit.condition==='Used'&&writable&&<div className="admin-links">
               {grant('purchases.ownership')&&<>{unit.status!=='In stock'&&unit.status!=='Sold'&&<button className="secondary-button" onClick={()=>prepare('ownership',{unitId:unit.unitId},<OwnershipFields/>)}>{t('Verify ownership')}</button>}
                 <button className="secondary-button" onClick={()=>void read<{maskedNic:string;reference:string;proofType:string;decision:string}>('identity',{id:unit.unitId})

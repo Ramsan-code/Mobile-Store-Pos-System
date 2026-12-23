@@ -1,3 +1,5 @@
+import { productCode } from '../../shared/retail-labels.mjs';
+import LabelButton from '../components/LabelPrinter';
 import { useEffect, useMemo, useState } from 'react';
 import { LayoutGrid, List, Package, Pencil, Smartphone, X } from 'lucide-react';
 import { removalBlock } from '../../shared/record-removal.mjs';
@@ -151,6 +153,7 @@ export default function Products({db,search,setSearch,onSave,owner,connection,sa
     fallback={<div className="product-thumb" aria-hidden="true">{tracksUnits(product) ? <Smartphone size={19}/> : <Package size={19}/>}</div>}/>;
   const openProduct = (product:Product) => setDetail(product);
   const actions = (product:Product,compact=false) => <div className="record-actions">
+    {product.active && <LabelButton items={[{productId:product.id}]}/>}
     <button type="button" className="subtle-button" onClick={()=>openProduct(product)}
       aria-label={t('View product {name}',{name:product.name})}>{t('View product')}</button>
     {!compact && canEdit && <button type="button" className="subtle-button" onClick={()=>setEditing(product)}
@@ -186,6 +189,7 @@ export default function Products({db,search,setSearch,onSave,owner,connection,sa
           placeholder={t(canSeeUnits ? 'Name, model, SKU, barcode or IMEI' : 'Name, model, SKU or barcode')}
           onChange={(event)=>{setSearch(event.target.value);setPosition({filter:'',page:1});}}/></label>
         <div className="catalogue-options">
+          <LabelButton bulk items={rows.filter(product=>product.active).map(product=>({productId:product.id}))}/>
           {seeMinimum && <label className="checkbox-line"><input type="checkbox" checked={missingMinimum}
             onChange={(event)=>{setMissingMinimum(event.target.checked);setPosition({filter:'',page:1});}}/>{t('Without a minimum price')}</label>}
           {owner && <label className="checkbox-line"><input type="checkbox" checked={unassigned}
@@ -211,7 +215,7 @@ export default function Products({db,search,setSearch,onSave,owner,connection,sa
           <tbody>{rows.map((product)=>{
             const {root,sub}=productCategory(product);
             return <tr key={product.id}><td><div className="table-product">{image(product)}<strong>{product.name}</strong></div></td>
-              <td>{product.model || '—'}</td><td><span className="mono">{product.sku}</span><small className="barcode">{product.barcode}</small></td>
+              <td>{product.model || '—'}</td><td><span className="mono">{product.sku}</span><small className="barcode">{productCode(product)}</small></td>
               <td>{root ? categoryName(root) : owner ? t('Unassigned category') : '—'}</td><td>{categoryName(sub)}</td>
               <td className="price-cell">{money(product.unitPrice)}{product.creditPrice!==undefined && <small className="barcode">{t('Credit price')} {money(product.creditPrice)}</small>}
                 {product.discountPrice!==undefined && <small className="barcode">{t('Discount price')} {money(product.discountPrice)}</small>}</td>
@@ -271,7 +275,7 @@ function ProductDetails({product,db,connection,seeMinimum,owner,onClose}: {
   }
   const details: [string,string | undefined][]=[
     ['Model',product.model],['Parent category',root ? category(root) : owner ? t('Unassigned category') : '—'],
-    ['Subcategory',leaf?.parentId ? category(leaf) : '—'],['SKU',product.sku],['Barcode',product.barcode],
+    ['Subcategory',leaf?.parentId ? category(leaf) : '—'],['SKU',product.sku],['Barcode',productCode(product)],
     ['Cash selling price',money(product.unitPrice)],['Credit selling price',product.creditPrice===undefined ? undefined : money(product.creditPrice)],
     ['Discount selling price',product.discountPrice===undefined ? undefined : money(product.discountPrice)],
     ['Available stock',String(product.stock)],['Status',t(product.active ? 'Active' : 'Inactive')],
@@ -286,6 +290,7 @@ function ProductDetails({product,db,connection,seeMinimum,owner,onClose}: {
       <ProductImage product={product} categories={db.categories} size="preview" className="catalogue-detail-image"
         fallback={<p>{t('No product image.')}</p>}/>
       {product.description && <p>{product.description}</p>}
+      {product.active && <LabelButton items={[{productId:product.id}]}/>}
       <dl>{details.map(([key,value])=><div key={key}><dt>{t(key)}</dt><dd>{value || '—'}</dd></div>)}</dl>
       <section><h3>{t('Warranty terms')}</h3>
         {warranty?.available ? <><p>{warranty.duration} {t(warranty.unit)} · {t(warranty.provider)}</p>
@@ -293,7 +298,8 @@ function ProductDetails({product,db,connection,seeMinimum,owner,onClose}: {
           : <p>{warranty?.available===false ? t('No warranty') : product.warranty || t('Not configured')}</p>}
       </section>
       {showUnits && <section><h3>{t('IMEI inventory')}</h3>
-        {rows.length > 0 && <ul>{rows.map((unit)=><li key={unit.id}>{unit.imei || t('Not recorded')}{unit.serialNumber && ' · '+unit.serialNumber} · {t(unit.status)}</li>)}</ul>}
+        {rows.length > 0 && <ul>{rows.map((unit)=><li key={unit.id}>{unit.imei || t('Not recorded')}{unit.serialNumber && ' · '+unit.serialNumber} · {t(unit.status)}
+          {unit.status==='In stock' && <LabelButton items={[{productId:product.id,unitId:unit.id}]}/>}</li>)}</ul>}
         {(!connection || cursor===null) && !rows.length && <p>{t('No individual devices recorded yet.')}</p>}
         {failed && <p role="alert">{t('Could not load devices.')}</p>}
         {connection && cursor!==null && <button type="button" className="secondary-button" disabled={loading} onClick={()=>void load()}>

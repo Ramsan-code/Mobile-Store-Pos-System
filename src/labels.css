@@ -1,0 +1,30 @@
+.label-launch { display:inline-flex; gap:.35rem; align-items:center; white-space:normal; }
+.label-dialog { width:min(58rem,96vw); max-height:94dvh; display:flex; flex-direction:column; }
+.label-dialog :is(.modal-header,.modal-footer) { flex:none; }
+.label-dialog .modal-footer { margin:0; flex-wrap:wrap; }
+.tag-body { overflow:auto; padding:1rem; display:grid; grid-template-columns:minmax(0,1.25fr) minmax(0,1fr); gap:1rem; }
+.tag-body aside { min-width:0; font-size:var(--text-small); }
+.tag-body h3 { margin:0 0 .5rem; }
+.tag-body [role=alert] { font-weight:700; }
+.tag-items { max-height:12rem; overflow:auto; }
+.tag-items>div,.tag-options label,.tag-items label { display:flex; align-items:center; gap:.5rem; overflow-wrap:anywhere; }
+.tag-items>div { justify-content:space-between; padding:.45rem 0; border-bottom:1px solid var(--border); }
+.tag-items small { display:block; color:var(--muted-ink); }
+.tag-body :is(input[type=number],select) { display:block; padding:.4rem; min-width:0; width:100%; background:var(--surface); color:var(--ink); border:1px solid var(--muted-ink); border-radius:.4rem; }
+.tag-items input[type=number] { flex:0 0 4.5rem; }
+.tag-grid,.tag-options { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.55rem; margin-top:.75rem; font-size:var(--text-small); }
+.tag-preview { display:grid; justify-content:safe center; align-items:center; min-height:12rem; margin:.75rem 0; background:var(--canvas); overflow:auto; padding:.75rem; border:1px solid var(--border); border-radius:.6rem; }
+.tag-preview .price-tag { box-shadow:0 3px 14px #0002; }
+.price-tag { box-sizing:border-box; background:white; color:black; text-align:center; font:2.05mm Arial,'Noto Sans Tamil',sans-serif; forced-color-adjust:none; }
+.price-tag>div { height:3mm; line-height:3mm; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.price-tag>div.tag-amount { height:4mm; line-height:4mm; font-weight:700; }
+.price-tag>svg { display:block; width:100%; }
+.tag-roll { display:none; }
+@media(max-width:760px) { .tag-body { grid-template-columns:minmax(0,1fr); } }
+@media print {
+  html:has(.tag-roll),body:has(>.tag-roll) { margin:0!important; padding:0!important; min-width:0; min-height:0; height:auto; overflow:visible!important; }
+  body:has(>.tag-roll)>:not(.tag-roll) { display:none!important; }
+  .tag-roll { display:block; page:retailTag; }
+  .tag-sheet { break-inside:avoid; overflow:hidden; }
+  .tag-sheet+.tag-sheet { break-before:page; }
+}

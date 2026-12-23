@@ -204,6 +204,8 @@ export function atlasConnection(credential: string | (() => Promise<string>), ui
       return scopedWorkspace(scope);
     },
     catalogueSave: (before:Database,next:Database,reasons?:Record<string,string>) => scopeChanges('products',before,next,reasons),
+    labels: (ids:string[],signal?:AbortSignal) =>
+      send<import('../../shared/retail-labels.mjs').LabelData>('catalog:v1:labels',{ids},signal),
     cataloguePage: (filters:CatalogueFilters,signal:AbortSignal) => send<CataloguePage>('catalog:v1:list',filters,signal),
     catalogueCounts: (signal:AbortSignal) => send<CatalogueCounts>('catalog:v1:counts',{},signal),
     catalogueUnits: (id:string,revision:number,after?:string,signal?:AbortSignal) =>

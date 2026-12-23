@@ -1,3 +1,4 @@
+import { productCode } from '../../shared/retail-labels.mjs';
 import type { Language } from '../locales/Preferences';
 import type { Category, Product } from '../types/database';
 import { categoryColor } from './categoryColors';
@@ -19,5 +20,5 @@ export function matchesCategory(product: Product, categories: Map<string, Catego
 }
 
 export function matchesProductSearch(product: Product, search: string) {
-  return `${product.name} ${product.sku} ${product.barcode} ${product.brand ?? ''} ${product.model ?? ''}`.toLowerCase().includes(search.trim().toLowerCase());
+  return `${product.name} ${product.sku} ${productCode(product)} ${product.brand ?? ''} ${product.model ?? ''}`.toLowerCase().includes(search.trim().toLowerCase());
 }

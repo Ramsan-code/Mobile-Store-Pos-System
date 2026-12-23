@@ -1,3 +1,4 @@
+import { duplicateCode, productCode } from '../../shared/retail-labels.mjs';
 import { money } from '../utils/presentation';
 import MoneyInput from '../components/MoneyInput';
 import { Lock } from 'lucide-react';
@@ -91,8 +92,7 @@ function ProductEditor({ db, onSave, product, onClose, manageMinimum, maySeeMini
     if (!db.categories.some((item) => item.id === next.category && (item.active || !next.active))) {
       setError(t('Choose an active category for this product.')); return;
     }
-    if (db.products.some((item) => item.id !== next.id && (item.sku.toLowerCase() === next.sku.toLowerCase() ||
-      (next.barcode && item.barcode.toLowerCase() === next.barcode.toLowerCase())))) {
+    if (duplicateCode([...db.products.filter(item=>item.id!==next.id),next],db.stockUnits)) {
       setError(t('That SKU or barcode is already in use.')); return;
     }
     if(next.warrantyPolicy!==undefined&&!validWarrantyPolicy(next.warrantyPolicy)){
@@ -112,7 +112,7 @@ function ProductEditor({ db, onSave, product, onClose, manageMinimum, maySeeMini
     <form className="module-form" onSubmit={(event) => { event.preventDefault(); save(); }}>
       {(['name', 'sku', 'barcode', 'brand', 'model', 'warranty'] as const).map((key) =>
         <label key={key}>{label({ name: 'Name', sku: 'SKU', barcode: 'Barcode', brand: 'Brand', model: 'Model', warranty: 'Legacy warranty note' }[key])}
-          <input required={key === 'name' || key === 'sku'} readOnly={!detailsEditable} value={draft[key] ?? ''} onChange={(e) => patch({ [key]: e.target.value })}/>
+          <input placeholder={key==='barcode' ? productCode(draft) : undefined} required={key === 'name' || key === 'sku'} readOnly={!detailsEditable} value={draft[key] ?? ''} onChange={(e) => patch({ [key]: e.target.value })}/>
         </label>)}
       <label className="form-wide">{label('Description')}<textarea readOnly={!detailsEditable} value={draft.description ?? ''} onChange={(e) => patch({ description: e.target.value })}/></label>
       <label>{label('Category')}<select required disabled={!detailsEditable} className="category-select"

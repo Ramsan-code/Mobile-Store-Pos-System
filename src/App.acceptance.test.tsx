@@ -1,5 +1,9 @@
 // @vitest-environment jsdom
 
+import { LabelSource } from './components/LabelPrinter';
+import Purchasing from './pages/Purchasing';
+import type { AtlasConnection } from './repositories/atlasRepository';
+import { deviceCode, productCode, retailLabels } from '../shared/retail-labels.mjs';
 import { act } from 'react';
 import { createRoot } from 'react-dom/client';
 import type { Root } from 'react-dom/client';
@@ -107,6 +111,83 @@ async function importDemoBackup(content: string, name: string) {
 }
 
 describe('localhost demo acceptance', () => {
+  it('prints selected label copies and scans a stable generated code at the current price', async () => {
+    const db = loadDatabase();
+    const item = db.products.find(product=>product.id==='prd-004')!;
+    Object.assign(item,{barcode:'',creditPrice:55000,discountPrice:1200});
+    saveDatabase(db);
+    const before=loadDatabase();
+    await open('/products');
+    await act(()=>button('Print price label',rowContaining(item.sku)).click());
+    const code=productCode(item);
+    expect(element('.tag-preview').textContent).toContain(code);
+    await fill(field('Price type'),'credit');
+    expect(element('.tag-amount').textContent).toBe('Rs. 55,000.00');
+    await fill(field('Price type'),'discount');
+    await fill(element<HTMLInputElement>('.tag-items input[type=number]'),'3');
+    const print=vi.spyOn(window,'print').mockImplementation(()=>{});
+    await act(()=>button('Print (3)').click());
+    expect(print).toHaveBeenCalledOnce();
+    expect(document.querySelectorAll('.tag-roll .price-tag')).toHaveLength(3);
+    expect(element('.tag-roll .tag-amount').textContent).toBe('Rs. 1,200.00');
+    expect(loadDatabase()).toEqual(before);
+    const updated=loadDatabase();
+    updated.products.find(product=>product.id===item.id)!.unitPrice=2900;
+    saveDatabase(updated);
+    await open('/pos');
+    await scanBarcode(code);
+    expect(element('.cart-line').textContent).toContain(item.name);
+    expect(element('.cart-line').textContent).toContain(money(2900));
+  });
+
+  it('scans a device sticker into the same cart unit as the second IMEI',async()=>{
+    const db=loadDatabase();
+    const unit=db.stockUnits.find(row=>row.status==='In stock' && row.imei)!;
+    unit.imei2='990000000000009';
+    saveDatabase(db);
+    await open('/pos');
+    await scanBarcode(deviceCode(unit));
+    expect(element('.cart-line').textContent).toContain(unit.imei);
+    await scanBarcode(unit.imei2);
+    expect(document.querySelectorAll('.cart-line')).toHaveLength(1);
+  });
+
+  it('prints a confirmed purchase and individual used device through read-only provider calls',async()=>{
+    const db=loadDatabase();
+    const item=db.products.find(p=>p.id==='prd-004')!;
+    const device=db.stockUnits.find(u=>u.status==='In stock' && u.imei)!;
+    Object.assign(device,{condition:'Used',purchaseId:'qa',purchasePricing:{unitPrice:55000,minimumPrice:38500}});
+    const record={id:'qa',reference:'QA-ONLY',status:'Confirmed',lines:[
+      {id:'a',productId:item.id,productName:item.name,quantity:3,devices:[]},
+      {id:'b',productId:device.productId,productName:'Phone',quantity:1,devices:[{...device,unitId:device.id}]},
+    ]};
+    const purchasing=vi.fn(async(action:string)=>action==='detail'?{record}:{records:action==='list'?[record]:[],revision:1,page:1,total:1});
+    const labels=vi.fn(async(ids:string[])=>retailLabels(db.products.filter(p=>ids.includes(p.id)),db.stockUnits,'QA ONLY'));
+    const connection={purchasing,labels} as unknown as AtlasConnection;
+    root=createRoot(element('#app'));
+    const router=createBrowserRouter([{path:'*',element:<LabelSource.Provider value={{db,allowed:true,connection}}>
+      <Purchasing mode="list" connection={connection}/></LabelSource.Provider>}]);
+    await act(()=>root?.render(<PreferencesProvider><RouterProvider router={router}/></PreferencesProvider>));
+    await act(()=>button('View').click());
+    await act(()=>button('Print labels').click());
+    const print=vi.spyOn(window,'print').mockImplementation(()=>{});
+    await act(async()=>{button('Print (4)').click();});
+    expect(document.querySelectorAll('.tag-roll .price-tag')).toHaveLength(4);
+    expect(element('.tag-roll').textContent).toContain(money(55000));
+    expect(element('.tag-roll').textContent).not.toContain(device.imei);
+    expect(element('.tag-roll').textContent).not.toContain(money(38500));
+    await act(()=>button('Cancel',element('.label-dialog')).click());
+    await act(()=>button('Print price label').click());
+    expect(element('.tag-preview').textContent).toContain(deviceCode(device));
+    device.purchasePricing!.unitPrice=56000;
+    await act(async()=>{button('Print (1)').click();});
+    expect(print).toHaveBeenCalledOnce();
+    expect(element('.tag-preview').textContent).toContain(money(56000));
+    await act(async()=>{button('Print (1)').click();});
+    expect(print).toHaveBeenCalledTimes(2);
+    expect(purchasing.mock.calls.every(([op])=>['list','detail','supplier-options','catalogue'].includes(op))).toBe(true);
+  });
+
   it('scans a barcode and persists a cash sale, payment, stock movement and invoice together', async () => {
     const before = loadDatabase();
     const item = before.products.find(({ id }) => id === 'prd-004')!;

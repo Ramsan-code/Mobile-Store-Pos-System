@@ -1,5 +1,9 @@
 # Testing
 
+## Barcode and price labels · 2026-12-23
+
+Node 24.19.0 passed 274 tests across 23 files and the TypeScript production build with a Vite chunk warning. Headed Chromium generated six synthetic PDFs. ZXing decoded all ten pages at 203 dpi. Purchase UI and employee authorization used simulated providers. See [label QA](../QA_REPORTS/barcode-label-printing/README.md) for evidence and limitations.
+
 ## Sample bill printing · 2026-12-23
 
 Node 24 TypeScript build and all 21 app acceptance tests passed, including a print spy and unchanged database check. Local Chromium at 390 px and 130% display size invoked the stubbed print action in English and Tamil. Separate Chromium PDFs at 58 and 80 mm each fit one 160 mm page with the draft footer. Physical printing and hosted behavior remain untested.
@@ -143,6 +147,7 @@ Open localhost in the disposable profile and choose a demo administrator or cash
 Record PASS, FAIL, BLOCKED or NOT TESTED beside each line with the device or environment and one piece of evidence. Run the steps with a disposable product, customer, repair, employee and images. Use actual business data only for previously authorized read-only checks.
 
 - [ ] **Sign-in and access.** Owner opens the correct workspace and reload preserves the session. Verify logout and re-login on the isolated Firebase project, and confirm Manager and Cashier see only the modules they need. Confirm direct unauthorized requests are refused.
+- [ ] **Price labels.** Verify an authorized reprint and revocation, physical alignment and scans of a manufacturer code, an internal code and a used phone. Compare POS pricing after a price change.
 - [ ] **Counter.** Scan an accessory, sell one serialized phone, and complete simulated cash, card and credit checkouts. Compare the payment, credit balance, stock movement and invoice. Reprint a receipt on the shop's thermal printer and check totals, text fit and logo.
 - [ ] **Shop operations.** Edit the shop contact details, add a product and category, record and repay customer credit, update a repair, record a simulated reload, and check income, expense, salary and daily/monthly reports. Compare the tested totals rather than relying on screens opening.
 - [ ] **Display.** Verify Tamil and English at 100%, 115% and 130%, on phone and desktop widths. Check icon sizes, menu and cart navigation, checkout speed, loading and messages after an error. Confirm preferences remain after reloading.

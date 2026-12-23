@@ -32,3 +32,9 @@ The PDFs confirmed embedded Inter and Noto Sans Tamil and readable labels in the
 ## Supplier purchasing checks
 
 Scan each IMEI into its own device row and verify the second IMEI selects the same physical phone in POS. Confirm duplicate scans are rejected. Print supplier vouchers on the shop's 58 mm and 80 mm printer configurations. Review paper width, long references, amounts, signatures and cutting. Review the supplier statement on A4. Chromium keyboard entry and PDF output are covered in the [purchase QA results](../QA_REPORTS/purchase-management/11_BROWSER_TEST_RESULTS.md).
+
+## Price stickers
+
+- [ ] Record printer model, driver, OS, resolution and actual sticker width, height and gap. Start with one [synthetic label](../QA_REPORTS/barcode-label-printing/README.md). Use matching stock, 100% scale, zero browser margins and no headers or footers. Avoid adding the gap twice.
+- [ ] Check edge clearance, quiet zones, legible price and Tamil text. Verify feed alignment across multiple copies. Confirm the scanner preserves leading zeros and sends Enter for manufacturer, GM and GD codes.
+- [ ] Check one dual-SIM phone selects one device and the correct price. Reprice a disposable demo item and verify the old sticker retrieves the current price. Explain the difference and replace the sticker. Record the physical results separately from PDF decoding.

@@ -1,3 +1,4 @@
+import { duplicateCode } from '../../shared/retail-labels.mjs';
 import { validWarrantyRecords } from '../../shared/warranty-workflow.mjs';
 import { validWarrantyPolicy, validWarrantyLine } from '../../shared/warranty-policy.mjs';
 import { validStoredLeases } from '../../shared/phone-leasing.mjs';
@@ -215,6 +216,7 @@ export function validateSnapshot(data, { migration = false, requireLegacyAdmin =
     identifiers.add(value);
   }
   unique(data.products,'barcode','barcode'); unique(data.products,'sku','sku'); unique(data.stockUnits,'imei','imei');
+  if (duplicateCode(data.products,data.stockUnits)) fail('barcode');
   unique(data.sales,'invoiceNumber','invoice'); unique(data.users,'username','username');
   if (!validCategoryHierarchy(data.categories)) fail('category_hierarchy');
   const includes = (key, id) => data[key].some((record) => record.id === id);

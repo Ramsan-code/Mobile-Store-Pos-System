@@ -1,5 +1,9 @@
 # Changelog
 
+## Barcode and price labels · 2026-12-23
+
+Added price and barcode stickers with selectable selling prices, per-device identification, purchase quantities, millimeter presets and custom layouts. Added a separate employee print grant.
+
 ## Sample bill printing · 2026-12-23
 
 Admins can choose **Print Sample Bill** in Invoice settings to print the current preview in English or Tamil.

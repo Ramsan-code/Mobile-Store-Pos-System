@@ -27,6 +27,7 @@ export const pages = [
 ];
 
 export const actions = [
+  action('catalog.labels','products','Print barcode and price labels','பார்கோடு மற்றும் விலைச் சீட்டுகளை அச்சிடு'),
   action('catalog.create','products','Create products','பொருட்களை உருவாக்கு'),
   action('catalog.edit','products','Edit product details','பொருள் விவரங்களைத் திருத்து'),
   action('catalog.price','products','Change selling prices','விற்பனை விலைகளை மாற்று'),

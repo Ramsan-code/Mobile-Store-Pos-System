@@ -1,5 +1,9 @@
 # Progress
 
+## Barcode and price labels · 2026-12-23
+
+Implemented barcode and price labels in Products, Inventory and confirmed purchase details. Reviewed shop settings, purchase QA, the employee registry, pricing, hardware, brand, assets, styles, accessibility and localization. Updated RBAC, hardware QA, feature review and the client checklist. Derived codes require no seed or schema changes. See [label evidence](../QA_REPORTS/barcode-label-printing/README.md). Hosted and physical checks remain open.
+
 ## Sample bill printing · 2026-12-23
 
 Added sample printing to the admin invoice preview using the existing POS receipt layout. Reviewed shop settings, admin, accessibility, localization, style, brand, assets and hardware QA guidance. Updated Shop Settings and Testing. No schema or seed changes.

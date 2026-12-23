@@ -1,3 +1,4 @@
+import { retailLabels } from '../../shared/retail-labels.mjs';
 import { hasAccess } from '../../shared/employee-access.mjs';
 import { scopedRow } from '../auth/scoped-workspace.mjs';
 import { AtlasError } from './connection.mjs';
@@ -21,7 +22,20 @@ export function catalogueQueries({db,transaction,readRoot,decode,limitResponse})
   }
 
   return (operation,input,profile) => transaction(async (session) => {
-    const {revision} = await readRoot(session);
+    const {revision,settings} = await readRoot(session);
+    if (operation === 'labels') {
+      if (!hasAccess(profile,'catalog.labels')) forbid();
+      if (!shape(input,['ids']) || !Array.isArray(input.ids) || !input.ids.length || input.ids.length > 50 ||
+          !input.ids.every(id => validId(id) && id)) invalid();
+      const items = (await products.find({_id:idFilter(input.ids)},{session}).sort({_id:1}).toArray())
+        .map(row => decode(row.record));
+      const devices = items.filter(item => item.serialized ?? item.category === 'Mobile Phones');
+      const units = hasAccess(profile,'page.inventory') && devices.length ?
+        await stock.find({'record.productId':idFilter(devices.map(item=>item.id)),'record.status':'In stock'},{session})
+          .sort({_id:1}).limit(501).toArray() : [];
+      if (units.length > 500) invalid();
+      return limitResponse(retailLabels(items,units.map(row=>decode(row.record)),settings.shopName));
+    }
     if (operation === 'units') {
       if (!shape(input,['id','after','revision']) || !validId(input.id) || !input.id ||
           !Number.isSafeInteger(input.revision) || input.after !== undefined && (!validId(input.after) || !input.after)) invalid();

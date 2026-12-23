@@ -1,3 +1,4 @@
+import { deviceCode, productCode } from '../../shared/retail-labels.mjs';
 import MoneyInput from '../components/MoneyInput';
 import { money } from '../utils/presentation';
 import { useAccess, useEmployeeAccount } from '../components/EmployeeAccess';
@@ -153,10 +154,16 @@ export default function Pos({ db, onSave, atlasCheckout, quoteCheckout, recoverC
     const value = term.trim().toLowerCase();
     if (!value) return;
     const eligible = (product: Product) => product.active && categoryAvailable(product);
-    const exact = db.products.find((item) => eligible(item) && [item.barcode, item.sku].some((code) => code.toLowerCase() === value));
+    const products = db.products.filter(item => eligible(item) &&
+      [productCode(item),item.sku].some(code => code.toLowerCase() === value));
+    const devices = value.startsWith('gd') ? db.stockUnits.filter(item=>deviceCode(item).toLowerCase()===value) : [];
+    if (products.length + devices.length > 1) {
+      setError(t('That SKU or barcode is already in use.')); return;
+    }
+    const exact = products[0];
     if (exact) { addProduct(exact); setTerm(''); return; }
 
-    const unit = db.stockUnits.find((item) => item.imei === value || item.imei2 === value) ??
+    const unit = devices[0] ?? db.stockUnits.find((item) => item.imei === value || item.imei2 === value) ??
       db.stockUnits.find((item) => item.serialNumber.toLowerCase() === value);
     if (unit) {
       const product = db.products.find((item) => item.id === unit.productId && eligible(item) && tracksUnits(item));

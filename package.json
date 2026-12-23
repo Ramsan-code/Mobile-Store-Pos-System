@@ -23,6 +23,7 @@
     "@firebase/auth": "1.13.6",
     "@vitejs/plugin-react": "latest",
     "firebase-admin": "14.6.0",
+    "jsbarcode": "^3.12.3",
     "lucide-react": "latest",
     "mongodb": "7.10.0",
     "react": "latest",

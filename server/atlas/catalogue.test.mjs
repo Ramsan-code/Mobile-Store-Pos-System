@@ -115,3 +115,20 @@ describe('Products catalogue endpoints',()=>{
     expect(backend.documents.get('sales').size).toBe(2);
   });
 });
+
+it('requires current label and inventory grants and projects retail data without financial fields',async()=>{
+  const backend=fixture(0);
+  const employee=backend.documents.get('auth_profiles').get('cashier');
+  const labels=()=>call(backend,'catalog:v1:labels',{ids:['qa-cable','qa-phone']},'cashier');
+  employee.access={version:1,grants:['page.products']};
+  expect((await labels()).status).toBe(403);
+  employee.access.grants.push('catalog.labels');
+  const products=await labels();
+  expect(products.json.records).toMatchObject([{productId:'qa-cable',cash:1500}]);
+  employee.access.grants.push('page.inventory');
+  const data=await labels();
+  expect(data.json.records).toHaveLength(3);
+  expect(JSON.stringify(data.json)).not.toMatch(/cost|minimum|purchase|seller|profit|22000|19000/i);
+  employee.access.grants=['page.products','page.inventory'];
+  expect((await labels()).status).toBe(403);
+});

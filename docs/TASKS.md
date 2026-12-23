@@ -1,5 +1,10 @@
 # Tasks
 
+## Barcode and price labels · 2026-12-23
+
+- [x] Add permission-controlled retail labels, stable device scans, bilingual preview and local print verification.
+- [ ] Verify actual shop printer stock, feed, scanner output and authorized hosted employee workflow before acceptance.
+
 ## Sample bill printing · 2026-12-23
 
 - [x] Print a sample receipt from unsaved admin settings without changing sales, stock or saved settings.
