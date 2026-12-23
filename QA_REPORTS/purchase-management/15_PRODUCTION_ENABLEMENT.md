@@ -1,5 +1,7 @@
 # Gunam Mobile purchasing release review · 2026-12-23
 
+**Historical review.** The [current runbook](16_RELEASE_RUNBOOK.md) supersedes the SHA, single-Owner and backup instructions below.
+
 **NO-GO for daily production posting.** No provider settings, credentials, deployment, seed or live records were changed. The local candidate is disabled by default. This review does not authorize release.
 
 ## Restriction and scope

@@ -1,5 +1,9 @@
 # Progress
 
+## Purchasing release candidate · 2026-12-23
+
+Implemented policy-version approval, delegated permissions, bounded encrypted export and isolated recovery. Reviewed prior QA restrictions, database and backup, Firebase, RBAC, deployment, UI localization and accessibility, acceptance, business rules and feature status. No provider connection or release. [Current release and recovery runbook](../QA_REPORTS/purchase-management/16_RELEASE_RUNBOOK.md)
+
 ## Purchasing production review · 2026-12-23
 
 Prepared a default-off Owner gate and reviewed deployment, security, Firebase, RBAC, recovery, purchasing evidence, feature status, roadmap, accessibility, localization and design guidance. Connected testing remains deferred. [Purchasing release review](../QA_REPORTS/purchase-management/15_PRODUCTION_ENABLEMENT.md)

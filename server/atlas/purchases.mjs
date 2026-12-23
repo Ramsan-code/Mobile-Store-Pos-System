@@ -721,3 +721,10 @@ export function purchaseActions({db,transaction,readRoot,decode,encode,advanceRe
     }
   }
 }
+
+// Check current and archived evidence without returning plaintext to the recovery operator.
+export function verifySellerEvidence(record,unit,env) {
+  const scope='shop:'+unit.id;
+  return (record._id===scope || record._id.startsWith(scope+':')) &&
+    reveal(record,env,scope).purchaseId===unit.purchaseId;
+}

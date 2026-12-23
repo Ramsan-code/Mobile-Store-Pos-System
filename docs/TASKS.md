@@ -1,5 +1,10 @@
 # Tasks
 
+## Purchasing release candidate · 2026-12-23
+
+- [x] Rehearse concurrent confirmation, rollback, replay and recovery on a disposable local MongoDB replica set.
+- [ ] Authorize isolated read-only preflight separately, then verify provider isolation, approve testing, confirm financial and privacy treatment, rehearse hosted recovery and verify shop devices before release. [Current release and recovery runbook](../QA_REPORTS/purchase-management/16_RELEASE_RUNBOOK.md)
+
 ## Purchasing production review · 2026-12-23
 
 - [x] Trace posting restrictions and verify the local release candidate.

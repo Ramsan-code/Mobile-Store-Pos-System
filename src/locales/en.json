@@ -1,4 +1,6 @@
 {
+  "check the purchasing recovery keys and ledger before exporting.": "Check the purchasing recovery keys and ledger before exporting.",
+  "business records are encrypted. keep the included images private. operator restore is required.": "Business records are encrypted. Keep the included images private. Operator restore is required.",
   "legacy warranty note": "Legacy warranty note",
   "warranty claims": "Warranty Claims",
   "warranty available": "Warranty available",

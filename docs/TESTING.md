@@ -1,5 +1,9 @@
 # Testing
 
+## Purchasing release candidate · 2026-12-23
+
+261 tests in 22 files passed on Node 24.19.0, plus forced TypeScript and production and synthetic builds. Vite chunk warning remains. Eleven headed Chromium 149 cases passed across purchasing, LKR display, English and Tamil receipts, reports, repairs and leases. Browser download verified encrypted payload. A separate MongoDB 7.0.29 loopback replica set verified races, failed writes, rollback, replay and restoration of 51 documents in 31 collections. Hosted providers and devices remain unverified. [Current release and recovery runbook](../QA_REPORTS/purchase-management/16_RELEASE_RUNBOOK.md)
+
 ## Purchasing production review · 2026-12-23
 
 Node 24.19.0 passed 256 Vitest tests across 22 files, tsc -b --force, npm run build and a synthetic Firebase build. Vite warned about chunk size. All eight headed Chromium 149 purchase-browser cases passed with simulated Firebase and in-memory transactions, including 42 route/language checks across six widths and five PDF outputs. Hosted and hardware evidence remains outstanding. [Purchasing release review](../QA_REPORTS/purchase-management/15_PRODUCTION_ENABLEMENT.md)

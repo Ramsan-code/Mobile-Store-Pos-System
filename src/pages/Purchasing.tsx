@@ -166,6 +166,10 @@ export default function Purchasing({mode,connection}:{mode:Mode;connection?:Atla
         onClick={()=>{setPicked(undefined);setEditor('return');}}>{t('New supplier return')}</button>}
       {mode==='statement'&&<button className="primary-button" disabled={!query.supplier||!!(query.from&&query.to&&query.from>query.to)}
         aria-describedby="statement-status" onClick={()=>{setStatementRequested(true);setRefresh((value)=>value+1);}}>{t('Generate statement')}</button>}
+      {mode==='payments'&&grant('supplier-payments.print')&&!data?.records.some(row=>row.kind==='Payment')&&
+        <button className="secondary-button" disabled>{t('Print voucher')}</button>}
+      {mode==='statement'&&grant('supplier-statements.print')&&(!statementRequested||!data||loadError)&&
+        <button className="secondary-button" disabled aria-describedby="statement-status">{t('Print statement')}</button>}
     </div></div>
     {error&&!editor&&!task&&<p role="alert" className="form-error">{t(error)}</p>}
     {success&&<p role="status">{t(success)}</p>}

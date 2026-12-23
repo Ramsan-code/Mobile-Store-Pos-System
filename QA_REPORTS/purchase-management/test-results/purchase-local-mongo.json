@@ -1,0 +1,18 @@
+{
+  "version": "7.0.29",
+  "environment": "Disposable loopback MongoDB replica set, synthetic Owner, no provider connections",
+  "restored": {
+    "collections": 31,
+    "documents": 51
+  },
+  "checks": [
+    "Late ledger failure rolled back",
+    "Concurrent confirmation and replay posted once",
+    "Duplicate IMEI rejected",
+    "Payment and credit reconciled to LKR 9750",
+    "Restore failure rolled back",
+    "All collections read back before commit",
+    "Existing target refused",
+    "Recovered stock, evidence, statement and replay verified after commit"
+  ]
+}

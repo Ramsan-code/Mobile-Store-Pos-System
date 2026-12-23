@@ -1,5 +1,9 @@
 # Changelog
 
+## Purchasing release candidate · 2026-12-23
+
+Replaced the commit and single-UID approval scheme with a versioned policy and active role/grant checks. Added separate acceptance configuration, encrypted purchasing backup, isolated restore and visible empty-list print controls. No activation. [Current release and recovery runbook](../QA_REPORTS/purchase-management/16_RELEASE_RUNBOOK.md)
+
 ## Purchasing production review · 2026-12-23
 
 Added a server-side production purchasing policy bound to an approved revision, target and Owner. Added transactional Owner revalidation, a bilingual read-only message and regression coverage. Production remains disabled. [Purchasing release review](../QA_REPORTS/purchase-management/15_PRODUCTION_ENABLEMENT.md)

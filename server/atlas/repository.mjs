@@ -1,3 +1,4 @@
+import { createRecovery } from './recovery.mjs';
 import { purchaseActions,purchaseCollections,purchaseIndexes } from './purchases.mjs';
 import { pricingFields } from '../../shared/checkout-pricing.mjs';
 import { assertSupplierIdentifiersAvailable, warrantyActions, warrantyIndexes, claimCollection, verificationCollection } from './warranty.mjs';
@@ -39,6 +40,8 @@ function counterResponse(value) {
 const warrantyCollections={warrantyClaims:claimCollection,warrantyVerifications:verificationCollection};
 const workspaceCollections = ['shop_settings', 'migration_records', 'checkout_requests', ...Object.values(collections),...Object.values(warrantyCollections)];
 const firebaseCollections = ['auth_profiles', 'auth_setup', 'auth_audit', 'cloud_upload_receipts',...purchaseCollections];
+
+export const recoveryCollections = [...workspaceCollections,...firebaseCollections];
 
 export async function workspaceInitializationState(db, session) {
   const options = { session, projection: { _id: 1 } };
@@ -383,8 +386,20 @@ export function atlasRepository({ client, db }) {
       const database = await readSnapshot(session);
       return profile ? visibleWorkspace(database, profile.role) : database;
     }),
-    backup: (profile) => transaction(async (session) => {
-      if(await db.collection('supplier_purchases').findOne({}, {session,projection:{_id:1}})) throw new AtlasError(409,'purchase_backup');
+    backup: (profile,env={}) => transaction(async (session) => {
+      // Include supplier-only edits made before the first purchase.
+      const exists={session,projection:{_id:1}};
+      if (await db.collection('supplier_purchases').findOne({},exists) ||
+          await requests.findOne({_id:{$regex:'^supplier:'}},exists) ||
+          await db.collection('supplier_ledger').findOne({},exists) ||
+          await db.collection('supplier_identity').findOne({},exists) ||
+          await db.collection('supplier_returns').findOne({},exists)) {
+        const owner=await db.collection('auth_profiles').updateOne(
+          {_id:profile._id,role:'admin',shopId:'shop',status:'active'},{$inc:{operationSequence:1}},{session});
+        if (owner.matchedCount!==1) throw new AtlasError(403,'forbidden');
+        await recordActivity(db,profile._id,'encrypted_recovery_issued','shop',session);
+        return createRecovery(db,session,recoveryCollections,env);
+      }
       const database = await readWarranty(await readSnapshot(session),session);
       await recordActivity(db, profile._id, 'backup_snapshot_issued', 'shop', session);
       return database;

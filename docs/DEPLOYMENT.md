@@ -2,7 +2,7 @@
 
 ## Purchasing production review · 2026-12-23
 
-Production purchasing remains NO-GO. Keep the approval SHA unset. The release runbook lists the exact server bindings and suspension procedure. [Purchasing release review](../QA_REPORTS/purchase-management/15_PRODUCTION_ENABLEMENT.md)
+Production posting remains NO-GO. Leave POS_PURCHASE_RELEASE unset. The policy version and active grants replace the previous revision and UID pins. [Current release and recovery runbook](../QA_REPORTS/purchase-management/16_RELEASE_RUNBOOK.md)
 
 ## Phase 09 commercial review · 2026-12-16
 

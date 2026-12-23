@@ -1,0 +1,261 @@
+{
+  "runs": [
+    {
+      "timestamp": "2026-12-23T05:57:52.280Z",
+      "environment": "Loopback only. Actual built app and checkout handlers. Synthetic Firebase identity and serial transactional in-memory adapter.",
+      "chromium": "149.0.7827.55",
+      "headed": true,
+      "node": "v24.19.0",
+      "cases": [
+        {
+          "id": "currency-after-display-and-input",
+          "status": "PASS",
+          "durationMs": 4365
+        },
+        {
+          "id": "currency-after-historical-print",
+          "status": "PASS",
+          "durationMs": 3748
+        }
+      ],
+      "measurements": 0
+    },
+    {
+      "timestamp": "2026-12-23T05:58:01.776Z",
+      "environment": "Loopback only. Actual built app and checkout handlers. Synthetic Firebase identity and serial transactional in-memory adapter.",
+      "chromium": "149.0.7827.55",
+      "headed": true,
+      "node": "v24.19.0",
+      "cases": [
+        {
+          "id": "currency-repair-and-lease-documents",
+          "status": "PASS",
+          "durationMs": 2900
+        }
+      ],
+      "measurements": 0
+    },
+    {
+      "timestamp": "2026-12-23T05:57:35.642Z",
+      "environment": "Loopback only. Actual built app and checkout handlers. Synthetic Firebase identity and serial transactional in-memory adapter.",
+      "chromium": "149.0.7827.55",
+      "headed": true,
+      "node": "v24.19.0",
+      "cases": [
+        {
+          "id": "purchase-owner-receive-and-pay",
+          "status": "PASS",
+          "durationMs": 9118,
+          "measurement": {
+            "encryptedDownload": true,
+            "purchaseTotal": 100750,
+            "outstanding": 93750,
+            "usedRelease": "In stock",
+            "voucherPrintLayouts": [
+              "A4",
+              "58 mm",
+              "80 mm"
+            ]
+          }
+        },
+        {
+          "id": "purchase-return-and-tamil-mobile",
+          "status": "PASS",
+          "durationMs": 4961,
+          "measurement": {
+            "supplierCredit": 250,
+            "outstanding": 93500,
+            "tamilViewport": 390,
+            "roleDenied": "cashier"
+          }
+        },
+        {
+          "id": "purchase-used-device-secondary-imei-checkout",
+          "status": "PASS",
+          "durationMs": 1458,
+          "measurement": {
+            "matchedSecondaryImei": true,
+            "sellingPrice": 18000,
+            "acquisitionCost": 10000,
+            "preservedHistoricalSales": 2
+          }
+        },
+        {
+          "id": "action-readback-logout-restricted-roles",
+          "status": "PASS",
+          "durationMs": 4118
+        },
+        {
+          "id": "action-owner-archive-and-closed-posting-gate",
+          "status": "PASS",
+          "durationMs": 3661
+        },
+        {
+          "id": "action-system-route-visibility-and-empty-state",
+          "status": "PASS",
+          "durationMs": 47438,
+          "measurement": {
+            "emptyRoutes": [
+              {
+                "path": "/"
+              },
+              {
+                "path": "/pos",
+                "action": "Complete sale"
+              },
+              {
+                "path": "/products",
+                "action": "Add product",
+                "state": "clickable"
+              },
+              {
+                "path": "/inventory"
+              },
+              {
+                "path": "/customers",
+                "action": "Add customer",
+                "state": "clickable"
+              },
+              {
+                "path": "/repairs",
+                "action": "New repair job",
+                "state": "clickable"
+              },
+              {
+                "path": "/warranty",
+                "action": "New warranty claim",
+                "state": "clickable"
+              },
+              {
+                "path": "/reloads"
+              },
+              {
+                "path": "/leases",
+                "action": "New lease",
+                "state": "clickable"
+              },
+              {
+                "path": "/purchases",
+                "action": "New purchase",
+                "state": "clickable"
+              },
+              {
+                "path": "/suppliers",
+                "action": "New supplier",
+                "state": "clickable"
+              },
+              {
+                "path": "/supplier-returns",
+                "action": "New supplier return",
+                "state": "clickable"
+              },
+              {
+                "path": "/supplier-payments",
+                "action": "Record supplier payment",
+                "state": "clickable"
+              },
+              {
+                "path": "/supplier-statements",
+                "action": "Generate statement",
+                "state": "supplier required"
+              },
+              {
+                "path": "/finance",
+                "action": "Add expense",
+                "state": "clickable"
+              },
+              {
+                "path": "/invoices"
+              },
+              {
+                "path": "/reports"
+              },
+              {
+                "path": "/employees",
+                "action": "Add employee",
+                "state": "clickable"
+              },
+              {
+                "path": "/users"
+              },
+              {
+                "path": "/settings"
+              },
+              {
+                "path": "/backup"
+              }
+            ]
+          }
+        },
+        {
+          "id": "action-adjacent-create-dialogs",
+          "status": "PASS",
+          "durationMs": 6952,
+          "measurement": {
+            "opened": [
+              {
+                "path": "/products",
+                "action": "Add product"
+              },
+              {
+                "path": "/customers",
+                "action": "Add customer"
+              },
+              {
+                "path": "/repairs",
+                "action": "New repair job"
+              },
+              {
+                "path": "/warranty",
+                "action": "New warranty claim"
+              },
+              {
+                "path": "/leases",
+                "action": "New lease"
+              },
+              {
+                "path": "/finance",
+                "action": "Add income"
+              },
+              {
+                "path": "/finance",
+                "action": "Add expense"
+              },
+              {
+                "path": "/employees",
+                "action": "Add employee"
+              },
+              {
+                "path": "/employees",
+                "action": "Pay"
+              }
+            ],
+            "usedLink": true
+          }
+        },
+        {
+          "id": "action-tamil-supplier-and-generate-statement",
+          "status": "PASS",
+          "durationMs": 2051
+        }
+      ],
+      "measurements": 42
+    }
+  ],
+  "rendered": [
+    "financial-report-A4.pdf",
+    "invoice-en-210-after.pdf",
+    "invoice-en-58-after.pdf",
+    "invoice-en-80-after.pdf",
+    "invoice-ta-210-after.pdf",
+    "invoice-ta-58-after.pdf",
+    "invoice-ta-80-after.pdf",
+    "lease-schedule-A4.pdf",
+    "repair-58mm.pdf",
+    "supplier-statement-A4.pdf",
+    "supplier-statement-tamil-A4.pdf",
+    "supplier-voucher-58mm.pdf",
+    "supplier-voucher-80mm.pdf",
+    "supplier-voucher-A4.pdf"
+  ]
+}

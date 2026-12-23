@@ -351,3 +351,66 @@ describe('supplier returns and ledger',()=>{
     expect(backend.documents.get('expenses').size).toBe(1);
   });
 });
+
+describe('purchasing recovery and concurrency',()=>{
+  it('preserves supplier-only commands and fails closed on inconsistent ledger data',async()=>{
+    const backend=fixture({recovery:true});
+    const {id:supplierId}=await accepted(write(backend,'supplier',supplier));
+    expect((await accepted(call(backend,'backup',{},'owner',''))).archive.format).toBe('gunam-atlas-v1');
+    const {id}=await accepted(write(backend,'draft',{supplierId,date,lines:[accessory(2)]}));
+    await accepted(write(backend,'confirm',{id}));
+    readRecord(backend,'supplier_purchases',id).payable++;
+    const before=backend.documents.get('auth_audit').size;
+    expect((await call(backend,'backup',{},'owner','')).json.error).toBe('purchase_backup');
+    expect(backend.documents.get('auth_audit').size).toBe(before);
+  });
+  it('commits only one competing confirmation and replays the winner without another receipt',async()=>{
+    const backend=fixture();
+    const {id}=await draft(backend,[accessory(2)]);
+    const requests=[0,1].map(()=>({revision:2,key:randomUUID(),entry:{id}}));
+    const results=await Promise.all(requests.map(body=>call(backend,'confirm',body)));
+    expect(results.map(r=>r.status).sort()).toEqual([200,409]);
+    await accepted(call(backend,'confirm',requests[results.findIndex(r=>r.status===200)]));
+    expect(stock(backend,'qa-cable')).toBe(10);
+    expect(backend.documents.get('supplier_ledger').size).toBe(1);
+  });
+  it('recovers financial, private and audit history and rejects tampering, overwrites and partial restores',async()=>{
+    const {recoveryCollections}=await import('./repository.mjs');
+    const {openRecovery,restoreRecovery}=await import('./recovery.mjs');
+    const env={POS_PURCHASE_PRIVATE_KEY:'ab12'.repeat(16),POS_RECOVERY_KEY:'cd34'.repeat(16),
+      FIREBASE_PROJECT_ID:'synthetic-counter',MONGODB_DB:'qa_source',POS_RESTORE_DB:'qa_restore_test'};
+    const backend=fixture({recovery:true});
+    const purchase=await confirm(backend,[handset([phone(7,'Used')]),accessory(2)]);
+    const unitId=purchase.lines[0].devices[0].unitId;
+    for(const decision of ['Rejected','Verified']) await accepted(write(backend,'ownership',
+      {unitId,decision,proofType:'Original receipt',reference:'QA private document'}));
+    const payment={key:randomUUID(),revision:5,entry:{purchaseId:purchase.id,amount:500,reference:'receipt',...methods}};
+    const result=await accepted(call(backend,'payments',payment));
+    const id=await returnItems(backend,purchase,[byLine(purchase,1)]);
+    await accepted(write(backend,'approve-return',{id,reason:'Approved'}));
+    await accepted(write(backend,'resolve',{id,reason:'Supplier confirmed',reference:'QA-CREDIT',resolution:'Credit',amount:250}));
+    expect((await call(backend,'backup',{},'manager','')).status).toBe(403);
+    const {archive}=await accepted(call(backend,'backup',{},'owner',''));
+    expect(JSON.stringify(archive)).not.toContain('QA private document');
+    for(const change of [{POS_RECOVERY_KEY:'abcd'.repeat(16)},{POS_PURCHASE_PRIVATE_KEY:'abcd'.repeat(16)},{MONGODB_DB:'other'}])
+      expect(()=>openRecovery(archive,recoveryCollections,{...env,...change})).toThrow();
+    expect(()=>openRecovery({...archive,payload:'AAAA'+archive.payload.slice(4)},recoveryCollections,env)).toThrow();
+    const empty=(failCollection)=>{
+      const target=fixture({recovery:true,failCollection});
+      for(const rows of target.documents.values()) rows.clear();
+      return target;
+    };
+    const restore=target=>restoreRecovery(target,archive,recoveryCollections,env);
+    const interrupted=empty('supplier_ledger');
+    await expect(restore(interrupted)).rejects.toThrow('Synthetic restore interruption');
+    expect([...interrupted.documents.values()].every(map=>!map.size)).toBe(true);
+    const target=empty();
+    await restore(target);
+    await expect(restore(target)).rejects.toThrow();
+    for(const name of recoveryCollections) expect(target.documents.get(name).size).toBe(backend.documents.get(name).size);
+    expect((await accepted(call(target,'payments',payment))).id).toBe(result.id);
+    expect((await accepted(call(target,'identity',{id:unitId}))).reference).toBe('QA private document');
+    expect((await accepted(call(target,'statement',{...page,supplier:purchase.supplierId}))).closing).toBe(975000);
+    expect(stock(target,'qa-cable')).toBe(9);
+  });
+});

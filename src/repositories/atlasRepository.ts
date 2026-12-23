@@ -210,7 +210,9 @@ export function atlasConnection(credential: string | (() => Promise<string>), ui
       send<{revision:number;records:StockUnit[];next:string|null}>('catalog:v1:units',{id,revision,after},signal),
     hasPendingCheckout: () => !!sessionStorage.getItem(checkoutKey),
     backup: async () => {
-      const { backupMediaCloud, ...database } = await send<Database & { backupMediaCloud?: string }>('backup');
+      const result = await send<(Database | {archive:object;mediaSource:Database}) & {backupMediaCloud?:string}>('backup');
+      if ('archive' in result) return {database:result.mediaSource,archive:result.archive,cloudName:result.backupMediaCloud};
+      const { backupMediaCloud, ...database } = result;
       return { database, cloudName: backupMediaCloud };
     },
     read: (signal?: AbortSignal) => send<Database>('read', undefined, signal),
@@ -327,7 +329,7 @@ export function atlasMessage(error: unknown) {
     case 'purchase_state': return 'This action is unavailable in the current purchase or return status.';
     case 'purchase_reversal': return 'The original transaction cannot be safely reversed.';
     case 'purchase_stock': return 'Check stock availability. Purchased devices must be managed through their purchase.';
-    case 'purchase_backup': return 'Portable backup is unavailable for this purchasing workspace until supplier-ledger recovery is supported.';
+    case 'purchase_backup': return 'Check the purchasing recovery keys and ledger before exporting.';
     case 'purchase_missing': return 'The supplier record was not found.';
     case 'purchase_invalid': case 'supplier_invalid': case 'supplier_payment': case 'supplier_return':
     case 'purchase_date': case 'purchase_quantity': return 'Check the required purchasing fields and amounts.';

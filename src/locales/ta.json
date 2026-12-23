@@ -1,4 +1,6 @@
 {
+  "check the purchasing recovery keys and ledger before exporting.": "காப்புப்பிரதியை எடுக்கும் முன் கொள்முதல் மீட்புச் சாவிகளையும் பேரேட்டையும் சரிபார்க்கவும்.",
+  "business records are encrypted. keep the included images private. operator restore is required.": "வணிகப் பதிவுகள் குறியாக்கப்பட்டுள்ளன. இணைக்கப்பட்ட படங்களைப் பாதுகாப்பாக வைக்கவும். மீட்டமைக்க நிர்வாக உதவி தேவை.",
   "legacy warranty note": "பழைய உத்தரவாதக் குறிப்பு",
   "warranty claims": "உத்தரவாதக் கோரிக்கைகள்",
   "warranty available": "உத்தரவாதம் உள்ளதா",
@@ -1600,7 +1602,6 @@
   "verified repair history": "உறுதிப்படுத்திய பழுதுபார்ப்பு வரலாறு",
   "seller-reported repair history": "விற்பனையாளர் கூறிய பழுதுபார்ப்பு வரலாறு",
   "update sellable device pricing": "விற்பனைக்குத் தயாரான சாதனத்தின் விலையை மாற்று",
-  "portable backup is unavailable for this purchasing workspace until supplier-ledger recovery is supported.": "வழங்குநர் பேரேட்டை மீட்டமைக்கும் வசதி கிடைக்கும் வரை இந்தக் கொள்முதல் பணியிடத்தின் காப்புப்பிரதியை ஏற்றுமதி செய்ய முடியாது.",
   "supplier saved.": "வழங்குநர் சேமிக்கப்பட்டார்.",
   "supplier archived.": "வழங்குநர் காப்பகப்படுத்தப்பட்டார்.",
   "purchase draft saved.": "கொள்முதல் வரைவு சேமிக்கப்பட்டது.",

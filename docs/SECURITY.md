@@ -100,3 +100,5 @@ The verified Firebase UID maps to the active, shop-scoped MongoDB profile. Emplo
 ## Restricted supplier evidence
 
 In isolated purchasing QA, the app accepts a private evidence reference and optional NIC suffix. AES-256-GCM protects these values in a separate collection and authenticated Owner reads are audited. The production posting gate remains disabled while the shop confirms private document custody, key recovery, retention and recovery of supplier records. See [seller data security](../QA_REPORTS/purchase-management/04_SELLER_DATA_SECURITY.md).
+
+2026-12-23 · Purchasing approval requires two independent keys, source binding, active verified Firebase role and the reviewed policy version. The database archive includes all protected profiles and audit records. Keep restored databases quarantined and the external images private. [Current release and recovery runbook](../QA_REPORTS/purchase-management/16_RELEASE_RUNBOOK.md)

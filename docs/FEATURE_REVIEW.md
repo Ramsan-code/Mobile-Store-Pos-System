@@ -53,3 +53,5 @@ The browser automation host and physical printer were unavailable. jsdom provide
 Bulk inward, used-device ownership and inspections, supplier returns, supplier payment vouchers and statements are implemented for synthetic local testing. Connected persistence and physical devices require separately approved verification. See the [client requirement register](../QA_REPORTS/purchase-management/01_FINAL_CLIENT_REQUIREMENTS.md).
 
 2026-12-23 · Local purchasing checks passed. The proposed production gate requires a specific Owner, target and revision. Posting remains disabled pending recovery, accounting, privacy and connected acceptance. [Purchasing release review](../QA_REPORTS/purchase-management/15_PRODUCTION_ENABLEMENT.md)
+
+2026-12-23 · The release candidate supports policy-approved Owners and delegated purchasing roles. Empty-state controls and encrypted recovery passed local verification. Connected and hardware acceptance remain pending. [Current release and recovery runbook](../QA_REPORTS/purchase-management/16_RELEASE_RUNBOOK.md)

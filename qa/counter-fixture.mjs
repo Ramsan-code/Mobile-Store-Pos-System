@@ -1,3 +1,4 @@
+import { BSON } from 'mongodb';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { atlasHandler } from '../server/atlas/handler.mjs';
@@ -149,7 +150,7 @@ function project(row, projection) {
   return result;
 }
 
-export function counterBackend(snapshot, origin, { failCollection, onlyLegacy = false, noHistory = false, local = false, leasePosting = false, warrantyPosting = false, purchasePosting = false, production = false } = {}) {
+export function counterBackend(snapshot, origin, { failCollection, onlyLegacy = false, noHistory = false, local = false, leasePosting = false, warrantyPosting = false, purchasePosting = false, recovery = false, production = false } = {}) {
   const documents = new Map(Object.entries(collections).map(([key, name]) => [name,
     new Map(snapshot[key].map((record, order) => [record.id, { _id: record.id, record, order,
       ...(key === 'sales' && { invoiceNumberKey: record.invoiceNumber.toLowerCase() }),
@@ -161,6 +162,8 @@ export function counterBackend(snapshot, origin, { failCollection, onlyLegacy = 
   documents.set('warranty_verifications', new Map());
   documents.set('auth_audit', new Map());
   for (const name of ['supplier_purchases','supplier_returns','supplier_ledger','supplier_identity']) documents.set(name,new Map());
+  documents.set('migration_records',new Map());
+  documents.set('cloud_upload_receipts',new Map());
   documents.set('auth_setup',new Map());
   documents.set('auth_profiles', new Map(Object.values(profiles).map((profile) => [profile._id, {
     ...profile, shopId: 'shop', fullName: `QA ${profile.role}`, email: `${profile._id}@qa.example.invalid`,
@@ -183,7 +186,7 @@ export function counterBackend(snapshot, origin, { failCollection, onlyLegacy = 
     },
   }) };
 
-  const db = { collection: (name) => {
+  const db = { databaseName:'qa_restore_test', collection: (name) => {
     const rows = documents.get(name);
     assert.ok(rows, name);
     const select = (filter) => filter._id?.$in
@@ -218,7 +221,8 @@ export function counterBackend(snapshot, origin, { failCollection, onlyLegacy = 
     }
     function insertOne(value) {
       if (rows.has(value._id)) throw Object.assign(new Error('duplicate fixture key'), { code: 11000 });
-      put(value._id ?? Symbol(), value);
+      if(value._id===undefined) value={...value,_id:'audit-'+rows.size};
+      put(value._id,value);
     }
     return {
       countDocuments: (filter={}) => select(filter).length,
@@ -234,6 +238,7 @@ export function counterBackend(snapshot, origin, { failCollection, onlyLegacy = 
         const selected = () => serial ? [...rows.values()].filter((row) =>
           serial.compare(row.record.serialNumber, filter['record.serialNumber']) === 0) : select(filter);
         return {
+          async *[Symbol.asyncIterator]() { yield* selected(); },
           sort(value) { sort = value; return this; },
           skip(value) { skip=value; return this; },
           limit(value) { limit = value; return this; },
@@ -271,6 +276,10 @@ export function counterBackend(snapshot, origin, { failCollection, onlyLegacy = 
         }, [...rows.values()]) };
       },
       updateOne, insertOne,
+      insertMany(values) {
+        if(name===failCollection) throw new Error('Synthetic restore interruption');
+        for(const value of values) insertOne(BSON.deserialize(BSON.serialize(value)));
+      },
       bulkWrite: (operations) => {
         if (name === failCollection) throw new Error('Synthetic transaction interruption');
         let matchedCount = 0;
@@ -291,6 +300,8 @@ export function counterBackend(snapshot, origin, { failCollection, onlyLegacy = 
   } };
   const handler = atlasHandler({ POS_PURCHASE_PRIVATE_KEY:'4'.repeat(64), POS_AUTH_MODE: 'firebase', POS_ALLOWED_ORIGIN: origin, HISTORY_CURSOR_SECRET: 'synthetic-counter-history-fixture',
     ...(production&&{VERCEL_ENV:'production'}),
+    ...(recovery&&{POS_PURCHASE_PRIVATE_KEY:'ab12'.repeat(16),POS_RECOVERY_KEY:'cd34'.repeat(16),
+      FIREBASE_PROJECT_ID:'synthetic-counter',MONGODB_DB:'qa_source'}),
   }, {
     local, testLeasePosting:leasePosting, testWarrantyPosting:warrantyPosting, testPurchasePosting:purchasePosting,
     identity: {
@@ -304,7 +315,7 @@ export function counterBackend(snapshot, origin, { failCollection, onlyLegacy = 
     },
   });
   return {
-    documents, queries,
+    documents, queries, db, client,
     async handle(req, res) {
       const action = req.headers['x-atlas-action'];
       if ((onlyLegacy && action?.startsWith('counter:v1:')) || (noHistory && action?.startsWith('history:v1:'))) {

@@ -912,7 +912,7 @@ async function purchaseBrowser() {
     const fixture=counterFixture();
     const phone=fixture.products.find(({id})=>id==='qa-phone');
     fixture.products.push({...phone,id:'qa-second-phone',name:'QA Second Model',sku:'QA-PHN-02',barcode:'2100000000011',stock:0});
-    reset(fixture,{purchasePosting:true});
+    reset(fixture,{purchasePosting:true,recovery:true});
     const page=await openCounter('owner','/login',{viewport:{width:1440,height:1000},seedIdentity:false});
     await signIn(page);
     await page.getByRole('link',{name:'Suppliers',exact:true}).click();
@@ -1019,7 +1019,15 @@ async function purchaseBrowser() {
     await dialog(page).getByText('Closing outstanding balance',{exact:false}).waitFor();
     assert.match(await dialog(page).innerText(),/93,750/);
     await page.pdf({path:resolve(report,'receipts','supplier-statement-A4.pdf'),format:'A4'});
-    active.measurement={purchaseTotal:100750,outstanding:93750,usedRelease:'In stock',voucherPrintLayouts:widths.map(([name])=>name)};
+    await page.goto(origin+'/backup');
+    const downloaded=page.waitForEvent('download',{timeout:15000});
+    await button(page,'Download backup').click();
+    const file=await downloaded;
+    const recovery=JSON.parse(await readFile(await file.path(),'utf8'));
+    assert.equal(recovery.archive.format,'gunam-atlas-v1');
+    assert.ok(recovery.archive.payload.length>100);
+    assert.doesNotMatch(JSON.stringify(recovery),/QA-PRIVATE-ORIGINAL|QA Browser Supplier/);
+    active.measurement={encryptedDownload:true,purchaseTotal:100750,outstanding:93750,usedRelease:'In stock',voucherPrintLayouts:widths.map(([name])=>name)};
   });
   await checkCase('purchase-return-and-tamil-mobile',async()=>{
     assert.ok(purchaseId&&supplierId);
@@ -1201,6 +1209,12 @@ async function purchaseBrowser() {
           assert.equal(await control.isDisabled(),true);
           state='supplier required';
         }
+      }
+      if(path==='/purchases') await button(owner,'Register used phone').click({trial:true});
+      if(path==='/supplier-payments'||path==='/supplier-statements') {
+        const print=button(owner,path==='/supplier-payments'?'Print voucher':'Print statement');
+        await print.waitFor();
+        assert.equal(await print.isDisabled(),true);
       }
       emptyRoutes.push({path,action,state});
     }

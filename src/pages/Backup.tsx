@@ -3,7 +3,7 @@ import { usePreferences } from '../locales/Preferences';
 import { useRef, useState } from 'react';
 import { AlertTriangle, Cloud, Download, FileDown, FileUp, HardDrive, RefreshCw } from 'lucide-react';
 import { exportDatabase, prepareImportedDatabase } from '../repositories/databaseRepository';
-import type { AtlasConnection } from '../repositories/atlasRepository';
+import { AtlasRequestError, atlasMessage, type AtlasConnection } from '../repositories/atlasRepository';
 import type { Database } from '../types/database';
 const CLOUD_SIM_KEY='mobile-store-pos-cloud-sim-v1';
 export default function Backup({db,onSave,atlas=false,serverExport}:{db:Database;onSave:(database:Database)=>Promise<void>;atlas?:boolean;serverExport?:AtlasConnection['backup']}){
@@ -19,12 +19,14 @@ export default function Backup({db,onSave,atlas=false,serverExport}:{db:Database
     try {
       if (serverExport) {
         if (!navigator.onLine) throw new BackupMediaError('offline');
-        const { database, cloudName } = await serverExport();
-        await exportDatabase(database, cloudName);
+        const { database, cloudName, archive } = await serverExport();
+        await exportDatabase(database, cloudName, archive);
+        if (archive) setMessage(t('Business records are encrypted. Keep the included images private. Operator restore is required.'));
       } else {
         await exportDatabase(db);
       }
     } catch (failure) {
+      if (failure instanceof AtlasRequestError) { setError(t(atlasMessage(failure))); return; }
       const code = failure instanceof BackupMediaError ? failure.code : undefined;
       setError(t(code === 'offline' ? 'Go online and try the backup again.'
         : code === 'unavailable' ? 'A required image is unavailable. No backup was downloaded.'

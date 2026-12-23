@@ -42,3 +42,5 @@ Products permission covers bounded lists and details. Purchase costs and minimum
 ## Supplier purchasing grants
 
 Purchases, Suppliers, Supplier Returns, Supplier Payments and Supplier Statements each require their own page grant. Grant drafts, IMEI entry, inspections, cost visibility, return requests, payment history and document printing separately. Supplier edits, purchase or payment posting and reversal, ownership evidence, device price changes, return approval and financial resolution require the Owner on the server. Existing employee accounts inherit no purchasing grants. See [purchase permissions QA](../QA_REPORTS/purchase-management/10_PERMISSION_SECURITY.md).
+
+2026-12-23 · The versioned purchasing policy allows active Owners and existing delegated actions on an approved target. No UID pin or automatic employee grants apply. [Current release and recovery runbook](../QA_REPORTS/purchase-management/16_RELEASE_RUNBOOK.md)

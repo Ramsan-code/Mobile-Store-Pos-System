@@ -38,4 +38,4 @@ Hosted connected mode exposes download. Rehearse Atlas recovery in the proposed 
 
 ## Purchasing workspace recovery
 
-The portable export blocks when a workspace has supplier purchases because its current format does not cover supplier ledgers and restricted seller records. The legacy Atlas import rejects snapshots containing purchase-linked units or movements. Existing workspace backup compatibility remains in scope for the existing format. Define and verify a complete authorized supplier-ledger and restricted-evidence recovery procedure before production posting.
+The Owner download now issues a gunam-atlas-v1 encrypted archive for purchasing workspaces. Media bytes are separate and must be protected. Both server keys and original source bindings are required. Legacy JSON import stays closed for purchasing data. Use the offline verification and separately approved empty-target restore procedure. [Current release and recovery runbook](../QA_REPORTS/purchase-management/16_RELEASE_RUNBOOK.md)

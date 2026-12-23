@@ -57,7 +57,7 @@ export function atlasHandler(env, { local = false, testLeasePosting = false, tes
         if (typeof action === 'string' && action.startsWith('purchase:v1:')) {
           const operation = action.slice('purchase:v1:'.length);
           const input = await payload(req,256*1024);
-          const writable = purchaseWritable(env, profile, { local, testPurchasePosting, identity });
+          const writable = (!local || identity || req.headers.origin === env.POS_ALLOWED_ORIGIN) && purchaseWritable(env, profile, { local, testPurchasePosting, identity });
           return reply(res,200,await repo.purchase(operation,input,profile,writable,env));
         }
         if (typeof action === 'string' && action.startsWith('catalog:v1:')) {
@@ -123,7 +123,7 @@ export function atlasHandler(env, { local = false, testLeasePosting = false, tes
             return reply(res,200,await repo.save(input?.snapshot ?? input,profile,input?.minimumPriceReasons));
           }
           if (action === 'backup') {
-            const database = await repo.backup(profile);
+            const database = await repo.backup(profile,env);
             return reply(res,200,{ ...database, backupMediaCloud:env.CLOUDINARY_CLOUD_NAME });
           }
           const input = await payload(req);

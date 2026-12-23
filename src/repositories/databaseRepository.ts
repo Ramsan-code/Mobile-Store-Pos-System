@@ -150,19 +150,27 @@ export function saveDatabase(database: Database, expectedRevision = database.rev
   return next;
 }
 
-export async function exportDatabase(database: Database, cloudName?: string): Promise<void> {
+export async function exportDatabase(database: Database, cloudName?: string, archive?: object): Promise<void> {
   const { schemaVersion, revision, settings, categories, media, mediaBackup } = await packMedia(database, cloudName);
+  if (archive) {
+    downloadBackup({archive,mediaBackup},'gunam-recovery');
+    return;
+  }
   const records = Object.fromEntries(collections.map((key) => [key, database[key]]));
   const users = database.users.map(({ id, name, username, employeeId, role, active }) => ({ id, name, username, employeeId, role, active }));
   const backup = { schemaVersion, revision, settings, categories, ...records, users, media, mediaBackup,
     ...(database.warrantyClaims&&{warrantyClaims:database.warrantyClaims}),
     ...(database.warrantyVerifications&&{warrantyVerifications:database.warrantyVerifications}) };
+  downloadBackup(backup,'mobile-store-pos-backup');
+}
+
+function downloadBackup(backup:object,prefix:string) {
   const blob = new Blob([JSON.stringify(backup, (key, value: unknown) =>
     credentialFields.has(key.replace(/[_-]/g, '').toLowerCase()) ? undefined : value, 2)], { type: 'application/json' });
   const url = URL.createObjectURL(blob);
   const anchor = document.createElement('a');
   anchor.href = url;
-  anchor.download = `mobile-store-pos-backup-${new Date().toISOString().slice(0, 10)}.json`;
+  anchor.download = `${prefix}-${new Date().toISOString().slice(0, 10)}.json`;
   anchor.click();
   URL.revokeObjectURL(url);
 }
