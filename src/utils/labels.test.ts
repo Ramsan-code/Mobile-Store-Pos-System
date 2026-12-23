@@ -1,7 +1,7 @@
 import { describe,expect,it } from 'vitest';
 import { deviceCode,duplicateCode,productCode,retailLabels } from '../../shared/retail-labels.mjs';
-import { stickerDefaults } from '../../shared/sticker-settings.mjs';
-import { invalidBars, invalidModule, invalidSize, invalidText, stickerPaper, defaults,encodeBars,labelLayout,purchaseLabels,requestedCopies,sizes } from './labels';
+import { stickerDefaults, rollGeometry, validSticker } from '../../shared/sticker-settings.mjs';
+import { packRows, threeColumnPreset, invalidRoll, invalidBars, invalidModule, invalidSize, invalidText, stickerPaper, defaults,encodeBars,labelLayout,purchaseLabels,requestedCopies,sizes } from './labels';
 import { money } from './presentation';
 import type { Product,StockUnit } from '../types/database';
 
@@ -69,5 +69,35 @@ describe('retail labels',()=>{
     expect(labelLayout(row,[...visible],{...p,barHeight:9}).error).toBe(invalidText);
     expect(labelLayout(row,[...visible],{...p,offsetX:1.1}).error).toBe(invalidSize);
     expect(stickerPaper({...p,width:21.5,height:10.25,rotate:true,gapX:.5,gap:1})).toEqual({width:10.75,height:22.5});
+  });
+});
+
+describe('roll printing',()=>{
+  const roll={...stickerDefaults,...threeColumnPreset};
+  it.each([[3,1,3],[9,3,3],[30,10,3],[10,4,1]])('packs %i labels in %i rows without filling unused slots',(count,n,last)=>{
+    const codes=Array.from({length:count},(_,i)=>'P'+i);
+    const rows=packRows(codes,3);
+    expect(rows).toHaveLength(n);
+    expect(rows.at(-1)).toHaveLength(last);
+    expect(rows.flat()).toEqual(codes);
+  });
+  it.each([1,2,3,4])('positions %i columns on the correct pitch',columns=>{
+    const area=columns*30+(columns-1)*2;
+    const p={...roll,columns};
+    expect(rollGeometry(p)).toMatchObject({area,height:17});
+    expect(stickerPaper({...p,mediaLeft:1.25,mediaRight:.75,mediaWidth:area+2})).toEqual({width:area+2,height:17});
+    expect(validSticker({...p,mediaLeft:1.25,mediaRight:.75,mediaWidth:area+1.99})).toBe(false);
+  });
+  it('rejects out-of-bounds rolls, offsets and prices and preserves each barcode width',()=>{
+    const item={productId:'a',name:'Test',sku:'a',cash:2350,code:'DEMO-0001'};
+    const visible=['Selling price','Barcode','Barcode number'] as const;
+    const check=(patch:Partial<typeof roll>)=>labelLayout(item,[...visible],{...roll,...patch},'cash',true);
+    expect(check({}).barWidth).toBeCloseTo(24.99);
+    expect(check({mediaWidth:93.9}).error).toBe(invalidRoll);
+    expect(check({offsetX:.51}).error).toBe(invalidSize);
+    expect(check({priceFont:24}).error).toBe(invalidText);
+    expect(check({dpi:203}).error).toBe(invalidBars);
+    expect(check({moduleWidth:.1}).error).toBe(invalidModule);
+    for(const columns of [0,-1,2.5,5]) expect(validSticker({...roll,columns})).toBe(false);
   });
 });

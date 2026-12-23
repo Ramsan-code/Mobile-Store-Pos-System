@@ -1,5 +1,9 @@
 # Progress
 
+## Barcode label verification · 2026-12-23
+
+Re-audited the existing label workflow against the requested product, device, purchasing, permission, pricing and print requirements. No code change was needed: the feature and QA report were already present. The current Node 24.13.0 run passed all 295 tests and the production TypeScript/Vite build; Vite retained its large-chunk warning. A headed rerun was unavailable because Playwright Core is not installed in the workspace. Existing headed PDF/scanner-decoding evidence remains recorded separately; physical printer and scanner acceptance remain open. No live data, provider, or deployment activity occurred. See [label evidence](../QA_REPORTS/barcode-label-printing/README.md).
+
 ## Small barcode stickers · 2026-12-23
 
 Extended the existing sticker dialog, test prints and device preferences with shared physical layout controls and an optional Owner shop default. Reviewed access, pricing, branding, accessibility, localization, printer and barcode QA. Updated settings, database and demo defaults, feature review, hardware and client checklist. See [small sticker verification](../QA_REPORTS/small-stickers/README.md).

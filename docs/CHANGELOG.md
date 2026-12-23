@@ -1,5 +1,9 @@
 # Changelog
 
+## Barcode label verification · 2026-12-23
+
+Re-audited the existing barcode and price label feature against the requested acceptance scope. No application behavior or data model changed. The full automated suite passed 295 tests and the Node 24.13.0 production build passed; Vite's existing large-chunk warning remains. Headed browser rerun and physical-device acceptance remain open.
+
 ## Small barcode stickers · 2026-12-23
 
 Added seven compact presets alongside 40 × 20 mm and larger stock. Added custom decimal sizes, two gaps, four margins, offsets, font and barcode settings, shop sticker defaults and one-copy test printing. The preview blocks oversized codes and unsafe module widths.

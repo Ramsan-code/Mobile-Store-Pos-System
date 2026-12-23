@@ -9,7 +9,7 @@ import { money } from '../utils/presentation';
 import { fields, labelLayout, requestedCopies, stickerPaper, type Field, type LabelRequest } from '../utils/labels';
 import { useAccess } from './EmployeeAccess';
 import ModalBackdrop from './ModalBackdrop';
-import { StickerControls, Sticker } from './StickerControls';
+import { StickerControls, Sticker, StickerRows } from './StickerControls';
 import { printerDefaults, savedPrinter, stickerFields } from '../utils/printer';
 import '../labels.css';
 
@@ -69,7 +69,10 @@ function LabelDialog({source,batch,close}:{source:Source;batch:LabelRequest[];cl
   const selected = rows.filter(row=>row.count>0);
   const total = selected.reduce((sum,row)=>sum+row.count,0);
   const failure=selected.find(row=>row.layout.error);
-  const preview = selected.find(row=>row.item.code===focus) ?? selected[0];
+  const expanded=total<=500 && selected.every(row=>Number.isInteger(row.count))
+    ? selected.flatMap(row=>Array<typeof row>(row.count).fill(row)) : [];
+  const index=Math.max(0,expanded.findIndex(row=>row.item.code===focus));
+  const start=Math.floor(index/dimensions.columns)*dimensions.columns;
   const problem = !data ? error || 'Loading products…' : !rows.length ? 'No eligible stock. Device labels require inventory access.' :
     new Set(rows.map(row=>row.item.code.toLowerCase())).size!==rows.length ? 'That SKU or barcode is already in use.' :
     failure ? failure.layout.error :
@@ -120,7 +123,10 @@ function LabelDialog({source,batch,close}:{source:Source;batch:LabelRequest[];cl
           <label>{t('Price type')}<select value={price} onChange={event=>setPrice(event.target.value as PriceType)}>
             {Object.entries(prices).map(([key,title])=><option key={key} value={key}>{t(title)}</option>)}</select></label>
         </div>
-        <StickerControls p={dimensions} change={patch=>setDimensions({...dimensions,...patch})}
+        <StickerControls p={dimensions} change={patch=>{
+          setDimensions({...dimensions,...patch});
+          if(patch.readable) setVisible(['Selling price','Barcode','Barcode number']);
+        }}
           compact={()=>setVisible(['Selling price','Barcode'])}/>
         <div className="tag-options">{fields.filter(field=>field!=='IMEI'||rows.some(row=>row.item.imei)).map(field=><label key={field}>
           <input type="checkbox" checked={visible.includes(field)} onChange={()=>setVisible(visible.includes(field)?visible.filter(v=>v!==field):[...visible,field])}/>{t(field)}
@@ -128,9 +134,11 @@ function LabelDialog({source,batch,close}:{source:Source;batch:LabelRequest[];cl
       </div>
       <aside>
         <h3>{t('Label preview')}</h3>
-        {selected.length>1 && <select aria-label={t('Label preview')} value={preview?.item.code} onChange={event=>setFocus(event.target.value)}>
+        {selected.length>1 && <select aria-label={t('Label preview')} value={expanded[index]?.item.code} onChange={event=>setFocus(event.target.value)}>
           {selected.map(({item})=><option key={item.code} value={item.code}>{item.name} · {item.code}</option>)}</select>}
-        <div className="tag-preview">{preview && sticker(preview)}</div>
+        <div className="tag-preview">{!problem && <StickerRows p={dimensions}
+          labels={expanded.slice(start,start+dimensions.columns).map(sticker)}/>}</div>
+        {!problem && <p>{t('Rows')} · {Math.ceil(total/dimensions.columns)}</p>}
         <p>{t('Choose matching printer stock and actual size. Disable page headers and footers.')}</p>
         <p>{t('If a sticker differs from checkout, explain the current price before selling and reprint the label.')}</p>
         {(error || problem) && <p role="alert">{t(problem || error)}{failure && <><br/>{failure.item.name} · {failure.item.code}
@@ -141,7 +149,7 @@ function LabelDialog({source,batch,close}:{source:Source;batch:LabelRequest[];cl
       <button type="button" className="primary-button" disabled={!!problem||busy} onClick={print}><Printer size={18}/>{t('Print')} ({total})</button></footer>
     {printing && !problem && createPortal(<div className="tag-roll">
       <style>{'@page retailTag { size: '+paperWidth+'mm '+paperHeight+'mm; margin: 0; }'}</style>
-      {selected.flatMap(row=>Array.from({length:row.count},(_,index)=><div key={row.item.code+'-'+index}>{sticker(row)}</div>))}
+      <StickerRows p={dimensions} labels={expanded.map(sticker)}/>
     </div>,document.body)}
   </section></ModalBackdrop>;
 }

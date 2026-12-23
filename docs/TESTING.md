@@ -1,5 +1,9 @@
 # Testing
 
+## Barcode label verification · 2026-12-23
+
+Re-audited the existing label workflow; no code changes were needed. The current Node 24.13.0 run passed 295 tests across 24 files and the TypeScript plus production Vite build. Vite reported the existing large-chunk warning. The headed rerun could not start because `playwright-core` is not installed; do not treat the earlier headed Chromium/PDF evidence in the [label report](../QA_REPORTS/barcode-label-printing/README.md) as a result of this rerun. Physical printer, scanner, and hosted employee acceptance remain open.
+
 ## Small barcode stickers · 2026-12-23
 
 [Small sticker QA](../QA_REPORTS/small-stickers/README.md) passed 286 tests across 24 files, TypeScript and the production build with the Vite chunk warning. Headed Chromium exported seven PDFs. All 24 sticker pages decoded at 300 dpi. Synthetic 15 × 10 mm output used the short Code 128 value 12. The longer demo code was blocked at that width. Hardware acceptance remains open.

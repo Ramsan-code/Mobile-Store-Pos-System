@@ -6,9 +6,9 @@ import ModalBackdrop from '../components/ModalBackdrop';
 import { usePreferences } from '../locales/Preferences';
 import type { AtlasConnection } from '../repositories/atlasRepository';
 import type { ShopSettings } from '../types/database';
-import { StickerControls } from '../components/StickerControls';
-import { stickerOnly, type StickerSettings } from '../../shared/sticker-settings.mjs';
-import { invalidSize } from '../utils/labels';
+import { StickerControls, StickerRows, CalibrationMark } from '../components/StickerControls';
+import { rollGeometry, stickerOnly, type StickerSettings } from '../../shared/sticker-settings.mjs';
+import { invalidSize, invalidRoll } from '../utils/labels';
 import { printerDefaults, printerKey, savedPrinter, testLabelLayout, validPrinter } from '../utils/printer';
 import { paper, PrinterSample, tests, type Sample } from './PrinterSamples';
 import '../printer.css';
@@ -47,6 +47,7 @@ export default function PrinterPanel({settings,admin,connection,saveShop}:{saveS
   const [at,time]=useState(()=>new Date());
   const [message,say]=useState('');
   const [busy,wait]=useState(false);
+  const [calibration,setCalibration]=useState(0);
   const [single,setSingle]=useState(false);
   const [printing,printJob]=useState(false);
   const mounted=useRef(false);
@@ -58,8 +59,12 @@ export default function PrinterPanel({settings,admin,connection,saveShop}:{saveS
   },[]);
   const {label,width,height}=paper(kind,p);
   const valid=validPrinter(p);
-  const layout=label && valid ? testLabelLayout(p,kind==='barcode') : undefined;
-  const issue = !valid ? invalidSize : layout?.error??'';
+  const roll=rollGeometry(p);
+  const tooNarrow=roll.width+1e-8<roll.minimum;
+  const layout=label && !calibration && valid ? testLabelLayout(p,kind==='barcode') : undefined;
+  const issue = tooNarrow ? invalidRoll : !valid ? invalidSize :
+    calibration && (p.width-p.left-p.right<6 || p.height-p.top-p.bottom<5) ?
+      'The calibration numbers need more space.' : layout?.error??'';
   const fits=!issue;
   const [generation,resetControls]=useState(0);
   const change=(patch:Partial<typeof p>)=>{if(admin){set({...p,...patch});say('');}};
@@ -94,12 +99,15 @@ export default function PrinterPanel({settings,admin,connection,saveShop}:{saveS
     } catch {say(save?'Could not save printer settings.':'Could not start printing. Check access and try again.');}
     finally {wait(false);}
   }
-  const number=(key:'margin'|'font'|'copies',title:string,min:number,max:number)=>
-    <label>{t(title)}<input type="number" min={min} max={max} step={key==='copies'?1:0.1} value={Number.isNaN(p[key])?'':p[key]}
+  const number=(key:'margin'|'font'|'copies'|'offsetX'|'offsetY',title:string,min:number,max:number)=>
+    <label>{t(title)}<input type="number" min={min} max={max} step={key==='copies'?1:'any'} value={Number.isNaN(p[key])?'':p[key]}
       onChange={event=>{change({[key]:event.target.valueAsNumber});}}/></label>;
   const toggle=(key:'shop'|'product'|'price'|'barcode'|'readable'|'sku'|'landscape',title:string)=>
     <label className="settings-check"><input type="checkbox" checked={p[key]} onChange={event=>{change({[key]:event.target.checked});if(key!=='landscape')choose('price');}}/>{t(title)}</label>;
+  const copies=calibration ? calibration*p.columns : p.columns>1 && p.copies===1 ? p.columns : p.copies;
   const sample=<PrinterSample kind={kind} settings={settings} p={p} at={at}/>;
+  const stickers=(count:number)=><StickerRows p={p} labels={Array.from({length:count},(_,index)=>
+    calibration ? <CalibrationMark p={p} position={index+1}/> : sample)}/>;
   const [available,setAvailable]=useState(0);
   const region=useRef<HTMLDivElement>(null);
   useEffect(()=>{
@@ -109,9 +117,9 @@ export default function PrinterPanel({settings,admin,connection,saveShop}:{saveS
   },[opened]);
   const zoom=available && fits?Math.min(1,available*25.4/(width*96)):1;
   const preview=<div ref={region} className="printer-preview" tabIndex={0} role="region" aria-label={t('Print preview')}>
-    {fits ? <div style={{zoom}}>{sample}</div> : <p role="alert">{t(issue)} {layout?.required && layout.required.toFixed(3)+' mm'}</p>}</div>;
-  function show(next:Sample) {choose(next);time(new Date());say('');open(true);}
-  const close=()=>{if(!busy){printJob(false);setSingle(false);open(false);say('');}};
+    {fits ? <div style={{zoom}}>{label?stickers(calibration?copies:Math.min(p.columns,copies)):sample}</div> : <p role="alert">{t(issue)} {layout?.required && layout.required.toFixed(3)+' mm'}</p>}</div>;
+  function show(next:Sample,rows=0) {setCalibration(rows);choose(next);time(new Date());say('');open(true);}
+  const close=()=>{if(!busy){printJob(false);setSingle(false);setCalibration(0);open(false);say('');}};
   return <section className="panel settings-panel printer-panel" aria-labelledby="printer-heading">
     <h2 id="printer-heading">{t('Printer & Barcode Settings')}</h2>
     <p>{t('Select the installed printer in the print dialog. Match the paper, use actual size and turn off browser headers and footers.')}</p>
@@ -145,7 +153,21 @@ export default function PrinterPanel({settings,admin,connection,saveShop}:{saveS
         <button className="secondary-button" type="button" onClick={()=>{change(printerDefaults);resetControls(generation+1);say('Defaults loaded. Save to apply.');}}>{t('Reset to Defaults')}</button>
       </div>
       <p>{t('Save Settings applies to this browser. A shop sticker default applies to tills without a local override.')}</p>
-      {!valid && <p role="alert">{t(invalidSize)}</p>}
+      {!valid && <p role="alert">{t(tooNarrow?invalidRoll:invalidSize)}</p>}
+      <section className="printer-card calibration-panel">
+        <h3>{t('Printer Calibration')}</h3>
+        <p>{t('Measure the roll including the liner. Match the driver paper size above, use 100% scale, zero margins and turn off browser headers and footers.')}</p>
+        <p>{t('Select gap sensing in the driver. Load the roll and run the gap sensor calibration for your printer model. Feed one row to check the stop position.')}</p>
+        <p>{t('Check the numbered borders. Positive offsets move right and down before rotation. Verify three rows for drift before saving.')}</p>
+        <div className="tag-grid">{number('offsetX','Calibration X (mm)',-p.left,p.right)}
+          {number('offsetY','Calibration Y (mm)',-p.top,p.bottom)}</div>
+        <div className="printer-actions">
+          <button type="button" className="secondary-button" onClick={()=>show('barcode',1)}>{t('Print one calibration row')}</button>
+          <button type="button" className="secondary-button" onClick={()=>show('barcode',3)}>{t('Print three calibration rows')}</button>
+          <button type="button" className="primary-button" disabled={!valid} onClick={()=>void perform(true)}>{t('Save calibration')}</button>
+          <button type="button" className="secondary-button" onClick={()=>change({offsetX:0,offsetY:0})}>{t('Reset calibration')}</button>
+        </div>
+      </section>
     </fieldset>}
     {!opened && message && <p role="status">{t(message)}</p>}
     <div className="printer-grid">
@@ -161,21 +183,21 @@ export default function PrinterPanel({settings,admin,connection,saveShop}:{saveS
       <ScannerCheck/>
     </div>
     {opened && <ModalBackdrop onClose={close}><section role="dialog" aria-modal="true" className="repair-modal printer-dialog" aria-labelledby="test-title">
-      <header className="modal-header"><h2 id="test-title">{t(tests[kind])}</h2><button className="icon-button" aria-label={t('Close')} disabled={busy} onClick={close}><X/></button></header>
+      <header className="modal-header"><h2 id="test-title">{t(calibration?'Printer Calibration':tests[kind])}</h2><button className="icon-button" aria-label={t('Close')} disabled={busy} onClick={close}><X/></button></header>
       {label && admin && <details className="test-controls"><summary>{t('Label size')}</summary>
         <StickerControls p={p} change={adjust} compact={compact}/></details>}
       {preview}
       {message && <p role="alert">{t(message)}</p>}
       <footer className="modal-footer">
         <button className="secondary-button" disabled={busy} onClick={close}>{t('Cancel')}</button>
-        {label && p.copies>1 && <button type="button" className="secondary-button" disabled={!fits||busy}
+        {label && !calibration && copies>1 && <button type="button" className="secondary-button" disabled={!fits||busy}
           onClick={()=>void perform(false,false,true)}>{t('Print one test sticker')}</button>}
-        <button type="button" className="primary-button" disabled={!fits||busy} onClick={()=>void perform(false)}>{t('Print')}{label?' ('+p.copies+')':''}</button>
+        <button type="button" className="primary-button" disabled={!fits||busy} onClick={()=>void perform(false)}>{t('Print')}{label?' ('+copies+')':''}</button>
       </footer>
     </section></ModalBackdrop>}
     {opened && fits && createPortal(<div className={printing?"printer-job":"pending-printer-job"}>
       <style>{'@page printerTest {size:'+width+'mm '+height+'mm; margin:0;}'}</style>
-      {Array.from({length:label && printing && !single?p.copies:1},(_,i)=><div key={i}>{sample}</div>)}
+      {label?stickers(printing && !single?copies:1):sample}
     </div>,document.body)}
   </section>;
 }

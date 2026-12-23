@@ -2,6 +2,10 @@
 
 **Local verification passed. Physical printer and scanner acceptance remains open. Production and handover remain NO-GO.**
 
+## Follow-up audit · 2026-12-23
+
+The requested feature was already implemented in the workspace, so this follow-up made no application or schema changes. The full suite passed 295 tests across 24 files on Node 24.13.0 and `npm run build` passed TypeScript and Vite compilation with the existing large-chunk warning. The existing headed script was attempted against the available loopback app but could not start because `playwright-core` is not installed. No new browser, PDF or scanner-decoder result is claimed here; the headed outputs below are the earlier recorded evidence. Physical printer and scanner behavior, and hosted employee acceptance after separate authorization, remain blockers.
+
 ## Operator workflow
 
 Use the local Administrator profile. In **Products**, choose **Print price label** on a row, a card or the product details. **Print labels** loads the current page of active products. Narrow the list with the existing category, subcategory and search filters. Clear the selection to pick specific rows. Select a device by its IMEI and check the number of copies. **Inventory** also has a per-product action. In an authorized purchasing workspace, open a confirmed purchase for the received quantities or select a sellable phone individually. The standalone demo has no connected purchase ledger.

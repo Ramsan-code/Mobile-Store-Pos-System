@@ -37,3 +37,15 @@
   .tag-sheet { break-inside:avoid; overflow:hidden; }
   .tag-roll>div+div { break-before:page; }
 }
+.sticker-row { position:relative; overflow:hidden; background:white; color:black; flex:none; margin:0; padding:0; break-inside:avoid; }
+.sticker-slot { position:absolute; top:0; overflow:hidden; contain:paint; }
+.calibration-mark { position:absolute; border:.2mm solid #000; display:grid; place-items:center; font:700 3mm Arial,sans-serif; }
+@media screen {
+  .sticker-row { background:var(--border); }
+  .tag-preview .sticker-row,.printer-preview .sticker-row { box-shadow:0 0 0 1px var(--muted-ink); }
+  .tag-sheet { outline:1px solid var(--muted-ink); outline-offset:-1px; }
+}
+@media print {
+  .sticker-row { print-color-adjust:exact; }
+  .sticker-row+.sticker-row { break-before:page; }
+}

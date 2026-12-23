@@ -47,3 +47,6 @@
 .test-controls summary { cursor:pointer; }
 .test-controls :is(select,input[type=number]) { width:100%; min-width:0; min-height:var(--target); background:var(--surface); border:1px solid var(--muted-ink); border-radius:.4rem; }
 .printer-dialog .modal-footer { flex:none; }
+.calibration-panel { margin-block:1rem; }
+.calibration-panel .tag-grid { max-width:30rem; }
+.printer-preview .sticker-row+.sticker-row { border-top:1px dashed var(--muted-ink); }

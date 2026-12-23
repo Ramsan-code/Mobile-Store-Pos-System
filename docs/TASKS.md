@@ -1,5 +1,10 @@
 # Tasks
 
+## Barcode label verification · 2026-12-23
+
+- [x] Re-audit the existing label implementation and rerun the full 295-test suite and production build on Node 24.13.0.
+- [ ] Install/use the approved local headed-browser test dependency in an isolated environment, then verify shop printer alignment, feed, actual scanner readback, and hosted employee authorization only after approval.
+
 ## Small barcode stickers · 2026-12-23
 
 - [x] Verify custom sticker size, compact price and barcode, DPI checks, savings across refresh and single and batch output locally.
