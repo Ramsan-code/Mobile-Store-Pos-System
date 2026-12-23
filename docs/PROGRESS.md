@@ -1,5 +1,9 @@
 # Progress
 
+## Visual workflow guide · 2026-12-23
+
+Created the [bilingual visual guide](../QA_REPORTS/complete-pos-visual-guide/00_SCREENSHOT_INDEX.md) with headed Chromium on disposable localhost profiles. Reviewed AGENTS, roadmap, feature review, testing, RBAC, recovery, hardware and recent workflow QA alongside the route and permission definitions. No app, schema, seed, provider or release change. The [coverage report](../QA_REPORTS/complete-pos-visual-guide/FUNCTIONAL_COVERAGE_REPORT.md) distinguishes local evidence, unavailable controls and connected or hardware gates.
+
 ## Barcode label verification · 2026-12-23
 
 Re-audited the existing label workflow against the requested product, device, purchasing, permission, pricing and print requirements. No code change was needed: the feature and QA report were already present. The current Node 24.13.0 run passed all 295 tests and the production TypeScript/Vite build; Vite retained its large-chunk warning. A headed rerun was unavailable because Playwright Core is not installed in the workspace. Existing headed PDF/scanner-decoding evidence remains recorded separately; physical printer and scanner acceptance remain open. No live data, provider, or deployment activity occurred. See [label evidence](../QA_REPORTS/barcode-label-printing/README.md).

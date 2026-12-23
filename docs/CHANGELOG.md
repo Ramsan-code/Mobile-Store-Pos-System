@@ -1,5 +1,9 @@
 # Changelog
 
+## Visual workflow guide · 2026-12-23
+
+Added [bilingual visual training materials](../QA_REPORTS/complete-pos-visual-guide/00_SCREENSHOT_INDEX.md), an interactive guide, complete and role PDFs, and functional evidence from isolated demo and simulated-provider runs. No application changes.
+
 ## Barcode label verification · 2026-12-23
 
 Re-audited the existing barcode and price label feature against the requested acceptance scope. No application behavior or data model changed. The full automated suite passed 295 tests and the Node 24.13.0 production build passed; Vite's existing large-chunk warning remains. Headed browser rerun and physical-device acceptance remain open.

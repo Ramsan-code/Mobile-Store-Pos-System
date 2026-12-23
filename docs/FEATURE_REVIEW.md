@@ -1,5 +1,9 @@
 # Single-shop POS feature review
 
+## Visual workflow guide · 2026-12-23
+
+Use the [illustrated workflows](../QA_REPORTS/complete-pos-visual-guide/00_SCREENSHOT_INDEX.md) for local practice. Opening inventory uses quantity adjustments and individual IMEI registration. Finance and Reports support daily review. Opening cash, counted drawer reconciliation and a day-close lock were not found. The [coverage report](../QA_REPORTS/complete-pos-visual-guide/FUNCTIONAL_COVERAGE_REPORT.md) identifies separate document and hosted acceptance gaps. Training evidence does not change release readiness.
+
 Reviewed 2026-12-15 using isolated seed data, browser component tests with jsdom, repository fixtures, and simulated providers. **Working** means the described existing scope passed representative local checks. **Partially working** means a local or simulated path passed and the connected path remains open. **Needs manual testing** means the decisive check requires the shop browser or hardware. **Not working** is a reproducible failure still open. **Not implemented** identifies scope the app does not provide. Production acceptance remains three PASS and 15 BLOCKED.
 
 | Existing workflow | Status | Evidence and boundary |

@@ -1,5 +1,9 @@
 # Testing
 
+## Visual workflow guide · 2026-12-23
+
+Node 24.19.0 and headed Chromium 161.0.8219.4 ran the demo and simulated-provider builds on loopback. [Visual workflow coverage](../QA_REPORTS/complete-pos-visual-guide/FUNCTIONAL_COVERAGE_REPORT.md) records 76 local walkthrough checks, 0 unresolved functional failures in those checks, 6 blocked external checks and 10 missing controls or dedicated outputs. Verified 249 states in English and Tamil at 1920 × 1080 and 390 × 844, for 996 PNGs. Tested guide navigation and language switching at 1440 and 390 px. Inspected PDF page layouts and Tamil rendering. Keyboard scan, print simulation and fresh-profile JSON recovery are local evidence only. No physical device, provider or production testing. This documentation run did not rerun the unit suite.
+
 ## Barcode label verification · 2026-12-23
 
 Re-audited the existing label workflow; no code changes were needed. The current Node 24.13.0 run passed 295 tests across 24 files and the TypeScript plus production Vite build. Vite reported the existing large-chunk warning. The headed rerun could not start because `playwright-core` is not installed; do not treat the earlier headed Chromium/PDF evidence in the [label report](../QA_REPORTS/barcode-label-printing/README.md) as a result of this rerun. Physical printer, scanner, and hosted employee acceptance remain open.
@@ -155,6 +159,10 @@ Open localhost in the disposable profile and choose a demo administrator or cash
 **Evidence on 2026-12-15.** A clean archive of `qa-acceptance` at `d040072` ran on loopback without local environment files, a Vercel link or inherited provider credentials. Dashboard, POS and Backup returned HTTP 200. Atlas returned HTTP 503 `configuration` and Cloudinary returned HTTP 503 `unconfigured` for empty localhost API probes. The browser host was unavailable. Nine new jsdom tests exercised cash and credit checkout, selected IMEI sale, product and category setup, shop and language settings, expense entry, simulated reload, portable JSON download/restore and rendering of the remaining management routes. Tests rejected any attempted fetch. All 82 tests passed. Both the demo build and the clean default production build passed. Vite reported a large main chunk of about 663 kB in the production build. The previous mock-media tests cover cloud recovery, rejection and restore rollback. This evidence does not exercise a real browser, physical printer, Firebase, Atlas or Cloudinary.
 
 ### Client acceptance checklist
+
+Use the [English and Tamil visual guide](../QA_REPORTS/complete-pos-visual-guide/00_SCREENSHOT_INDEX.md) for supervised rehearsal. Leave client acceptance open until the named operator and target environment are verified.
+
+- [ ] **Daily review.** Match the Colombo report date and Finance filters. Document the shop’s separate cash count and discrepancy process. The POS has no opening float, drawer reconciliation or day lock.
 
 Record PASS, FAIL, BLOCKED or NOT TESTED beside each line with the device or environment and one piece of evidence. Run the steps with a disposable product, customer, repair, employee and images. Use actual business data only for previously authorized read-only checks.
 
