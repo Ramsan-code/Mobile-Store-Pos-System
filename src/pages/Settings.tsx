@@ -1,11 +1,16 @@
 import { usePreferences } from '../locales/Preferences';
 import type { DisplaySize, Language } from '../locales/Preferences';
 
+import PrinterPanel from './PrinterPanel';
+import { useAccess, useEmployeeAccount } from '../components/EmployeeAccess';
+import type { AtlasConnection } from '../repositories/atlasRepository';
 import ShopAdmin from './ShopAdmin';
 import type { Database } from '../types/database';
 
-export default function Settings({ db, onSave, admin, atlas }: { db: Database; onSave: (db: Database) => Promise<void>; admin: boolean; atlas: boolean }) {
+export default function Settings({ db, onSave, admin, atlas, connection }: { connection?:AtlasConnection; db: Database; onSave: (db: Database) => Promise<void>; admin: boolean; atlas: boolean }) {
   const { preferences, update, t, label } = usePreferences();
+  const account = useEmployeeAccount();
+  const grant = useAccess();
   return <div className="page-content module-page settings-page">
     <div className="page-heading"><h1>{label('Settings')}</h1></div>
     <section className="panel settings-panel" aria-labelledby="display-heading">
@@ -40,6 +45,8 @@ export default function Settings({ db, onSave, admin, atlas }: { db: Database; o
         language: 'en', displaySize: 'large', iconSize: 'large', highContrast: false, reducedMotion: false,
       })}>{label('Restore display defaults')}</button>
     </section>
+    {(account ? !!connection && grant('printer.test') : admin) &&
+      <PrinterPanel settings={db.settings} admin={account ? account.role==='admin' : admin} connection={connection}/>}
     {admin && !atlas && import.meta.env.DEV && <a className="secondary-button" href="/?mode=atlas">{label('Open Atlas workspace')}</a>}
     {admin && <ShopAdmin db={db} onSave={onSave} atlas={atlas}/>}
   </div>;

@@ -27,6 +27,7 @@ export const pages = [
 ];
 
 export const actions = [
+  action('printer.test','shop','Run test prints and scanner checks','சோதனை அச்சு மற்றும் ஸ்கேனர் சோதனைகளை இயக்கு'),
   action('catalog.labels','products','Print barcode and price labels','பார்கோடு மற்றும் விலைச் சீட்டுகளை அச்சிடு'),
   action('catalog.create','products','Create products','பொருட்களை உருவாக்கு'),
   action('catalog.edit','products','Edit product details','பொருள் விவரங்களைத் திருத்து'),
@@ -141,7 +142,7 @@ export function normalizeGrants(role, values) {
   const known = new Set(Array.isArray(values) ? values.filter((id) => delegable(role, id)) : []);
   return [...known].filter((id) => {
     const entry = byId.get(id);
-    return (!entry.scope || known.has('page.' + entry.scope)) &&
+    return (id === 'printer.test' || !entry.scope || known.has('page.' + entry.scope)) &&
       (id !== 'reports.cost' || known.has('reports.financial')) &&
       (id !== 'inventory.cost.write' || known.has('inventory.cost')) &&
       (id !== 'catalog.cost.write' || known.has('catalog.cost')) &&

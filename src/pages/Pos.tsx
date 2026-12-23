@@ -1,4 +1,5 @@
-import { deviceCode, productCode } from '../../shared/retail-labels.mjs';
+import { deviceCode, productCode, testCode } from '../../shared/retail-labels.mjs';
+import { savedPrinter } from '../utils/printer';
 import MoneyInput from '../components/MoneyInput';
 import { money } from '../utils/presentation';
 import { useAccess, useEmployeeAccount } from '../components/EmployeeAccess';
@@ -153,6 +154,9 @@ export default function Pos({ db, onSave, atlasCheckout, quoteCheckout, recoverC
     if (event.key !== 'Enter') return;
     const value = term.trim().toLowerCase();
     if (!value) return;
+    if (value === testCode.toLowerCase()) {
+      setTerm(''); setError(t('Test label only. Use the scanner test in Settings.')); return;
+    }
     const eligible = (product: Product) => product.active && categoryAvailable(product);
     const products = db.products.filter(item => eligible(item) &&
       [productCode(item),item.sku].some(code => code.toLowerCase() === value));
@@ -371,6 +375,7 @@ export function InvoicePrint({ sale, preview = false, authenticated, legacyBrand
   const { t } = usePreferences();
 
   const brand = sale.invoiceBrand ?? legacyBrand;
+  const printer = preview ? undefined : savedPrinter();
 
   const lines = (
     <table>
@@ -399,6 +404,13 @@ export function InvoicePrint({ sale, preview = false, authenticated, legacyBrand
   );
   const receipt = (
     <article className={preview ? 'invoice-settings-preview' : 'print-invoice sales-print'}>
+      {printer && <style>{`@media print {
+        @page saleReceipt { size: ${printer.paper==='A4'?'A4 ':''}${printer.landscape?'landscape':'portrait'}; margin:${printer.margin}mm }
+        body > .sales-print {page:saleReceipt; max-width:${printer.paper==='A4'||printer.landscape?'100%':(Number(printer.paper)-2*printer.margin)+'mm'};}
+        body > .sales-print :is(header p, .print-totals p, footer) {font-size:${printer.font}pt;line-height:1.2;}
+        body > .sales-print :is(header p, .print-totals p, footer p) {margin:1px 0;}
+        body > .sales-print :is(th, td) {font-size:${printer.paper==='58'?8:printer.paper==='80'?9:printer.font*4/3}px;}
+      }`}</style>}
       <header>
         <MediaImage id={brand.logoId} defaultSrc={counterLogo} className="print-logo" width={75} height={51} alt=""/>
         <h1>{brand.shopName}</h1>

@@ -38,3 +38,8 @@ Scan each IMEI into its own device row and verify the second IMEI selects the sa
 - [ ] Record printer model, driver, OS, resolution and actual sticker width, height and gap. Start with one [synthetic label](../QA_REPORTS/barcode-label-printing/README.md). Use matching stock, 100% scale, zero browser margins and no headers or footers. Avoid adding the gap twice.
 - [ ] Check edge clearance, quiet zones, legible price and Tamil text. Verify feed alignment across multiple copies. Confirm the scanner preserves leading zeros and sends Enter for manufacturer, GM and GD codes.
 - [ ] Check one dual-SIM phone selects one device and the correct price. Reprice a disposable demo item and verify the old sticker retrieves the current price. Explain the difference and replace the sticker. Record the physical results separately from PDF decoding.
+
+## Printer setup tests
+
+- [ ] Use **Settings → Printer & Barcode Settings**. Confirm compatible 58 mm, 80 mm and A4 media, readable totals and Tamil text. Review the sample voucher, statement, repair, warranty and lease receipts and report. Check the actual feed and cutter.
+- [ ] Print one sticker and a multi-copy run. Select **Start scan** and scan DEMO-0001. Verify nine characters, exact match, mismatch and retry focus. Confirm the reserved test value never enters the cart. Record the physical scanner and printer results separately from the [PDF evidence](../QA_REPORTS/printer-settings/README.md).

@@ -1,0 +1,12 @@
+
+ RUN  v5.1.2 /home/ramsan/Downloads/Mobile-Store-Pos-System
+
+
+ Test Files  24 passed (24)
+      Tests  282 passed (282)
+   Start at  12:26:43
+   Duration  6.57s (import 44%, tests 36%, transform 10%, environment 9%, worker 1%)
+
+    Isolate  24 workers spawned · ~369ms startup each (spawn + environment, per file)
+             at least ~436ms faster with isolate: false — reuses workers across files instead of one per file
+

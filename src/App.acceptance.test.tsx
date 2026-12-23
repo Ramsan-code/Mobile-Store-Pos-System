@@ -1,5 +1,8 @@
 // @vitest-environment jsdom
 
+import { AccessProvider } from './components/EmployeeAccess';
+import Settings from './pages/Settings';
+import { tests } from './pages/PrinterSamples';
 import { LabelSource } from './components/LabelPrinter';
 import Purchasing from './pages/Purchasing';
 import type { AtlasConnection } from './repositories/atlasRepository';
@@ -278,6 +281,75 @@ describe('localhost demo acceptance', () => {
     expect(after.expenses).toContainEqual(expect.objectContaining({ description: 'QA counter supplies', amount: 250 }));
     expect(after.sales).toEqual(before.sales);
     expect(after.payments).toEqual(before.payments);
+  });
+
+  it('opens all nine test prints with isolated sample data and no financial or stock writes',async()=>{
+    await open('/settings');
+    const before=loadDatabase();
+    const print=vi.spyOn(window,'print').mockImplementation(()=>{});
+    for (const [kind,name] of Object.entries(tests)) {
+      await act(()=>button(name).click());
+      const dialog=element('.printer-dialog');
+      const label=kind==='price'||kind==='barcode';
+      expect(dialog.textContent).toContain(label?'TEST LABEL':'TEST PRINT — NOT A VALID INVOICE');
+      expect(document.querySelector('.printer-job')).toBeNull();
+      await act(()=>button(label?'Print (1)':'Print',dialog).click());
+      const job=element('.printer-job');
+      expect(job.textContent).toContain(label?'DEMO-0001':'TEST PRINT — NOT A VALID INVOICE');
+      if (kind==='receipt') expect(job.textContent).toContain('Rs. 2,350.00');
+      if (kind==='report') expect(job.textContent).toContain('Rs. 123,521,089.95');
+      await act(()=>button('Cancel',dialog).click());
+      expect(document.querySelector('.printer-job')).toBeNull();
+    }
+    expect(print).toHaveBeenCalledTimes(9);
+    expect(loadDatabase()).toEqual(before);
+  });
+
+  it('saves printer preferences separately and resets them without changing the database',async()=>{
+    await open('/settings');
+    const before=loadDatabase();
+    await fill(field('Receipt paper size'),'58');
+    await fill(field('Label copies'),'3');
+    await fill(field('Width (mm)'),'57');
+    await act(()=>button('Save Settings').click());
+    await open('/settings');
+    expect(field('Receipt paper size').value).toBe('58');
+    expect(field('Label copies').value).toBe('3');
+    expect(field('Width (mm)').value).toBe('57');
+    await act(()=>button('Reset to Defaults').click());
+    expect(field('Label copies').value).toBe('1');
+    await act(()=>button('Save Settings').click());
+    expect(loadDatabase()).toEqual(before);
+  });
+
+  it('reserves the demo barcode and never adds it to the POS cart',async()=>{
+    await open('/pos');
+    await scanBarcode('DEMO-0001');
+    expect(document.querySelector('.cart-line')).toBeNull();
+    expect(document.body.textContent).toContain('Test label only.');
+  });
+
+  it('allows only test actions with the printer grant and blocks a revoked print',async()=>{
+    const db=loadDatabase();
+    const request=vi.fn().mockRejectedValueOnce(new Error('revoked')).mockResolvedValue({allowed:true});
+    const connection={request} as unknown as AtlasConnection;
+    const print=vi.spyOn(window,'print').mockImplementation(()=>{});
+    root=createRoot(element('#app'));
+    const show=(permissions:string[])=>act(()=>root?.render(<PreferencesProvider>
+      <AccessProvider value={{firebaseUid:'fixture',role:'cashier',status:'active',fullName:'QA',email:'qa@example.invalid',permissionMode:'explicit',permissionVersion:1,permissions}}>
+        <Settings db={db} onSave={vi.fn()} admin={false} atlas connection={connection}/>
+      </AccessProvider></PreferencesProvider>));
+    await show([]);
+    expect(document.querySelector('.printer-panel')).toBeNull();
+    await show(['printer.test']);
+    expect(document.querySelector('.printer-controls')).toBeNull();
+    await act(()=>button('Test Receipt Print').click());
+    await act(async()=>{button('Print',element('.printer-dialog')).click();});
+    expect(print).not.toHaveBeenCalled();
+    await act(async()=>{button('Print',element('.printer-dialog')).click();});
+    expect(print).toHaveBeenCalledOnce();
+    expect(request.mock.calls).toEqual([['printer:test'],['printer:test']]);
+    expect(localStorage.getItem('gunam-printer-v1')).toBeNull();
   });
 
   it('prints a sample bill from unsaved settings without changing the shop database', async () => {

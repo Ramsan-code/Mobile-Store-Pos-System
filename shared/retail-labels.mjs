@@ -1,5 +1,7 @@
 import { pricingProduct } from './pos-pricing.mjs';
 
+export const testCode = 'DEMO-0001';
+
 // Fixed-width Code 128 subset C payload after the GM prefix. The catalogue
 // uniqueness check below also covers collisions with manually assigned codes.
 export function productCode(product) {
@@ -19,7 +21,7 @@ function internalCode(prefix,id) {
 }
 
 export function duplicateCode(products, units) {
-  const seen = new Set();
+  const seen = new Set([testCode.toLowerCase()]);
   for (const product of products) {
     const keys = new Set([productCode(product).toLowerCase(),product.sku.trim().toLowerCase()]);
     for (const key of keys) {

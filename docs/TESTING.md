@@ -1,5 +1,9 @@
 # Testing
 
+## Printer settings · 2026-12-23
+
+Node 24.19.0 passed 282 tests across 24 files and the TypeScript production build. Vite reported a large chunk. Headed Chromium exercised nine test actions, scanner input, saved defaults and English and Tamil layouts. ZXing decoded nine sticker pages. The corrected 58 mm invoice reprint fit one 180 mm page. [Evidence and physical checks](../QA_REPORTS/printer-settings/README.md).
+
 ## Barcode and price labels · 2026-12-23
 
 Node 24.19.0 passed 274 tests across 23 files and the TypeScript production build with a Vite chunk warning. Headed Chromium generated six synthetic PDFs. ZXing decoded all ten pages at 203 dpi. Purchase UI and employee authorization used simulated providers. See [label QA](../QA_REPORTS/barcode-label-printing/README.md) for evidence and limitations.
@@ -147,6 +151,7 @@ Open localhost in the disposable profile and choose a demo administrator or cash
 Record PASS, FAIL, BLOCKED or NOT TESTED beside each line with the device or environment and one piece of evidence. Run the steps with a disposable product, customer, repair, employee and images. Use actual business data only for previously authorized read-only checks.
 
 - [ ] **Sign-in and access.** Owner opens the correct workspace and reload preserves the session. Verify logout and re-login on the isolated Firebase project, and confirm Manager and Cashier see only the modules they need. Confirm direct unauthorized requests are refused.
+- [ ] **Printer settings.** Save till defaults, verify receipt and A4 tests, scan DEMO-0001, check mismatch and retry, and confirm employee test access without configuration or posting.
 - [ ] **Price labels.** Verify an authorized reprint and revocation, physical alignment and scans of a manufacturer code, an internal code and a used phone. Compare POS pricing after a price change.
 - [ ] **Counter.** Scan an accessory, sell one serialized phone, and complete simulated cash, card and credit checkouts. Compare the payment, credit balance, stock movement and invoice. Reprint a receipt on the shop's thermal printer and check totals, text fit and logo.
 - [ ] **Shop operations.** Edit the shop contact details, add a product and category, record and repay customer credit, update a repair, record a simulated reload, and check income, expense, salary and daily/monthly reports. Compare the tested totals rather than relying on screens opening.

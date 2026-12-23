@@ -50,3 +50,7 @@ Purchases, Suppliers, Supplier Returns, Supplier Payments and Supplier Statement
 Under **Users → Permission management → Products**, assign **Print barcode and price labels** (`catalog.labels`) with Products page access. Remove the action and save to revoke it. Existing employee templates do not gain this action. Inventory access is additionally required for serialized labels and IMEI visibility. Purchase details require the Purchases page. Local demo printing is restricted to Administrator.
 
 The authenticated catalogue label read checks the grant again before printing and returns only sticker fields and selection identifiers. It grants no editing, checkout discount, cost, minimum price or evidence permission. A simulated employee grant, inventory restriction and subsequent revocation were tested in [label QA](../QA_REPORTS/barcode-label-printing/README.md).
+
+## Printer tests
+
+Under **Users → Permission management → Business settings**, grant **Run test prints and scanner checks** independently of the locked business settings page. This action lives on personal Settings. It grants no catalogue printing, financial posting or configuration authority. The server checks the current grant before printing and Owner access before saving browser preferences. Simulated grant, denial and revocation results are in [printer QA](../QA_REPORTS/printer-settings/README.md).

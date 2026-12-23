@@ -1,5 +1,9 @@
 # Progress
 
+## Printer settings · 2026-12-23
+
+Added per-browser printer preferences, nine synthetic previews, scanner verification and a separately delegable test action. Reviewed admin and shop settings, accessibility, localization, brand, styles, assets, pricing, barcode QA, RBAC and hardware guidance. Updated shop settings, access controls, feature review, hardware QA and the acceptance checklist. No seed or database field changes. See [printer QA](../QA_REPORTS/printer-settings/README.md).
+
 ## Barcode and price labels · 2026-12-23
 
 Implemented barcode and price labels in Products, Inventory and confirmed purchase details. Reviewed shop settings, purchase QA, the employee registry, pricing, hardware, brand, assets, styles, accessibility and localization. Updated RBAC, hardware QA, feature review and the client checklist. Derived codes require no seed or schema changes. See [label evidence](../QA_REPORTS/barcode-label-printing/README.md). Hosted and physical checks remain open.

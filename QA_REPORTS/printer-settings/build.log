@@ -1,0 +1,29 @@
+
+> mobile-store-pos@0.1.0 build
+> tsc -b && vite build --outDir /tmp/printer-verification
+
+vite v8.4.1 building client environment for production...
+transforming...
+✓ 2381 modules transformed.
+
+(!) outDir /tmp/printer-verification is not inside project root and will not be emptied.
+Use --emptyOutDir to override.
+
+rendering chunks...
+computing gzip size...
+../../../../tmp/printer-verification/index.html                                     0.42 kB │ gzip:   0.30 kB
+../../../../tmp/printer-verification/assets/storefront-D8IAaWo_.webp               53.91 kB
+../../../../tmp/printer-verification/assets/interior-rxqjSilH.webp                 58.25 kB
+../../../../tmp/printer-verification/assets/NotoSansTamil-Regular-DCL-21BS.ttf     72.60 kB
+../../../../tmp/printer-verification/assets/NotoSansTamil-Bold-S4GC8VOW.ttf        75.74 kB
+../../../../tmp/printer-verification/assets/Inter-CoaRUx86.woff2                  317.52 kB
+../../../../tmp/printer-verification/assets/index-rKEy33eJ.css                    127.39 kB │ gzip:  24.70 kB
+../../../../tmp/printer-verification/assets/FirebaseGate-Dhu55fL8.js               97.85 kB │ gzip:  29.37 kB
+../../../../tmp/printer-verification/assets/index-tFdQqvdv.js                   1,172.94 kB │ gzip: 307.40 kB
+
+[plugin builtin:vite-reporter] 
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+✓ built in 1.41s

@@ -1,4 +1,5 @@
 import type { Product, StockUnit } from '../src/types/database';
+export const testCode:string;
 export type RetailLabel = {
   productId:string; name:string; sku:string; brand?:string; model?:string;
   unitId?:string; imei?:string; code:string; cash?:number; credit?:number; discount?:number;

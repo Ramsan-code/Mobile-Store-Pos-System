@@ -1,5 +1,9 @@
 # Changelog
 
+## Printer settings · 2026-12-23
+
+Added Printer & Barcode Settings with receipt and sticker defaults, live preview, nine isolated test prints and the DEMO-0001 scanner check. Added employee test permission and protected the reserved code from checkout.
+
 ## Barcode and price labels · 2026-12-23
 
 Added price and barcode stickers with selectable selling prices, per-device identification, purchase quantities, millimeter presets and custom layouts. Added a separate employee print grant.

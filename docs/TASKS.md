@@ -1,5 +1,10 @@
 # Tasks
 
+## Printer settings · 2026-12-23
+
+- [x] Verify all nine test previews, per-device persistence, permission checks, Code 128 output, scanner retry and invoice reprint locally.
+- [ ] Confirm actual printer and scanner behavior and approved hosted access before sign-off.
+
 ## Barcode and price labels · 2026-12-23
 
 - [x] Add permission-controlled retail labels, stable device scans, bilingual preview and local print verification.

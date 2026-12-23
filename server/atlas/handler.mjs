@@ -53,6 +53,10 @@ export function atlasHandler(env, { local = false, testLeasePosting = false, tes
         const expectedVersion = req.headers['x-pos-permission-version'];
         if (action !== 'account:session' && (expectedRole && expectedRole !== profile.role ||
             expectedVersion !== undefined && expectedVersion !== String(accessVersion(profile)))) throw new AtlasError(409, 'profile_changed');
+        if (action === 'printer:test' || action === 'printer:configure') {
+          requireAccess(profile,action === 'printer:test' ? 'printer.test' : 'page.shop');
+          return reply(res,200,{allowed:true});
+        }
         const repo = atlasRepository(context);
         if (typeof action === 'string' && action.startsWith('purchase:v1:')) {
           const operation = action.slice('purchase:v1:'.length);

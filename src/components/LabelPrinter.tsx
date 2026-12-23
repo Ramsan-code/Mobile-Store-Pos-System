@@ -9,6 +9,7 @@ import { money } from '../utils/presentation';
 import { defaults, fields, labelLayout, requestedCopies, sizes, type Field, type LabelRequest } from '../utils/labels';
 import { useAccess } from './EmployeeAccess';
 import ModalBackdrop from './ModalBackdrop';
+import { savedPrinter, stickerFields } from '../utils/printer';
 import '../labels.css';
 
 type Source = {db:Database;connection?:AtlasConnection;allowed:boolean};
@@ -37,10 +38,11 @@ function LabelDialog({source,batch,close}:{source:Source;batch:LabelRequest[];cl
   const [error,setError] = useState('');
   const [copies,setCopies] = useState<Record<string,number>>({});
   const [price,setPrice] = useState<PriceType>('cash');
-  const [visible,setVisible] = useState<Field[]>(defaults);
-  const [preset,setPreset] = useState(sizes[2]);
-  const [dimensions,setDimensions] = useState({width:50,height:30,margin:1,gap:0});
-  const [rotate,setRotate] = useState(false);
+  const [saved] = useState(savedPrinter);
+  const [visible,setVisible] = useState<Field[]>(saved?stickerFields(saved):defaults);
+  const [preset,setPreset] = useState(saved ? sizes.find(size=>size===saved.width+' × '+saved.height) ?? '' : sizes[2]);
+  const [dimensions,setDimensions] = useState({width:saved?.width??50,height:saved?.height??30,margin:saved?.inset??1,gap:saved?.gap??0});
+  const [rotate,setRotate] = useState(saved?.rotate??false);
   const mounted = useRef(false);
   const [busy,setBusy] = useState(false);
   const [printing,setPrinting] = useState(false);
@@ -62,10 +64,10 @@ function LabelDialog({source,batch,close}:{source:Source;batch:LabelRequest[];cl
   },[connection,db,ids]);
 
   const rows = useMemo(()=> (data?.records ?? []).flatMap(item=>{
-    const count = requestedCopies(batch,item);
+    const count = requestedCopies(batch,item) * (batch.some(request=>request.quantity!==undefined)?1:saved?.copies??1);
     if (!count) return [];
     return [{item,count:Object.hasOwn(copies,item.code)?copies[item.code]:count,layout:labelLayout(item,visible,width,height,margin)}];
-  }),[data,batch,copies,visible,width,height,margin]);
+  }),[data,batch,copies,visible,width,height,margin,saved]);
   const selected = rows.filter(row=>row.count>0);
   const total = selected.reduce((sum,row)=>sum+row.count,0);
   const preview = selected.find(row=>row.item.code===focus) ?? selected[0];

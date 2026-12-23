@@ -128,7 +128,7 @@ export default function PermissionManagement({ connection, profiles, employees, 
             checked={allowPage} onChange={(event) => update(pageId,event.target.checked)}/>{t('Page access')}
             {!delegable(selected.role,pageId) && <small>{t('Locked')}</small>}</label>
           {shown.map((entry) => <label className="checkbox-line" key={entry.id}>
-            <input type="checkbox" checked={draft.includes(entry.id)} disabled={busy || !allowPage || !delegable(selected.role,entry.id) ||
+            <input type="checkbox" checked={draft.includes(entry.id)} disabled={busy || (!allowPage && entry.id !== 'printer.test') || !delegable(selected.role,entry.id) ||
               entry.id === 'catalog.cost.write' && !draft.includes('catalog.cost') || entry.id === 'customers.pay' && !draft.includes('customers.credit') ||
               entry.id === 'repairs.parts' && !draft.includes('repairs.cost') ||
               entry.id === 'inventory.cost.write' && !draft.includes('inventory.cost') ||

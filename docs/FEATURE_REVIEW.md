@@ -5,6 +5,7 @@ Reviewed 2026-12-15 using isolated seed data, browser component tests with jsdom
 | Existing workflow | Status | Evidence and boundary |
 |---|---|---|
 | 1. Mobile sales and billing | Working | Demo cash, card and credit checkout persisted simulated sales, stock, invoice and payment records. Atlas calculation and permissions have automated fixtures. The installed counter and connected transaction remain acceptance checks. |
+| Printer settings and test prints | Needs manual testing | [Nine synthetic previews and scanner test](../QA_REPORTS/printer-settings/README.md) passed locally. Verify actual devices. |
 | Price and barcode labels | Needs manual testing | [Local label QA](../QA_REPORTS/barcode-label-printing/README.md) covers software decoding, current prices, device selection and PDF sizing. Verify the shop hardware. |
 | 2. Barcode scanning | Working | A known barcode plus Enter added the intended SKU in the POS UI. Check the actual USB/Bluetooth scanner and fast successive scans at the counter. |
 | 3. Stock management | Working | Demo sale reduced stock. The inventory form rejected a negative balance and persisted a valid adjustment and reason. |

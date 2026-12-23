@@ -17,3 +17,9 @@ The existing logo and photo controls save local images and queue them for the au
 ## Atlas settings
 
 Atlas mode saves settings in MongoDB and refreshes the existing views when a save is confirmed. A new device can use shop language and display defaults. Existing device preferences take precedence.
+
+## Printer and barcode defaults
+
+In **Settings → Printer & Barcode Settings**, select the receipt size, margins, font and orientation and the sticker size, gap, copies and fields. Review an unsaved layout with **Preview document**. **Save Settings** applies these preferences to this browser. **Reset to Defaults** loads a draft to save. The sales receipt uses the selected width and keeps thermal table rows compact. The product label dialog starts with the saved defaults. Use the printer driver to match the roll and select the printer.
+
+The nine [test prints](../QA_REPORTS/printer-settings/README.md) use saved shop branding and synthetic data. The scanner check expects DEMO-0001. Print a barcode sample even if ordinary stickers hide codes. Browser preferences are separate from the shop backup.

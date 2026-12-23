@@ -132,3 +132,18 @@ it('requires current label and inventory grants and projects retail data without
   employee.access.grants=['page.products','page.inventory'];
   expect((await labels()).status).toBe(403);
 });
+
+it('separates employee printer checks from Owner configuration and posting',async()=>{
+  const backend=fixture(0);
+  const employee=backend.documents.get('auth_profiles').get('cashier');
+  employee.access={version:1,grants:[]};
+  const check=()=>call(backend,'printer:test',undefined,'cashier');
+  expect((await check()).status).toBe(403);
+  employee.access.grants=['printer.test'];
+  expect((await check()).json).toEqual({allowed:true});
+  expect((await call(backend,'printer:configure',undefined,'cashier')).status).toBe(403);
+  expect((await call(backend,'printer:configure')).status).toBe(200);
+  expect((await call(backend,'printer:test',undefined,null)).status).toBe(401);
+  employee.access.grants=[];
+  expect((await check()).status).toBe(403);
+});
