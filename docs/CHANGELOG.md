@@ -1,5 +1,9 @@
 # Changelog
 
+## Small barcode stickers · 2026-12-23
+
+Added seven compact presets alongside 40 × 20 mm and larger stock. Added custom decimal sizes, two gaps, four margins, offsets, font and barcode settings, shop sticker defaults and one-copy test printing. The preview blocks oversized codes and unsafe module widths.
+
 ## Printer settings · 2026-12-23
 
 Added Printer & Barcode Settings with receipt and sticker defaults, live preview, nine isolated test prints and the DEMO-0001 scanner check. Added employee test permission and protected the reserved code from checkout.

@@ -18,8 +18,8 @@
 .printer-dialog { width:min(96vw,60rem); display:flex; flex-direction:column; max-height:94dvh; }
 .printer-dialog .modal-header h2,.printer-dialog .modal-footer { margin:0; }
 .printer-dialog .modal-footer { flex-wrap:wrap; }
-.printer-preview>div>:is(.sample-sheet,.sample-paper) { margin:auto; box-shadow:0 2px 6px #0002; }
-.sample-paper,.sample-sheet,.test-sticker { background:white; color:black; box-sizing:border-box; forced-color-adjust:none; }
+.printer-preview>div>:is(.tag-sheet,.sample-paper) { margin:auto; box-shadow:0 2px 6px #0002; }
+.sample-paper,.tag-sheet { background:white; color:black; box-sizing:border-box; forced-color-adjust:none; }
 .sample-paper { font-family:Inter,'Noto Sans Tamil',sans-serif; line-height:1.4; font-variant-numeric:tabular-nums; overflow-wrap:anywhere; }
 .sample-paper header,.sample-paper footer { text-align:center; padding-block:.45em; }
 .sample-paper header { border-bottom:1px dashed; margin-bottom:.5em; }
@@ -30,13 +30,6 @@
 .test-row strong { margin-left:auto; text-align:right; }
 .test-total { border-top:1px dashed; font-weight:700; margin-top:.25em; }
 .test-item { break-inside:avoid; margin-bottom:.4em; }
-.test-sticker { transform-origin:top left; font:2mm Arial,'Noto Sans Tamil',sans-serif; text-align:center; }
-.test-sticker>:not(svg) { height:2.5mm; line-height:2.5mm; display:block; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; }
-.test-sticker>b { height:2.6mm; line-height:2.6mm; }
-.test-sticker>strong { font-size:2.65mm; height:3.1mm; line-height:3.1mm; }
-.test-sticker>span { height:2.3mm; line-height:2.3mm; }
-.test-sticker>svg { display:block; width:100%; }
-.sample-sheet { overflow:hidden; }
 .pending-printer-job,.printer-job { display:none; }
 @media print {
   html:has(.printer-job),body:has(>.printer-job) { margin:0!important; padding:0!important; min-width:0; min-height:0; height:auto; overflow:visible!important; }
@@ -50,3 +43,7 @@
 .sample-ledger>div { display:grid; grid-template-columns:1.2fr 1fr 1fr 1.5fr; gap:.45em; border-top:1px solid #bbb; padding:.8em 0; }
 .sample-ledger>div>:nth-child(n+3) { text-align:right; }
 .sample-ledger>div:first-child { border-top:2px solid; }
+.test-controls { overflow:auto; max-height:42dvh; padding:.7rem 1rem; }
+.test-controls summary { cursor:pointer; }
+.test-controls :is(select,input[type=number]) { width:100%; min-width:0; min-height:var(--target); background:var(--surface); border:1px solid var(--muted-ink); border-radius:.4rem; }
+.printer-dialog .modal-footer { flex:none; }

@@ -1,5 +1,10 @@
 # Tasks
 
+## Small barcode stickers · 2026-12-23
+
+- [x] Verify custom sticker size, compact price and barcode, DPI checks, savings across refresh and single and batch output locally.
+- [ ] Confirm physical dimensions, scanner readback and repeated feed on the client's printer.
+
 ## Printer settings · 2026-12-23
 
 - [x] Verify all nine test previews, per-device persistence, permission checks, Code 128 output, scanner retry and invoice reprint locally.

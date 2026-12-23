@@ -14,11 +14,20 @@
 .tag-items input[type=number] { flex:0 0 4.5rem; }
 .tag-grid,.tag-options { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.55rem; margin-top:.75rem; font-size:var(--text-small); }
 .tag-preview { display:grid; justify-content:safe center; align-items:center; min-height:12rem; margin:.75rem 0; background:var(--canvas); overflow:auto; padding:.75rem; border:1px solid var(--border); border-radius:.6rem; }
-.tag-preview .price-tag { box-shadow:0 3px 14px #0002; }
-.price-tag { box-sizing:border-box; background:white; color:black; text-align:center; font:2.05mm Arial,'Noto Sans Tamil',sans-serif; forced-color-adjust:none; }
-.price-tag>div { height:3mm; line-height:3mm; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-.price-tag>div.tag-amount { height:4mm; line-height:4mm; font-weight:700; }
-.price-tag>svg { display:block; width:100%; }
+.tag-preview .tag-sheet { box-shadow:0 3px 14px #0002; }
+.price-tag { position:relative; box-sizing:border-box; transform-origin:top left; background:white; color:black; text-align:center; font-family:Arial,'Noto Sans Tamil',sans-serif; forced-color-adjust:none; }
+.tag-content { position:absolute; }
+.tag-content>div { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.tag-content>strong { display:block; font:700 1.75mm Arial,sans-serif; white-space:nowrap; }
+.tag-content .tag-code { font-family:monospace; white-space:pre; }
+.tag-content .tag-amount { font-weight:700; }
+.tag-content>svg { display:block; margin-inline:auto; max-width:none; }
+.tag-sheet { overflow:hidden; }
+.sticker-controls { display:grid; gap:.55rem; font-size:var(--text-small); min-width:0; margin-top:.6rem; }
+.sticker-controls .tag-grid { margin-top:0; }
+.sticker-controls summary { cursor:pointer; font-weight:600; padding:.5rem 0; color:var(--primary); }
+.sticker-controls .settings-check { display:flex; align-items:center; gap:.45rem; }
+.sticker-controls button { white-space:normal; min-height:var(--target); }
 .tag-roll { display:none; }
 @media(max-width:760px) { .tag-body { grid-template-columns:minmax(0,1fr); } }
 @media print {
@@ -26,5 +35,5 @@
   body:has(>.tag-roll)>:not(.tag-roll) { display:none!important; }
   .tag-roll { display:block; page:retailTag; }
   .tag-sheet { break-inside:avoid; overflow:hidden; }
-  .tag-sheet+.tag-sheet { break-before:page; }
+  .tag-roll>div+div { break-before:page; }
 }

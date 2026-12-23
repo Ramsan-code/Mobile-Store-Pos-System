@@ -16,7 +16,9 @@ import type { Database, SaleRecord, ShopSettings } from '../types/database';
 
 export default function ShopAdmin({ db, onSave, atlas }: { db: Database; onSave: (db: Database) => Promise<void>; atlas: boolean }) {
   const { t, label } = usePreferences();
-  const [draft, setDraft] = useState(db.settings);
+  const [editing, setDraft] = useState(db.settings);
+  // A separate sticker save must neither discard a business draft nor be overwritten by it.
+  const draft = {...editing,sticker:db.settings.sticker};
   const [phones, setPhones] = useState(db.settings.additionalPhones.join('\n'));
   const uploads = useStagedMedia();
   const [busy, setBusy] = useState(0);

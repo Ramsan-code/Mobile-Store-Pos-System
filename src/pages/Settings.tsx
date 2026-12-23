@@ -1,6 +1,7 @@
 import { usePreferences } from '../locales/Preferences';
 import type { DisplaySize, Language } from '../locales/Preferences';
 
+import { audited } from '../repositories/shopSettings';
 import PrinterPanel from './PrinterPanel';
 import { useAccess, useEmployeeAccount } from '../components/EmployeeAccess';
 import type { AtlasConnection } from '../repositories/atlasRepository';
@@ -46,7 +47,9 @@ export default function Settings({ db, onSave, admin, atlas, connection }: { con
       })}>{label('Restore display defaults')}</button>
     </section>
     {(account ? !!connection && grant('printer.test') : admin) &&
-      <PrinterPanel settings={db.settings} admin={account ? account.role==='admin' : admin} connection={connection}/>}
+      <PrinterPanel settings={db.settings} saveShop={sticker=>onSave(audited({
+        ...db,settings:{...db.settings,sticker},
+      },'Sticker defaults updated'))} admin={account ? account.role==='admin' : admin} connection={connection}/>}
     {admin && !atlas && import.meta.env.DEV && <a className="secondary-button" href="/?mode=atlas">{label('Open Atlas workspace')}</a>}
     {admin && <ShopAdmin db={db} onSave={onSave} atlas={atlas}/>}
   </div>;

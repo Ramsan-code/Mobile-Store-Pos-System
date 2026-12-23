@@ -1,3 +1,4 @@
+import { validSticker } from '../../shared/sticker-settings.mjs';
 import { duplicateCode } from '../../shared/retail-labels.mjs';
 import { validWarrantyRecords } from '../../shared/warranty-workflow.mjs';
 import { validWarrantyPolicy, validWarrantyLine } from '../../shared/warranty-policy.mjs';
@@ -80,13 +81,14 @@ const enumFields = {
   provider: ['Dialog', 'Mobitel', 'Hutch', 'Airtel'], purpose: ['shop-logo', 'background', 'product', 'invoice-logo'],
 };
 
-const settingsKeys = new Set(['shopName','phone','secondaryPhone','additionalPhones','email','address','currency','timezone','branding','invoice','legacyInvoice','defaultLanguage','defaultDisplaySize','reloadCommissions']);
+const settingsKeys = new Set(['sticker','shopName','phone','secondaryPhone','additionalPhones','email','address','currency','timezone','branding','invoice','legacyInvoice','defaultLanguage','defaultDisplaySize','reloadCommissions']);
 export function validateSnapshot(data, { migration = false, requireLegacyAdmin = true, historicalCategories } = {}) {
   inspect(data);
   if (!isObject(data) || data.schemaVersion !== 4 || !Number.isSafeInteger(data.revision) || data.revision < 0 ||
       Object.keys(data).some((key) => !['settings','schemaVersion','revision','warrantyClaims','warrantyVerifications',...Object.keys(collections)].includes(key))) fail();
   const settings = data.settings;
   if (!isObject(settings) || Object.keys(settings).some((key) => !settingsKeys.has(key)) ||
+      (settings.sticker !== undefined && !validSticker(settings.sticker)) ||
       !text(settings.shopName) || !settings.shopName.trim() || settings.currency !== 'LKR' || settings.timezone !== 'Asia/Colombo' ||
       !['phone','secondaryPhone','email','address'].every((key) => text(settings[key])) ||
       !Array.isArray(settings.additionalPhones) || !settings.additionalPhones.every(text) ||

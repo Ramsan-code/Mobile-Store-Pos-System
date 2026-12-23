@@ -322,6 +322,50 @@ describe('localhost demo acceptance', () => {
     expect(loadDatabase()).toEqual(before);
   });
 
+  it('opens legacy printer settings with four matching margins and keeps hidden barcode digits hidden',async()=>{
+    localStorage.setItem('gunam-printer-v1',JSON.stringify({width:43.2,height:23,inset:1.3,gap:.75,barcode:false}));
+    await open('/settings');
+    for (const edge of ['Top','Bottom','Left','Right']) expect(field(edge+' margin (mm)').value).toBe('1.3');
+    expect(field('Vertical gap (mm)').value).toBe('0.75');
+    await act(()=>button('Test Price Label Print').click());
+    expect(document.querySelector('.printer-dialog .price-tag svg')).toBeNull();
+    expect(element('.printer-dialog .price-tag').textContent).not.toContain('DEMO-0001');
+  });
+
+  it('saves shop sticker defaults without applying unsaved business changes and reuses them across pages',async()=>{
+    await open('/settings');
+    const before=loadDatabase();
+    await fill(field('Shop name'),'Unsaved');
+    await fill(field('Width (mm)'),'42.5');
+    await fill(field('Height (mm)'),'15.25');
+    await fill(field('Label copies'),'3');
+    await act(()=>button('Price + Barcode').click());
+    await act(()=>button('Save shop sticker default').click());
+    const saved=loadDatabase();
+    expect(saved.settings.sticker).toMatchObject({width:42.5,height:15.25,shop:false,price:true,barcode:true,readable:false});
+    expect(saved.settings.shopName).toBe(before.settings.shopName);
+    expect(saved.sales).toEqual(before.sales);
+    expect(saved.products).toEqual(before.products);
+    expect(field('Shop name').value).toBe('Unsaved');
+    await act(()=>button('Save changes').click());
+    expect(loadDatabase().settings.sticker).toEqual(saved.settings.sticker);
+    await open('/settings');
+    expect(field('Width (mm)').value).toBe('42.5');
+    await act(()=>button('Test Barcode Label Print').click());
+    vi.spyOn(window,'print').mockImplementation(()=>{});
+    await act(()=>button('Print one test sticker').click());
+    expect(document.querySelectorAll('.printer-job .price-tag')).toHaveLength(1);
+    expect(element('.printer-job').textContent).toContain('TEST LABEL');
+    for(const page of ['/products','/inventory']) {
+      await open(page);
+      await act(()=>button('Print price label',rowContaining(before.products.find(p=>p.id==='prd-004')!.sku)).click());
+      expect(field('Width (mm)').value).toBe('42.5');
+      expect(element('.tag-preview svg')).toBeTruthy();
+      expect(element('.tag-amount').textContent).toContain('Rs.');
+      expect(button('Print (3)').disabled).toBe(false);
+    }
+  });
+
   it('reserves the demo barcode and never adds it to the POS cart',async()=>{
     await open('/pos');
     await scanBarcode('DEMO-0001');

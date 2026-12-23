@@ -43,3 +43,8 @@ Scan each IMEI into its own device row and verify the second IMEI selects the sa
 
 - [ ] Use **Settings → Printer & Barcode Settings**. Confirm compatible 58 mm, 80 mm and A4 media, readable totals and Tamil text. Review the sample voucher, statement, repair, warranty and lease receipts and report. Check the actual feed and cutter.
 - [ ] Print one sticker and a multi-copy run. Select **Start scan** and scan DEMO-0001. Verify nine characters, exact match, mismatch and retry focus. Confirm the reserved test value never enters the cart. Record the physical scanner and printer results separately from the [PDF evidence](../QA_REPORTS/printer-settings/README.md).
+
+## Small sticker calibration
+
+- [ ] Record label face dimensions, pitch, driver gap handling and head DPI. Set the custom size and verify the displayed driver size. Use actual size without browser headers or footers.
+- [ ] Print one compatible sample, measure the four edges and check scan readback. Verify a production-length synthetic identifier as well as a short value. Confirm alignment after repeated feed and rotation. See [small sticker evidence](../QA_REPORTS/small-stickers/README.md).

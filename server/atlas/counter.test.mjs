@@ -1,3 +1,4 @@
+import { stickerDefaults } from '../../shared/sticker-settings.mjs';
 import { randomUUID } from 'node:crypto';
 import { Readable } from 'node:stream';
 import { effectiveGrants } from '../../shared/employee-access.mjs';
@@ -474,4 +475,20 @@ it('deducts consumed repair stock atomically and links an already billed part wi
   expect((await saveScope(backend,'repairs','manager',linked.json,duplicated)).status).toBe(422);
   const cashier = await openScope(backend,'repairs','cashier');
   expect(cashier.repairs.find(({ id }) => id === repair.id)).not.toHaveProperty('parts');
+});
+
+it('restricts shop sticker defaults to Owner and preserves decimal measurements', async()=>{
+  const backend=counterBackend(counterFixture(),origin);
+  const {json:workspace}=await call(backend,'read');
+  const sticker={...stickerDefaults,width:30.5,height:15.25,offsetX:-.5,dpi:300,moduleWidth:.17};
+  workspace.settings.sticker=sticker;
+  expect((await call(backend,'save',workspace,'cashier')).status).toBe(403);
+  workspace.settings.sticker={...sticker,offsetX:2};
+  expect((await call(backend,'save',workspace)).status).toBe(422);
+  workspace.settings.sticker=sticker;
+  expect((await call(backend,'save',workspace)).status).toBe(200);
+  const next=(await call(backend,'read')).json;
+  expect(next.settings.sticker).toEqual(sticker);
+  expect(next.products).toEqual(workspace.products);
+  expect(next.sales).toEqual(workspace.sales);
 });

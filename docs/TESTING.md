@@ -1,5 +1,9 @@
 # Testing
 
+## Small barcode stickers · 2026-12-23
+
+[Small sticker QA](../QA_REPORTS/small-stickers/README.md) passed 286 tests across 24 files, TypeScript and the production build with the Vite chunk warning. Headed Chromium exported seven PDFs. All 24 sticker pages decoded at 300 dpi. Synthetic 15 × 10 mm output used the short Code 128 value 12. The longer demo code was blocked at that width. Hardware acceptance remains open.
+
 ## Printer settings · 2026-12-23
 
 Node 24.19.0 passed 282 tests across 24 files and the TypeScript production build. Vite reported a large chunk. Headed Chromium exercised nine test actions, scanner input, saved defaults and English and Tamil layouts. ZXing decoded nine sticker pages. The corrected 58 mm invoice reprint fit one 180 mm page. [Evidence and physical checks](../QA_REPORTS/printer-settings/README.md).
@@ -152,6 +156,7 @@ Record PASS, FAIL, BLOCKED or NOT TESTED beside each line with the device or env
 
 - [ ] **Sign-in and access.** Owner opens the correct workspace and reload preserves the session. Verify logout and re-login on the isolated Firebase project, and confirm Manager and Cashier see only the modules they need. Confirm direct unauthorized requests are refused.
 - [ ] **Printer settings.** Save till defaults, verify receipt and A4 tests, scan DEMO-0001, check mismatch and retry, and confirm employee test access without configuration or posting.
+- [ ] **Small stickers.** Measure the printed face and feed pitch, verify the short code and blocked oversize warning, then confirm actual scanner input and a multi-copy run.
 - [ ] **Price labels.** Verify an authorized reprint and revocation, physical alignment and scans of a manufacturer code, an internal code and a used phone. Compare POS pricing after a price change.
 - [ ] **Counter.** Scan an accessory, sell one serialized phone, and complete simulated cash, card and credit checkouts. Compare the payment, credit balance, stock movement and invoice. Reprint a receipt on the shop's thermal printer and check totals, text fit and logo.
 - [ ] **Shop operations.** Edit the shop contact details, add a product and category, record and repay customer credit, update a repair, record a simulated reload, and check income, expense, salary and daily/monthly reports. Compare the tested totals rather than relying on screens opening.

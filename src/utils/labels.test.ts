@@ -1,6 +1,7 @@
 import { describe,expect,it } from 'vitest';
 import { deviceCode,duplicateCode,productCode,retailLabels } from '../../shared/retail-labels.mjs';
-import { defaults,encodeBars,labelLayout,purchaseLabels,requestedCopies,sizes } from './labels';
+import { stickerDefaults } from '../../shared/sticker-settings.mjs';
+import { invalidBars, invalidModule, invalidSize, invalidText, stickerPaper, defaults,encodeBars,labelLayout,purchaseLabels,requestedCopies,sizes } from './labels';
 import { money } from './presentation';
 import type { Product,StockUnit } from '../types/database';
 
@@ -42,14 +43,31 @@ describe('retail labels',()=>{
     expect(requestedCopies(requests,row)).toBe(1);
     expect(requestedCopies(requests,{...row,productId:'cable',unitId:undefined})).toBe(5);
   });
-  it('fits the requested presets and blocks undersized or invalid codes',()=>{
+  it('checks each preset against the actual symbol with quiet zones and accepts text-only stock',()=>{
     const row=retailLabels([phone],[device],'Shop').records[0];
     for (const size of sizes) {
       const [width,height]=size.split(' × ').map(Number);
-      expect(labelLayout(row,defaults,width,height,1)?.barHeight).toBeGreaterThanOrEqual(5);
+      const p={...stickerDefaults,width,height,dpi:300,moduleWidth:.24};
+      expect(labelLayout(row,['Selling price'],p).error).toBeNull();
+      const layout=labelLayout(row,defaults,p);
+      if (width>=40) expect(layout.barHeight).toBeGreaterThanOrEqual(5);
+      else expect(layout.error).toBe(invalidBars);
     }
-    expect(labelLayout(row,defaults,25,20,1)).toBeUndefined();
-    expect(labelLayout({...row,code:'A'.repeat(80)},defaults,60,40,1)).toBeUndefined();
+    expect(labelLayout({...row,code:'A'.repeat(80)},defaults,stickerDefaults).error).toBe(invalidBars);
     expect(encodeBars('bad\ncode')).toBeUndefined();
+  });
+  it('keeps the exact module width, prices and minimum bar height on compact layouts',()=>{
+    const row={...retailLabels([phone],[device],'Shop').records[0],code:'12',cash:850};
+    const p={...stickerDefaults,width:20,height:10,moduleWidth:.17,dpi:300,top:.25,bottom:.25,barHeight:5.5};
+    const visible=['Selling price','Barcode'] as const;
+    const layout=labelLayout(row,[...visible],p);
+    expect(layout.error).toBeNull();
+    expect(layout.barWidth).toBeCloseTo(encodeBars(row.code)!.modules*.17);
+    expect(layout.barHeight).toBe(5.5);
+    expect(labelLayout(row,[...visible],{...p,dpi:203}).error).toBe(invalidModule);
+    expect(labelLayout(row,[...visible],{...p,barHeight:4}).error).toBe(invalidText);
+    expect(labelLayout(row,[...visible],{...p,barHeight:9}).error).toBe(invalidText);
+    expect(labelLayout(row,[...visible],{...p,offsetX:1.1}).error).toBe(invalidSize);
+    expect(stickerPaper({...p,width:21.5,height:10.25,rotate:true,gapX:.5,gap:1})).toEqual({width:10.75,height:22.5});
   });
 });

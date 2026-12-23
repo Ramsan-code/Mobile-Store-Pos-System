@@ -1,11 +1,12 @@
-import { testCode } from '../../shared/retail-labels.mjs';
+import { Sticker } from '../components/StickerControls';
+import { stickerPaper } from '../utils/labels';
 import { usePreferences } from '../locales/Preferences';
 import MediaImage from '../components/MediaImage';
 import { counterLogo } from '../components/StoreBrand';
 import { invoiceBrand } from '../repositories/shopSettings';
 import type { ShopSettings } from '../types/database';
 import { money } from '../utils/presentation';
-import { testBars, testLabelLayout, type PrinterSettings } from '../utils/printer';
+import { testRecord, testLabelLayout, type PrinterSettings } from '../utils/printer';
 
 export const tests = {
   receipt:'Test Receipt Print', barcode:'Test Barcode Label Print', price:'Test Price Label Print',
@@ -16,31 +17,15 @@ export type Sample = keyof typeof tests;
 export function paper(kind:Sample,p:PrinterSettings) {
   const label = kind==='barcode'||kind==='price';
   const a4 = !label && (kind==='report'||kind==='statement'||p.paper==='A4');
-  const [w,h] = label ? [p.width,p.height] : a4 ? [210,297] : [Number(p.paper),180];
-  const turn = label ? p.rotate : p.landscape;
-  return {label,a4,width:turn?h:w,height:(turn?w:h)+(label?p.gap:0)};
+  if(label) return {label,a4,...stickerPaper(p)};
+  const [w,h] = a4 ? [210,297] : [Number(p.paper),180];
+  return {label,a4,width:p.landscape?h:w,height:p.landscape?w:h};
 }
 
 function TestSticker({p,kind,shop}:{p:PrinterSettings;kind:Sample;shop:string}) {
-  const {t} = usePreferences();
   const layout=testLabelLayout(p,kind==='barcode');
-  if (!layout) return null;
-  const {width,height} = paper(kind,p);
-  return <div className="sample-sheet" style={{width:width+'mm',height:height+'mm'}}>
-    <div className="test-sticker" style={{width:p.width+'mm',height:p.height+'mm',padding:p.inset+'mm',
-      transform:p.rotate?'translateX('+p.height+'mm) rotate(90deg)':undefined}}>
-      <b>TEST LABEL</b>
-      {p.shop && <div>{shop}</div>}
-      {p.product && <div>{t(kind==='barcode'?'USB-C cable':'Phone case')}</div>}
-      {p.price && <strong>{money(kind==='barcode'?2350:1500)}</strong>}
-      {layout.barcode && <>
-        <svg width="100%" height={layout.bars+'mm'} viewBox={'0 0 '+testBars.modules+' 1'} preserveAspectRatio="none" role="img" aria-label="Code 128">
-          <path fill="black" d={testBars.path}/>
-        </svg>
-        <span>{testCode}</span>
-      </>}
-    </div>
-  </div>;
+  if(layout.error!==null) return null;
+  return <Sticker p={p} item={testRecord(kind==='barcode')} shop={shop} layout={layout}/>;
 }
 
 export function PrinterSample({kind,p,settings,at}:{kind:Sample;p:PrinterSettings;settings:ShopSettings;at:Date}) {

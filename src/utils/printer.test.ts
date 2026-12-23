@@ -12,8 +12,8 @@ it('reserves the Code 128 identifier across catalogue keys',()=>{
 it('rejects unusable paper, fractional copies and margin conflicts',()=>{
   expect(validPrinter({...printerDefaults,paper:'bad'})).toBe(false);
   expect(validPrinter({...printerDefaults,copies:1.5})).toBe(false);
-  expect(testLabelLayout({...printerDefaults,width:40,height:20},true)?.bars).toBeCloseTo(5);
-  expect(testLabelLayout({...printerDefaults,width:30},true)).toBeUndefined();
+  expect(testLabelLayout({...printerDefaults,width:40,height:20},true).barHeight).toBeGreaterThanOrEqual(5);
+  expect(testLabelLayout({...printerDefaults,width:30},true).error).toBeTruthy();
 });
 it('delegates synthetic printer access without any other page, posting or price grant',()=>{
   expect(effectiveGrants({role:'cashier',permissions:['printer.test','page.shop']})).toEqual(['printer.test']);

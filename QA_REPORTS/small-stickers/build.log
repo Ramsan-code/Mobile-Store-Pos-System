@@ -1,0 +1,29 @@
+
+> mobile-store-pos@0.1.0 build
+> tsc -b && vite build --outDir /tmp/small-final
+
+vite v8.4.1 building client environment for production...
+transforming...
+✓ 2383 modules transformed.
+
+(!) outDir /tmp/small-final is not inside project root and will not be emptied.
+Use --emptyOutDir to override.
+
+rendering chunks...
+computing gzip size...
+../../../../tmp/small-final/index.html                                     0.42 kB │ gzip:   0.30 kB
+../../../../tmp/small-final/assets/storefront-D8IAaWo_.webp               53.91 kB
+../../../../tmp/small-final/assets/interior-rxqjSilH.webp                 58.25 kB
+../../../../tmp/small-final/assets/NotoSansTamil-Regular-DCL-21BS.ttf     72.60 kB
+../../../../tmp/small-final/assets/NotoSansTamil-Bold-S4GC8VOW.ttf        75.74 kB
+../../../../tmp/small-final/assets/Inter-CoaRUx86.woff2                  317.52 kB
+../../../../tmp/small-final/assets/index-BiZtO4MM.css                    127.81 kB │ gzip:  24.73 kB
+../../../../tmp/small-final/assets/FirebaseGate-CaiDAqeW.js               97.85 kB │ gzip:  29.37 kB
+../../../../tmp/small-final/assets/index-CEF-v_j5.js                   1,185.09 kB │ gzip: 310.60 kB
+
+[plugin builtin:vite-reporter] 
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+✓ built in 1.53s

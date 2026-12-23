@@ -1,5 +1,9 @@
 # Progress
 
+## Small barcode stickers · 2026-12-23
+
+Extended the existing sticker dialog, test prints and device preferences with shared physical layout controls and an optional Owner shop default. Reviewed access, pricing, branding, accessibility, localization, printer and barcode QA. Updated settings, database and demo defaults, feature review, hardware and client checklist. See [small sticker verification](../QA_REPORTS/small-stickers/README.md).
+
 ## Printer settings · 2026-12-23
 
 Added per-browser printer preferences, nine synthetic previews, scanner verification and a separately delegable test action. Reviewed admin and shop settings, accessibility, localization, brand, styles, assets, pricing, barcode QA, RBAC and hardware guidance. Updated shop settings, access controls, feature review, hardware QA and the acceptance checklist. No seed or database field changes. See [printer QA](../QA_REPORTS/printer-settings/README.md).

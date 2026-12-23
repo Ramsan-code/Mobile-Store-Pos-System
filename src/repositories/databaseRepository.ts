@@ -1,3 +1,4 @@
+import { validSticker } from '../../shared/sticker-settings.mjs';
 import { validWarrantyLine,validWarrantyPolicy } from '../../shared/warranty-policy.mjs';
 import { validWarrantyRecords } from '../../shared/warranty-workflow.mjs';
 import { validStoredLeases } from '../../shared/phone-leasing.mjs';
@@ -31,7 +32,7 @@ function validCustomization(db: Partial<Database>) {
       item && typeof item.id === 'string' && typeof item.fileName === 'string' && ['local', 'hybrid'].includes(item.storageProvider) &&
       (item.syncStatus === undefined || ['local-only', 'pending', 'synced', 'failed'].includes(item.syncStatus)) &&
       (item.storageProvider !== 'hybrid' || (typeof item.cloudinaryPublicId === 'string' && typeof item.secureUrl === 'string'))) &&
-    !!settings && [settings.phone, settings.secondaryPhone, settings.email, settings.address].every((value) => typeof value === 'string') &&
+    !!settings && (settings.sticker===undefined || validSticker(settings.sticker)) && [settings.phone, settings.secondaryPhone, settings.email, settings.address].every((value) => typeof value === 'string') &&
     Array.isArray(settings.additionalPhones) && settings.additionalPhones.every((phone) => typeof phone === 'string') &&
     !!branding && imageId(branding.logoId) && imageId(branding.activeBackground) &&
     Array.isArray(branding.backgrounds) && branding.backgrounds.every((id) => typeof id === 'string') &&

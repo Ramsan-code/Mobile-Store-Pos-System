@@ -1,5 +1,9 @@
 # Database Schema
 
+## Optional v4 sticker settings
+
+`settings.sticker` holds the shop sticker layout. The synthetic seed uses the 50 × 30 mm default. Existing v4 snapshots without this field still load. The shared validator in `shared/sticker-settings.mjs` checks dimensions, four margins, signed offsets, gaps, module and bar sizes in mm, label font in points, DPI, rotation, copies and the six visibility flags. Only the Owner settings save can publish it. Device overrides remain in browser storage. No product identifiers, sticker samples or print jobs are persisted by test printing.
+
 ## Optional v4 warranty records
 
 Structured product warranty policy and sale-line snapshots are optional on older records. Separate warranty claim and verification collections are included in protected backups. Routine stock edits cannot create or recycle Warranty issued units or append warranty movements.
