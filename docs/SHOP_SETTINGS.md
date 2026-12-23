@@ -6,6 +6,8 @@ Branding controls accept a shop logo and a gallery of background photographs. A 
 
 Invoice settings use the business profile and either the main logo or a separate upload. Choose which contact fields to print, then enter a footer and thank-you message. The preview shares markup with the print receipt. New sales capture invoice details and the media identifier. Receipts from before this feature use the legacy demo header, with original contact details retained where captured at migration.
 
+Under **Invoice preview**, choose **Print Sample Bill** to open the browser print dialog. The demo receipt uses the current draft, including unsaved edits, and sample invoice INV-000. Printing leaves saved settings, sales and stock unchanged.
+
 Use **Save changes** to apply the editor draft. **Cancel** returns to saved values. The editor checks for unsaved changes on route navigation and browser exit. Restore buttons load defaults into the draft. Save to apply them. Preferences save immediately to the current browser and have their own reset button.
 
 ## Cloud image copies

@@ -199,6 +199,22 @@ describe('localhost demo acceptance', () => {
     expect(after.payments).toEqual(before.payments);
   });
 
+  it('prints a sample bill from unsaved settings without changing the shop database', async () => {
+    await open('/settings');
+    const before = loadDatabase();
+    const print = vi.spyOn(window, 'print').mockImplementation(() => {});
+    await fill(field('Shop name'), 'Draft Shop');
+    await fill(field('Invoice footer'), 'Draft footer');
+    await act(() => button('Print Sample Bill').click());
+    expect(print).toHaveBeenCalledOnce();
+    const receipt = element('body > .print-invoice');
+    expect(receipt.textContent).toBe(element('.invoice-settings-preview').textContent);
+    for (const text of ['Draft Shop', 'Demo sales invoice', 'INV-000', 'Sample product', 'Draft footer']) {
+      expect(receipt.textContent).toContain(text);
+    }
+    expect(loadDatabase()).toEqual(before);
+  });
+
   it('saves shop settings and Tamil display preferences across a remount', async () => {
     await open('/settings');
     await fill(field('Shop name'), 'QA Mobile Shop');

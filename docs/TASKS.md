@@ -1,5 +1,9 @@
 # Tasks
 
+## Sample bill printing · 2026-12-23
+
+- [x] Print a sample receipt from unsaved admin settings without changing sales, stock or saved settings.
+
 ## Purchasing release candidate · 2026-12-23
 
 - [x] Rehearse concurrent confirmation, rollback, replay and recovery on a disposable local MongoDB replica set.

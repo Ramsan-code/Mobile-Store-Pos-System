@@ -1,5 +1,9 @@
 # Progress
 
+## Sample bill printing · 2026-12-23
+
+Added sample printing to the admin invoice preview using the existing POS receipt layout. Reviewed shop settings, admin, accessibility, localization, style, brand, assets and hardware QA guidance. Updated Shop Settings and Testing. No schema or seed changes.
+
 ## Purchasing release candidate · 2026-12-23
 
 Implemented policy-version approval, delegated permissions, bounded encrypted export and isolated recovery. Reviewed prior QA restrictions, database and backup, Firebase, RBAC, deployment, UI localization and accessibility, acceptance, business rules and feature status. No provider connection or release. [Current release and recovery runbook](../QA_REPORTS/purchase-management/16_RELEASE_RUNBOOK.md)

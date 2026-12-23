@@ -1,5 +1,9 @@
 # Testing
 
+## Sample bill printing · 2026-12-23
+
+Node 24 TypeScript build and all 21 app acceptance tests passed, including a print spy and unchanged database check. Local Chromium at 390 px and 130% display size invoked the stubbed print action in English and Tamil. Separate Chromium PDFs at 58 and 80 mm each fit one 160 mm page with the draft footer. Physical printing and hosted behavior remain untested.
+
 ## Purchasing release candidate · 2026-12-23
 
 261 tests in 22 files passed on Node 24.19.0, plus forced TypeScript and production and synthetic builds. Vite chunk warning remains. Eleven headed Chromium 149 cases passed across purchasing, LKR display, English and Tamil receipts, reports, repairs and leases. Browser download verified encrypted payload. A separate MongoDB 7.0.29 loopback replica set verified races, failed writes, rollback, replay and restoration of 51 documents in 31 collections. Hosted providers and devices remain unverified. [Current release and recovery runbook](../QA_REPORTS/purchase-management/16_RELEASE_RUNBOOK.md)

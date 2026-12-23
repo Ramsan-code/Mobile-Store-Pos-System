@@ -1,5 +1,9 @@
 # Changelog
 
+## Sample bill printing · 2026-12-23
+
+Admins can choose **Print Sample Bill** in Invoice settings to print the current preview in English or Tamil.
+
 ## Purchasing release candidate · 2026-12-23
 
 Replaced the commit and single-UID approval scheme with a versioned policy and active role/grant checks. Added separate acceptance configuration, encrypted purchasing backup, isolated restore and visible empty-list print controls. No activation. [Current release and recovery runbook](../QA_REPORTS/purchase-management/16_RELEASE_RUNBOOK.md)

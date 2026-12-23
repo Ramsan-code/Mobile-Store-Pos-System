@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Save } from 'lucide-react';
+import { Printer, Save } from 'lucide-react';
 import { usePreferences } from '../locales/Preferences';
 import BrandPhoto from '../components/BrandPhoto';
 import StoreBrand from '../components/StoreBrand';
@@ -12,7 +12,7 @@ import { useStagedMedia } from '../components/useStagedMedia';
 import { InvoicePrint } from './Pos';
 import interior from '../assets/shop/interior.webp';
 import type { CSSProperties } from 'react';
-import type { Database, ShopSettings } from '../types/database';
+import type { Database, SaleRecord, ShopSettings } from '../types/database';
 
 export default function ShopAdmin({ db, onSave, atlas }: { db: Database; onSave: (db: Database) => Promise<void>; atlas: boolean }) {
   const { t, label } = usePreferences();
@@ -54,6 +54,11 @@ export default function ShopAdmin({ db, onSave, atlas }: { db: Database; onSave:
       setPhones(additionalPhones.join('\n'));
       setMessage(t('Settings saved.'));
     } catch { setError(t('Could not save changes in this browser.')); }
+  };
+
+  const sampleSale: SaleRecord = {
+    id: 'preview', invoiceNumber: 'INV-000', soldAt: new Date().toISOString(), customerName: 'Walk-in customer',
+    total: 1500, amountPaid: 1500, paymentMethod: 'Cash', items: [{ productId: 'preview', productName: t('Sample product'), sku: 'DEMO-01', quantity: 1, unitPrice: 1500, lineTotal: 1500 }], invoiceBrand: invoiceBrand({ ...draft, additionalPhones }),
   };
 
   return <>
@@ -154,10 +159,11 @@ export default function ShopAdmin({ db, onSave, atlas }: { db: Database; onSave:
         </div>
         <button type="button" className="secondary-button" onClick={() => invoice(defaultInvoice)}>{label('Restore default invoice settings')}</button>
         <h3>{label('Invoice preview')}</h3>
-        <InvoicePrint preview sale={{
-          id: 'preview', invoiceNumber: 'INV-000', soldAt: new Date().toISOString(), customerName: 'Walk-in customer',
-          total: 1500, amountPaid: 1500, paymentMethod: 'Cash', items: [{ productId: 'preview', productName: t('Sample product'), sku: 'DEMO-01', quantity: 1, unitPrice: 1500, lineTotal: 1500 }], invoiceBrand: invoiceBrand({ ...draft, additionalPhones }),
-        }}/>
+        <button type="button" className="secondary-button inline-flex items-center gap-2" disabled={busy > 0} onClick={() => window.print()}>
+          <Printer size={20} aria-hidden="true"/>{label('Print Sample Bill')}
+        </button>
+        <InvoicePrint preview sale={sampleSale}/>
+        <InvoicePrint sale={sampleSale}/>
       </section>
       <div className="panel admin-save">
         {dirty && <span>{t('Unsaved changes')}</span>}
