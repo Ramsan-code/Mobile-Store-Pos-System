@@ -1,5 +1,9 @@
 # Changelog
 
+## Visual guide download · 2026-12-24
+
+Added a Download PDF link to the bilingual visual guide.
+
 ## Visual workflow guide · 2026-12-23
 
 Added [bilingual visual training materials](../QA_REPORTS/complete-pos-visual-guide/00_SCREENSHOT_INDEX.md), an interactive guide, complete and role PDFs, and functional evidence from isolated demo and simulated-provider runs. No application changes.

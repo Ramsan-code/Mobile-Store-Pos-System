@@ -1,5 +1,9 @@
 # Tasks
 
+## Visual guide download · 2026-12-24
+
+Added direct access to the complete PDF from the HTML guide.
+
 ## Visual workflow guide · 2026-12-23
 
 Completed local English and Tamil training materials for all 20 chapters. Use the [coverage report](../QA_REPORTS/complete-pos-visual-guide/FUNCTIONAL_COVERAGE_REPORT.md) for the 10 missing controls or standalone outputs and six restricted checks. Review the separate drawer procedure with the Owner. Connected testing, live recovery, physical hardware and handover remain deferred pending approval.

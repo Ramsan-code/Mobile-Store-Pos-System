@@ -1,5 +1,9 @@
 # Testing
 
+## Visual guide download · 2026-12-24
+
+Verified the HTML download target and filename match the existing 77-page PDF with pdfinfo and a file check.
+
 ## Visual workflow guide · 2026-12-23
 
 Node 24.19.0 and headed Chromium 161.0.8219.4 ran the demo and simulated-provider builds on loopback. [Visual workflow coverage](../QA_REPORTS/complete-pos-visual-guide/FUNCTIONAL_COVERAGE_REPORT.md) records 76 local walkthrough checks, 0 unresolved functional failures in those checks, 6 blocked external checks and 10 missing controls or dedicated outputs. Verified 249 states in English and Tamil at 1920 × 1080 and 390 × 844, for 996 PNGs. Tested guide navigation and language switching at 1440 and 390 px. Inspected PDF page layouts and Tamil rendering. Keyboard scan, print simulation and fresh-profile JSON recovery are local evidence only. No physical device, provider or production testing. This documentation run did not rerun the unit suite.

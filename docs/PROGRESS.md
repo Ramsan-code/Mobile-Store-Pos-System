@@ -1,5 +1,9 @@
 # Progress
 
+## Visual guide download · 2026-12-24
+
+Reviewed the visual guide and its PDF export. Added a bilingual download link in the HTML toolbar.
+
 ## Visual workflow guide · 2026-12-23
 
 Created the [bilingual visual guide](../QA_REPORTS/complete-pos-visual-guide/00_SCREENSHOT_INDEX.md) with headed Chromium on disposable localhost profiles. Reviewed AGENTS, roadmap, feature review, testing, RBAC, recovery, hardware and recent workflow QA alongside the route and permission definitions. No app, schema, seed, provider or release change. The [coverage report](../QA_REPORTS/complete-pos-visual-guide/FUNCTIONAL_COVERAGE_REPORT.md) distinguishes local evidence, unavailable controls and connected or hardware gates.
